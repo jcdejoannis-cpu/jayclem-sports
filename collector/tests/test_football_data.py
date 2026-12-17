@@ -77,3 +77,14 @@ def test_cle_refusee_jamais_dans_le_journal(monkeypatch, caplog):
         fd.evenements(comp, None, 183)
     assert "FOOTBALL_DATA_KEY" in str(exc.value) and "401" in str(exc.value)
     assert secret not in str(exc.value) and secret not in caplog.text
+
+
+def test_sans_cle_le_journal_le_dit(monkeypatch, caplog):
+    monkeypatch.delenv("FOOTBALL_DATA_KEY", raising=False)
+    fd = FootballData()
+    fd.maintenant = MAINTENANT
+    comp = {"id": "ligue1", "nom": "Ligue 1", "football_data_code": "FL1", "genre": "hommes"}
+    with caplog.at_level(logging.INFO, logger="collecteur"):
+        assert fd.evenements(comp, None, 183) == []
+        assert fd.evenements(comp, None, 183) == []
+    assert caplog.text.count("FOOTBALL_DATA_KEY absent") == 1
