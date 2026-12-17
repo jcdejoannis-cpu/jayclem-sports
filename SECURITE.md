@@ -34,6 +34,9 @@ Gravités utilisées : **critique** (à corriger tout de suite), **élevée**, *
    - **Ce qui se passe :** une source piégée pourrait essayer d'injecter du texte.
    - **Parade :** toute donnée passe par `collector/validate.py`, qui refuse `<`, `>` et les caractères de contrôle, impose
      des listes fermées et limite les longueurs. Les tests contiennent des pièges `<script>`, qui sont rejetés.
+   - **ESPN (ajouté le 17/12/2026)** est une API **non officielle**, sans clé : elle peut changer ou disparaître sans prévenir.
+     Ses réponses passent par la même validation ; en panne, TheSportsDB puis la collecte précédente prennent le relais.
+     Aucune donnée personnelle ni clé n'est envoyée (User-Agent générique).
 
 ### Info
 4. **Dépôt public.** C'est le choix du propriétaire : GitHub Pages n'est gratuit que pour un dépôt public. Le dépôt ne contient

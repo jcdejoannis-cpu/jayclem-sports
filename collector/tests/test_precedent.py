@@ -4,6 +4,7 @@ import json
 import build
 from providers.base import SourceIndisponible
 from providers.calendrier import Calendrier
+from providers.espn import ESPN
 from providers.football_data import FootballData
 from providers.precedent import Precedent
 from providers.thesportsdb import TheSportsDB
@@ -25,7 +26,8 @@ def _publier_avant(tmp_path):
 
 
 def _sources(fixtures, dossier):
-    return [FootballData(hors_ligne=True, fixtures=fixtures), MagnusEnPanne(hors_ligne=True, fixtures=fixtures),
+    return [FootballData(hors_ligne=True, fixtures=fixtures), ESPN(hors_ligne=True, fixtures=fixtures),
+            MagnusEnPanne(hors_ligne=True, fixtures=fixtures),
             Precedent(dossier), Calendrier()]
 
 
@@ -44,7 +46,8 @@ def test_source_en_panne_matchs_repris(tmp_path, caplog):
 def test_sans_panne_rien_n_est_repris(tmp_path):
     dossier = _publier_avant(tmp_path)
     fixtures = build.charger_fixtures()
-    d = construire([FootballData(hors_ligne=True, fixtures=fixtures), TheSportsDB(hors_ligne=True, fixtures=fixtures),
+    d = construire([FootballData(hors_ligne=True, fixtures=fixtures), ESPN(hors_ligne=True, fixtures=fixtures),
+                    TheSportsDB(hors_ligne=True, fixtures=fixtures),
                     Precedent(dossier), Calendrier()])
     assert not any(s["source"].startswith("precedent/") for s in d["sources"])
 

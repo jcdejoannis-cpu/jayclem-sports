@@ -158,6 +158,10 @@ Chaque étape comporte sa vérification de sécurité.
    - Jolpica.
 4. **Chaînes TV 2026-2027** : la liste est à confirmer (tout est noté `confirme: false`).
 5. **Compétitions féminines dans TheSportsDB** (Première Ligue, LBE) : leurs noms exacts sont à vérifier à la première collecte réelle.
+   ✅ 17/12 : la Première Ligue vient désormais d'ESPN. Reste la LBE (hand), via API-Sports si l'offre gratuite le permet.
+8. **Plan B « plusieurs sources »** (17/12, accord du propriétaire) : ✅ **ESPN** en secours gratuit pour le foot et le rugby
+   (Ligue 2, Première Ligue, Top 14, Champions Cup, Bleus) ; ⏳ **API-Sports** gratuit pour le hockey (Ligue Magnus), le hand
+   (Starligue, LBE) et le rugby (Pro D2, Élite 1) : le propriétaire crée le compte et le secret `APISPORTS_KEY`.
 6. ✅ **Icône « JC »** : validée avec la refonte, intégrée dans `app/icones/`.
 7. **Marque « JayClem Sports »** : faut-il la vérifier (INPI ou EUIPO) avant de partager l'appli au-delà de la famille ?
 | Suivi des équipes de France (par sport, Hommes / Femmes) ; pour un sport individuel, tous les Français engagés | Demande de l'utilisateur du 16/12 : voir les Bleus en foot, rugby, biathlon… sans devoir ajouter tout le sport |
