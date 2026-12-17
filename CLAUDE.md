@@ -211,7 +211,10 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
     Moto2 4436, Moto3 4437, MXGP 4587, WRC 4409, Six Nations 4714, UCI World Tour 4465). Absents de la liste France :
     D1 Arkema (Première Ligue), LBE (hand féminin), Élite 1 féminine (rugby). Quand une ligue est introuvable, le journal
     donne les noms réellement publiés.
-- **football-data.org** (gratuit avec clé) : complément pour la Ligue 1.
+- **football-data.org** (gratuit avec clé, secret GitHub `FOOTBALL_DATA_KEY`) : **source principale de la Ligue 1**
+  (saison complète, 10 requêtes/min, 6,5 s entre deux requêtes). Elle passe **avant** TheSportsDB et elle est « complète » : quand elle
+  répond, `build.py` saute la Ligue 1 chez les autres sources (sauf le calendrier de référence). Sans clé ou en panne,
+  TheSportsDB reprend. « PSG » est ramené à « Paris Saint-Germain » (nom TheSportsDB) pour ne pas doubler les fiches équipe.
 - **Jolpica** (`api.jolpi.ca`, gratuit, sans clé) : F1 — calendrier avec séances, résultats, classements.
 - **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
   **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
@@ -268,4 +271,7 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [x] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). **En ligne le 17/12/2026** (Pages et protections activées par le propriétaire ; 55 contrôles sur le site publié)
 - [ ] Étape 10 : fournisseur API-Sports (désactivé)
 - [ ] Étape 11 : audit de sécurité — **premier rapport le 17/12 (`SECURITE.md`)** : 0 critique, 0 élevée, 1 moyenne (e-mail du propriétaire dans le 1er commit public), 2 faibles
-- [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés) : décider d'une clé (football-data.org gratuite, ou TheSportsDB personnelle)
+- [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
+  - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
+  - [ ] le propriétaire crée la clé et l'ajoute en secret GitHub `FOOTBALL_DATA_KEY` (GUIDE.md, section 3)
+  - [ ] plus tard, éventuellement : clé TheSportsDB personnelle pour Ligue 2, hand, hockey, rugby

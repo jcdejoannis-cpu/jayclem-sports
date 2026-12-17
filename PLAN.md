@@ -149,7 +149,7 @@ Chaque étape comporte sa vérification de sécurité.
 ## 5. Questions ouvertes
 
 1. **Compte GitHub** : ✅ l'utilisateur en a un (17/12). Le dépôt `jayclem-sports` doit être **public** (Pages gratuit).
-2. **Clé football-data.org** (gratuite) : faut-il la demander, ou rester sur TheSportsDB seul ?
+2. **Clé football-data.org** (gratuite) : ✅ choisie le 17/12 pour la Ligue 1 (source « complète », passe avant TheSportsDB). Le propriétaire crée la clé et la range en secret GitHub `FOOTBALL_DATA_KEY` (GUIDE.md, section 3).
 3. **Réseau de développement** : faut-il autoriser ici les sites suivants pour tester la vraie collecte ?
    - Scorenco ;
    - les sites des clubs ;
