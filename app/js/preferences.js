@@ -5,9 +5,10 @@ const CLE = 'jayclem.preferences.v1';
 const ID = /^[a-z0-9][a-z0-9:_-]{0,79}$/;   // identifiants d'équipes, d'athlètes, de compétitions
 const NOM_VILLE = /^[\p{L}0-9' .-]{1,40}$/u;
 export const BLOCS = ['auj', 'rdv', 'res', 'pres'];
+export const RAYONS = [0, 30, 60, 100];   // km autour de mes villes pour « près de chez moi » (0 = ma ville seulement)
 
 export function defaut(sportsParDefaut) {
-  return { villes: ['Gap'], sports: sportsParDefaut.slice(0, 12), suivis: [], theme: 'sombre',
+  return { villes: ['Gap'], rayon: 60, sports: sportsParDefaut.slice(0, 12), suivis: [], theme: 'sombre',
     ordre: BLOCS.slice(), masques: [], bienvenueFaite: false };
 }
 
@@ -26,6 +27,7 @@ export function lire(connus) {
   if (sports) p.sports = sports;
   const suivis = liste(brut.suivis, (s) => ID.test(s), 200);
   if (suivis) p.suivis = suivis;
+  if (RAYONS.includes(brut.rayon)) p.rayon = brut.rayon;
   if (brut.theme === 'clair' || brut.theme === 'sombre') p.theme = brut.theme;
   const ordre = liste(brut.ordre, (b) => BLOCS.includes(b), 4);
   if (ordre && ordre.length === BLOCS.length) p.ordre = ordre;

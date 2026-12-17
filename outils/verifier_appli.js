@@ -147,6 +147,32 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('6 bis. Près de chez moi, rayon et ville principale');
+  {
+    // Embrun n'a pas de club : tout match affiché « près de chez moi » vient du rayon (Gap à 33 km, Briançon à 30 km).
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Embrun'], suivis: [] });
+    await p.goto(BASE + '#accueil'); await attendre(p);
+    const pres = p.locator('section.bloc-pres');
+    ok(await pres.getByText(/^À (Gap|Briançon) · à \d+ km d’Embrun$/).count() > 0, 'rayon par défaut 60 km : les matchs de Gap ou Briançon apparaissent près d’Embrun');
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    await p.getByRole('group', { name: 'Rayon autour de mes villes' }).getByRole('button', { name: 'Ma ville' }).click(); await attendre(p);
+    ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).rayon, CLE)) === 0, 'rayon « Ma ville » enregistré');
+    await p.goto(BASE + '#accueil'); await attendre(p);
+    ok(await p.locator('section.bloc-pres').getByText(/km d’Embrun/).count() === 0, 'rayon « Ma ville » : plus de match des villes voisines');
+    await p.context().close();
+  }
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Paris'], rayon: 999 });
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c) || '{}').rayon, CLE)) === 999
+      && await p.getByRole('group', { name: 'Rayon autour de mes villes' }).getByRole('button', { name: '60 km' }).getAttribute('aria-pressed') === 'true',
+    'rayon invalide dans le stockage : ignoré, 60 km par défaut');
+    await p.getByRole('button', { name: 'Faire de Paris ma ville principale' }).click(); await attendre(p);
+    ok(JSON.stringify(await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).villes, CLE)) === '["Paris","Gap"]', 'bouton « Principale » : Paris passe en premier');
+    ok((await p.locator('h1, .sur-titre').allTextContents()).join(' ').length > 0 && p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);

@@ -1,11 +1,12 @@
 // Accueil : ma page. Aujourd'hui, mes prochains rendez-vous, mes derniers résultats, près de chez moi.
 import { h, icone, date, cleJour } from '../outils.js';
-import { ETAT, tousLesEvenements, estAVenir, suivisDe, nomSuivi, cotesDansMesVilles, aujourdhui } from '../modele.js';
+import { ETAT, tousLesEvenements, estAVenir, suivisDe, nomSuivi, cotesDansMesVilles, aujourdhui, distanceKm, procheDeMesVilles, texteDistance } from '../modele.js';
 import { ligneEvenement, titre2, vide, ouvrirFeuille } from '../composants.js';
 import { BLOCS } from '../preferences.js';
 import { cartesForme } from './resultats.js';
 
 const TITRES = { auj: "Aujourd'hui", rdv: 'Mes prochains rendez-vous', res: 'Mes derniers résultats', pres: 'Ce week-end près de chez moi' };
+const texteRayon = (r) => (r ? `dans un rayon de ${r} km` : 'dans mes villes');
 
 function pourQui(e) {
   const s = suivisDe(e);
@@ -13,17 +14,18 @@ function pourQui(e) {
   const { dom, ext } = cotesDansMesVilles(e);
   if (dom) return `À ${e.ville_domicile}`;
   if (ext) return `${e.ville_exterieur} à l’extérieur`;
-  return null;
+  return matchPres(e);
 }
 
-const distanceKm = (a, b) => {
-  const r = Math.PI / 180;
-  const x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(x));
-};
+/** Match joué dans le rayon autour de mes villes (hors mes villes) : « À Briançon · à 70 km de Gap ». */
+function matchPres(e) {
+  if (e.type !== 'match' || !ETAT.prefs.sports.includes(e.sport)) return null;
+  const p = procheDeMesVilles(e.ville_domicile);
+  return p && p.km > 0 ? `À ${e.ville_domicile} · ${texteDistance(p)}` : null;
+}
 
 function blocAujourdhui(evts) {
-  const liste = evts.filter((e) => aujourdhui(e) && (suivisDe(e).length || cotesDansMesVilles(e).dom || cotesDansMesVilles(e).ext));
+  const liste = evts.filter((e) => aujourdhui(e) && (suivisDe(e).length || cotesDansMesVilles(e).dom || cotesDansMesVilles(e).ext || matchPres(e)));
   if (!liste.length) return h('p', { class: 'aide marge', texte: 'Rien aujourd’hui pour vos équipes et athlètes.' });
   return h('ul', { class: 'lignes' }, liste.map((e) => ligneEvenement(e, { pour: pourQui(e) })));
 }
@@ -56,18 +58,18 @@ function blocPres(evts, prefs) {
   const weekend = new Set([cleJour(samedi), cleJour(new Date(samedi.getTime() + 864e5))]);
   const villes = ETAT.index.villes.filter((v) => prefs.villes.includes(v.nom));
   const pres = (e) => {
-    if (e.type === 'match') return cotesDansMesVilles(e).dom ? `À ${e.ville_domicile}` : null;
+    if (e.type === 'match') return cotesDansMesVilles(e).dom ? `À ${e.ville_domicile}` : matchPres(e);
     if (!e.en_france || !prefs.sports.includes(e.sport)) return null;
     const lieu = ETAT.index.villes.find((v) => v.nom === e.ville);
     if (lieu && villes.length) {
-      const proche = villes.map((v) => ({ v, km: distanceKm(v, lieu) })).sort((a, b) => a.km - b.km)[0];
-      return `En France · à ${Math.round(proche.km / 10) * 10 || 5} km de ${proche.v.nom}`;
+      const proche = villes.map((v) => ({ ville: v.nom, km: distanceKm(v, lieu) })).sort((a, b) => a.km - b.km)[0];
+      return proche.km < 1 ? `En France · à ${proche.ville}` : `En France · ${texteDistance(proche)}`;
     }
     return 'En France';
   };
   const ceWeekend = evts.filter((e) => weekend.has(cleJour(date(e.debut))) && pres(e));
   const liste = ceWeekend.length ? ceWeekend : evts.filter((e) => pres(e)).slice(0, 3);
-  if (!liste.length) return h('p', { class: 'aide marge', texte: 'Aucun événement prévu près de vos villes pour l’instant.' });
+  if (!liste.length) return h('p', { class: 'aide marge', texte: `Aucun événement prévu ${texteRayon(prefs.rayon)} pour l’instant.` });
   return h('div', {}, [
     ceWeekend.length ? null : h('p', { class: 'aide marge', texte: 'Rien ce week-end. Les prochains près de chez vous :' }),
     h('ul', { class: 'lignes' }, liste.map((e) => ligneEvenement(e, { pour: pres(e), caseJour: true }))),

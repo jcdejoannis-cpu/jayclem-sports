@@ -158,3 +158,15 @@ def test_epreuve_ancienne_ecartee_mais_longue_epreuve_gardee_jusqu_a_sa_fin():
     d = construire([Fausse()])
     noms = [e["nom"] for e in d["evenements"]]
     assert "Long tour" in noms and "Très vieux tour" not in noms
+
+
+def test_clubs_rattaches_a_leur_ville():
+    """« Près de chez moi » a besoin de la ville de chaque club (rugby surtout), sans confondre deux villes."""
+    r = build.ResolveurVilles(build.charger_yaml("cities.yaml"))
+    attendu = {"RC Toulonnais": "Toulon", "Section Paloise": "Pau", "Stade Rochelais": "La Rochelle",
+               "Stade Toulousain": "Toulouse", "Aviron Bayonnais": "Bayonne", "Racing Métro 92": "Nanterre",
+               "USA Perpignan": "Perpignan", "Olympique de Marseille": "Marseille", "OL Lyonnes": "Lyon",
+               "Diables Rouges de Briançon": "Briançon", "Club Inconnu": None}
+    assert {nom: r.ville(nom) for nom in attendu} == attendu
+    noms = [v["nom"] for v in build.charger_yaml("cities.yaml")]
+    assert len(noms) == len(set(noms))
