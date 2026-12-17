@@ -2,7 +2,7 @@
 // - Fichiers de l'appli : servis depuis le cache (changer VERSION à chaque mise à jour du code).
 // - Données (data/) : la version en cache s'affiche tout de suite, puis est mise à jour en arrière-plan.
 // Sécurité : seules les requêtes GET vers ce site sont gérées ; rien d'autre n'est mis en cache.
-const VERSION = 'jayclem-v2';
+const VERSION = 'jayclem-v3';
 const DONNEES = 'jayclem-donnees';
 const APPLI = [
     './',

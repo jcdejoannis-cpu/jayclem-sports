@@ -194,6 +194,17 @@
    },
    {
     "idEvent": "402",
+    "strHomeTeam": "Diables Rouges de Briançon",
+    "strAwayTeam": "Pionniers de Chamonix",
+    "strTimestamp": "2027-01-09T19:30:00",
+    "strVenue": "Patinoire René Froger",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "402",
     "strHomeTeam": "Rapaces de Gap",
     "strAwayTeam": "Dragons de Rouen",
     "strTimestamp": "2027-01-03T17:00:00",
