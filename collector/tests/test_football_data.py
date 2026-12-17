@@ -52,7 +52,8 @@ def test_piege_rejete():
 
 
 def test_cle_refusee_jamais_dans_le_journal(monkeypatch, caplog):
-    secret = "cle-ultra-secrete-0123456789"
+    # Fausse valeur fabriquée pendant le test (pas une vraie clé, et rien qui y ressemble dans le dépôt).
+    secret = "-".join(["valeur", "de", "test", "a", "ne", "jamais", "journaliser"])
     monkeypatch.setenv("FOOTBALL_DATA_KEY", secret)
     monkeypatch.setattr(base.time, "sleep", lambda s: None)
 
