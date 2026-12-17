@@ -113,7 +113,9 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   Chaque modification arrive par une **demande de fusion (pull request)** ; c'est le propriétaire qui clique sur « Merge ».
   (Exception passée : les 5 premiers commits du 17/12 ont été poussés sur `main`, avant que ces règles soient connues.)
 - **Avant chaque push :** gitleaks (`gitleaks git .` et `gitleaks dir .`), et vérifier qu'aucun `.env` ni aucune donnée
-  personnelle (e-mail, nom, téléphone) ne part.
+  personnelle (e-mail, nom, téléphone) ne part. **L'envoi est enchaîné à gitleaks** (`gitleaks git . && gitleaks dir . && git push`) :
+  une alerte bloque l'envoi. Fausses alertes vérifiées : `.gitleaksignore` (jamais de vraie clé dedans) ; les tests fabriquent leurs
+  fausses clés pendant l'exécution.
 - **Jamais** de push forcé, ni de changement de visibilité du dépôt, sans accord explicite du propriétaire.
 - **Toute nouvelle dépendance** est expliquée au propriétaire avant d'être installée.
 - **Nouveau projet :** le dépôt est proposé **privé** et créé seulement avec l'accord du propriétaire. Ici, il est public par choix
