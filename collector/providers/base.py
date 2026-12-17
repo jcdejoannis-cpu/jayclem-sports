@@ -35,6 +35,8 @@ log = logging.getLogger("collecteur")
 USER_AGENT = "JayClemSports-collecteur/1.0 (+https://github.com)"
 DELAI_ENTRE_REQUETES = 1.5  # secondes, pour ne pas surcharger les sites
 ATTENTE_MAX_429 = 60        # secondes : pause maximale quand un site répond « trop de requêtes »
+NOUVEAUX_ESSAIS_429 = 3     # après un refus 429, jusqu'à 3 nouveaux essais, avec des pauses de plus en plus longues
+BUDGET_ATTENTE_429 = 900    # secondes d'attente 429 au plus par source et par collecte (le robot ne traîne pas des heures)
 
 
 class SourceIndisponible(RuntimeError):
@@ -50,6 +52,7 @@ class Fournisseur:
         self.session.headers["User-Agent"] = USER_AGENT
         self.hors_ligne = hors_ligne
         self._derniere_requete = 0.0
+        self._attente_429 = 0.0  # temps déjà passé à attendre après des refus 429
         self.maintenant = datetime.now(timezone.utc)  # remplacé par build.py (date de référence)
 
     @staticmethod
@@ -65,8 +68,13 @@ class Fournisseur:
         try:
             r = self.session.get(url, params=params, headers=headers, timeout=20)
             self._derniere_requete = time.monotonic()
-            if r.status_code == 429:  # trop de requêtes : une pause, puis un seul nouvel essai
-                time.sleep(self._pause_429(r.headers.get("Retry-After")))
+            essai = 0
+            # trop de requêtes : pauses de plus en plus longues (20, 40, 60 s), puis la source est déclarée en panne
+            while r.status_code == 429 and essai < NOUVEAUX_ESSAIS_429 and self._attente_429 < BUDGET_ATTENTE_429:
+                essai += 1
+                pause = self._pause_429(r.headers.get("Retry-After"), essai)
+                self._attente_429 += pause
+                time.sleep(pause)
                 r = self.session.get(url, params=params, headers=headers, timeout=20)
                 self._derniere_requete = time.monotonic()
             r.raise_for_status()
@@ -80,12 +88,14 @@ class Fournisseur:
             raise SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({detail})") from None
 
     @staticmethod
-    def _pause_429(retry_after) -> float:
-        """Durée de la pause demandée par le site (Retry-After en secondes), bornée à ATTENTE_MAX_429."""
+    def _pause_429(retry_after, essai: int = 1) -> float:
+        """Pause avant le n-ième nouvel essai : 20 s × n, ou plus si le site le demande (Retry-After), bornée à ATTENTE_MAX_429."""
+        pause = 20.0 * essai
         try:
-            return min(max(float(retry_after), 1.0), ATTENTE_MAX_429)
+            pause = max(pause, float(retry_after))
         except (TypeError, ValueError):
-            return ATTENTE_MAX_429 / 2
+            pass
+        return min(pause, ATTENTE_MAX_429)
 
     def evenements(self, competition: dict, jours_a_venir: int | None, jours_resultats: int) -> list[dict]:
         """Matchs ou épreuves de la compétition ; [] si la source ne la couvre pas."""
