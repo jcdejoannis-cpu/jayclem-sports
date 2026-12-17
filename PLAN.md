@@ -135,7 +135,7 @@ Chaque étape comporte sa vérification de sécurité.
    - *Sécurité :* les données sont nettoyées, les délais entre requêtes respectés, et chaque source est isolée.
 9. ✅ **Automatisation :** GitHub Actions et Pages, puis `GUIDE.md`. **En ligne le 17/12** : https://jcdejoannis-cpu.github.io/jayclem-sports/ (55 contrôles sur le site publié, rapport `SECURITE.md`).
    - *Sécurité :* permissions minimales, secrets GitHub, scan de secrets.
-10. **Fournisseur API-Sports**, prêt mais désactivé, avec son guide d'activation.
+10. ❌ **Fournisseur API-Sports** : abandonné le 17/12 (offre gratuite limitée aux saisons 2022 à 2024 ; le propriétaire reste gratuit).
     - *Sécurité :* la clé est stockée uniquement en secret GitHub.
 11. **Audit de sécurité avant la mise en ligne :**
     - recherche de secrets dans l'historique git (gitleaks) ;
@@ -158,10 +158,10 @@ Chaque étape comporte sa vérification de sécurité.
    - Jolpica.
 4. **Chaînes TV 2026-2027** : la liste est à confirmer (tout est noté `confirme: false`).
 5. **Compétitions féminines dans TheSportsDB** (Première Ligue, LBE) : leurs noms exacts sont à vérifier à la première collecte réelle.
-   ✅ 17/12 : la Première Ligue vient désormais d'ESPN. Reste la LBE (hand), via API-Sports si l'offre gratuite le permet.
+   ✅ 17/12 : la Première Ligue vient désormais d'ESPN. La LBE (hand) reste sans source gratuite.
 8. **Plan B « plusieurs sources »** (17/12, accord du propriétaire) : ✅ **ESPN** en secours gratuit pour le foot et le rugby
-   (Ligue 2, Première Ligue, Top 14, Champions Cup, Bleus) ; ⏳ **API-Sports** gratuit pour le hockey (Ligue Magnus), le hand
-   (Starligue, LBE) et le rugby (Pro D2, Élite 1) : le propriétaire crée le compte et le secret `APISPORTS_KEY`.
+   (Ligue 2, Première Ligue, Top 14, Champions Cup, Bleus) ; ❌ **API-Sports** gratuit : saison en cours refusée (seulement 2022 à 2024), abandonné.
+   **Décision du propriétaire : rester gratuit.** Le hand et le hockey restent sur TheSportsDB (clé publique) avec le filet.
 6. ✅ **Icône « JC »** : validée avec la refonte, intégrée dans `app/icones/`.
 7. **Marque « JayClem Sports »** : faut-il la vérifier (INPI ou EUIPO) avant de partager l'appli au-delà de la famille ?
 | Suivi des équipes de France (par sport, Hommes / Femmes) ; pour un sport individuel, tous les Français engagés | Demande de l'utilisateur du 16/12 : voir les Bleus en foot, rugby, biathlon… sans devoir ajouter tout le sport |
