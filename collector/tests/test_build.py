@@ -25,7 +25,7 @@ def ecrire(d, dossier):
 def test_build_hors_ligne_produit_des_matchs_valides():
     d = construire()
     assert d["matchs"], "aucun match produit"
-    assert d["rejets"] == 4  # le <script>, le nom trop long, le rallye et le Grand Prix moto piégés des fixtures
+    assert d["rejets"] == 5  # le <script> (TheSportsDB et ESPN), le nom trop long, le rallye et le Grand Prix moto piégés
     for m in d["evenements"]:
         assert "<" not in json.dumps(m)
 

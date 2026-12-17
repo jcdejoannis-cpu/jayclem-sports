@@ -1,0 +1,750 @@
+{
+ "_lisezmoi": "Extraits raccourcis de vraies réponses ESPN (17/12/2026), plus un piège <script> et deux matchs amicaux fabriqués.",
+ "espn:soccer/fra.2": {
+  "events": [
+   {
+    "id": "401876682",
+    "date": "2026-12-04T19:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Annecy"
+        },
+        "score": "3"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Stade Laval"
+        },
+        "score": "3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876681",
+    "date": "2026-12-04T19:00Z",
+    "name": "Pau at Boulogne",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade de la Libération"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Boulogne"
+        },
+        "score": "4"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Pau"
+        },
+        "score": "3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876680",
+    "date": "2026-12-04T19:00Z",
+    "name": "Metz at Clermont Foot",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Gabriel-Montpied"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Clermont Foot"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Metz"
+        },
+        "score": "3"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876679",
+    "date": "2026-12-04T19:00Z",
+    "name": "Sochaux at Dijon FCO",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Gaston-Gérard"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Dijon FCO"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Sochaux"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876663",
+    "date": "2027-01-02T18:00Z",
+    "name": "Pau at Clermont Foot",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Gabriel-Montpied"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Clermont Foot"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Pau"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876662",
+    "date": "2027-01-02T18:00Z",
+    "name": "Nantes at Dijon FCO",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Gaston-Gérard"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Dijon FCO"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Nantes"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876661",
+    "date": "2027-01-02T18:00Z",
+    "name": "Boulogne at Dunkerque",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Marcel-Tribut"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Dunkerque"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Boulogne"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876660",
+    "date": "2027-01-02T18:00Z",
+    "name": "Sochaux at Grenoble",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade des Alpes"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Grenoble"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Sochaux"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "401876658",
+    "date": "2027-01-02T18:00Z",
+    "name": "Guingamp at Montpellier",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade de la Mosson"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Montpellier"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Guingamp"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:rugby/270559": {
+  "events": [
+   {
+    "id": "604432",
+    "date": "2026-12-05T15:35Z",
+    "name": "Vannes vs Bayonne",
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade de la Rabine"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Vannes"
+        },
+        "score": "38"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Bayonne"
+        },
+        "score": "22"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604433",
+    "date": "2026-12-05T15:35Z",
+    "name": "Castres Olympique vs Lyon",
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Pierre Fabre"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Castres Olympique"
+        },
+        "score": "18"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Lyon"
+        },
+        "score": "20"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604435",
+    "date": "2026-12-05T20:00Z",
+    "name": "Pau vs Stade Francais Paris",
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade du Hameau"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Pau"
+        },
+        "score": "45"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Stade Francais Paris"
+        },
+        "score": "9"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604436",
+    "date": "2026-12-06T20:05Z",
+    "name": "Toulon vs Bordeaux Begles",
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Mayol"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Toulon"
+        },
+        "score": "20"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Bordeaux Begles"
+        },
+        "score": "6"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604442",
+    "date": "2026-12-19T13:30Z",
+    "name": "Lyon vs Toulon",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Matmut Stadium de Gerland"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Lyon"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Toulon"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604455",
+    "date": "2027-01-02T13:30Z",
+    "name": "La Rochelle vs Pau",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Marcel-Deflandre"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "La Rochelle"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Pau"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604453",
+    "date": "2027-01-02T15:35Z",
+    "name": "Bordeaux Begles vs Perpignan",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Chaban-Delmas"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Bordeaux Begles"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Perpignan"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604454",
+    "date": "2027-01-02T15:35Z",
+    "name": "Clermont Auvergne vs Vannes",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Marcel Michelin"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Clermont Auvergne"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Vannes"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "604456",
+    "date": "2027-01-02T15:35Z",
+    "name": "Lyon vs Racing 92",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Matmut Stadium de Gerland"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Lyon"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Racing 92"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "999999",
+    "date": "2027-01-02T15:35Z",
+    "name": "Lyon vs Racing 92",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Matmut Stadium de Gerland"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "<script>alert(1)</script>"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Racing 92"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:soccer/fifa.friendly": {
+  "events": [
+   {
+    "id": "888001",
+    "date": "2027-03-26T20:00Z",
+    "name": "Pau at Clermont Foot",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Gabriel-Montpied"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "France"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Brazil"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "888002",
+    "date": "2027-03-26T18:00Z",
+    "name": "Nantes at Dijon FCO",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Stade Gaston-Gérard"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "Germany"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Italy"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -86,7 +86,8 @@ collector/           collecte en Python (lancée par GitHub Actions)
   calendriers/       calendrier de référence des grandes épreuves (YAML, dates « à confirmer »)
   tv/broadcasters.yaml  chaînes par compétition : accès, url, confirme
   providers/         une source par fichier ; interface commune dans base.py
-                     thesportsdb, football_data, jolpica_f1 (F1), ibu_biathlon, calendrier, precedent (filet), pays (codes pays)
+                     thesportsdb, football_data, espn (secours foot et rugby), jolpica_f1 (F1), ibu_biathlon, calendrier,
+                     precedent (filet), pays (codes pays)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
   build.py           fusionne, valide, puis écrit app/data/*.json
@@ -219,6 +220,14 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   TheSportsDB reprend. Les noms courts sont ramenés aux noms TheSportsDB (« PSG » → « Paris Saint-Germain », « Olympique Lyon » → « Lyon »…,
   table `NOMS`) pour garder les mêmes fiches équipe. **Active depuis le 17/12/2026** : 306 matchs de Ligue 1 (126 joués, 180 à venir),
   547 événements au total.
+- **ESPN** (`site.api.espn.com`, gratuit, sans clé, **non officiel**, ajouté le 17/12/2026) : source « complète » du foot et du
+  rugby, placée **après football-data et avant TheSportsDB** (qui n'est plus sollicité pour ces compétitions, donc moins de refus 429).
+  Une requête par compétition et par année civile (`scoreboard?dates=AAAA&limit=1000` ; une plage de jours répond 400).
+  Champ `espn` dans `config.yaml` : Ligue 1 (secours de football-data), Ligue 2, Première Ligue, Ligue des nations (H et F),
+  matchs amicaux, Top 14, Champions Cup, Six Nations, Coupe du monde de rugby. `espn_france_seulement: true` = seulement les
+  matchs de la France ; `selections: true` = noms de pays en français. Pas de Pro D2, d'Élite 1, de hand ni de hockey chez ESPN.
+  Noms d'équipe ramenés à ceux de TheSportsDB par sport (table `NOMS` : « Lyon » = OL au foot, LOU au rugby).
+  1re collecte réelle (conteneur, 17/12) : 999 matchs, 0 rejeté, aucune équipe en double. `robots.txt` d'ESPN n'est pas lisible (refus Akamai).
 - **Jolpica** (`api.jolpi.ca`, gratuit, sans clé) : F1 — calendrier avec séances, résultats, classements.
 - **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
   **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
@@ -282,4 +291,6 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)
-  - [ ] plus tard, éventuellement : clé TheSportsDB personnelle pour Ligue 2, hand, hockey, rugby
+  - [x] plan B (17/12) : **ESPN** en secours gratuit (foot, rugby) — 114 tests
+  - [ ] **API-Sports gratuit** (hockey, hand, Pro D2, Élite 1) : le propriétaire crée le compte et le secret `APISPORTS_KEY`
+  - [ ] plus tard, éventuellement : clé TheSportsDB personnelle
