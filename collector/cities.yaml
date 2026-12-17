@@ -4,8 +4,8 @@
 - {nom: Gap, lat: 44.559, lon: 6.079, alias: [gap, gapencais]}
 - {nom: Paris, lat: 48.857, lon: 2.352, alias: [paris, psg]}
 - {nom: Marseille, lat: 43.296, lon: 5.370, alias: [marseille]}
-- {nom: Lyon, lat: 45.764, lon: 4.836, alias: [lyon, lyonnais, villeurbanne]}
-- {nom: Nice, lat: 43.710, lon: 7.262, alias: [nice]}
+- {nom: Lyon, lat: 45.764, lon: 4.836, alias: [lyon, lyonnais, lyonnes, villeurbanne]}
+- {nom: Nice, lat: 43.710, lon: 7.262, alias: [nice, nissa]}
 - {nom: Monaco, lat: 43.738, lon: 7.424, alias: [monaco]}
 - {nom: Lille, lat: 50.629, lon: 3.057, alias: [lille, losc]}
 - {nom: Lens, lat: 50.432, lon: 2.833, alias: [lens]}
@@ -13,7 +13,7 @@
 - {nom: Rennes, lat: 48.117, lon: -1.678, alias: [rennes, rennais, cesson]}
 - {nom: Brest, lat: 48.390, lon: -4.486, alias: [brest, brestois]}
 - {nom: Bordeaux, lat: 44.838, lon: -0.579, alias: [bordeaux, girondins]}
-- {nom: Toulouse, lat: 43.605, lon: 1.444, alias: [toulouse, fenix]}
+- {nom: Toulouse, lat: 43.605, lon: 1.444, alias: [toulouse, toulousain, fenix]}
 - {nom: Montpellier, lat: 43.611, lon: 3.877, alias: [montpellier]}
 - {nom: Strasbourg, lat: 48.573, lon: 7.752, alias: [strasbourg]}
 - {nom: Reims, lat: 48.258, lon: 4.032, alias: [reims]}
@@ -32,7 +32,7 @@
 - {nom: Anglet, lat: 43.485, lon: -1.519, alias: [anglet, hormadi]}
 - {nom: Mulhouse, lat: 47.750, lon: 7.336, alias: [mulhouse]}
 - {nom: Chambéry, lat: 45.564, lon: 5.917, alias: [chambery]}
-- {nom: Aix-en-Provence, lat: 43.530, lon: 5.447, alias: [aix, pauc]}
+- {nom: Aix-en-Provence, lat: 43.530, lon: 5.447, alias: [aix, pauc, provence]}
 - {nom: Dunkerque, lat: 51.034, lon: 2.377, alias: [dunkerque]}
 - {nom: Nîmes, lat: 43.837, lon: 4.360, alias: [nimes, usam]}
 - {nom: Créteil, lat: 48.790, lon: 2.455, alias: [creteil]}
@@ -42,7 +42,7 @@
 - {nom: Saint-Raphaël, lat: 43.425, lon: 6.768, alias: [saint-raphael, st raphael]}
 - {nom: Istres, lat: 43.515, lon: 4.989, alias: [istres]}
 - {nom: Sélestat, lat: 48.259, lon: 7.454, alias: [selestat]}
-- {nom: Toulon, lat: 43.124, lon: 5.928, alias: [toulon]}
+- {nom: Toulon, lat: 43.124, lon: 5.928, alias: [toulon, toulonnais]}
 - {nom: Avignon, lat: 43.949, lon: 4.806, alias: [avignon]}
 - {nom: Valence, lat: 44.933, lon: 4.892, alias: [valence]}
 - {nom: Embrun, lat: 44.564, lon: 6.495, alias: [embrun]}
@@ -58,9 +58,35 @@
 - {nom: Ajaccio, lat: 41.919, lon: 8.738, alias: [ajaccio]}
 - {nom: Guingamp, lat: 48.562, lon: -3.150, alias: [guingamp]}
 - {nom: Laval, lat: 48.073, lon: -0.770, alias: [laval]}
-- {nom: Pau, lat: 43.296, lon: -0.371, alias: [pau]}
+- {nom: Pau, lat: 43.296, lon: -0.371, alias: [pau, paloise]}
 - {nom: Troyes, lat: 48.297, lon: 4.074, alias: [troyes, estac]}
 - {nom: Montbéliard, lat: 47.510, lon: 6.798, alias: [montbeliard, sochaux]}
+# Clubs pros sans ville reconnue (rugby surtout), ajoutés le 17/12/2026 pour « près de chez moi »
+- {nom: Bayonne, lat: 43.493, lon: -1.475, alias: [bayonne, bayonnais]}
+- {nom: Biarritz, lat: 43.483, lon: -1.558, alias: [biarritz]}
+- {nom: La Rochelle, lat: 46.160, lon: -1.151, alias: [la rochelle, rochelais]}
+- {nom: Perpignan, lat: 42.699, lon: 2.895, alias: [perpignan]}
+- {nom: Castres, lat: 43.606, lon: 2.241, alias: [castres]}
+- {nom: Vannes, lat: 47.658, lon: -2.760, alias: [vannes]}
+- {nom: Brive-la-Gaillarde, lat: 45.159, lon: 1.533, alias: [brive]}
+- {nom: Agen, lat: 44.203, lon: 0.616, alias: [agen]}
+- {nom: Montauban, lat: 44.018, lon: 1.355, alias: [montauban]}
+- {nom: Dax, lat: 43.710, lon: -1.054, alias: [dax]}
+- {nom: Aurillac, lat: 44.926, lon: 2.440, alias: [aurillac]}
+- {nom: Béziers, lat: 43.344, lon: 3.216, alias: [beziers]}
+- {nom: Colomiers, lat: 43.611, lon: 1.335, alias: [colomiers]}
+- {nom: Narbonne, lat: 43.184, lon: 3.004, alias: [narbonne]}
+- {nom: Nevers, lat: 46.990, lon: 3.159, alias: [nevers]}
+- {nom: Oyonnax, lat: 46.256, lon: 5.655, alias: [oyonnax]}
+- {nom: Angoulême, lat: 45.649, lon: 0.156, alias: [angouleme]}
+- {nom: Nanterre, lat: 48.892, lon: 2.207, alias: [nanterre, racing metro, racing 92]}
+- {nom: Saint-Ouen, lat: 48.912, lon: 2.334, alias: [saint-ouen, red star]}
+- {nom: Boulogne-sur-Mer, lat: 50.726, lon: 1.614, alias: [boulogne]}
+- {nom: Rodez, lat: 44.350, lon: 2.575, alias: [rodez]}
+- {nom: Fleury-Mérogis, lat: 48.634, lon: 2.363, alias: [fleury]}
+- {nom: Saint-Malo, lat: 48.649, lon: -2.026, alias: [saint-malo, saint malo]}
+- {nom: Saran, lat: 47.950, lon: 1.877, alias: [saran]}
+- {nom: Tremblay-en-France, lat: 48.950, lon: 2.568, alias: [tremblay]}
 # Circuits de moto et de motocross en France (pour « près de chez moi »)
 - {nom: Le Mans, lat: 48.006, lon: 0.199, alias: [le mans, manceau]}
 - {nom: Saint-Jean-d'Angély, lat: 45.946, lon: -0.521, alias: [saint jean d angely]}

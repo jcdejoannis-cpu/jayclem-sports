@@ -127,6 +127,31 @@ export function cotesDansMesVilles(e) {
   return { dom: v.has(e.ville_domicile), ext: v.has(e.ville_exterieur) };
 }
 
+/** Distance en km entre deux points {lat, lon} (calcul sur le téléphone). */
+export function distanceKm(a, b) {
+  const r = Math.PI / 180;
+  const x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(x));
+}
+
+/** Une ville connue est-elle dans le rayon choisi autour d'une de mes villes ?
+ *  Renvoie { ville, km } (ma ville la plus proche) ou null. Ma ville elle-même : km = 0. */
+export function procheDeMesVilles(nomVille) {
+  if (!nomVille) return null;
+  const mes = ETAT.prefs.villes;
+  if (mes.includes(nomVille)) return { ville: nomVille, km: 0 };
+  const rayon = ETAT.prefs.rayon || 0;
+  const lieu = ETAT.index.villes.find((v) => v.nom === nomVille);
+  if (!rayon || !lieu) return null;
+  const proches = ETAT.index.villes.filter((v) => mes.includes(v.nom)).map((v) => ({ ville: v.nom, km: distanceKm(v, lieu) }))
+    .sort((a, b) => a.km - b.km);
+  return proches.length && proches[0].km <= rayon ? proches[0] : null;
+}
+
+/** Texte « à 60 km de Gap », « à 35 km d’Embrun » (arrondi à 5 km, au moins 5 km). */
+const de = (ville) => (/^[aeiouyàâéèêîôû]/i.test(ville) ? `d’${ville}` : `de ${ville}`);   // « d’Embrun », « de Gap »
+export const texteDistance = (p) => `à ${Math.max(5, Math.round(p.km / 5) * 5)} km ${de(p.ville)}`;
+
 // ---- Analyse ----
 /** Analyse calculée par le collecteur pour une équipe (forme, phrase…). */
 export function analyseEquipe(sportId, nom, genre) {

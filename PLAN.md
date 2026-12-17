@@ -129,7 +129,7 @@ Chaque étape comporte sa vérification de sécurité.
    - *Sécurité :* CSP stricte, aucun `innerHTML` ni `eval`, liens externes en `noopener noreferrer`.
 6 bis. ✅ **Moto et motocross** (fait le 17/12 : 96 tests, 83 contrôles navigateur, axe sans défaut). Calendriers 2027 saisis à la main (« date à confirmer »), chaînes `confirme: false`, deux icônes maison.
    Restent les lecteurs officiels (API MotoGP, mxgp.com, FFM pour l'Élite), qui attendent l'accès réseau (question ouverte 3).
-7. **GPS et favoris.**
+7. ✅ **GPS et favoris** (fait le 17/12 : rayon « près de chez moi » de 60 km par défaut, ville principale, clubs rattachés à leur ville).
    - *Sécurité :* la position ne quitte jamais le téléphone, la saisie est contrôlée, et l'appli marche même si la localisation est refusée.
 8. **Lecteurs des fédérations, de Scorenco et des sites des clubs**, d'abord pour Gap. On crée aussi `clubs.yaml`.
    - *Sécurité :* les données sont nettoyées, les délais entre requêtes respectés, et chaque source est isolée.

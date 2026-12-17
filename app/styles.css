@@ -265,6 +265,7 @@ a.compacte-titre:hover { text-decoration: underline; }
   font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 19px;
 }
 .puce-ville:not(:has(button)) { padding-right: 12px; }
+.puce-ville .lien-discret.petit { font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 600; padding: 0 6px; text-decoration: underline; color: var(--ink); }
 .note { font-family: 'Barlow', sans-serif; font-weight: 400; font-size: 13px; color: var(--muted); }
 .puce-ajout {
   min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px dashed var(--ink); border-radius: 2px;
