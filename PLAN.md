@@ -133,7 +133,7 @@ Chaque étape comporte sa vérification de sécurité.
    - *Sécurité :* la position ne quitte jamais le téléphone, la saisie est contrôlée, et l'appli marche même si la localisation est refusée.
 8. **Lecteurs des fédérations, de Scorenco et des sites des clubs**, d'abord pour Gap. On crée aussi `clubs.yaml`.
    - *Sécurité :* les données sont nettoyées, les délais entre requêtes respectés, et chaque source est isolée.
-9. **Automatisation :** GitHub Actions et Pages, puis la rédaction de `GUIDE.md`. (Préparé le 17/12 : `.github/workflows/publier.yml`, `dependabot.yml`, `collector/requirements.lock`, `GUIDE.md`. Reste à créer le dépôt et à pousser.)
+9. ✅ **Automatisation :** GitHub Actions et Pages, puis `GUIDE.md`. **En ligne le 17/12** : https://jcdejoannis-cpu.github.io/jayclem-sports/ (55 contrôles sur le site publié, rapport `SECURITE.md`).
    - *Sécurité :* permissions minimales, secrets GitHub, scan de secrets.
 10. **Fournisseur API-Sports**, prêt mais désactivé, avec son guide d'activation.
     - *Sécurité :* la clé est stockée uniquement en secret GitHub.
