@@ -50,17 +50,10 @@ Si la clé est refusée, le journal du robot l'indique (« clé refusée — vé
 continue avec les données de TheSportsDB.
 
 
-## 3 bis. Ajouter la clé API-Sports (gratuite) : hockey, hand, Pro D2
-Elle sert pour la Ligue Magnus, la Starligue, le hand féminin et la Pro D2, qu'aucune source gratuite sans clé ne donne bien.
-L'offre gratuite permet 100 requêtes par jour et par sport ; le robot en utilise beaucoup moins.
-
-1. **Créer un compte gratuit**
-   - Aller sur https://dashboard.api-football.com/register (le même compte sert pour tous les sports d'API-Sports).
-   - Remplir l'e-mail et un mot de passe, puis confirmer l'e-mail reçu. L'offre gratuite est choisie d'office : ne donner
-     **aucune** carte bancaire.
-   - Dans le tableau de bord, menu **Account** → **My Access** : la clé est affichée (une suite de lettres et de chiffres).
-2. **Ranger la clé dans GitHub**, comme à la section 3 : **Name** `APISPORTS_KEY`, **Secret** la clé copiée.
-3. **Prévenir Claude** : il vérifie que l'offre gratuite donne bien la saison en cours, puis branche cette source.
+## 3 bis. API-Sports : essayé, pas utilisé
+L'offre gratuite d'API-Sports ne donne que les anciennes saisons (2022 à 2024) : elle ne sert donc pas. Le secret
+`APISPORTS_KEY` peut rester dans GitHub (il ne gêne pas) ou être supprimé (**Settings** → **Secrets and variables** →
+**Actions** → la corbeille à côté de `APISPORTS_KEY`).
 
 Autre clé possible plus tard, à ranger de la même façon : `THESPORTSDB_KEY` (clé personnelle TheSportsDB, payante).
 
