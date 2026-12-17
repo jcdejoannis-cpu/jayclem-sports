@@ -98,7 +98,7 @@ class TheSportsDB(Fournisseur):
 
     def __init__(self, *args, fixtures: dict | None = None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.base = BASE.format(cle=self.cle("THESPORTSDB_KEY") or "3")
+        self.base = BASE.format(cle=self.cle("THESPORTSDB_KEY") or "123")  # clé gratuite publique (documentation officielle)
         self.fixtures = fixtures or {}
         self._ligues: dict[str, str] = {}
 

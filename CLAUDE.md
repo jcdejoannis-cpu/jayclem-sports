@@ -186,7 +186,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - les ombres et arrondis excessifs.
 
 ## Sources de données
-- **TheSportsDB** (gratuit, clé publique `3`) :
+- **TheSportsDB** (gratuit, clé publique `123` ; « 3 » ne marchait plus le 17/12/2026) :
   - Ligue 1, Ligue 2, Starligue, Ligue Magnus, compétitions féminines ;
   - rugby, cyclisme sur route, ski alpin et WRC (noms de ligues « à vérifier » à la première vraie collecte) ;
   - `eventsseason.php` couvre la saison en cours et la précédente.

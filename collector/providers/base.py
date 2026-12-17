@@ -67,8 +67,11 @@ class Fournisseur:
             return r.json()
         except (requests.RequestException, ValueError) as exc:
             # On ne journalise que l'hôte : l'URL complète pourrait contenir une clé.
+            # Le code HTTP (404, 429…) aide au diagnostic et ne contient aucune donnée sensible.
             hote = requests.utils.urlparse(url).hostname
-            raise SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({type(exc).__name__})") from None
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            detail = f"{type(exc).__name__} {code}" if code else type(exc).__name__
+            raise SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({detail})") from None
 
     def evenements(self, competition: dict, jours_a_venir: int | None, jours_resultats: int) -> list[dict]:
         """Matchs ou épreuves de la compétition ; [] si la source ne la couvre pas."""
