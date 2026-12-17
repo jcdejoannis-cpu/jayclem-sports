@@ -173,3 +173,39 @@ def test_noms_des_grands_prix_en_francais():
     assert nom_grand_prix("Monaco Grand Prix") == "Grand Prix de Monaco"
     assert nom_grand_prix("Australian Grand Prix") == "Grand Prix d'Australie"
     assert nom_grand_prix("Atlantis Grand Prix") == "Atlantis Grand Prix"  # inconnu : inchangé
+
+
+def test_trop_de_requetes_pause_puis_un_seul_nouvel_essai(monkeypatch):
+    """Réponse 429 : pause bornée (Retry-After), un nouvel essai, puis la source est déclarée indisponible."""
+    import pytest
+    from providers import base
+
+    class Reponse:
+        def __init__(self, code):
+            self.status_code, self.headers = code, {"Retry-After": "999"}
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                err = base.requests.HTTPError("erreur")
+                err.response = self
+                raise err
+        def json(self):
+            return {"ok": True}
+
+    pauses, appels = [], []
+    monkeypatch.setattr(base.time, "sleep", pauses.append)
+
+    class Session:
+        headers = {}
+        def __init__(self, codes):
+            self.codes = codes
+        def get(self, *a, **k):
+            appels.append(1)
+            return Reponse(self.codes.pop(0))
+
+    f = base.Fournisseur(session=Session([429, 200]))
+    assert f.get_json("https://exemple.test/a") == {"ok": True}
+    assert base.ATTENTE_MAX_429 in pauses  # Retry-After de 999 s ramené à 60 s
+    f = base.Fournisseur(session=Session([429, 429]))
+    with pytest.raises(base.SourceIndisponible, match="HTTPError 429"):
+        f.get_json("https://exemple.test/b")
+    assert len(appels) == 4  # jamais plus de 2 essais par adresse

@@ -85,12 +85,13 @@ class IBUBiathlon(Fournisseur):
                 raise SourceIndisponible(f"{self.nom} : calendrier indisponible")
             return self._courses
         self._echec = False
-        courses, echecs, saisons = [], 0, self._saisons(jours_resultats)
+        courses, echecs, saisons, cause = [], 0, self._saisons(jours_resultats), ""
         for saison in saisons:
             try:
                 etapes = self._get("Events", {"SeasonId": saison, "Level": 1})
-            except SourceIndisponible:
+            except SourceIndisponible as exc:
                 echecs += 1
+                cause = str(exc)
                 continue
             for etape in etapes if isinstance(etapes, list) else []:
                 if not isinstance(etape, dict) or not etape.get("EventId"):
@@ -103,7 +104,7 @@ class IBUBiathlon(Fournisseur):
         self._echec = echecs == len(saisons)
         self._courses = courses  # gardé même vide : une panne n'est tentée qu'une fois par collecte
         if echecs == len(saisons):
-            raise SourceIndisponible(f"{self.nom} : calendrier indisponible")
+            raise SourceIndisponible(f"{self.nom} : calendrier indisponible — {cause}")
         return courses
 
     def _resultat(self, race_id: str) -> dict | None:
