@@ -93,14 +93,24 @@ def saisons(maintenant, annuelle: bool = False) -> list[str]:
     return [f"{debut}-{debut + 1}", f"{debut - 1}-{debut}"]
 
 
+def nom_pour_journal(valeur) -> str:
+    """Nom venu de la source, réduit à des caractères sûrs pour le journal (lettres, chiffres, ponctuation simple)."""
+    if not isinstance(valeur, str):
+        return ""
+    propre = "".join(c for c in valeur if c.isalnum() or c in " -'.&()")
+    return propre.strip()[:60]
+
+
 class TheSportsDB(Fournisseur):
     nom = "thesportsdb"
+    delai = 2.5  # clé gratuite : environ 30 requêtes par minute au plus ; on en fait 24
 
     def __init__(self, *args, fixtures: dict | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.base = BASE.format(cle=self.cle("THESPORTSDB_KEY") or "123")  # clé gratuite publique (documentation officielle)
         self.fixtures = fixtures or {}
         self._ligues: dict[str, str] = {}
+        self._noms: dict[str, list[str]] = {}  # noms des ligues lues, pour le journal
 
     def _get(self, endpoint: str, params: dict) -> dict:
         if self.hors_ligne:
@@ -122,13 +132,19 @@ class TheSportsDB(Fournisseur):
         recherche = f"{sport}|{pays_tsdb}"
         if recherche not in self._ligues:
             data = self._get("search_all_leagues.php", params)
+            noms = []
             for lig in data.get("countries") or data.get("countrys") or data.get("leagues") or []:
                 if isinstance(lig, dict):
                     self._ligues[f"{sport}|{(lig.get('strLeague') or '').lower()}"] = str(lig.get("idLeague"))
+                    noms.append(nom_pour_journal(lig.get("strLeague")))
             self._ligues[recherche] = "charge"
+            self._noms[recherche] = [n for n in noms if n]
         cle = f"{sport}|{competition['thesportsdb_nom'].lower()}"
         if cle not in self._ligues:
-            raise SourceIndisponible(f"{self.nom} : ligue introuvable « {competition['thesportsdb_nom']} »")
+            # Les noms réellement publiés aident à corriger config.yaml (texte nettoyé, journal seulement).
+            connus = " ; ".join(self._noms.get(recherche, [])[:25]) or "aucune"
+            raise SourceIndisponible(f"{self.nom} : ligue introuvable « {competition['thesportsdb_nom']} » "
+                                     f"({sport}, {pays_tsdb or 'international'}) — ligues connues : {connus}")
         return self._ligues[cle]
 
     def evenements(self, competition: dict, jours_a_venir: int, jours_resultats: int) -> list[dict]:

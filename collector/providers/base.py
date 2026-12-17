@@ -34,6 +34,7 @@ log = logging.getLogger("collecteur")
 # User-Agent générique : aucune donnée personnelle (règle de sécurité du projet).
 USER_AGENT = "JayClemSports-collecteur/1.0 (+https://github.com)"
 DELAI_ENTRE_REQUETES = 1.5  # secondes, pour ne pas surcharger les sites
+ATTENTE_MAX_429 = 60        # secondes : pause maximale quand un site répond « trop de requêtes »
 
 
 class SourceIndisponible(RuntimeError):
@@ -42,6 +43,7 @@ class SourceIndisponible(RuntimeError):
 
 class Fournisseur:
     nom = "base"
+    delai = DELAI_ENTRE_REQUETES  # une source peut demander plus lent (limite de sa clé gratuite)
 
     def __init__(self, session: requests.Session | None = None, hors_ligne: bool = False):
         self.session = session or requests.Session()
@@ -57,12 +59,16 @@ class Fournisseur:
         return valeur or None
 
     def get_json(self, url: str, params: dict | None = None, headers: dict | None = None) -> Any:
-        attente = DELAI_ENTRE_REQUETES - (time.monotonic() - self._derniere_requete)
+        attente = self.delai - (time.monotonic() - self._derniere_requete)
         if attente > 0:
             time.sleep(attente)
         try:
             r = self.session.get(url, params=params, headers=headers, timeout=20)
             self._derniere_requete = time.monotonic()
+            if r.status_code == 429:  # trop de requêtes : une pause, puis un seul nouvel essai
+                time.sleep(self._pause_429(r.headers.get("Retry-After")))
+                r = self.session.get(url, params=params, headers=headers, timeout=20)
+                self._derniere_requete = time.monotonic()
             r.raise_for_status()
             return r.json()
         except (requests.RequestException, ValueError) as exc:
@@ -72,6 +78,14 @@ class Fournisseur:
             code = getattr(getattr(exc, "response", None), "status_code", None)
             detail = f"{type(exc).__name__} {code}" if code else type(exc).__name__
             raise SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({detail})") from None
+
+    @staticmethod
+    def _pause_429(retry_after) -> float:
+        """Durée de la pause demandée par le site (Retry-After en secondes), bornée à ATTENTE_MAX_429."""
+        try:
+            return min(max(float(retry_after), 1.0), ATTENTE_MAX_429)
+        except (TypeError, ValueError):
+            return ATTENTE_MAX_429 / 2
 
     def evenements(self, competition: dict, jours_a_venir: int | None, jours_resultats: int) -> list[dict]:
         """Matchs ou épreuves de la compétition ; [] si la source ne la couvre pas."""
