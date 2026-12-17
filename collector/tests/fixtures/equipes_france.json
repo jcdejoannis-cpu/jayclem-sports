@@ -59,12 +59,12 @@
  "search_all_leagues.php?s=Rugby": {
   "countries": [
    {
-    "idLeague": "9102",
+    "idLeague": "4714",
     "strLeague": "Six Nations Championship"
    }
   ]
  },
- "eventsseason.php?id=9102&s=2026-2027": {
+ "eventsseason.php?id=4714&s=2026-2027": {
   "events": [
    {
     "idEvent": "9111",
