@@ -21,7 +21,7 @@ def test_ligue1_vient_seulement_de_football_data(caplog):
     l1 = _ligue1(d)
     assert len(l1) == 6  # 7 matchs fournis, dont 1 piégé et rejeté
     assert {m["source"] for m in l1} == {"football_data"}
-    assert "thesportsdb/ligue1 sauté" in caplog.text
+    assert "espn/ligue1 sauté" in caplog.text  # une ligne par compétition (la 1re source sautée)
     assert not any(s["source"] == "thesportsdb/ligue1" for s in d["sources"])
     # les autres compétitions de TheSportsDB sont toujours lues
     assert any(m["competition_id"] == "ligue2" for m in d["matchs"])

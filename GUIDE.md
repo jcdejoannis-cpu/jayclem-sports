@@ -49,8 +49,20 @@ Sans cette clé, l'appli ne montre que quelques matchs de Ligue 1. Avec elle, el
 Si la clé est refusée, le journal du robot l'indique (« clé refusée — vérifier le secret FOOTBALL_DATA_KEY »), et l'appli
 continue avec les données de TheSportsDB.
 
-Autres clés possibles plus tard, à ranger de la même façon : `THESPORTSDB_KEY` (clé personnelle TheSportsDB, payante, pour
-compléter la Ligue 2, le hand, le hockey et le rugby) et `APISPORTS_KEY` (API-Sports, payante).
+
+## 3 bis. Ajouter la clé API-Sports (gratuite) : hockey, hand, Pro D2
+Elle sert pour la Ligue Magnus, la Starligue, le hand féminin et la Pro D2, qu'aucune source gratuite sans clé ne donne bien.
+L'offre gratuite permet 100 requêtes par jour et par sport ; le robot en utilise beaucoup moins.
+
+1. **Créer un compte gratuit**
+   - Aller sur https://dashboard.api-football.com/register (le même compte sert pour tous les sports d'API-Sports).
+   - Remplir l'e-mail et un mot de passe, puis confirmer l'e-mail reçu. L'offre gratuite est choisie d'office : ne donner
+     **aucune** carte bancaire.
+   - Dans le tableau de bord, menu **Account** → **My Access** : la clé est affichée (une suite de lettres et de chiffres).
+2. **Ranger la clé dans GitHub**, comme à la section 3 : **Name** `APISPORTS_KEY`, **Secret** la clé copiée.
+3. **Prévenir Claude** : il vérifie que l'offre gratuite donne bien la saison en cours, puis branche cette source.
+
+Autre clé possible plus tard, à ranger de la même façon : `THESPORTSDB_KEY` (clé personnelle TheSportsDB, payante).
 
 ## 4. Si quelque chose ne va pas
 - **Croix rouge dans l'onglet Actions** : la collecte ou les tests ont échoué. L'appli reste en ligne avec les données

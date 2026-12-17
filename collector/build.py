@@ -32,6 +32,7 @@ import validate  # noqa: E402
 from providers.base import SourceIndisponible  # noqa: E402
 from providers.calendrier import Calendrier  # noqa: E402
 from providers.precedent import Precedent  # noqa: E402
+from providers.espn import ESPN  # noqa: E402
 from providers.football_data import FootballData  # noqa: E402
 from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
@@ -333,6 +334,7 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
     puis le calendrier de référence en dernier (filet)."""
     return [
         FootballData(hors_ligne=hors_ligne, fixtures=fixtures),  # complète : passe avant TheSportsDB
+        ESPN(hors_ligne=hors_ligne, fixtures=fixtures),  # complète aussi (foot et rugby) : secours de TheSportsDB
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
