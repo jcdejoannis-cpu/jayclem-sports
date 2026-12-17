@@ -31,6 +31,7 @@ from providers import pays  # noqa: E402
 import validate  # noqa: E402
 from providers.base import SourceIndisponible  # noqa: E402
 from providers.calendrier import Calendrier  # noqa: E402
+from providers.precedent import Precedent  # noqa: E402
 from providers.football_data import FootballData  # noqa: E402
 from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
@@ -128,10 +129,13 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
         fournisseur.maintenant = maintenant
 
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
+    en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
     completes = {}  # compétitions déjà fournies en entier par une source « complète » (ex. football-data)
     for fournisseur in fournisseurs:
         for comp in config["competitions"]:
             etiquette = f"{fournisseur.nom}/{comp['id']}"
+            if isinstance(fournisseur, Precedent):
+                fournisseur.a_reprendre = en_panne - fournies
             if comp["id"] in completes and not isinstance(fournisseur, Calendrier):
                 if completes[comp["id"]]:  # une seule ligne dans le journal par compétition
                     log.info("%s sauté : compétition déjà fournie en entier par une autre source", etiquette)
@@ -142,9 +146,12 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
             except SourceIndisponible as exc:
                 log.warning("%s", exc)
                 etat_sources.append({"source": etiquette, "ok": False})
+                en_panne.add(comp["id"])
                 continue
             if bruts:
                 etat_sources.append({"source": etiquette, "ok": True, "nombre": len(bruts)})
+                if not isinstance(fournisseur, (Calendrier, Precedent)):
+                    fournies.add(comp["id"])
                 if getattr(fournisseur, "complet", False):
                     completes[comp["id"]] = True
             if comp.get("classement") and comp["id"] not in classements:
@@ -321,13 +328,15 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
     return index
 
 
-def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = None) -> list:
-    """Ordre important : sources en ligne d'abord, calendrier de référence en dernier (filet)."""
+def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = None, precedent: str | None = None) -> list:
+    """Ordre important : sources en ligne d'abord, puis la collecte précédente (si une source est en panne),
+    puis le calendrier de référence en dernier (filet)."""
     return [
         FootballData(hors_ligne=hors_ligne, fixtures=fixtures),  # complète : passe avant TheSportsDB
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
+        Precedent(precedent),
         Calendrier(),
     ]
 
@@ -336,6 +345,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--offline", action="store_true", help="utiliser les réponses enregistrées (sans Internet)")
     p.add_argument("--maintenant", help="date de référence ISO (tests), ex. 2026-12-16T12:00:00Z")
+    p.add_argument("--precedent", help="dossier des données publiées la fois précédente (filet si une source est en panne)")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -347,7 +357,7 @@ def main(argv=None) -> int:
     if config.get("provider_pro") == "apisports":
         log.error("Le fournisseur API-Sports n'est pas encore branché (étape 6 du plan).")
         return 1
-    fournisseurs = fournisseurs_par_defaut(args.offline, fixtures)
+    fournisseurs = fournisseurs_par_defaut(args.offline, fixtures, args.precedent)
     maintenant = None
     if args.maintenant:
         maintenant = datetime.fromisoformat(validate.date_utc(args.maintenant).replace("Z", "+00:00"))

@@ -86,7 +86,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
   calendriers/       calendrier de référence des grandes épreuves (YAML, dates « à confirmer »)
   tv/broadcasters.yaml  chaînes par compétition : accès, url, confirme
   providers/         une source par fichier ; interface commune dans base.py
-                     thesportsdb, football_data, jolpica_f1 (F1), ibu_biathlon, calendrier, pays (codes pays)
+                     thesportsdb, football_data, jolpica_f1 (F1), ibu_biathlon, calendrier, precedent (filet), pays (codes pays)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
   build.py           fusionne, valide, puis écrit app/data/*.json
@@ -226,6 +226,10 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **À brancher** (bloqué : sites non autorisés par le réseau de ce conteneur) : pages de la FIS (ski alpin),
   de l'UCI (cyclocross), de World Aquatics (natation), API MotoGP (`api.motogp.pulselive.com`), mxgp.com et FFM (Élite). Pas de lecture de pages écrite « à l'aveugle ».
 - **Niveau amateur :** les fédérations (FFF, FFHB, FFHG, FFR), Scorenco et les sites des clubs.
+- **Filet « collecte précédente »** (`providers/precedent.py`) : avant chaque collecte, le robot télécharge les
+  `data/sports/*.json` déjà publiés (dossier `precedent/`, ignoré par git). Si une source est en panne pour une compétition
+  et qu'aucune autre ne fournit de matchs, ceux de la publication précédente sont repris (et revalidés comme toute donnée
+  externe). `python collector/build.py --precedent precedent`.
 - **Chaînes TV :** `collector/tv/broadcasters.yaml`, où tout est marqué `confirme: false` tant que ce n'est pas vérifié.
 
 ## Format des données

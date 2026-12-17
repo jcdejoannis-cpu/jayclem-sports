@@ -7,3 +7,4 @@ __pycache__/
 app/data/
 # Captures d'écran de vérification
 captures/
+precedent/
