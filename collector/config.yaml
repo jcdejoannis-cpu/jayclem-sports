@@ -4,6 +4,14 @@ provider_pro: thesportsdb
 # Champ « espn » d'une compétition : son chemin chez ESPN (secours gratuit, foot et rugby), ex. soccer/fra.2 ou
 # rugby/270559 ; « espn_france_seulement: true » ne garde que les matchs de la France (sélections nationales) ;
 # « selections: true » écrit les noms de pays en français (« Ireland » -> « Irlande »), pour tous les matchs.
+# Champ « ffhb » (handball, site officiel de la fédération) : {type: national | regional, nom: début du nom sur
+# ffhandball.fr, ligue: ligue-region-sud-10 pour le régional}. Le nom est cherché dans la saison en cours (pas
+# d'identifiant à changer chaque année). « ffhb_local: true » = ne lire que les poules où joue un club de la zone
+# locale ci-dessous ; « niveau: amateur » pour les championnats amateurs.
+
+# Zone locale des clubs amateurs : villes de cities.yaml à moins de rayon_km du centre. Les villes favorites restent
+# sur le téléphone (le robot ne les connaît pas) : cette zone est réglée ici, une fois pour la famille.
+ffhb_zone: {centre: Gap, rayon_km: 100}
 
 # Matchs à venir : null = aucune limite (tout ce que les sources publient, saison complète).
 jours_a_venir: null
@@ -43,11 +51,36 @@ competitions:
     sport: hand
     genre: hommes
     thesportsdb_nom: French LNH Division 1
+    ffhb: {type: national, nom: DAIKIN STARLIGUE}
   - id: lbe
     nom: Ligue Butagaz Énergie
     sport: hand
     genre: femmes
     thesportsdb_nom: French Ligue Butagaz Energie  # à vérifier
+    ffhb: {type: national, nom: LIGUE BUTAGAZ ENERGIE}
+  - {id: proligue, nom: Proligue, sport: hand, genre: hommes, ffhb: {type: national, nom: PROLIGUE}}
+  - {id: d2f, nom: D2 féminine, sport: hand, genre: femmes, ffhb: {type: national, nom: D2 FEMININE}}
+  # Hand amateur : seulement les poules où joue un club de la zone locale (ffhb_zone).
+  - {id: n1m_hand, nom: Nationale 1 masculine, sport: hand, genre: hommes, niveau: amateur, ffhb_local: true,
+     ffhb: {type: national, nom: NATIONALE 1 MASCULINE}}
+  - {id: n1f_hand, nom: Nationale 1 féminine, sport: hand, genre: femmes, niveau: amateur, ffhb_local: true,
+     ffhb: {type: national, nom: NATIONALE 1 FEMININE}}
+  - {id: n2m_hand, nom: Nationale 2 masculine, sport: hand, genre: hommes, niveau: amateur, ffhb_local: true,
+     ffhb: {type: national, nom: NATIONALE 2 MASCULINE}}
+  - {id: n2f_hand, nom: Nationale 2 féminine, sport: hand, genre: femmes, niveau: amateur, ffhb_local: true,
+     ffhb: {type: national, nom: NATIONALE 2 FEMININE}}
+  - {id: n3m_hand, nom: Nationale 3 masculine, sport: hand, genre: hommes, niveau: amateur, ffhb_local: true,
+     ffhb: {type: national, nom: NATIONALE 3 MASCULINE}}
+  - {id: n3f_hand_sud, nom: Nationale 3 féminine (Région Sud), sport: hand, genre: femmes, niveau: amateur,
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: NATIONALE 3 FEMININ TERRITORIAL}}
+  - {id: prenat_m_sud, nom: Pré-nationale masculine (Région Sud), sport: hand, genre: hommes, niveau: amateur,
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: PRE NATIONALE MASCULIN}}
+  - {id: prenat_f_sud, nom: Pré-nationale féminine (Région Sud), sport: hand, genre: femmes, niveau: amateur,
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: PRE NATIONALE FEMININ}}
+  - {id: excellence_m_sud, nom: Excellence masculine (Région Sud), sport: hand, genre: hommes, niveau: amateur,
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: EXCELLENCE TERRITORIAL MASCULIN}}
+  - {id: honneur_m_sud, nom: Honneur masculin (Région Sud), sport: hand, genre: hommes, niveau: amateur,
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: HONNEUR TERRITORIAL MASCULIN}}
   - id: magnus
     nom: Ligue Magnus
     sport: hockey

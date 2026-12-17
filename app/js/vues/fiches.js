@@ -1,9 +1,9 @@
 // Fiches : compétition (calendrier, résultats, classement), équipe, équipe de France, athlète, épreuve.
-import { h, icone, date, heure, sansHeure, jourCourt, plageDates, cleJour } from '../outils.js';
+import { h, icone, lienExterne, date, heure, sansHeure, jourCourt, plageDates, cleJour } from '../outils.js';
 import { chargerClassement } from '../donnees.js';
 import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
-  equipeParId, athleteParId, analyseEquipe, analyseAthlete, concerne, personnes, idEquipe, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
+  equipeParId, athleteParId, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idEquipe, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
 import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonSuivre, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
@@ -119,9 +119,21 @@ function ficheEquipe(ctx, id) {
       derniers.length ? titre2('Derniers résultats') : null,
       derniers.length ? h('ul', { class: 'lignes' }, derniers.map(ligneScore)) : null,
       h('p', { class: 'note-fiche', texte: `Adversaires récents : ${[...new Set(derniers.slice(0, 3).map(vers))].join(', ') || '—'}` }),
+      blocClub(clubDeEquipe(eq.sport, eq.nom)),
       partage('#equipe-' + id),
     ]),
   };
+}
+
+/** « Voir les actus du club » : liens vers les pages officielles du club (l'appli ne les lit pas). */
+export function blocClub(club) {
+  if (!club) return null;
+  const liens = club.liens.map((l) => lienExterne(l.url, NOM_LIEN_CLUB[l.type] || 'Page du club', 'puce-ajout lien-club',
+    `${NOM_LIEN_CLUB[l.type] || 'Page du club'} de ${club.nom} (nouvel onglet)`)).filter(Boolean);
+  return h('section', { class: 'bloc-club' }, [
+    titre2('Voir les actus du club'),
+    liens.length ? h('div', { class: 'ajouts' }, liens) : h('p', { class: 'aide', texte: 'Pas encore de lien vérifié pour ce club.' }),
+  ]);
 }
 
 // ---------------------------------------------------------------- équipe de France

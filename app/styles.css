@@ -247,6 +247,7 @@ a.compacte-titre:hover { text-decoration: underline; }
 .compacte-detail { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .note-fiche { margin-top: 16px; font-size: 13px; color: var(--muted); }
 .note-fiche:empty { display: none; }
+.bloc-club { margin-top: 28px; }
 .fiche-tete + * { margin-top: 0; }
 .classement { margin-top: 18px; }
 .tableau { width: 100%; border-collapse: collapse; margin-top: 6px; }
