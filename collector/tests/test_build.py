@@ -25,7 +25,7 @@ def ecrire(d, dossier):
 def test_build_hors_ligne_produit_des_matchs_valides():
     d = construire()
     assert d["matchs"], "aucun match produit"
-    assert d["rejets"] == 5  # le <script> (TheSportsDB et ESPN), le nom trop long, le rallye et le Grand Prix moto piégés
+    assert d["rejets"] == 5  # les <script> piégés (football-data, ESPN, FFHB…), le nom trop long, le rallye et le Grand Prix moto piégés
     for m in d["evenements"]:
         assert "<" not in json.dumps(m)
 
@@ -122,7 +122,7 @@ def test_un_fichier_par_sport_et_index_coherent(tmp_path):
         assert len(contenu["evenements"]) == s["nombre"]
         assert all(e["sport"] == s["id"] for e in contenu["evenements"])
     # l'index reste petit : c'est le seul fichier chargé à l'ouverture
-    assert (tmp_path / "index.json").stat().st_size < 20_000
+    assert (tmp_path / "index.json").stat().st_size < 30_000
     assert any(e["nom"] == "Rapaces de Gap" and e["ville"] == "Gap" for e in index["equipes"])
     assert any(a["nom"] == "Camille Roussel" and a["nation"] == "FRA" for a in index["athletes"])
     f1 = next(c for c in index["competitions"] if c["id"] == "f1")

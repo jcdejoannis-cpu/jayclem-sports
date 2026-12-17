@@ -37,6 +37,13 @@ Gravités utilisées : **critique** (à corriger tout de suite), **élevée**, *
    - **ESPN (ajouté le 17/12/2026)** est une API **non officielle**, sans clé : elle peut changer ou disparaître sans prévenir.
      Ses réponses passent par la même validation ; en panne, TheSportsDB puis la collecte précédente prennent le relais.
      Aucune donnée personnelle ni clé n'est envoyée (User-Agent générique).
+   - **FFHB (ajouté le 17/12/2026)** : le site officiel du handball n'est pas une API. On lit seulement les blocs JSON de ses
+     pages (`json.loads`, ou `ast.literal_eval` qui ne lit que des valeurs et n'exécute jamais de code ; testé), avec une taille
+     maximale par page (3 Mo) et par bloc. Si le site change de format, la compétition passe « en panne » et le filet
+     « collecte précédente » reprend. Les noms des arbitres présents dans les pages ne sont ni gardés ni publiés.
+   - **Liens des clubs** (`clubs.yaml`) : vérifiés à la main, https seulement ; un lien Facebook, Instagram, YouTube, HelloAsso
+     ou Score'n'co doit pointer vers ce site-là, sinon le club est rejeté (testé). L'appli ouvre ces liens dans un nouvel
+     onglet (`noopener noreferrer`) et ne charge jamais de page de réseau social (testé).
 
 ### Info
 4. **Dépôt public.** C'est le choix du propriétaire : GitHub Pages n'est gratuit que pour un dépôt public. Le dépôt ne contient

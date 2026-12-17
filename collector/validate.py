@@ -346,3 +346,46 @@ def slug(s: str) -> str:
 def sans_accents(s: str) -> str:
     s = unicodedata.normalize("NFD", s.lower())
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+# --- Clubs locaux (collector/clubs.yaml) -------------------------------------
+# Un lien de réseau social doit pointer vers le site de ce réseau ; « site » = site officiel du club (https).
+HOTES_LIENS_CLUB = {
+    "facebook": {"facebook.com", "www.facebook.com"},
+    "instagram": {"instagram.com", "www.instagram.com"},
+    "youtube": {"youtube.com", "www.youtube.com"},
+    "helloasso": {"helloasso.com", "www.helloasso.com"},
+    "scorenco": {"scorenco.com", "www.scorenco.com"},
+    "site": None,
+}
+MAX_LIENS_CLUB = 6
+MAX_EQUIPES_CLUB = 6
+
+
+def club(brut: dict, villes_connues: set[str]) -> dict:
+    """Valide un club de clubs.yaml : nom, sport connu, ville connue, liens https vers les bons sites."""
+    if not isinstance(brut, dict):
+        raise DonneeInvalide("club : objet attendu")
+    nom = texte(brut.get("nom"), "club.nom")
+    sport = enum(brut.get("sport"), set(REGISTRE), "club.sport")
+    ville = texte(brut.get("ville"), "club.ville")
+    if ville not in villes_connues:
+        raise DonneeInvalide(f"club.ville : ville inconnue ({ville})")
+    equipes = brut.get("equipes") or [nom]
+    if not isinstance(equipes, list) or len(equipes) > MAX_EQUIPES_CLUB:
+        raise DonneeInvalide("club.equipes : liste trop longue ou mal formée")
+    equipes = [texte(e, "club.equipes") for e in equipes]
+    liens = []
+    for l in _liste(brut.get("liens") or [], "club.liens", MAX_LIENS_CLUB):
+        if not isinstance(l, dict):
+            raise DonneeInvalide("club.liens : objet attendu")
+        type_ = enum(l.get("type"), set(HOTES_LIENS_CLUB), "club.liens.type")
+        url = url_https(l.get("url"), "club.liens.url")
+        if not url:
+            raise DonneeInvalide("club.liens.url manquant")
+        hotes = HOTES_LIENS_CLUB[type_]
+        if hotes is not None and hote(url) not in hotes:
+            raise DonneeInvalide(f"club.liens.url : {type_} doit pointer vers {sorted(hotes)[0]}")
+        liens.append({"type": type_, "url": url})
+    return {"id": f"{sport}:{slug(nom)}", "nom": nom, "sport": sport, "ville": ville, "equipes": equipes,
+            "liens": liens}

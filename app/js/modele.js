@@ -136,6 +136,19 @@ export function distanceKm(a, b) {
 
 /** Une ville connue est-elle dans le rayon choisi autour d'une de mes villes ?
  *  Renvoie { ville, km } (ma ville la plus proche) ou null. Ma ville elle-même : km = 0. */
+/** Club local d'une équipe (collector/clubs.yaml), d'après le sport et le nom de l'équipe. */
+export function clubDeEquipe(sport, nom) {
+  return (ETAT.index.clubs || []).find((c) => c.sport === sport && c.equipes.includes(nom)) || null;
+}
+
+/** Clubs locaux de mes villes et de leurs environs (rayon choisi), les plus proches d'abord. */
+export function clubsPresDeMoi() {
+  return (ETAT.index.clubs || []).map((c) => ({ club: c, proche: procheDeMesVilles(c.ville) })).filter((x) => x.proche)
+    .sort((a, b) => a.proche.km - b.proche.km || a.club.nom.localeCompare(b.club.nom, 'fr'));
+}
+
+export const NOM_LIEN_CLUB = { site: 'Site du club', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', helloasso: 'Page HelloAsso', scorenco: 'Page Score’n’co' };
+
 export function procheDeMesVilles(nomVille) {
   if (!nomVille) return null;
   const mes = ETAT.prefs.villes;

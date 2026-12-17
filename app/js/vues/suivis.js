@@ -1,6 +1,7 @@
 // Mes suivis : villes, sports, équipes (dont équipes de France), athlètes et compétitions, thème.
-import { h, icone } from '../outils.js';
-import { ETAT, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, GENRE_EDF } from '../modele.js';
+import { h, icone, lienExterne } from '../outils.js';
+import { ETAT, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, GENRE_EDF,
+  clubsPresDeMoi, idEquipe, texteDistance, NOM_LIEN_CLUB } from '../modele.js';
 import { titre2, segment, lienFiche } from '../composants.js';
 import { RAYONS } from '../preferences.js';
 import { choisirVille, choisirEquipe, choisirAthlete, choisirCompetition, choisirEquipeDeFrance } from './choisir.js';
@@ -34,6 +35,17 @@ export function puceVilles(ctx) {
   ]);
 }
 
+function ligneClub({ club, proche }) {
+  const equipe = club.equipes.map((n) => equipeParId(idEquipe(club.sport, n))).find(Boolean);
+  const detail = [nomSport(club.sport), proche.km > 0 ? `${club.ville}, ${texteDistance(proche)}` : club.ville].filter(Boolean).join(' · ');
+  const corps = [h('span', { class: 'suivi-nom', texte: club.nom }), h('span', { class: 'suivi-detail', texte: detail })];
+  const premier = club.liens[0];
+  return h('li', { class: 'suivi' }, [
+    equipe ? h('a', { href: lienFiche('equipe', equipe.id), class: 'suivi-lien' }, corps) : h('div', { class: 'suivi-lien' }, corps),
+    premier ? lienExterne(premier.url, 'Actus', 'lien-ext', `${NOM_LIEN_CLUB[premier.type] || 'Page du club'} de ${club.nom} (nouvel onglet)`) : null,
+  ]);
+}
+
 const boutonAjout = (texte, action, ico = 'plus') => h('button', { type: 'button', class: 'puce-ajout', onclick: action }, [icone(ico, 16), h('span', { texte })]);
 
 export function rendre(ctx) {
@@ -61,6 +73,11 @@ export function rendre(ctx) {
       h('p', { class: 'aide', texte: '« Près de chez moi » montre aussi les matchs et épreuves autour de vos villes :' }),
       segment('Rayon autour de mes villes', RAYONS.map((r) => ({ id: String(r), label: r ? `${r} km` : 'Ma ville' })),
         String(p.rayon), (r) => ctx.majPrefs({ rayon: Number(r) }), 'segment-large')]),
+    h('section', { class: 'bloc' }, [titre2('Clubs près de chez moi'), ...(() => {
+      const clubs = clubsPresDeMoi();
+      return clubs.length ? [h('ul', { class: 'liste-suivis' }, clubs.map(ligneClub))]
+        : [h('p', { class: 'aide', texte: 'Aucun club local connu autour de vos villes pour l’instant.' })];
+    })()]),
     h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Ils apparaissent dans l’Agenda et sur l’Accueil.' }), grilleSports(ctx)]),
     h('section', { class: 'bloc' }, [titre2('Mes équipes'),
       equipes.length ? h('ul', { class: 'liste-suivis' }, equipes) : h('p', { class: 'aide', texte: 'Aucune équipe suivie pour l’instant.' }),

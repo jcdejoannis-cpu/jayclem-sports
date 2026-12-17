@@ -1,0 +1,49 @@
+# Clubs locaux : liens vers leurs pages officielles (« Voir les actus du club » dans l'appli).
+# L'appli NE LIT PAS les réseaux sociaux : elle affiche seulement un lien, qui s'ouvre dans le navigateur.
+# Chaque lien est vérifié à la main avant d'être ajouté (source de la vérification en commentaire).
+#   nom      : nom du club
+#   sport    : identifiant de sports.yaml
+#   ville    : une ville de cities.yaml
+#   equipes  : noms des équipes du club tels qu'ils apparaissent dans l'appli (par défaut : le nom du club)
+#   liens    : type (site | facebook | instagram | youtube | helloasso | scorenco) et url (https seulement ;
+#              un réseau social doit pointer vers son propre site, sinon le club est rejeté)
+
+- nom: Gap Handball
+  sport: hand
+  ville: Gap
+  equipes: [Gap Handball, Conv. Gap Champsaur (N3TF)]
+  # liens relevés sur le site officiel du club, gap-handball.com, le 17/12/2026
+  liens:
+    - {type: site, url: "https://gap-handball.com/"}
+    - {type: facebook, url: "https://www.facebook.com/GapHandball"}
+    - {type: instagram, url: "https://www.instagram.com/gaphandball/"}
+    - {type: youtube, url: "https://www.youtube.com/@Gap-Handball"}
+
+- nom: Rapaces de Gap
+  sport: hockey
+  ville: Gap
+  liens: []   # site officiel pas encore confirmé (à compléter quand il aura été vérifié)
+
+- nom: Gap Foot 05
+  sport: foot
+  ville: Gap
+  # pas de site officiel trouvé ; page du club sur Score'n'co (scores et calendrier des équipes)
+  liens:
+    - {type: scorenco, url: "https://scorenco.com/football/clubs/gap-foot-05-2k5s"}
+
+- nom: Gap Hautes-Alpes Rugby
+  sport: rugby
+  ville: Gap
+  # pas de site officiel trouvé ; page de l'association sur HelloAsso (boutique et actions du club)
+  liens:
+    - {type: helloasso, url: "https://www.helloasso.com/associations/gap-hautes-alpes-rugby"}
+
+- nom: Handball Club Embrun
+  sport: hand
+  ville: Embrun
+  liens: []
+
+- nom: Handball Club Champsaur Valgaudemar
+  sport: hand
+  ville: Saint-Bonnet-en-Champsaur
+  liens: []

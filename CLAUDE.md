@@ -39,6 +39,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Ville | Ville la plus proche selon le GPS (calcul fait sur le téléphone). **Gap** par défaut. On peut enregistrer jusqu'à 6 villes favorites et choisir la **principale** (bouton « Principale »). **Rayon** « près de chez moi » : Ma ville, 30, **60** (défaut) ou 100 km, réglé dans Mes suivis (Briançon est à 58 km de Gap) |
 | Données | **Gratuites uniquement** (choix du propriétaire, 17/12/2026) : football-data, ESPN, TheSportsDB (clé publique), Jolpica, calendriers. Pas de clé payante pour l'instant |
 | Réseaux sociaux | **Pas de lecture automatique**. Seulement un lien « Voir les actus du club » (`collector/clubs.yaml`) |
+| Clubs locaux (17/12/2026) | Hand : **automatique** via le site officiel de la FFHB, pour les clubs de la **zone locale** (`ffhb_zone` dans `config.yaml` : 100 km autour de Gap ; les favoris restent sur le téléphone, le robot ne les connaît pas). Équipes seniors seulement. Foot : la FFF refuse les robots (403) → lien seulement. Rugby et hockey : liens seulement pour l'instant. Liens des clubs vérifiés à la main dans `clubs.yaml` |
 | Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, bandeau plein pour chaque journée, accent rouge brique |
 | Navigation (refonte) | 4 onglets : **Accueil** (page personnelle), **Agenda**, **Résultats**, **Mes suivis**. Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
 | Premier lancement | 3 écrans qu'on peut passer : mes villes, mes sports, à suivre |
@@ -82,11 +83,11 @@ collector/           collecte en Python (lancée par GitHub Actions)
   config.yaml        compétitions suivies et choix du fournisseur pro
   sports.yaml        registre des sports (type, filtre de lieu, disciplines et catégories autorisées)
   cities.yaml        villes, coordonnées et autres noms
-  clubs.yaml         clubs locaux : ville, sport, liens vers le site et les réseaux sociaux   (à venir)
+  clubs.yaml         clubs locaux : ville, sport, équipes, liens vérifiés (site, réseaux sociaux, HelloAsso, Score'n'co)
   calendriers/       calendrier de référence des grandes épreuves (YAML, dates « à confirmer »)
   tv/broadcasters.yaml  chaînes par compétition : accès, url, confirme
   providers/         une source par fichier ; interface commune dans base.py
-                     thesportsdb, football_data, espn (secours foot et rugby), jolpica_f1 (F1), ibu_biathlon, calendrier,
+                     thesportsdb, football_data, espn (secours foot et rugby), ffhb (hand), jolpica_f1 (F1), ibu_biathlon, calendrier,
                      precedent (filet), pays (codes pays)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
@@ -104,7 +105,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 89 contrôles
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 97 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `APISPORTS_KEY`, `THESPORTSDB_KEY`.
@@ -236,7 +237,19 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
 - **À brancher** (bloqué : sites non autorisés par le réseau de ce conteneur) : pages de la FIS (ski alpin),
   de l'UCI (cyclocross), de World Aquatics (natation), API MotoGP (`api.motogp.pulselive.com`), mxgp.com et FFM (Élite). Pas de lecture de pages écrite « à l'aveugle ».
-- **Niveau amateur :** les fédérations (FFF, FFHB, FFHG, FFR), Scorenco et les sites des clubs.
+- **FFHB** (`www.ffhandball.fr`, site officiel, gratuit, sans clé, robots.txt autorise tout ; ajouté le 17/12/2026) : source
+  « complète » du **hand** (Starligue, Proligue, LBE, D2F en entier ; N1 à N3 et championnats de la Ligue Région Sud seulement
+  pour les poules où joue un club de la zone locale). Ce n'est pas une API : on lit les blocs JSON des pages
+  (`<smartfire-component attributes="{…}">`), jamais le HTML. Chemin : `/competitions/` (redirige vers la saison en cours) →
+  liste des compétitions (national, ou `regional/?url_structure=ligue-region-sud-10`) → page de la compétition (poules, équipes,
+  journées) → une page par journée (matchs, heure de Paris, scores ; « PE » = pénalité, sans score). Champ `ffhb` dans
+  `config.yaml` : début du nom de la compétition, cherché chaque saison (pas d'identifiant à changer). Noms remis en forme
+  (« GAP HANDBALL » → « Gap Handball ») et ramenés à ceux de TheSportsDB pour la Starligue (table `NOMS`). Environ 300 pages
+  par collecte, une par seconde (5 min). Matchs sans date encore fixée : ignorés. 1re collecte réelle : 1 181 matchs, Gap Handball
+  en N3M (prochain match 19/12 contre Draguignan), Embrun, Champsaur, Digne (Honneur), Manosque (Pré-nat. F), Grenoble (N2M).
+  Un agenda `.ics` par club existe (`competition-calendar.ffhandball.fr/c-<compétition>/s-<club>.ics`) mais sans score : pas utilisé.
+- **Niveau amateur, autres sports :** FFF (`fff.fr`, `api-dofa.fff.fr`) refuse les robots (403) ; FFR et FFHG pas encore
+  explorées (sites non autorisés par le réseau du conteneur) ; Scorenco : API payante. Liens seulement (`clubs.yaml`).
 - **Filet « collecte précédente »** (`providers/precedent.py`) : avant chaque collecte, le robot télécharge les
   `data/sports/*.json` déjà publiés (dossier `precedent/`, ignoré par git). Si une source est en panne pour une compétition
   et qu'aucune autre ne fournit de matchs, ceux de la publication précédente sont repris (et revalidés comme toute donnée
@@ -284,7 +297,8 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
   - collecte des équipes de France : compétitions internationales dans `config.yaml` (noms TheSportsDB « à vérifier »), équipe « France » repérée (`edf` sur le match), adversaires en français, `equipes_de_france` dans `index.json`, analyses séparées par sport et genre — 91 tests
 - [x] Ajout de la moto (MotoGP, Moto2, Moto3) et du motocross (MXGP, MX2, Élite) : registre, calendriers 2027, chaînes, icônes, libellés « séances / manches » — 96 tests, 83 contrôles, axe sans défaut
 - [x] Étape 7 : GPS et favoris (17/12/2026) — rayon autour de mes villes (`procheDeMesVilles()` dans `modele.js`, préférence `rayon`), ville principale, 25 villes ajoutées dans `cities.yaml` pour rattacher les clubs (surtout rugby) — 115 tests, 89 contrôles navigateur
-- [ ] Étape 8 : fédérations, Scorenco, sites des clubs, clubs.yaml
+- [x] Étape 8 : clubs locaux (17/12/2026) — lecteur FFHB (`providers/ffhb.py`, hand pro et amateur de la zone locale), `clubs.yaml` (liens vérifiés), bouton « Voir les actus du club » sur la fiche équipe, « Clubs près de chez moi » dans Mes suivis, villes Saint-Bonnet-en-Champsaur et Manosque ajoutées — 130 tests, 97 contrôles navigateur
+  - [ ] reste : site officiel des Rapaces à confirmer ; FFR (rugby) et FFHG (hockey) à explorer
 - [x] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). **En ligne le 17/12/2026** (Pages et protections activées par le propriétaire ; 55 contrôles sur le site publié)
 - [x] Étape 10 : API-Sports — **abandonné le 17/12/2026** : l'offre gratuite ne donne que les saisons 2022 à 2024 (« Free plans do not have access to this season »). Aucun lecteur écrit
 - [ ] Étape 11 : audit de sécurité — **premier rapport le 17/12 (`SECURITE.md`)** : 0 critique, 0 élevée, 1 moyenne (e-mail du propriétaire dans le 1er commit public), 2 faibles

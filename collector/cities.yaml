@@ -32,7 +32,7 @@
 - {nom: Anglet, lat: 43.485, lon: -1.519, alias: [anglet, hormadi]}
 - {nom: Mulhouse, lat: 47.750, lon: 7.336, alias: [mulhouse]}
 - {nom: Chambéry, lat: 45.564, lon: 5.917, alias: [chambery]}
-- {nom: Aix-en-Provence, lat: 43.530, lon: 5.447, alias: [aix, pauc, provence]}
+- {nom: Aix-en-Provence, lat: 43.530, lon: 5.447, alias: [aix, pauc, provence rugby, provence aix]}
 - {nom: Dunkerque, lat: 51.034, lon: 2.377, alias: [dunkerque]}
 - {nom: Nîmes, lat: 43.837, lon: 4.360, alias: [nimes, usam]}
 - {nom: Créteil, lat: 48.790, lon: 2.455, alias: [creteil]}
@@ -48,6 +48,8 @@
 - {nom: Embrun, lat: 44.564, lon: 6.495, alias: [embrun]}
 - {nom: Sisteron, lat: 44.195, lon: 5.944, alias: [sisteron]}
 - {nom: Digne-les-Bains, lat: 44.093, lon: 6.236, alias: [digne]}
+- {nom: Saint-Bonnet-en-Champsaur, lat: 44.683, lon: 6.075, alias: [champsaur valgaudemar]}
+- {nom: Manosque, lat: 43.833, lon: 5.786, alias: [manosque]}
 - {nom: Annecy, lat: 45.899, lon: 6.129, alias: [annecy]}
 - {nom: Caen, lat: 49.183, lon: -0.370, alias: [caen]}
 - {nom: Clermont-Ferrand, lat: 45.778, lon: 3.087, alias: [clermont]}

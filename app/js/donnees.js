@@ -24,6 +24,8 @@ export async function chargerIndex() {
     equipes: tableau(index.equipes),
     equipesDeFrance: tableau(index.equipes_de_france),
     athletes: tableau(index.athletes),
+    clubs: tableau(index.clubs).filter((c) => c && typeof c.nom === 'string' && typeof c.sport === 'string' && typeof c.ville === 'string')
+      .map((c) => ({ ...c, equipes: tableau(c.equipes).filter((e) => typeof e === 'string'), liens: tableau(c.liens).filter((l) => l && typeof l.type === 'string' && typeof l.url === 'string') })),
     sources: tableau(index.sources),
     villes: tableau(villes).filter((v) => v && typeof v.nom === 'string' && Number.isFinite(v.lat) && Number.isFinite(v.lon)),
   };
