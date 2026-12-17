@@ -131,8 +131,11 @@ Chaque étape comporte sa vérification de sécurité.
    Restent les lecteurs officiels (API MotoGP, mxgp.com, FFM pour l'Élite), qui attendent l'accès réseau (question ouverte 3).
 7. ✅ **GPS et favoris** (fait le 17/12 : rayon « près de chez moi » de 60 km par défaut, ville principale, clubs rattachés à leur ville).
    - *Sécurité :* la position ne quitte jamais le téléphone, la saisie est contrôlée, et l'appli marche même si la localisation est refusée.
-8. **Lecteurs des fédérations, de Scorenco et des sites des clubs**, d'abord pour Gap. On crée aussi `clubs.yaml`.
-   - *Sécurité :* les données sont nettoyées, les délais entre requêtes respectés, et chaque source est isolée.
+8. ✅ **Clubs locaux** (fait le 17/12 : 130 tests, 97 contrôles navigateur).
+   - Hand : lecteur du site officiel de la FFHB (pro en entier ; amateur pour les clubs à moins de 100 km de Gap : Gap, Champsaur, Embrun, Digne, Manosque, Grenoble).
+   - `clubs.yaml` : liens vérifiés à la main ; bouton « Voir les actus du club » ; « Clubs près de chez moi » dans Mes suivis.
+   - Foot : la FFF refuse les robots, donc lien seulement. Rugby (FFR) et hockey (FFHG) : à explorer. Site officiel des Rapaces : à confirmer.
+   - *Sécurité :* seuls les blocs JSON des pages sont lus (jamais exécutés), tout passe par `validate.py`, liens https vers les bons sites, aucune lecture des réseaux sociaux, aucune clé.
 9. ✅ **Automatisation :** GitHub Actions et Pages, puis `GUIDE.md`. **En ligne le 17/12** : https://jcdejoannis-cpu.github.io/jayclem-sports/ (55 contrôles sur le site publié, rapport `SECURITE.md`).
    - *Sécurité :* permissions minimales, secrets GitHub, scan de secrets.
 10. ❌ **Fournisseur API-Sports** : abandonné le 17/12 (offre gratuite limitée aux saisons 2022 à 2024 ; le propriétaire reste gratuit).
