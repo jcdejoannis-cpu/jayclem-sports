@@ -34,12 +34,21 @@ jobs:
         run: pip install --require-hashes -r collector/requirements.lock
       - name: Tests du collecteur
         run: python -m pytest -q collector/tests
+      - name: Récupérer les données publiées la fois précédente (filet si une source est en panne)
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          mkdir -p precedent/sports
+          for id in $(python -c "import yaml; print(' '.join(s['id'] for s in yaml.safe_load(open('collector/sports.yaml'))['sports']))"); do
+            curl -fsS --max-time 30 --max-filesize 5000000 "$SITE/data/sports/$id.json" -o "precedent/sports/$id.json" || rm -f "precedent/sports/$id.json"
+          done
+          ls precedent/sports
       - name: Collecter les données
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY }}
           APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
-        run: python collector/build.py
+        run: python collector/build.py --precedent precedent
       - name: Vérifier qu'aucune clé ne se retrouve dans les fichiers publiés
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
