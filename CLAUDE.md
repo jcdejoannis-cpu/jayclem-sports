@@ -31,7 +31,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 ## Décisions prises
 | Sujet | Décision |
 |---|---|
-| Nom | **JayClem Sports** (nom court « JayClem »), choisi le 16/12/2026. Aucun homonyme trouvé ; marque à vérifier avant une diffusion large. Adresse prévue : `<compte>.github.io/jayclem-sports` |
+| Nom | **JayClem Sports** (nom court « JayClem »), choisi le 16/12/2026. Aucun homonyme trouvé ; marque à vérifier avant une diffusion large. Dépôt public `jcdejoannis-cpu/jayclem-sports`, adresse `https://jcdejoannis-cpu.github.io/jayclem-sports/` |
 | Plateforme | PWA (lien web, puis « Ajouter à l'écran d'accueil »), sans passer par les stores |
 | Hébergement | GitHub Pages (gratuit). La collecte est planifiée par GitHub Actions toutes les 3 h |
 | Comptes | **Aucun** dans la v1. Les préférences sont dans le localStorage du téléphone. Des comptes pourront venir plus tard (voir Sécurité) |
@@ -243,6 +243,6 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [x] Ajout de la moto (MotoGP, Moto2, Moto3) et du motocross (MXGP, MX2, Élite) : registre, calendriers 2027, chaînes, icônes, libellés « séances / manches » — 96 tests, 83 contrôles, axe sans défaut
 - [ ] Étape 7 : GPS et favoris
 - [ ] Étape 8 : fédérations, Scorenco, sites des clubs, clubs.yaml
-- [ ] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). Reste : créer le dépôt public `jayclem-sports`, pousser, activer Pages (source GitHub Actions) et les protections
+- [ ] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). Dépôt créé et code poussé le 17/12. Reste : activer Pages (source GitHub Actions) et les protections
 - [ ] Étape 10 : fournisseur API-Sports (désactivé)
 - [ ] Étape 11 : audit de sécurité avant la mise en ligne
