@@ -19,7 +19,7 @@ def test_ligue2_et_top14_viennent_d_espn(caplog):
     for comp in ("ligue2", "top14"):
         matchs = _de(d, comp)
         assert matchs and {m["source"] for m in matchs} == {"espn"}
-        assert f"thesportsdb/{comp} sauté" in caplog.text  # TheSportsDB n'est plus sollicité : moins de refus 429
+        assert f"/{comp} sauté" in caplog.text  # les sources suivantes (dont TheSportsDB) ne sont plus sollicitées : moins de refus 429
     joues = [m for m in _de(d, "ligue2") if m["statut"] == "termine"]
     assert joues and all(m["score_domicile"] is not None for m in joues)
     assert all(m["score_domicile"] is None for m in _de(d, "ligue2") if m["statut"] == "a_venir")

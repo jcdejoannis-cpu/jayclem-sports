@@ -36,6 +36,7 @@ USER_AGENT = "JayClemSports-collecteur/1.0 (+https://github.com)"
 DELAI_ENTRE_REQUETES = 1.5  # secondes, pour ne pas surcharger les sites
 ATTENTE_MAX_429 = 60        # secondes : pause maximale quand un site répond « trop de requêtes »
 NOUVEAUX_ESSAIS_429 = 3     # après un refus 429, jusqu'à 3 nouveaux essais, avec des pauses de plus en plus longues
+TAILLE_MAX_PAGE = 3_000_000  # octets : une page web plus grosse est refusée
 BUDGET_ATTENTE_429 = 900    # secondes d'attente 429 au plus par source et par collecte (le robot ne traîne pas des heures)
 
 
@@ -61,7 +62,7 @@ class Fournisseur:
         valeur = os.environ.get(nom_variable, "").strip()
         return valeur or None
 
-    def get_json(self, url: str, params: dict | None = None, headers: dict | None = None) -> Any:
+    def _get(self, url: str, params: dict | None = None, headers: dict | None = None) -> requests.Response:
         attente = self.delai - (time.monotonic() - self._derniere_requete)
         if attente > 0:
             time.sleep(attente)
@@ -78,14 +79,32 @@ class Fournisseur:
                 r = self.session.get(url, params=params, headers=headers, timeout=20)
                 self._derniere_requete = time.monotonic()
             r.raise_for_status()
+            return r
+        except requests.RequestException as exc:
+            raise self._indisponible(url, exc) from None
+
+    def _indisponible(self, url: str, exc: Exception) -> "SourceIndisponible":
+        # On ne journalise que l'hôte : l'URL complète pourrait contenir une clé.
+        # Le code HTTP (404, 429…) aide au diagnostic et ne contient aucune donnée sensible.
+        hote = requests.utils.urlparse(url).hostname
+        code = getattr(getattr(exc, "response", None), "status_code", None)
+        detail = f"{type(exc).__name__} {code}" if code else type(exc).__name__
+        return SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({detail})")
+
+    def get_json(self, url: str, params: dict | None = None, headers: dict | None = None) -> Any:
+        r = self._get(url, params, headers)
+        try:
             return r.json()
-        except (requests.RequestException, ValueError) as exc:
-            # On ne journalise que l'hôte : l'URL complète pourrait contenir une clé.
-            # Le code HTTP (404, 429…) aide au diagnostic et ne contient aucune donnée sensible.
-            hote = requests.utils.urlparse(url).hostname
-            code = getattr(getattr(exc, "response", None), "status_code", None)
-            detail = f"{type(exc).__name__} {code}" if code else type(exc).__name__
-            raise SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({detail})") from None
+        except ValueError as exc:
+            raise self._indisponible(url, exc) from None
+
+    def get_texte(self, url: str, max_octets: int = TAILLE_MAX_PAGE) -> tuple[str, str]:
+        """Page web brute (jamais exécutée ni affichée) et son adresse finale après redirection.
+        Une page plus grosse que max_octets est refusée."""
+        r = self._get(url)
+        if len(r.content) > max_octets:
+            raise SourceIndisponible(f"{self.nom} : page trop grosse ({len(r.content)} octets)")
+        return r.text, r.url
 
     @staticmethod
     def _pause_429(retry_after, essai: int = 1) -> float:

@@ -149,7 +149,7 @@ const attendre = (p) => p.waitForTimeout(600);
 
   console.log('6 bis. Près de chez moi, rayon et ville principale');
   {
-    // Embrun n'a pas de club : tout match affiché « près de chez moi » vient du rayon (Gap à 33 km, Briançon à 30 km).
+    // Avec Embrun seule : un match de Gap (33 km) ou de Briançon (30 km) « près de chez moi » vient forcément du rayon.
     const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Embrun'], suivis: [] });
     await p.goto(BASE + '#accueil'); await attendre(p);
     const pres = p.locator('section.bloc-pres');
@@ -170,6 +170,34 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.getByRole('button', { name: 'Faire de Paris ma ville principale' }).click(); await attendre(p);
     ok(JSON.stringify(await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).villes, CLE)) === '["Paris","Gap"]', 'bouton « Principale » : Paris passe en premier');
     ok((await p.locator('h1, .sur-titre').allTextContents()).join(' ').length > 0 && p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
+  console.log('6 ter. Clubs locaux : liens vers leurs pages, clubs près de chez moi');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap'] });
+    p.on('request', (r) => p.requetes.push(r.url()));
+    await p.goto(BASE + '#equipe-hand%3Agap-handball'); await attendre(p);
+    ok(await p.getByText('Draguignan Var Handball').count() > 0, 'fiche Gap Handball : le match contre Draguignan est à venir');
+    const club = p.locator('section.bloc-club');
+    ok(await club.getByRole('heading', { name: 'Voir les actus du club' }).count() === 1, 'fiche équipe : bloc « Voir les actus du club »');
+    const liens = await club.locator('a').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
+    ok(liens.length === 4 && liens.every(([u, t, r]) => u.startsWith('https://') && t === '_blank' && r === 'noopener noreferrer'),
+      'liens du club : 4 liens https, nouvel onglet, sans transmettre la page d’origine');
+    ok(!p.requetes.some((u) => /facebook|instagram|youtube/.test(u)), 'aucune page de réseau social chargée par l’appli');
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    const pres = p.locator('section.bloc', { has: p.getByRole('heading', { name: 'Clubs près de chez moi' }) });
+    ok(await pres.getByText('Gap Handball', { exact: true }).count() === 1 && await pres.getByText('Handball Club Embrun').count() === 1,
+      'Mes suivis : Gap Handball et le club d’Embrun (à 35 km) sont dans « Clubs près de chez moi »');
+    await pres.getByText('Gap Handball', { exact: true }).click(); await attendre(p);
+    ok(p.url().endsWith('#equipe-hand%3Agap-handball'), 'un club local mène à la fiche de son équipe');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Paris'] });
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    ok(await p.getByText('Aucun club local connu autour de vos villes pour l’instant.').count() === 1, 'loin des clubs connus : message simple');
     await p.context().close();
   }
 

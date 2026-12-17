@@ -33,6 +33,7 @@ from providers.base import SourceIndisponible  # noqa: E402
 from providers.calendrier import Calendrier  # noqa: E402
 from providers.precedent import Precedent  # noqa: E402
 from providers.espn import ESPN  # noqa: E402
+from providers.ffhb import FFHB  # noqa: E402
 from providers.football_data import FootballData  # noqa: E402
 from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
@@ -128,6 +129,8 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
     sites = hotes_autorises(diffuseurs)
     for fournisseur in fournisseurs:
         fournisseur.maintenant = maintenant
+        if isinstance(fournisseur, FFHB):  # clubs locaux : ville d'une équipe et zone locale (config.yaml)
+            fournisseur.ville_de, fournisseur.villes, fournisseur.reglages = resolveur.ville, villes, config
 
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
@@ -292,7 +295,20 @@ def athletes_connus(evenements: list[dict], classements: dict) -> list[dict]:
     return sorted(athletes.values(), key=lambda x: (x["sport"], x["nom"]))
 
 
-def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORTIE) -> dict:
+def clubs_valides(clubs_bruts, villes: list[dict]) -> list[dict]:
+    """Clubs de clubs.yaml, validés un par un (un club invalide est rejeté et noté dans le journal)."""
+    connues = {v["nom"] for v in villes}
+    clubs = []
+    for brut in clubs_bruts or []:
+        try:
+            clubs.append(validate.club(brut, connues))
+        except validate.DonneeInvalide as exc:
+            log.warning("Club rejeté (clubs.yaml) : %s", exc)
+    return clubs
+
+
+def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORTIE,
+           clubs: list[dict] | None = None) -> dict:
     """Écrit tous les fichiers de app/data et renvoie le contenu de index.json."""
     genere = donnees["genere_le"]
     for ancien in ("matchs.json", "analyses.json"):  # ancien format (un seul gros fichier)
@@ -321,6 +337,7 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
         "equipes": equipes_connues(donnees["evenements"]),
         "equipes_de_france": equipes_de_france(donnees["evenements"]),
         "athletes": athletes_connus(donnees["evenements"], donnees["classements"]),
+        "clubs": clubs_valides(charger_yaml("clubs.yaml") if clubs is None else clubs, villes),
         "sources": donnees["sources"],
         "rejets": donnees["rejets"],
     }
@@ -335,6 +352,7 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
     return [
         FootballData(hors_ligne=hors_ligne, fixtures=fixtures),  # complète : passe avant TheSportsDB
         ESPN(hors_ligne=hors_ligne, fixtures=fixtures),  # complète aussi (foot et rugby) : secours de TheSportsDB
+        FFHB(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (hand pro et clubs locaux, site officiel)
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
