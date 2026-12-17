@@ -1,0 +1,26 @@
+# Moto GP — saison 2027 : calendrier officiel publié par MotoGP le 25/09/2026 (22 Grands Prix).
+# Date = dimanche de course. Une ligne donne 3 épreuves : MotoGP, Moto2 et Moto3 (champ « competitions »).
+# « date_a_confirmer » : dates qui diffèrent selon les sources (Portugal, Malaisie, Indonésie, Valence).
+epreuves:
+  - {nom: "Grand Prix de Thaïlande", competitions: [motogp, moto2, moto3], debut: "2027-03-07", ville: "Buriram", pays: THA, date_a_confirmer: false}
+  - {nom: "Grand Prix du Qatar", competitions: [motogp, moto2, moto3], debut: "2027-03-14", ville: "Lusail", pays: QAT, date_a_confirmer: false}
+  - {nom: "Grand Prix du Brésil", competitions: [motogp, moto2, moto3], debut: "2027-04-04", ville: "Goiânia", pays: BRA, date_a_confirmer: false}
+  - {nom: "Grand Prix d'Argentine", competitions: [motogp, moto2, moto3], debut: "2027-04-11", ville: "Buenos Aires", pays: ARG, date_a_confirmer: false}
+  - {nom: "Grand Prix des Amériques", competitions: [motogp, moto2, moto3], debut: "2027-04-25", ville: "Austin", pays: USA, date_a_confirmer: false}
+  - {nom: "Grand Prix d'Espagne", competitions: [motogp, moto2, moto3], debut: "2027-05-09", ville: "Jerez", pays: ESP, date_a_confirmer: false}
+  - {nom: "Grand Prix de France", competitions: [motogp, moto2, moto3], debut: "2027-05-16", ville: "Le Mans", pays: FRA, date_a_confirmer: false}
+  - {nom: "Grand Prix d'Italie", competitions: [motogp, moto2, moto3], debut: "2027-05-30", ville: "Mugello", pays: ITA, date_a_confirmer: false}
+  - {nom: "Grand Prix de Catalogne", competitions: [motogp, moto2, moto3], debut: "2027-06-13", ville: "Barcelone", pays: ESP, date_a_confirmer: false}
+  - {nom: "Grand Prix des Pays-Bas", competitions: [motogp, moto2, moto3], debut: "2027-06-27", ville: "Assen", pays: NED, date_a_confirmer: false}
+  - {nom: "Grand Prix d'Allemagne", competitions: [motogp, moto2, moto3], debut: "2027-07-11", ville: "Sachsenring", pays: GER, date_a_confirmer: false}
+  - {nom: "Grand Prix de Tchéquie", competitions: [motogp, moto2, moto3], debut: "2027-07-18", ville: "Brno", pays: CZE, date_a_confirmer: false}
+  - {nom: "Grand Prix de Grande-Bretagne", competitions: [motogp, moto2, moto3], debut: "2027-08-15", ville: "Silverstone", pays: GBR, date_a_confirmer: false}
+  - {nom: "Grand Prix d'Autriche", competitions: [motogp, moto2, moto3], debut: "2027-08-29", ville: "Spielberg", pays: AUT, date_a_confirmer: false}
+  - {nom: "Grand Prix de Saint-Marin", competitions: [motogp, moto2, moto3], debut: "2027-09-12", ville: "Misano", pays: ITA, date_a_confirmer: false}
+  - {nom: "Grand Prix d'Aragon", competitions: [motogp, moto2, moto3], debut: "2027-09-19", ville: "Alcañiz", pays: ESP, date_a_confirmer: false}
+  - {nom: "Grand Prix du Portugal", competitions: [motogp, moto2, moto3], debut: "2027-10-03", ville: "Portimão", pays: POR, date_a_confirmer: true}
+  - {nom: "Grand Prix du Japon", competitions: [motogp, moto2, moto3], debut: "2027-10-17", ville: "Motegi", pays: JPN, date_a_confirmer: false}
+  - {nom: "Grand Prix de Malaisie", competitions: [motogp, moto2, moto3], debut: "2027-10-24", ville: "Sepang", pays: MAS, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Indonésie", competitions: [motogp, moto2, moto3], debut: "2027-10-31", ville: "Mandalika", pays: INA, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Australie", competitions: [motogp, moto2, moto3], debut: "2027-11-14", ville: "Adélaïde", pays: AUS, date_a_confirmer: false}
+  - {nom: "Grand Prix de Valence", competitions: [motogp, moto2, moto3], debut: "2027-11-28", ville: "Cheste", pays: ESP, date_a_confirmer: true}

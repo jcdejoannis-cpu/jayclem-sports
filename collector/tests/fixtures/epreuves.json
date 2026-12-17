@@ -1,0 +1,711 @@
+{
+ "jolpica:2026.json": {
+  "MRData": {
+   "total": "2",
+   "RaceTable": {
+    "season": "2026",
+    "Races": [
+     {
+      "season": "2026",
+      "round": "23",
+      "raceName": "Qatar Grand Prix",
+      "Circuit": {
+       "circuitName": "Lusail",
+       "Location": {
+        "locality": "Lusail",
+        "country": "Qatar"
+       }
+      },
+      "date": "2026-11-29",
+      "time": "13:00:00Z",
+      "FirstPractice": {
+       "date": "2026-11-27",
+       "time": "11:30:00Z"
+      },
+      "Qualifying": {
+       "date": "2026-11-28",
+       "time": "15:00:00Z"
+      },
+      "SprintQualifying": {
+       "date": "2026-11-27",
+       "time": "15:30:00Z"
+      },
+      "Sprint": {
+       "date": "2026-11-28",
+       "time": "11:00:00Z"
+      }
+     },
+     {
+      "season": "2026",
+      "round": "24",
+      "raceName": "Abu Dhabi Grand Prix",
+      "Circuit": {
+       "circuitName": "Yas Marina",
+       "Location": {
+        "locality": "Abu Dhabi",
+        "country": "UAE"
+       }
+      },
+      "date": "2026-12-06",
+      "time": "13:00:00Z",
+      "FirstPractice": {
+       "date": "2026-12-04",
+       "time": "11:30:00Z"
+      },
+      "Qualifying": {
+       "date": "2026-12-05",
+       "time": "15:00:00Z"
+      },
+      "SecondPractice": {
+       "date": "2026-12-04",
+       "time": "15:00:00Z"
+      },
+      "ThirdPractice": {
+       "date": "2026-12-05",
+       "time": "11:30:00Z"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "jolpica:2027.json": {
+  "MRData": {
+   "total": "2",
+   "RaceTable": {
+    "season": "2027",
+    "Races": [
+     {
+      "season": "2027",
+      "round": "1",
+      "raceName": "Australian Grand Prix",
+      "Circuit": {
+       "circuitName": "Albert Park",
+       "Location": {
+        "locality": "Melbourne",
+        "country": "Australia"
+       }
+      },
+      "date": "2027-03-14",
+      "time": "13:00:00Z",
+      "FirstPractice": {
+       "date": "2027-03-12",
+       "time": "11:30:00Z"
+      },
+      "Qualifying": {
+       "date": "2027-03-13",
+       "time": "15:00:00Z"
+      },
+      "SecondPractice": {
+       "date": "2027-03-12",
+       "time": "15:00:00Z"
+      },
+      "ThirdPractice": {
+       "date": "2027-03-13",
+       "time": "11:30:00Z"
+      }
+     },
+     {
+      "season": "2027",
+      "round": "7",
+      "raceName": "Monaco Grand Prix",
+      "Circuit": {
+       "circuitName": "Monaco",
+       "Location": {
+        "locality": "Monte-Carlo",
+        "country": "Monaco"
+       }
+      },
+      "date": "2027-06-06",
+      "time": "13:00:00Z",
+      "FirstPractice": {
+       "date": "2027-06-04",
+       "time": "11:30:00Z"
+      },
+      "Qualifying": {
+       "date": "2027-06-05",
+       "time": "15:00:00Z"
+      },
+      "SecondPractice": {
+       "date": "2027-06-04",
+       "time": "15:00:00Z"
+      },
+      "ThirdPractice": {
+       "date": "2027-06-05",
+       "time": "11:30:00Z"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "jolpica:2026/results.json?limit=100&offset=0": {
+  "MRData": {
+   "total": "10",
+   "RaceTable": {
+    "Races": [
+     {
+      "season": "2026",
+      "round": "23",
+      "raceName": "Qatar Grand Prix",
+      "Circuit": {
+       "circuitName": "Lusail",
+       "Location": {
+        "locality": "Lusail",
+        "country": "Qatar"
+       }
+      },
+      "date": "2026-11-29",
+      "time": "13:00:00Z",
+      "FirstPractice": {
+       "date": "2026-11-27",
+       "time": "11:30:00Z"
+      },
+      "Qualifying": {
+       "date": "2026-11-28",
+       "time": "15:00:00Z"
+      },
+      "SprintQualifying": {
+       "date": "2026-11-27",
+       "time": "15:30:00Z"
+      },
+      "Sprint": {
+       "date": "2026-11-28",
+       "time": "11:00:00Z"
+      },
+      "Results": [
+       {
+        "position": "1",
+        "Driver": {
+         "givenName": "Mika",
+         "familyName": "Salonen",
+         "nationality": "Finnish"
+        },
+        "Constructor": {
+         "name": "Equipe Rouge"
+        },
+        "Time": {
+         "time": "1:28:01.123"
+        }
+       },
+       {
+        "position": "2",
+        "Driver": {
+         "givenName": "Alex",
+         "familyName": "Norrin",
+         "nationality": "British"
+        },
+        "Constructor": {
+         "name": "Equipe Rouge"
+        },
+        "Time": {
+         "time": "+3.512"
+        }
+       },
+       {
+        "position": "3",
+        "Driver": {
+         "givenName": "Lucas",
+         "familyName": "Martel",
+         "nationality": "French"
+        },
+        "Constructor": {
+         "name": "Equipe Bleue"
+        },
+        "Time": {
+         "time": "+6.512"
+        }
+       },
+       {
+        "position": "4",
+        "Driver": {
+         "givenName": "Jonas",
+         "familyName": "Weber",
+         "nationality": "German"
+        },
+        "Constructor": {
+         "name": "Equipe Verte"
+        },
+        "Time": {
+         "time": "+9.512"
+        }
+       },
+       {
+        "position": "5",
+        "Driver": {
+         "givenName": "Théo",
+         "familyName": "Garnier",
+         "nationality": "French"
+        },
+        "Constructor": {
+         "name": "Equipe Verte"
+        },
+        "Time": {
+         "time": "+12.512"
+        }
+       }
+      ]
+     },
+     {
+      "season": "2026",
+      "round": "24",
+      "raceName": "Abu Dhabi Grand Prix",
+      "Circuit": {
+       "circuitName": "Yas Marina",
+       "Location": {
+        "locality": "Abu Dhabi",
+        "country": "UAE"
+       }
+      },
+      "date": "2026-12-06",
+      "time": "13:00:00Z",
+      "FirstPractice": {
+       "date": "2026-12-04",
+       "time": "11:30:00Z"
+      },
+      "Qualifying": {
+       "date": "2026-12-05",
+       "time": "15:00:00Z"
+      },
+      "SecondPractice": {
+       "date": "2026-12-04",
+       "time": "15:00:00Z"
+      },
+      "ThirdPractice": {
+       "date": "2026-12-05",
+       "time": "11:30:00Z"
+      },
+      "Results": [
+       {
+        "position": "1",
+        "Driver": {
+         "givenName": "Alex",
+         "familyName": "Norrin",
+         "nationality": "British"
+        },
+        "Constructor": {
+         "name": "Equipe Rouge"
+        },
+        "Time": {
+         "time": "1:28:01.123"
+        }
+       },
+       {
+        "position": "2",
+        "Driver": {
+         "givenName": "Mika",
+         "familyName": "Salonen",
+         "nationality": "Finnish"
+        },
+        "Constructor": {
+         "name": "Equipe Rouge"
+        },
+        "Time": {
+         "time": "+3.512"
+        }
+       },
+       {
+        "position": "3",
+        "Driver": {
+         "givenName": "Jonas",
+         "familyName": "Weber",
+         "nationality": "German"
+        },
+        "Constructor": {
+         "name": "Equipe Verte"
+        },
+        "Time": {
+         "time": "+6.512"
+        }
+       },
+       {
+        "position": "4",
+        "Driver": {
+         "givenName": "Lucas",
+         "familyName": "Martel",
+         "nationality": "French"
+        },
+        "Constructor": {
+         "name": "Equipe Bleue"
+        },
+        "Time": {
+         "time": "+9.512"
+        }
+       },
+       {
+        "position": "5",
+        "Driver": {
+         "givenName": "Théo",
+         "familyName": "Garnier",
+         "nationality": "French"
+        },
+        "Constructor": {
+         "name": "Equipe Verte"
+        },
+        "Time": {
+         "time": "+12.512"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "jolpica:current/driverStandings.json": {
+  "MRData": {
+   "StandingsTable": {
+    "season": "2026",
+    "StandingsLists": [
+     {
+      "season": "2026",
+      "DriverStandings": [
+       {
+        "position": "1",
+        "points": "410",
+        "Driver": {
+         "givenName": "Alex",
+         "familyName": "Norrin",
+         "nationality": "British"
+        },
+        "Constructors": [
+         {
+          "name": "Equipe Rouge"
+         }
+        ]
+       },
+       {
+        "position": "2",
+        "points": "395.5",
+        "Driver": {
+         "givenName": "Mika",
+         "familyName": "Salonen",
+         "nationality": "Finnish"
+        },
+        "Constructors": [
+         {
+          "name": "Equipe Rouge"
+         }
+        ]
+       },
+       {
+        "position": "3",
+        "points": "288",
+        "Driver": {
+         "givenName": "Lucas",
+         "familyName": "Martel",
+         "nationality": "French"
+        },
+        "Constructors": [
+         {
+          "name": "Equipe Bleue"
+         }
+        ]
+       },
+       {
+        "position": "4",
+        "points": "150",
+        "Driver": {
+         "givenName": "Jonas",
+         "familyName": "Weber",
+         "nationality": "German"
+        },
+        "Constructors": [
+         {
+          "name": "Equipe Verte"
+         }
+        ]
+       },
+       {
+        "position": "5",
+        "points": "42",
+        "Driver": {
+         "givenName": "Théo",
+         "familyName": "Garnier",
+         "nationality": "French"
+        },
+        "Constructors": [
+         {
+          "name": "Equipe Verte"
+         }
+        ]
+       },
+       {
+        "positionText": "-",
+        "points": "0",
+        "Driver": {
+         "givenName": "Remplaçant",
+         "familyName": "X"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "jolpica:current/constructorStandings.json": {
+  "MRData": {
+   "StandingsTable": {
+    "season": "2026",
+    "StandingsLists": [
+     {
+      "ConstructorStandings": [
+       {
+        "position": "1",
+        "points": "805.5",
+        "Constructor": {
+         "name": "Equipe Rouge",
+         "nationality": "Austrian"
+        }
+       },
+       {
+        "position": "2",
+        "points": "330",
+        "Constructor": {
+         "name": "Equipe Bleue",
+         "nationality": "French"
+        }
+       },
+       {
+        "position": "3",
+        "points": "192",
+        "Constructor": {
+         "name": "Equipe Verte",
+         "nationality": "German"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "ibu:Events?Level=1&SeasonId=2627": [
+  {
+   "EventId": "BT2627SWRLCP02",
+   "Description": "BMW IBU World Cup Biathlon Hochfilzen",
+   "ShortDescription": "Hochfilzen",
+   "Organizer": "Hochfilzen",
+   "Nat": "AUT",
+   "StartDate": "2026-12-10",
+   "EndDate": "2026-12-13"
+  },
+  {
+   "EventId": "BT2627SWRLCP03",
+   "Description": "BMW IBU World Cup Biathlon Le Grand-Bornand",
+   "ShortDescription": "Le Grand-Bornand",
+   "Organizer": "Le Grand-Bornand",
+   "Nat": "FRA",
+   "StartDate": "2026-12-17",
+   "EndDate": "2026-12-20"
+  },
+  {
+   "EventId": "BT2627SWRLCH01",
+   "Description": "IBU World Championships Biathlon Otepää",
+   "ShortDescription": "Otepää",
+   "Organizer": "Otepää",
+   "Nat": "EST",
+   "StartDate": "2027-02-10",
+   "EndDate": "2027-02-21"
+  }
+ ],
+ "ibu:Competitions?EventId=BT2627SWRLCP02": [
+  {
+   "RaceId": "BT2627SWRLCP02SWSP",
+   "catId": "SW",
+   "DisciplineId": "SP",
+   "StatusText": "Official",
+   "StartTime": "2026-12-11T13:15:00Z",
+   "Description": "Women 7.5 km Sprint"
+  },
+  {
+   "RaceId": "BT2627SWRLCP02SMSP",
+   "catId": "SM",
+   "DisciplineId": "SP",
+   "StatusText": "Official",
+   "StartTime": "2026-12-12T11:30:00Z",
+   "Description": "Men 10 km Sprint"
+  }
+ ],
+ "ibu:Competitions?EventId=BT2627SWRLCP03": [
+  {
+   "RaceId": "BT2627SWRLCP03SMPU",
+   "catId": "SM",
+   "DisciplineId": "PU",
+   "StatusText": "",
+   "StartTime": "2026-12-19T12:45:00Z",
+   "Description": "Men 12.5 km Pursuit"
+  },
+  {
+   "RaceId": "BT2627SWRLCP03MXRL",
+   "catId": "MX",
+   "DisciplineId": "RL",
+   "StatusText": "",
+   "StartTime": "2026-12-20T13:00:00Z",
+   "Description": "Mixed Relay"
+  }
+ ],
+ "ibu:Competitions?EventId=BT2627SWRLCH01": [
+  {
+   "RaceId": "BT2627SWRLCH01SWIN",
+   "catId": "SW",
+   "DisciplineId": "IN",
+   "StatusText": "",
+   "StartTime": "2027-02-16T13:10:00Z",
+   "Description": "Women 15 km Individual"
+  }
+ ],
+ "ibu:Results?RaceId=BT2627SWRLCP02SWSP": {
+  "Results": [
+   {
+    "Rank": "1",
+    "Name": "Ingrid LUNDBERG",
+    "Nat": "NOR",
+    "TotalTime": "20:41.3",
+    "Behind": "0.0"
+   },
+   {
+    "Rank": "2",
+    "Name": "Camille ROUSSEL",
+    "Nat": "FRA",
+    "TotalTime": "20:49.0",
+    "Behind": "+7.7"
+   },
+   {
+    "Rank": "3",
+    "Name": "Anna KELLER",
+    "Nat": "GER",
+    "TotalTime": "20:55.1",
+    "Behind": "+13.8"
+   },
+   {
+    "Rank": "7",
+    "Name": "Léa BOYER",
+    "Nat": "FRA",
+    "TotalTime": "21:12.4",
+    "Behind": "+31.1"
+   },
+   {
+    "Rank": "",
+    "Name": "Abandon TEST",
+    "Nat": "ITA",
+    "TotalTime": "DNF"
+   }
+  ]
+ },
+ "ibu:Results?RaceId=BT2627SWRLCP02SMSP": {
+  "Results": [
+   {
+    "Rank": "1",
+    "Name": "Hugo MARCHAND",
+    "Nat": "FRA",
+    "TotalTime": "23:10.0",
+    "Behind": "0.0"
+   },
+   {
+    "Rank": "2",
+    "Name": "Erik SOLBERG",
+    "Nat": "NOR",
+    "Behind": "+2.4"
+   },
+   {
+    "Rank": "3",
+    "Name": "Simon BRUNNER",
+    "Nat": "SUI",
+    "Behind": "+9.9"
+   }
+  ]
+ },
+ "search_all_leagues.php?c=France&s=Rugby": {
+  "countries": [
+   {
+    "idLeague": "9101",
+    "strLeague": "French Top 14"
+   }
+  ]
+ },
+ "eventsseason.php?id=9101&s=2026-2027": {
+  "events": [
+   {
+    "idEvent": "5001",
+    "strHomeTeam": "RC Toulon",
+    "strAwayTeam": "Stade Toulousain",
+    "strTimestamp": "2026-12-20T20:05:00",
+    "strVenue": "Stade Mayol",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started"
+   },
+   {
+    "idEvent": "5002",
+    "strHomeTeam": "Stade Toulousain",
+    "strAwayTeam": "Union Bordeaux-Bègles",
+    "strTimestamp": "2026-12-06T16:30:00",
+    "intHomeScore": "27",
+    "intAwayScore": "21",
+    "strStatus": "Match Finished"
+   }
+  ]
+ },
+ "search_all_leagues.php?s=Motorsport": {
+  "countries": [
+   {
+    "idLeague": "9201",
+    "strLeague": "WRC"
+   }
+  ]
+ },
+ "eventsseason.php?id=9201&s=2026": {
+  "events": [
+   {
+    "idEvent": "7001",
+    "strEvent": "Rally Japan",
+    "dateEvent": "2026-11-08",
+    "strTime": "05:00:00",
+    "strCity": "Toyota",
+    "strCountry": "Japan"
+   }
+  ]
+ },
+ "eventsseason.php?id=9201&s=2027": {
+  "events": [
+   {
+    "idEvent": "7101",
+    "strEvent": "Rallye Monte-Carlo",
+    "dateEvent": "2027-01-24",
+    "strTime": "11:00:00",
+    "strCity": "Monaco",
+    "strCountry": "Monaco"
+   },
+   {
+    "idEvent": "7102",
+    "strEvent": "Rallye de France <script>",
+    "dateEvent": "2027-10-10",
+    "strCountry": "France"
+   }
+  ]
+ },
+ "eventresults.php?id=7001": {
+  "results": [
+   {
+    "intPosition": "1",
+    "strPlayer": "Kalle Virtanen",
+    "strCountry": "Finland",
+    "strResult": "3:21:44.2"
+   },
+   {
+    "intPosition": "2",
+    "strPlayer": "Paul Lefèvre",
+    "strCountry": "France",
+    "strResult": "+18.4"
+   },
+   {
+    "intPosition": "3",
+    "strPlayer": "Ott Kask",
+    "strCountry": "Estonia",
+    "strResult": "+41.0"
+   }
+  ]
+ }
+}

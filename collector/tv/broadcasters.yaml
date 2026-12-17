@@ -1,0 +1,114 @@
+# Chaînes par compétition (plusieurs possibles). Pour chacune :
+#   chaine, acces (gratuit | payant | inconnu), url (site officiel en https, ou null), confirme.
+# « confirme: false » = à vérifier chaque saison : les droits TV changent souvent.
+# Sécurité : seuls les sites listés ici sont autorisés comme liens dans l'appli.
+ligue1:
+  - {chaine: Ligue 1+, acces: payant, url: "https://www.ligue1plus.fr/", confirme: false}
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+ligue2:
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+premiere_ligue:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: Ligue 1+, acces: payant, url: "https://www.ligue1plus.fr/", confirme: false}
+starligue:
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+  - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: false}
+lbe:
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
+  - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: false}
+magnus:
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
+  - {chaine: Ligue Magnus TV, acces: payant, url: null, confirme: false}
+
+# --- Équipes de France ---
+nations_league:
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
+foot_amicaux:
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
+nations_league_f:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+mondial_hand:
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
+mondial_hand_f:
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+mondial_hockey:
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
+coupe_monde_rugby:
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
+
+# --- Rugby ---
+top14:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+pro_d2:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+elite1:
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
+champions_cup:
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+six_nations:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+six_nations_f:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+
+# --- Cyclisme ---
+cyclisme_worldtour:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+monuments:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+grands_tours:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+cyclisme_mondiaux:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+cyclocross_cdm:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+
+# --- Ski ---
+ski_alpin_cdm:
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+ski_alpin_mondiaux:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+biathlon_cdm:
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+biathlon_mondiaux:
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+
+# --- Natation ---
+natation_mondiaux:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+
+# --- Sport automobile ---
+f1:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+wrc:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: WRC+, acces: payant, url: "https://www.wrc.com/", confirme: false}
+
+# --- Moto ---
+motogp:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: MotoGP VideoPass, acces: payant, url: "https://www.motogp.com/", confirme: false}
+moto2:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+moto3:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+
+# --- Motocross ---
+mxgp:
+  - {chaine: MXGP-TV, acces: payant, url: "https://www.mxgp-tv.com/", confirme: false}
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
+mx2:
+  - {chaine: MXGP-TV, acces: payant, url: "https://www.mxgp-tv.com/", confirme: false}
+elite_mx1:
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
+elite_mx2:
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}

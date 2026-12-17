@@ -1,0 +1,80 @@
+{
+ "search_all_leagues.php?s=Soccer": {
+  "countries": [
+   {
+    "idLeague": "9301",
+    "strLeague": "UEFA Nations League"
+   },
+   {
+    "idLeague": "9302",
+    "strLeague": "UEFA Womens Nations League"
+   }
+  ]
+ },
+ "eventsseason.php?id=9301&s=2026-2027": {
+  "events": [
+   {
+    "idEvent": "9311",
+    "strHomeTeam": "France",
+    "strAwayTeam": "Netherlands",
+    "strTimestamp": "2027-03-26T19:45:00",
+    "strVenue": "Stade de France",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started"
+   },
+   {
+    "idEvent": "9312",
+    "strHomeTeam": "France",
+    "strAwayTeam": "Ukraine",
+    "strTimestamp": "2026-11-17T19:45:00",
+    "intHomeScore": "2",
+    "intAwayScore": "0",
+    "strStatus": "Match Finished"
+   },
+   {
+    "idEvent": "9313",
+    "strHomeTeam": "Italy",
+    "strAwayTeam": "France",
+    "strTimestamp": "2026-10-14T18:45:00",
+    "intHomeScore": "1",
+    "intAwayScore": "1",
+    "strStatus": "Match Finished"
+   }
+  ]
+ },
+ "eventsseason.php?id=9302&s=2026-2027": {
+  "events": [
+   {
+    "idEvent": "9321",
+    "strHomeTeam": "France Women",
+    "strAwayTeam": "Spain Women",
+    "strTimestamp": "2027-03-02T20:10:00",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started"
+   }
+  ]
+ },
+ "search_all_leagues.php?s=Rugby": {
+  "countries": [
+   {
+    "idLeague": "9102",
+    "strLeague": "Six Nations Championship"
+   }
+  ]
+ },
+ "eventsseason.php?id=9102&s=2026-2027": {
+  "events": [
+   {
+    "idEvent": "9111",
+    "strHomeTeam": "France",
+    "strAwayTeam": "Ireland",
+    "strTimestamp": "2027-02-06T20:10:00",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started"
+   }
+  ]
+ }
+}

@@ -1,0 +1,356 @@
+{
+ "search_all_leagues.php?c=France&s=Soccer": {
+  "countries": [
+   {
+    "idLeague": "4334",
+    "strLeague": "French Ligue 1"
+   },
+   {
+    "idLeague": "4401",
+    "strLeague": "French Ligue 2"
+   },
+   {
+    "idLeague": "9003",
+    "strLeague": "French Division 1 Feminine"
+   }
+  ]
+ },
+ "search_all_leagues.php?c=France&s=Handball": {
+  "countries": [
+   {
+    "idLeague": "9001",
+    "strLeague": "French LNH Division 1"
+   },
+   {
+    "idLeague": "9004",
+    "strLeague": "French Ligue Butagaz Energie"
+   }
+  ]
+ },
+ "search_all_leagues.php?c=France&s=Ice Hockey": {
+  "countries": [
+   {
+    "idLeague": "9002",
+    "strLeague": "French Ligue Magnus"
+   }
+  ]
+ },
+ "eventsnextleague.php?id=4334": {
+  "events": [
+   {
+    "idEvent": "100",
+    "strHomeTeam": "Olympique de Marseille",
+    "strAwayTeam": "Paris Saint-Germain",
+    "strTimestamp": "2026-12-20T20:45:00",
+    "strVenue": "Orange Vélodrome",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "101",
+    "strHomeTeam": "OGC Nice",
+    "strAwayTeam": "Olympique Lyonnais",
+    "strTimestamp": "2026-12-21T17:00:00",
+    "strVenue": "Allianz Riviera",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "102",
+    "strHomeTeam": "<script>alert(1)</script>",
+    "strAwayTeam": "Stade Rennais",
+    "strTimestamp": "2026-12-21T15:00:00",
+    "strVenue": null,
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventspastleague.php?id=4334": {
+  "events": [
+   {
+    "idEvent": "90",
+    "strHomeTeam": "Paris Saint-Germain",
+    "strAwayTeam": "LOSC Lille",
+    "strTimestamp": "2026-12-13T20:00:00",
+    "strVenue": "Parc des Princes",
+    "intHomeScore": "2",
+    "intAwayScore": "1",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "91",
+    "strHomeTeam": "RC Lens",
+    "strAwayTeam": "Olympique de Marseille",
+    "strTimestamp": "2026-12-14T16:15:00",
+    "strVenue": "Stade Bollaert-Delelis",
+    "intHomeScore": "0",
+    "intAwayScore": "0",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventsnextleague.php?id=4401": {
+  "events": [
+   {
+    "idEvent": "200",
+    "strHomeTeam": "AS Saint-Étienne",
+    "strAwayTeam": "Grenoble Foot 38",
+    "strTimestamp": "2026-12-19T19:00:00",
+    "strVenue": "Geoffroy-Guichard",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventspastleague.php?id=4401": {
+  "events": []
+ },
+ "eventsnextleague.php?id=9001": {
+  "events": [
+   {
+    "idEvent": "300",
+    "strHomeTeam": "Montpellier Handball",
+    "strAwayTeam": "PAUC Handball",
+    "strTimestamp": "2026-12-18T20:00:00",
+    "strVenue": "Sud de France Arena",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "301",
+    "strHomeTeam": "Chambéry Savoie Mont Blanc",
+    "strAwayTeam": "Paris Saint-Germain Handball",
+    "strTimestamp": "2026-12-19T20:30:00",
+    "strVenue": "Le Phare",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "302",
+    "strHomeTeam": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "strAwayTeam": "USAM Nîmes",
+    "strTimestamp": "2026-12-19T20:00:00",
+    "strVenue": null,
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventspastleague.php?id=9001": {
+  "events": [
+   {
+    "idEvent": "290",
+    "strHomeTeam": "USAM Nîmes",
+    "strAwayTeam": "HBC Nantes",
+    "strTimestamp": "2026-12-12T20:00:00",
+    "strVenue": null,
+    "intHomeScore": "31",
+    "intAwayScore": "33",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventsnextleague.php?id=9002": {
+  "events": [
+   {
+    "idEvent": "400",
+    "strHomeTeam": "Rapaces de Gap",
+    "strAwayTeam": "Diables Rouges de Briançon",
+    "strTimestamp": "2026-12-19T19:30:00",
+    "strVenue": "L'Alp'Arena",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "401",
+    "strHomeTeam": "Brûleurs de Loups de Grenoble",
+    "strAwayTeam": "Rapaces de Gap",
+    "strTimestamp": "2026-12-23T19:30:00",
+    "strVenue": "Patinoire Pôle Sud",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "402",
+    "strHomeTeam": "Rapaces de Gap",
+    "strAwayTeam": "Dragons de Rouen",
+    "strTimestamp": "2027-01-03T17:00:00",
+    "strVenue": "L'Alp'Arena",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventspastleague.php?id=9002": {
+  "events": [
+   {
+    "idEvent": "390",
+    "strHomeTeam": "Pionniers de Chamonix",
+    "strAwayTeam": "Rapaces de Gap",
+    "strTimestamp": "2026-12-13T19:00:00",
+    "strVenue": null,
+    "intHomeScore": "2",
+    "intAwayScore": "4",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "391",
+    "strHomeTeam": "Rapaces de Gap",
+    "strAwayTeam": "Gothiques d'Amiens",
+    "strTimestamp": "2026-12-09T19:30:00",
+    "strVenue": "L'Alp'Arena",
+    "intHomeScore": "3",
+    "intAwayScore": "2",
+    "strStatus": "AOT",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "football_data:FL1": {
+  "matches": [
+   {
+    "id": 5000,
+    "utcDate": "2026-12-20T19:45:00Z",
+    "status": "TIMED",
+    "homeTeam": {
+     "name": "Olympique de Marseille",
+     "shortName": "Marseille"
+    },
+    "awayTeam": {
+     "name": "Paris Saint-Germain FC",
+     "shortName": "PSG"
+    },
+    "score": {
+     "fullTime": {
+      "home": null,
+      "away": null
+     }
+    }
+   }
+  ]
+ },
+ "eventsnextleague.php?id=9003": {
+  "events": [
+   {
+    "idEvent": "500",
+    "strHomeTeam": "Paris Saint-Germain",
+    "strAwayTeam": "Olympique Lyonnais",
+    "strTimestamp": "2026-12-19T14:30:00",
+    "strVenue": "Stade Jean-Bouin",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventspastleague.php?id=9003": {
+  "events": []
+ },
+ "eventsnextleague.php?id=9004": {
+  "events": [
+   {
+    "idEvent": "600",
+    "strHomeTeam": "Metz Handball",
+    "strAwayTeam": "Brest Bretagne Handball",
+    "strTimestamp": "2026-12-20T16:00:00",
+    "strVenue": "Les Arènes",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventspastleague.php?id=9004": {
+  "events": []
+ },
+ "eventsseason.php?id=9002&s=2026-2027": {
+  "events": [
+   {
+    "idEvent": "380",
+    "strHomeTeam": "Rapaces de Gap",
+    "strAwayTeam": "Ducs d'Angers",
+    "strTimestamp": "2026-11-28T19:30:00",
+    "strVenue": "L'Alp'Arena",
+    "intHomeScore": "1",
+    "intAwayScore": "4",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "370",
+    "strHomeTeam": "Diables Rouges de Briançon",
+    "strAwayTeam": "Rapaces de Gap",
+    "strTimestamp": "2026-10-03T19:30:00",
+    "strVenue": null,
+    "intHomeScore": "2",
+    "intAwayScore": "3",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "390",
+    "strHomeTeam": "Pionniers de Chamonix",
+    "strAwayTeam": "Rapaces de Gap",
+    "strTimestamp": "2026-12-13T19:00:00",
+    "strVenue": null,
+    "intHomeScore": "2",
+    "intAwayScore": "4",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   },
+   {
+    "idEvent": "450",
+    "strHomeTeam": "Rapaces de Gap",
+    "strAwayTeam": "Boxers de Bordeaux",
+    "strTimestamp": "2027-03-06T19:30:00",
+    "strVenue": "L'Alp'Arena",
+    "intHomeScore": null,
+    "intAwayScore": null,
+    "strStatus": "Not Started",
+    "strPostponed": "no"
+   }
+  ]
+ },
+ "eventsseason.php?id=9002&s=2025-2026": {
+  "events": [
+   {
+    "idEvent": "200001",
+    "strHomeTeam": "Rapaces de Gap",
+    "strAwayTeam": "Dragons de Rouen",
+    "strTimestamp": "2026-02-14T19:30:00",
+    "strVenue": "L'Alp'Arena",
+    "intHomeScore": "2",
+    "intAwayScore": "5",
+    "strStatus": "Match Finished",
+    "strPostponed": "no"
+   }
+  ]
+ }
+}

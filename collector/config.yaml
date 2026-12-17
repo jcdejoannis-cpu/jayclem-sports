@@ -1,0 +1,138 @@
+# Compétitions suivies. "provider_pro" choisit la source des compétitions pros :
+#   thesportsdb (gratuit, par défaut) ou apisports (payant, clé APISPORTS_KEY requise).
+provider_pro: thesportsdb
+
+# Matchs à venir : null = aucune limite (tout ce que les sources publient, saison complète).
+jours_a_venir: null
+# Résultats : les 6 derniers mois.
+jours_resultats: 183
+
+# Chaque compétition : id, nom, sport (voir sports.yaml), genre, et la ou les sources :
+#   thesportsdb_nom (+ thesportsdb_pays: null pour une compétition internationale),
+#   football_data_code, source: jolpica | ibu. Les calendriers de référence
+#   (collector/calendriers/) complètent automatiquement par competition_id.
+# Les épreuves (sports individuels) ont aussi : type: epreuve, discipline, categorie.
+#
+# genre : hommes | femmes | mixte. Les noms TheSportsDB marqués « à vérifier » seront confirmés
+# à la première collecte réelle (une ligue introuvable est signalée, sans bloquer le reste).
+competitions:
+  - id: ligue1
+    nom: Ligue 1
+    sport: foot
+    genre: hommes
+    thesportsdb_nom: French Ligue 1
+    football_data_code: FL1
+  - id: ligue2
+    nom: Ligue 2
+    sport: foot
+    genre: hommes
+    thesportsdb_nom: French Ligue 2
+  - id: premiere_ligue
+    nom: Arkema Première Ligue
+    sport: foot
+    genre: femmes
+    thesportsdb_nom: French Division 1 Feminine   # à vérifier
+  - id: starligue
+    nom: Liqui Moly Starligue
+    sport: hand
+    genre: hommes
+    thesportsdb_nom: French LNH Division 1
+  - id: lbe
+    nom: Ligue Butagaz Énergie
+    sport: hand
+    genre: femmes
+    thesportsdb_nom: French Ligue Butagaz Energie  # à vérifier
+  - id: magnus
+    nom: Ligue Magnus
+    sport: hockey
+    genre: hommes
+    thesportsdb_nom: French Ligue Magnus
+
+  # --- Équipes de France (sports d'équipe) ----------------------------------
+  # L'équipe « France » est repérée automatiquement dans ces compétitions (et dans le Six Nations).
+  - {id: nations_league, nom: Ligue des nations, sport: foot, genre: hommes,
+     thesportsdb_nom: UEFA Nations League, thesportsdb_pays: null}
+  - {id: foot_amicaux, nom: Matchs internationaux, sport: foot, genre: hommes,
+     thesportsdb_nom: International Friendlies, thesportsdb_pays: null}  # à vérifier
+  - {id: nations_league_f, nom: Ligue des nations féminine, sport: foot, genre: femmes,
+     thesportsdb_nom: UEFA Womens Nations League, thesportsdb_pays: null}  # à vérifier
+  - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
+     thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+  - {id: mondial_hand_f, nom: Championnat du monde de handball féminin, sport: hand, genre: femmes,
+     thesportsdb_nom: IHF World Womens Handball Championship, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+  - {id: mondial_hockey, nom: Championnat du monde de hockey, sport: hockey, genre: hommes,
+     thesportsdb_nom: IIHF World Championship, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
+  - {id: coupe_monde_rugby, nom: Coupe du monde de rugby, sport: rugby, genre: hommes,
+     thesportsdb_nom: Rugby World Cup, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
+
+  # --- Rugby ---------------------------------------------------------------
+  - {id: top14, nom: Top 14, sport: rugby, genre: hommes, thesportsdb_nom: French Top 14}
+  - {id: pro_d2, nom: Pro D2, sport: rugby, genre: hommes, thesportsdb_nom: French Pro D2}  # à vérifier
+  - {id: elite1, nom: Élite 1 féminine, sport: rugby, genre: femmes, thesportsdb_nom: French Elite 1 Feminine}  # à vérifier
+  - {id: champions_cup, nom: Champions Cup, sport: rugby, genre: hommes,
+     thesportsdb_nom: European Rugby Champions Cup, thesportsdb_pays: null}
+  - {id: six_nations, nom: Tournoi des Six Nations, sport: rugby, genre: hommes,
+     thesportsdb_nom: Six Nations Championship, thesportsdb_pays: null}
+  - {id: six_nations_f, nom: Six Nations féminin, sport: rugby, genre: femmes,
+     thesportsdb_nom: Womens Six Nations Championship, thesportsdb_pays: null}  # à vérifier
+
+  # --- Cyclisme (épreuves) --------------------------------------------------
+  - {id: cyclisme_worldtour, nom: UCI WorldTour, sport: cyclisme, type: epreuve, genre: hommes,
+     discipline: route, categorie: worldtour, thesportsdb_nom: UCI World Tour, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+  - {id: monuments, nom: Monuments du cyclisme, sport: cyclisme, type: epreuve, genre: hommes,
+     discipline: route, categorie: monument}
+  - {id: grands_tours, nom: Grands Tours, sport: cyclisme, type: epreuve, genre: hommes,
+     discipline: route, categorie: grand_tour}
+  - {id: cyclisme_mondiaux, nom: Mondiaux de cyclisme sur route, sport: cyclisme, type: epreuve, genre: mixte,
+     discipline: route, categorie: mondiaux}
+  - {id: cyclocross_cdm, nom: Coupe du monde de cyclocross, sport: cyclisme, type: epreuve, genre: hommes,
+     discipline: cyclocross, categorie: coupe_du_monde}  # source UCI à brancher (réseau)
+
+  # --- Ski (épreuves) : phase 1 = alpin + biathlon --------------------------
+  - {id: ski_alpin_cdm, nom: Coupe du monde de ski alpin, sport: ski, type: epreuve, genre: hommes,
+     discipline: alpin, categorie: coupe_du_monde, thesportsdb_nom: FIS Alpine Ski World Cup, thesportsdb_pays: null}  # à vérifier
+  - {id: ski_alpin_mondiaux, nom: Mondiaux de ski alpin, sport: ski, type: epreuve, genre: mixte,
+     discipline: alpin, categorie: mondiaux}
+  - {id: biathlon_cdm, nom: Coupe du monde de biathlon, sport: ski, type: epreuve, genre: hommes,
+     discipline: biathlon, categorie: coupe_du_monde, source: ibu}
+  - {id: biathlon_mondiaux, nom: Mondiaux de biathlon, sport: ski, type: epreuve, genre: mixte,
+     discipline: biathlon, categorie: mondiaux, source: ibu}
+
+  # --- Natation (épreuves) ---------------------------------------------------
+  - {id: natation_mondiaux, nom: Mondiaux de natation, sport: natation, type: epreuve, genre: mixte,
+     discipline: bassin, categorie: mondiaux}  # source World Aquatics à brancher (réseau)
+
+  # --- Sport automobile (épreuves) -------------------------------------------
+  - {id: f1, nom: Championnat du monde de F1, sport: f1, type: epreuve, genre: mixte,
+     discipline: grand_prix, categorie: championnat, source: jolpica, classement: true}
+  - {id: wrc, nom: Championnat du monde des rallyes, sport: rallye, type: epreuve, genre: mixte,
+     discipline: rallye, categorie: championnat, thesportsdb_nom: WRC, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+
+  # --- Moto (épreuves) ----------------------------------------------------------
+  # Une épreuve par catégorie et par Grand Prix. Calendrier de référence : calendriers/moto.yaml.
+  # Lecteur officiel à brancher quand le réseau le permettra : api.motogp.pulselive.com (résultats, séances).
+  - {id: motogp, nom: Championnat du monde MotoGP, sport: moto, type: epreuve, genre: mixte,
+     discipline: motogp, categorie: championnat, thesportsdb_nom: MotoGP, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+  - {id: moto2, nom: Championnat du monde Moto2, sport: moto, type: epreuve, genre: mixte,
+     discipline: moto2, categorie: championnat, thesportsdb_nom: Moto2, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+  - {id: moto3, nom: Championnat du monde Moto3, sport: moto, type: epreuve, genre: mixte,
+     discipline: moto3, categorie: championnat, thesportsdb_nom: Moto3, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+
+  # --- Motocross (épreuves) -----------------------------------------------------
+  # Calendrier de référence : calendriers/motocross.yaml. À brancher : mxgp.com et ffmoto.org (résultats).
+  - {id: mxgp, nom: Championnat du monde MXGP, sport: motocross, type: epreuve, genre: mixte,
+     discipline: mxgp, categorie: championnat, thesportsdb_nom: MXGP, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle}  # à vérifier
+  - {id: mx2, nom: Championnat du monde MX2, sport: motocross, type: epreuve, genre: mixte,
+     discipline: mx2, categorie: championnat}
+  - {id: elite_mx1, nom: Championnat de France Élite MX1, sport: motocross, type: epreuve, genre: mixte,
+     discipline: elite_mx1, categorie: championnat_france}
+  - {id: elite_mx2, nom: Championnat de France Élite MX2, sport: motocross, type: epreuve, genre: mixte,
+     discipline: elite_mx2, categorie: championnat_france}

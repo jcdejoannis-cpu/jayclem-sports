@@ -1,0 +1,248 @@
+# JayClem Sports — mémoire du projet
+
+> Anciennement « Mes Matchs ». Le plan détaillé est dans `PLAN.md`. Ce fichier et le plan sont mis à jour à chaque étape.
+
+## But
+**JayClem Sports** est une appli mobile (une PWA, installable sur iPhone, Android et PC). Elle sert à suivre :
+- les **matchs et épreuves à venir** ;
+- les **résultats**, avec une analyse automatique.
+
+**Sports couverts :**
+- **Sports d'équipe :** football, handball, hockey sur glace et rugby, au niveau pro et dans les clubs locaux.
+- **Sports individuels, épreuves internationales :**
+  - cyclisme : route (UCI, Tour de France…) et cyclocross UCI ;
+  - ski : alpin et biathlon d'abord, puis nordique et freestyle ;
+  - natation ;
+  - sport automobile : F1 et rallye WRC ;
+  - moto : MotoGP, Moto2 et Moto3 (« Moto GP ») ; motocross : Mondial MXGP et MX2, Championnat de France Élite (MX1, MX2).
+
+Pour chaque événement, l'appli indique les **chaînes TV** : gratuites ou payantes, avec un lien « Regarder ».
+
+**Filtres disponibles :**
+- Hommes / Femmes / Tous ;
+- Domicile / Extérieur pour les sports d'équipe ;
+- En France / À l'étranger pour les épreuves ;
+- ville.
+
+L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses équipes et ses athlètes favoris. Elle est enregistrée sur le téléphone.
+
+**Utilisateurs :** le propriétaire, qui ne code pas, sa famille, puis des amis. Tout doit être expliqué en français simple.
+
+## Décisions prises
+| Sujet | Décision |
+|---|---|
+| Nom | **JayClem Sports** (nom court « JayClem »), choisi le 16/12/2026. Aucun homonyme trouvé ; marque à vérifier avant une diffusion large. Adresse prévue : `<compte>.github.io/jayclem-sports` |
+| Plateforme | PWA (lien web, puis « Ajouter à l'écran d'accueil »), sans passer par les stores |
+| Hébergement | GitHub Pages (gratuit). La collecte est planifiée par GitHub Actions toutes les 3 h |
+| Comptes | **Aucun** dans la v1. Les préférences sont dans le localStorage du téléphone. Des comptes pourront venir plus tard (voir Sécurité) |
+| Sports | Foot, hand, hockey et rugby (sports d'équipe) ; cyclisme route et cyclocross, ski alpin et biathlon (phase 1), nordique et freestyle (phase 2), natation, F1, WRC, moto (MotoGP, Moto2, Moto3) et motocross (MXGP, MX2, Élite) (épreuves) |
+| Ville | Ville la plus proche selon le GPS (calcul fait sur le téléphone). **Gap** par défaut. On peut enregistrer plusieurs villes favorites |
+| Données | Gratuites d'abord. API-Sports (payant) est prêt et s'active dans `config.yaml` |
+| Réseaux sociaux | **Pas de lecture automatique**. Seulement un lien « Voir les actus du club » (`collector/clubs.yaml`) |
+| Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, bandeau plein pour chaque journée, accent rouge brique |
+| Navigation (refonte) | 4 onglets : **Accueil** (page personnelle), **Agenda**, **Résultats**, **Mes suivis**. Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
+| Premier lancement | 3 écrans qu'on peut passer : mes villes, mes sports, à suivre |
+| Horizon | Matchs à venir **sans limite**, affichés par blocs d'un mois. Résultats sur les **6 derniers mois** (183 jours) |
+| Analyse | Automatique et **sans IA** : forme, buts, tendance et série sur les 3 derniers matchs. Pour les athlètes, places et tendance sur les 3 dernières courses, calculées sur le téléphone |
+| Épreuves | Filtre **En France / À l'étranger** ; résultats **podium + Français** ; suivi des **athlètes favoris** |
+| Genre | `hommes`, `femmes` ou `mixte` (sport automobile). Un événement mixte s'affiche avec tous les filtres |
+| Chaînes TV | **Liste** de chaînes par événement, chacune gratuite ou payante, avec un lien https vers son site s'il existe |
+| Équipes de France | On peut suivre l'**équipe de France** de chaque sport, Hommes et/ou Femmes (« + Une équipe de France » dans Mes suivis, et au premier lancement). Pour un sport individuel, suivre l'équipe de France = suivre **tous les Français engagés**. Leurs matchs apparaissent dans l'Accueil, l'Agenda et les Résultats même si le sport n'est pas dans « mes sports ». Identifiant : `edf-<sport>-<h\|f\|m>` |
+| Moto et motocross (17/12/2026) | Une épreuve **par catégorie et par Grand Prix** (discipline = catégorie). Genre `mixte`, équipe de France « Pilotes français » (`edf-moto-m`, `edf-motocross-m`), comme la F1 et le WRC (`edf: pilotes` dans `sports.yaml`). Pas de Motocross des Nations ni de WMX pour l'instant |
+| Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
+
+## Organisation
+```
+PLAN.md              plan complet (objectif, décisions, fichiers, étapes, questions ouvertes)
+GUIDE.md             mise en ligne et installation, en français simple (pour le propriétaire)
+.github/workflows/publier.yml  collecte toutes les 3 h + tests + publication GitHub Pages (actions épinglées sur un SHA)
+.github/dependabot.yml         mises à jour hebdomadaires (actions, pip)
+app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle quelle
+  index.html           coquille + politique de sécurité du contenu (CSP)
+  styles.css           style A2 (thèmes sombre / clair, mobile puis ordinateur ≥ 900 px)
+  manifest.json, sw.js installation et mode hors ligne (VERSION à changer à chaque mise à jour du code)
+  js/app.js            routeur (#accueil, #agenda, #resultats, #suivis, #competition-…, #equipe-…, #athlete-…, #epreuve-…, #bienvenue-1..3)
+  js/outils.js         h() (création d'éléments, textContent seulement), icônes, dates à l'heure de Paris, slug
+  js/donnees.js        chargement de data/ (index, puis seulement les sports utiles)
+  js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
+  js/preferences.js    localStorage contrôlé (villes, sports, suivis, thème, accueil)
+  js/geo.js            ville la plus proche, calculée sur le téléphone
+  js/composants.js     lignes d'agenda, chaînes TV, podium, tuiles de forme, feuilles
+  js/vues/             accueil, agenda, resultats, suivis, fiches, bienvenue, filtres, choisir (fenêtres de choix)
+  polices/             Barlow et Barlow Condensed (licence OFL), hébergées ici
+  icones/              icône « JC » (192, 512, apple-touch, favicon)
+  data/              JSON générés par le collecteur (ne pas modifier à la main)
+    index.json         sommaire : sports (fichier, nombre, taille), compétitions, équipes et athlètes connus
+    sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
+    analyses/<sport>.json    analyses des 3 derniers matchs (sports d'équipe)
+    competitions/<id>.json   classements publiés par les sources (F1 pour l'instant)
+collector/           collecte en Python (lancée par GitHub Actions)
+  config.yaml        compétitions suivies et choix du fournisseur pro
+  sports.yaml        registre des sports (type, filtre de lieu, disciplines et catégories autorisées)
+  cities.yaml        villes, coordonnées et autres noms
+  clubs.yaml         clubs locaux : ville, sport, liens vers le site et les réseaux sociaux   (à venir)
+  calendriers/       calendrier de référence des grandes épreuves (YAML, dates « à confirmer »)
+  tv/broadcasters.yaml  chaînes par compétition : accès, url, confirme
+  providers/         une source par fichier ; interface commune dans base.py
+                     thesportsdb, football_data, jolpica_f1 (F1), ibu_biathlon, calendrier, pays (codes pays)
+  validate.py        validation et nettoyage de toutes les données entrantes
+  analyse.py         analyse des 3 derniers matchs de chaque équipe
+  build.py           fusionne, valide, puis écrit app/data/*.json
+  tests/             pytest (fausses données dans fixtures/)
+outils/verifier_appli.js  vérification de l'appli dans un navigateur (écrans, sécurité, GPS, hors ligne)
+mockups/             maquettes (A, B, A1, A2 ; A2 retenue) + Refonte.dc.html (prototype de la refonte) + IconeJC.dc.html
+```
+
+## Lancer en local
+```bash
+pip install --require-hashes -r collector/requirements.lock   # versions figées avec empreintes
+python collector/build.py            # collecte -> app/data/*.json
+python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
+python -m pytest collector/tests
+python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 83 contrôles
+```
+Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `APISPORTS_KEY`, `THESPORTSDB_KEY`.
+
+## Règles de sécurité (obligatoires)
+- **Aucun secret dans le dépôt.**
+  - Les clés vont uniquement dans des variables d'environnement ou les secrets GitHub Actions.
+  - `.env` est ignoré par git.
+  - Aucune clé dans les JSON publiés ni dans les journaux.
+- **Toute donnée externe est hostile.**
+  - Elle passe par `collector/validate.py` : schéma, types, listes de valeurs autorisées, longueur maximale.
+  - Tout `<`, tout `>` et tout caractère de contrôle est refusé.
+  - Un enregistrement invalide est rejeté et noté dans le journal, et la construction continue.
+- **Liens externes** (chaînes, réseaux sociaux) :
+  - uniquement en `https:`, vers les sites autorisés ;
+  - ouverts avec `rel="noopener noreferrer"`.
+- **Interface :**
+  - le texte s'affiche uniquement avec `textContent` ;
+  - **jamais** de `innerHTML`, `eval`, `new Function` ni de gestionnaire d'événement écrit dans le HTML ;
+  - une politique de sécurité du contenu stricte (`default-src 'self'`) ;
+  - aucune ressource externe.
+- **localStorage :** chaque valeur lue est contrôlée (format, longueur, listes de valeurs autorisées). Une valeur invalide est ignorée.
+- **Vie privée :**
+  - la position GPS est traitée **uniquement sur l'appareil**, et seul le nom de la ville est gardé ;
+  - la permission n'est demandée qu'au toucher de « Me localiser ».
+- **Saisies de l'utilisateur** (recherche de ville ou d'athlète) :
+  - elles sont comparées aux listes connues et leur longueur est limitée ;
+  - rien n'est envoyé à un serveur.
+- **Automatisation (GitHub Actions) :**
+  - permissions minimales ;
+  - actions épinglées sur un SHA ;
+  - dépendances figées et suivies par Dependabot ;
+  - scan de secrets et blocage des envois de secrets (push protection) activés.
+- **Collecte respectueuse :**
+  - un délai entre les requêtes ;
+  - un User-Agent générique (`JayClemSports-collecteur`) ;
+  - le respect de `robots.txt` ;
+  - aucune collecte sur les réseaux sociaux.
+- **Si des comptes sont ajoutés un jour :**
+  - le contrôle d'accès se fait côté serveur, ligne par ligne (par exemple la Row Level Security de Supabase) ;
+  - chaque utilisateur ne lit **que** ses propres données ;
+  - ce contrôle est testé avant la mise en ligne.
+- **Avant chaque mise en ligne :** un audit avec :
+  - gitleaks ;
+  - une recherche de `innerHTML` et `eval` ;
+  - pip-audit ;
+  - la vérification de la politique de sécurité du contenu ;
+  - la vérification qu'aucune coordonnée GPS ne part sur le réseau.
+
+## Règles de design
+- **Onglets :** 4 onglets, **Accueil**, **Agenda**, **Résultats** et **Mes suivis**. Ils sont en barre en bas sur mobile et en barre latérale sur ordinateur.
+- **Fiches :**
+  - chaque compétition, équipe ou athlète a sa fiche ;
+  - une fiche compétition a 3 sous-onglets : Calendrier, Résultats, Classement ;
+  - le bouton retour est toujours présent ;
+  - chaque fiche a une adresse qu'on peut partager (`#competition-<id>`…).
+- **Filtres :**
+  - ce sont des icônes SVG dessinées sur mesure, **toujours accompagnées d'un texte** ;
+  - le sport, avec un bouton « + » ;
+  - Hommes / Femmes / Tous ;
+  - Domicile / Extérieur, ou En France / À l'étranger, selon le sport.
+- **Journées :** les événements sont groupés par jour, avec un bandeau et un espace net entre deux journées.
+- **Une ligne par match :**
+  - l'heure dans une case ;
+  - les équipes, avec un « F » pour une équipe féminine ;
+  - la compétition ;
+  - les chaînes, chacune avec une pastille Gratuit / Payant **écrite en texte** et un lien « Regarder ».
+- **Une ligne par épreuve :**
+  - les dates dans une case ;
+  - le nom, la discipline et la catégorie ;
+  - la ville et le pays ;
+  - les chaînes.
+- **Résultat d'une épreuve :** un podium en 3 cases, puis la ligne « Français : … ».
+- **Thème :** un bouton clair / sombre, dont le choix est mémorisé. Le mode sombre est le défaut.
+- **Accessibilité :**
+  - contrastes conformes à la norme d'accessibilité WCAG AA ;
+  - boutons d'au moins 44 px ;
+  - respect de `prefers-reduced-motion`.
+- **Interdits :**
+  - les dégradés violets ;
+  - les grilles de cartes toutes identiques ;
+  - les emojis en guise d'icônes ;
+  - les slogans creux ;
+  - les ombres et arrondis excessifs.
+
+## Sources de données
+- **TheSportsDB** (gratuit, clé publique `3`) :
+  - Ligue 1, Ligue 2, Starligue, Ligue Magnus, compétitions féminines ;
+  - rugby, cyclisme sur route, ski alpin et WRC (noms de ligues « à vérifier » à la première vraie collecte) ;
+  - `eventsseason.php` couvre la saison en cours et la précédente.
+- **football-data.org** (gratuit avec clé) : complément pour la Ligue 1.
+- **Jolpica** (`api.jolpi.ca`, gratuit, sans clé) : F1 — calendrier avec séances, résultats, classements.
+- **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
+- **Calendriers de référence** (`collector/calendriers/`) : Monuments, Grands Tours, Mondiaux, MotoGP 2027, MXGP 2027 et Élite 2027… saisis à la main, dates à confirmer.
+  Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
+  (même compétition, catégorie et semaine) n'est gardé qu'une fois.
+- **À brancher** (bloqué : sites non autorisés par le réseau de ce conteneur) : pages de la FIS (ski alpin),
+  de l'UCI (cyclocross), de World Aquatics (natation), API MotoGP (`api.motogp.pulselive.com`), mxgp.com et FFM (Élite). Pas de lecture de pages écrite « à l'aveugle ».
+- **Niveau amateur :** les fédérations (FFF, FFHB, FFHG, FFR), Scorenco et les sites des clubs.
+- **Chaînes TV :** `collector/tv/broadcasters.yaml`, où tout est marqué `confirme: false` tant que ce n'est pas vérifié.
+
+## Format des données
+Un fichier par sport : `app/data/sports/<sport>.json` ; sommaire dans `app/data/index.json`.
+
+**Match.** Les champs sont :
+- `id`, `sport`, `niveau` (pro | amateur) ;
+- **`genre`** (hommes | femmes ; « mixte » est réservé aux épreuves) ;
+- `competition`, `competition_id` ;
+- `debut` (heure UTC au format ISO) ;
+- `domicile`, `exterieur`, `ville_domicile`, `ville_exterieur`, `lieu` ;
+- `statut` (a_venir | en_cours | termine | reporte | annule) ;
+- `score_domicile`, `score_exterieur` ;
+- **`tv`** : une liste de `{chaine, acces (gratuit | payant | inconnu), url (https ou null), confirme}` ;
+- `source`.
+
+Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `validate.evenement()`).
+
+**Épreuve** (`validate.epreuve()`), en plus de `id`, `sport`, `niveau`, `genre` (hommes | femmes | mixte),
+`competition`, `competition_id`, `debut`, `statut`, `tv`, `source` :
+- `nom`, `discipline`, `categorie` (valeurs fermées de `sports.yaml`) ;
+- `fin`, `date_confirmee` (faux = « date à confirmer ») ;
+- `ville`, `pays` (code à 3 lettres), `en_france` (calculé) ;
+- `etapes` : jusqu'à 30 `{numero, date, nom, depart, arrivee, parcours}` (séances d'un Grand Prix, étapes d'un Tour) ;
+- `resultat` : `podium` (3 max), `francais` (rang, nom), `leader` — ou null.
+
+**Classement** (`validate.classement()`, fichier `competitions/<id>.json`) : `tableaux` de `{titre, lignes: [{rang, nom, nation, equipe, points}]}`.
+
+**Analyses :** `app/data/analyses/<sport>.json`, avec une entrée par équipe : forme, buts pour et contre, tendance, série et une phrase.
+
+## Avancement
+- [x] Étape 1 : CLAUDE.md
+- [x] Étape 2 : collecte pro, validation, genre, chaînes multiples, saison complète, 6 mois de résultats, analyse et tests
+- [x] Maquettes A/B, puis A1/A2 : **A2 retenue**
+- [x] PLAN.md
+- [x] Étape 3 : renommage en JayClem Sports (CLAUDE.md, User-Agent). Le manifest, le titre de l'appli et le dépôt GitHub suivront à leur création
+- [x] Étape 4 : sports.yaml, modèle Evenement, un fichier par sport, lecteurs F1 / biathlon / TheSportsDB (rugby, cyclisme, ski alpin, WRC) / calendriers, chaînes TV — 84 tests
+  - [ ] reste : lecteurs FIS, UCI (cyclocross), World Aquatics — quand le réseau le permettra
+- [x] Étape 5 : maquettes de la refonte (canevas « JayClem Sports, maquettes », `mockups/Refonte.dc.html`) — **validées le 16/12/2026**
+- [x] Étape 6 : interface réelle dans `app/` (4 onglets, fiches, premier lancement, équipes de France, thème, hors ligne) — 65 contrôles navigateur + audit d'accessibilité axe sans défaut
+  - collecte des équipes de France : compétitions internationales dans `config.yaml` (noms TheSportsDB « à vérifier »), équipe « France » repérée (`edf` sur le match), adversaires en français, `equipes_de_france` dans `index.json`, analyses séparées par sport et genre — 91 tests
+- [x] Ajout de la moto (MotoGP, Moto2, Moto3) et du motocross (MXGP, MX2, Élite) : registre, calendriers 2027, chaînes, icônes, libellés « séances / manches » — 96 tests, 83 contrôles, axe sans défaut
+- [ ] Étape 7 : GPS et favoris
+- [ ] Étape 8 : fédérations, Scorenco, sites des clubs, clubs.yaml
+- [ ] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). Reste : créer le dépôt public `jayclem-sports`, pousser, activer Pages (source GitHub Actions) et les protections
+- [ ] Étape 10 : fournisseur API-Sports (désactivé)
+- [ ] Étape 11 : audit de sécurité avant la mise en ligne

@@ -1,0 +1,9 @@
+# Dependabot propose chaque semaine les mises à jour de sécurité des actions et des dépendances Python.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
+  - package-ecosystem: pip
+    directory: /collector
+    schedule: {interval: weekly}

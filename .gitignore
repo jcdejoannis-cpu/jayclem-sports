@@ -1,0 +1,9 @@
+.env
+*.env
+__pycache__/
+.pytest_cache/
+.venv/
+# Données générées (le robot GitHub les recrée à chaque collecte ; en local : python collector/build.py --offline)
+app/data/
+# Captures d'écran de vérification
+captures/

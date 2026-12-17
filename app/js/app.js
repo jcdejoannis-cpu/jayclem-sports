@@ -1,0 +1,199 @@
+// JayClem Sports : point d'entrée. Routeur par l'adresse (#accueil, #agenda, #equipe-<id>…),
+// onglets, en-tête, thème, chargement des sports utiles.
+import { h, icone, dateMaj } from './outils.js';
+import { chargerIndex, chargerSport } from './donnees.js';
+import * as P from './preferences.js';
+import { ETAT, sportsUtiles } from './modele.js';
+import * as accueil from './vues/accueil.js';
+import * as agenda from './vues/agenda.js';
+import * as resultats from './vues/resultats.js';
+import * as suivis from './vues/suivis.js';
+import * as fiches from './vues/fiches.js';
+import * as bienvenue from './vues/bienvenue.js';
+
+const ONGLETS = [
+  { id: 'accueil', label: 'Accueil', icone: 'accueil', vue: accueil },
+  { id: 'agenda', label: 'Agenda', icone: 'agenda', vue: agenda },
+  { id: 'resultats', label: 'Résultats', icone: 'resultats', vue: resultats },
+  { id: 'suivis', label: 'Mes suivis', icone: 'suivis', vue: suivis },
+];
+const FICHES = ['competition', 'equipe', 'athlete', 'epreuve'];
+const UI = { dernierOnglet: 'accueil', historique: 0 };
+
+const $ = (id) => document.getElementById(id);
+
+// ---- Route ----
+function lireRoute() {
+  const brut = decodeURIComponent(location.hash.slice(1) || '');
+  if (/^bienvenue-[123]$/.test(brut)) return { type: 'bienvenue', etape: Number(brut.slice(-1)) };
+  const onglet = ONGLETS.find((o) => o.id === brut);
+  if (onglet) return { type: 'onglet', onglet };
+  const m = brut.match(/^([a-z]+)-(.{1,80})$/);
+  if (m && FICHES.includes(m[1]) && /^[A-Za-z0-9:_.-]+$/.test(m[2])) return { type: 'fiche', genre: m[1], id: m[2] };
+  return { type: 'onglet', onglet: ONGLETS[0] };
+}
+
+export function aller(hash) {
+  if (location.hash === hash) rendre(); else location.hash = hash;
+}
+
+// ---- Préférences ----
+export function majPrefs(patch) {
+  Object.assign(ETAT.prefs, patch);
+  P.ecrire(ETAT.prefs);
+  appliquerTheme();
+  chargerUtiles().then(rendre);
+  rendre();
+}
+
+export function basculerSuivi(id) {
+  if (!P.idValide(id)) return;
+  const s = ETAT.prefs.suivis;
+  majPrefs({ suivis: s.includes(id) ? s.filter((x) => x !== id) : s.concat(id) });
+}
+
+function appliquerTheme() {
+  const sombre = ETAT.prefs.theme === 'sombre';
+  document.documentElement.dataset.theme = ETAT.prefs.theme;
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', sombre ? '#101113' : '#ffffff');
+}
+
+async function chargerUtiles() {
+  const attendus = sportsUtiles().filter((id) => !ETAT.parSport.has(id));
+  await Promise.all(attendus.map(async (id) => {
+    const sport = ETAT.index.sports.find((s) => s.id === id);
+    try {
+      ETAT.parSport.set(id, await chargerSport(sport));
+      ETAT.enErreur.delete(id);
+    } catch {
+      ETAT.enErreur.add(id);
+    }
+  }));
+  return attendus.length > 0;
+}
+
+/** Une fiche ouverte depuis un lien partagé peut concerner un sport pas encore chargé. */
+function sportsDeLaRoute(route) {
+  if (route.type !== 'fiche') return [];
+  const { genre, id } = route;
+  if (genre === 'competition') { const c = ETAT.index.competitions.find((x) => x.id === id); return c ? [c.sport] : []; }
+  if (id.startsWith('edf-')) return [id.split('-')[1]];
+  if (genre === 'equipe' || genre === 'athlete') return [id.split(':')[0]];
+  return ETAT.index.sports.map((s) => s.id); // épreuve : on ne sait pas d'avance, on charge tout
+}
+
+async function chargerPourRoute() {
+  const manquants = sportsDeLaRoute(lireRoute()).filter((id) => !ETAT.parSport.has(id) && ETAT.index.sports.some((s) => s.id === id));
+  if (!manquants.length) return;
+  await Promise.all(manquants.map(async (id) => {
+    try { ETAT.parSport.set(id, await chargerSport(ETAT.index.sports.find((s) => s.id === id))); } catch { ETAT.enErreur.add(id); }
+  }));
+  rendre();
+}
+
+// ---- Affichage ----
+const ctx = () => ({ prefs: ETAT.prefs, majPrefs, basculerSuivi, aller, rendre, retour });
+
+function retour() {
+  if (UI.historique > 0) history.back(); else aller('#' + UI.dernierOnglet);
+}
+
+function rendreNav(actif) {
+  $('nav').replaceChildren(
+    h('a', { href: '#accueil', class: 'marque', 'aria-label': 'JayClem Sports, accueil' }, [h('span', { class: 'logo', 'aria-hidden': 'true', texte: 'JC' }), h('span', { class: 'marque-nom', texte: 'JayClem Sports' })]),
+    h('ul', { class: 'onglets' }, ONGLETS.map((o) => h('li', {}, h('a', {
+      href: '#' + o.id, class: 'onglet' + (o.id === actif ? ' actif' : ''), 'aria-current': o.id === actif ? 'page' : null,
+    }, [icone(o.icone, 22), h('span', { texte: o.label })])))),
+  );
+}
+
+function rendreEntete(vue, enFiche) {
+  const theme = ETAT.prefs.theme === 'sombre';
+  const boutonTheme = h('button', { type: 'button', class: 'bouton-icone cadre', 'aria-label': theme ? 'Passer en mode clair' : 'Passer en mode sombre',
+    onclick: () => majPrefs({ theme: theme ? 'clair' : 'sombre' }) }, icone(theme ? 'soleil' : 'lune', 22));
+  if (enFiche) {
+    $('entete').replaceChildren(h('div', { class: 'entete-fiche' }, [
+      h('button', { type: 'button', class: 'retour', onclick: retour }, [icone('retour', 20), h('span', { texte: vue.retourLabel || 'Retour' })]),
+      vue.action || null,
+    ]), ...(vue.tete ? [vue.tete] : []));
+    return;
+  }
+  $('entete').replaceChildren(h('div', { class: 'entete-haut' }, [
+    h('span', { class: 'logo logo-mobile', 'aria-hidden': 'true', texte: 'JC' }),
+    h('div', { class: 'entete-titres' }, [h('p', { class: 'sur-titre', texte: vue.surTitre || 'JayClem Sports' }), h('h1', { class: 'titre-1', texte: vue.titre })]),
+    boutonTheme,
+  ]), ...(vue.filtres ? [vue.filtres] : []));
+}
+
+let rendu = 0;
+export function rendre() {
+  if (!ETAT.index) return;
+  ETAT.maintenant = new Date();
+  const route = lireRoute();
+  const appli = $('appli');
+  if (route.type === 'bienvenue' || (!ETAT.prefs.bienvenueFaite && route.type === 'onglet' && route.onglet.id === 'accueil')) {
+    appli.classList.add('mode-bienvenue');
+    const v = bienvenue.rendre(ctx(), route.etape || 1);
+    $('entete').replaceChildren(v.tete);
+    $('contenu').replaceChildren(v.contenu);
+    $('nav').replaceChildren();
+    return;
+  }
+  appli.classList.remove('mode-bienvenue');
+  let vue;
+  let actif = UI.dernierOnglet;
+  if (route.type === 'fiche') {
+    vue = fiches.rendre(ctx(), route.genre, route.id, UI.dernierOnglet);
+  } else {
+    actif = route.onglet.id;
+    UI.dernierOnglet = actif;
+    vue = route.onglet.vue.rendre(ctx());
+  }
+  rendreNav(actif);
+  rendreEntete(vue, route.type === 'fiche');
+  const pied = h('footer', { class: 'pied' }, [
+    ETAT.index.genereLe ? h('p', { texte: `Données mises à jour le ${dateMaj(ETAT.index.genereLe)}.` }) : null,
+    ETAT.enErreur.size ? h('p', { class: 'alerte', texte: 'Certaines données n’ont pas pu être chargées. Vérifiez votre connexion.' }) : null,
+  ]);
+  $('contenu').replaceChildren(vue.contenu, pied);
+  document.title = (vue.titreDoc || vue.titre) + ' · JayClem Sports';
+  rendu += 1;
+}
+
+window.addEventListener('hashchange', () => {
+  UI.historique += 1;
+  rendre();
+  chargerPourRoute();
+  const c = $('contenu');
+  c.scrollTop = 0;
+  window.scrollTo(0, 0);
+  if (rendu > 1) c.focus({ preventScroll: true });
+});
+
+async function demarrer() {
+  try {
+    ETAT.index = await chargerIndex();
+  } catch {
+    $('contenu').replaceChildren(h('div', { class: 'vide' }, [
+      h('h1', { class: 'titre-1', texte: 'JayClem Sports' }),
+      h('p', { texte: 'Impossible de charger les matchs. Vérifiez votre connexion, puis réessayez.' }),
+      h('button', { type: 'button', class: 'bouton-plein', onclick: () => location.reload(), texte: 'Réessayer' }),
+    ]));
+    return;
+  }
+  const connus = {
+    villes: new Set(ETAT.index.villes.map((v) => v.nom)),
+    sports: new Set(ETAT.index.sports.map((s) => s.id)),
+    sportsParDefaut: ETAT.index.sports.filter((s) => s.defaut).map((s) => s.id),
+  };
+  ETAT.prefs = P.lire(connus);
+  appliquerTheme();
+  rendre();
+  await Promise.all([chargerUtiles(), chargerPourRoute()]);
+  rendre();
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+demarrer();

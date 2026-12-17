@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Direction A, tableau d'affichage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Barlow:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #b3261e;outline-offset:2px}
+a{color:#b3261e}a:hover{color:#7f1a15}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #f3efe6; color: #171512; font-family: Barlow, system-ui, sans-serif; font-size: 16px; overflow: hidden">
+
+<header style="padding: 20px 16px 0; border-bottom: 3px solid #171512">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<div style="font-size: 14px; color: #5a544b">{{subtitle}}</div>
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 48px; line-height: 1; letter-spacing: -0.5px">Gap</h1>
+</div>
+<button aria-label="Me localiser" style="min-width: 44px; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: transparent; color: #171512; border: 1.5px solid #171512; border-radius: 2px; font-weight: 600; font-size: 15px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 1v4M12 19v4M1 12h4M19 12h4"></path></svg>
+Ville
+</button>
+</div>
+<sc-if value="{{showFilters}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 6px; margin-top: 14px; overflow-x: auto">
+<sc-for list="{{sports}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 2px; border: 1.5px solid #171512; font-weight: 600; font-size: 15px; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; margin: 10px 0 12px; border: 1.5px solid #171512; border-radius: 2px">
+<sc-for list="{{lieux}}" as="c" hint-placeholder-count="3">
+<button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="flex: 1; height: 40px; border: 0; font-weight: 600; font-size: 15px; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{showFav}}" hint-placeholder-val="{{ false }}">
+<div style="height: 12px"></div>
+</sc-if>
+</header>
+
+<main style="flex: 1; overflow-y: auto; padding: 0 16px">
+<sc-if value="{{showMatchs}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{matchs}}" as="m" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid #cfc7b8">
+<div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums">{{m.heure}}</div>
+<div style="font-size: 13px; color: #5a544b; margin-top: 4px">{{m.jour}}</div>
+</div>
+<div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.1">{{m.dom}}</div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.1; color: #3d3831">{{m.ext}}</div>
+<div style="font-size: 13px; color: #5a544b; margin-top: 6px">{{m.comp}} · {{m.lieuTxt}}</div>
+</div>
+<div style="text-align: right; max-width: 104px">
+<div style="font-size: 13px; font-weight: 600; line-height: 1.2">{{m.tv}}</div>
+<div style="display: inline-block; margin-top: 6px; padding: 3px 7px; font-size: 13px; font-weight: 700; border: 1.5px solid {{m.badgeBd}}; background: {{m.badgeBg}}; color: {{m.badgeFg}}">{{m.acces}}</div>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{vide}}" hint-placeholder-val="{{ false }}">
+<p style="padding: 32px 0; color: #5a544b">Aucun match pour ce filtre.</p>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{showRes}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{resultats}}" as="r" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid #cfc7b8">
+<div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.1">{{r.dom}}</div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 20px; line-height: 1.1; color: #3d3831">{{r.ext}}</div>
+<div style="font-size: 13px; color: #5a544b; margin-top: 6px">{{r.jour}} · {{r.comp}} · <strong style="color: {{r.issueFg}}">{{r.issue}}</strong></div>
+</div>
+<div style="text-align: right; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums">
+<div>{{r.sd}}</div>
+<div>{{r.se}}</div>
+</div>
+</div>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{showFav}}" hint-placeholder-val="{{ false }}">
+<h2 style="font-family: 'Barlow Condensed', sans-serif; font-size: 26px; margin: 18px 0 4px">Mes favoris</h2>
+<p style="margin: 0 0 8px; font-size: 15px; color: #5a544b">Une ville et un sport. Touchez un favori pour l'afficher.</p>
+<sc-for list="{{favoris}}" as="f" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #cfc7b8">
+<button style="flex: 1; text-align: left; min-height: 56px; background: transparent; border: 0; padding: 0; color: #171512">
+<span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px">{{f.ville}}</span>
+<span style="font-size: 15px; color: #5a544b"> · {{f.sport}}</span>
+</button>
+<button aria-label="Retirer ce favori" style="width: 44px; height: 44px; background: transparent; border: 0; color: #5a544b">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+</sc-for>
+<button style="margin-top: 18px; width: 100%; height: 48px; background: #b3261e; color: #fff; border: 0; border-radius: 2px; font-weight: 700; font-size: 16px">Ajouter un favori</button>
+</sc-if>
+<p style="font-size: 13px; color: #5a544b; margin: 16px 0">Matchs d'exemple pour la maquette.</p>
+</main>
+
+<nav style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 3px solid #171512; background: #f3efe6">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" aria-current="{{t.current}}" style="height: 64px; background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; color: {{t.fg}}; box-shadow: inset 0 3px 0 {{t.bar}}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>
+{{t.label}}
+</button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'matchs', sport: 'tous', lieu: 'tous' };
+  }
+  renderVals() {
+    const s = this.state;
+    const INK = '#171512', BRICK = '#b3261e', PAPER = '#f3efe6';
+    const matchs = [
+      { sport: 'hockey', jour: 'sam. 19/12', heure: '20:30', dom: 'Rapaces de Gap', ext: 'Diables Rouges de Briançon', comp: 'Ligue Magnus', lieu: 'dom', tv: 'Sport en France', acces: 'Gratuit' },
+      { sport: 'hand', jour: 'sam. 19/12', heure: '20:45', dom: 'Gap Handball', ext: 'Manosque HB', comp: 'Nationale 3', lieu: 'dom', tv: '', acces: '' },
+      { sport: 'foot', jour: 'dim. 20/12', heure: '15:00', dom: 'FC Digne', ext: 'Gap Foot 05', comp: 'Régional 3', lieu: 'ext', tv: '', acces: '' },
+      { sport: 'hockey', jour: 'mer. 23/12', heure: '20:30', dom: 'Brûleurs de Loups de Grenoble', ext: 'Rapaces de Gap', comp: 'Ligue Magnus', lieu: 'ext', tv: 'Ligue Magnus TV', acces: 'Payant' },
+      { sport: 'hockey', jour: 'sam. 2/01', heure: '18:00', dom: 'Rapaces de Gap', ext: 'Dragons de Rouen', comp: 'Ligue Magnus', lieu: 'dom', tv: 'Sport en France', acces: 'Gratuit' },
+      { sport: 'hand', jour: 'sam. 9/01', heure: '18:30', dom: 'Istres Provence HB 2', ext: 'Gap Handball', comp: 'Nationale 3', lieu: 'ext', tv: '', acces: '' }
+    ];
+    const resultats = [
+      { sport: 'hockey', jour: 'dim. 13/12', dom: 'Pionniers de Chamonix', ext: 'Rapaces de Gap', sd: 2, se: 4, comp: 'Ligue Magnus', lieu: 'ext', issue: 'Victoire' },
+      { sport: 'hand', jour: 'sam. 12/12', dom: 'Gap Handball', ext: 'HBC Aubagne', sd: 28, se: 25, comp: 'Nationale 3', lieu: 'dom', issue: 'Victoire' },
+      { sport: 'foot', jour: 'dim. 13/12', dom: 'Gap Foot 05', ext: 'AS Gémenos', sd: 1, se: 1, comp: 'Régional 3', lieu: 'dom', issue: 'Nul' },
+      { sport: 'hockey', jour: 'mer. 9/12', dom: 'Rapaces de Gap', ext: "Gothiques d'Amiens", sd: 3, se: 2, comp: 'Ligue Magnus', lieu: 'dom', issue: 'Victoire a.p.' }
+    ];
+    const garde = (m) => (s.sport === 'tous' || m.sport === s.sport) && (s.lieu === 'tous' || m.lieu === s.lieu);
+    const chip = (key, value, label) => ({
+      label, on: s[key] === value ? 'true' : 'false',
+      bg: s[key] === value ? INK : 'transparent', fg: s[key] === value ? PAPER : INK,
+      pick: () => this.setState({ [key]: value })
+    });
+    const liste = matchs.filter(garde).map((m) => {
+      const payant = m.acces === 'Payant', gratuit = m.acces === 'Gratuit';
+      return { ...m,
+        lieuTxt: m.lieu === 'dom' ? 'Domicile' : 'Extérieur',
+        acces: m.acces || 'Pas de TV',
+        badgeBd: payant ? BRICK : gratuit ? INK : '#cfc7b8',
+        badgeBg: gratuit ? INK : 'transparent',
+        badgeFg: payant ? BRICK : gratuit ? PAPER : '#5a544b' };
+    });
+    const tabs = [
+      { id: 'matchs', label: 'Matchs', icon: 'M4 6h16M4 12h16M4 18h10' },
+      { id: 'res', label: 'Résultats', icon: 'M5 20V10M12 20V4M19 20v-7' },
+      { id: 'fav', label: 'Favoris', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' }
+    ].map((t) => ({ ...t, current: s.tab === t.id ? 'page' : 'false',
+      fg: s.tab === t.id ? BRICK : '#5a544b', bar: s.tab === t.id ? BRICK : 'transparent',
+      pick: () => this.setState({ tab: t.id }) }));
+    return {
+      subtitle: s.tab === 'res' ? 'Derniers résultats' : s.tab === 'fav' ? 'Ville affichée' : 'Prochains matchs',
+      showMatchs: s.tab === 'matchs', showRes: s.tab === 'res', showFav: s.tab === 'fav',
+      showFilters: s.tab !== 'fav',
+      sports: [chip('sport', 'tous', 'Tous'), chip('sport', 'hockey', 'Hockey'), chip('sport', 'hand', 'Handball'), chip('sport', 'foot', 'Foot')],
+      lieux: [chip('lieu', 'tous', 'Tous'), chip('lieu', 'dom', 'Domicile'), chip('lieu', 'ext', 'Extérieur')],
+      matchs: liste, vide: liste.length === 0,
+      resultats: resultats.filter(garde).map((r) => ({ ...r, issueFg: r.issue === 'Nul' ? '#5a544b' : BRICK })),
+      favoris: [{ ville: 'Gap', sport: 'Hockey sur glace' }, { ville: 'Gap', sport: 'Handball' }, { ville: 'Paris', sport: 'Football' }],
+      tabs
+    };
+  }
+}
+</script>
+</body>
+</html>

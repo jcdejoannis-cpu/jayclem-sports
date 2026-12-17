@@ -1,0 +1,29 @@
+# Motocross — saison 2027. Tout est provisoire : dates « à confirmer ».
+# Mondial MXGP et MX2 : calendrier provisoire de la FIM (septembre et octobre 2026). Le GP du 12 septembre
+# n'a pas encore de pays ; la Suisse n'a pas encore de circuit. Une ligne = une course MXGP et une course MX2.
+# Championnat de France Élite (24MX Tour) : calendrier prévisionnel FFM du 5 novembre 2026, sous réserve.
+epreuves:
+  - {nom: "Grand Prix d'Andalousie", competitions: [mxgp, mx2], debut: "2027-02-28", pays: ESP, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Argentine", competitions: [mxgp, mx2], debut: "2027-03-14", ville: "Bariloche", pays: ARG, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Estrémadure", competitions: [mxgp, mx2], debut: "2027-04-18", ville: "Mérida", pays: ESP, date_a_confirmer: true}
+  - {nom: "Grand Prix du Trentin", competitions: [mxgp, mx2], debut: "2027-04-25", ville: "Pietramurata", pays: ITA, date_a_confirmer: true}
+  - {nom: "Grand Prix de Chine", competitions: [mxgp, mx2], debut: "2027-05-02", ville: "Shanghai", pays: CHN, date_a_confirmer: true}
+  - {nom: "Grand Prix du Portugal", competitions: [mxgp, mx2], debut: "2027-05-23", ville: "Águeda", pays: POR, date_a_confirmer: true}
+  - {nom: "Grand Prix de France", competitions: [mxgp, mx2], debut: "2027-05-30", ville: "Saint-Jean-d'Angély", pays: FRA, date_a_confirmer: true}
+  - {nom: "Grand Prix de Lettonie", competitions: [mxgp, mx2], debut: "2027-06-13", ville: "Ķegums", pays: LAT, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Allemagne", competitions: [mxgp, mx2], debut: "2027-06-20", ville: "Teutschenthal", pays: GER, date_a_confirmer: true}
+  - {nom: "Grand Prix de Grande-Bretagne", competitions: [mxgp, mx2], debut: "2027-06-27", ville: "Foxhills", pays: GBR, date_a_confirmer: true}
+  - {nom: "Grand Prix de Tchéquie", competitions: [mxgp, mx2], debut: "2027-07-25", ville: "Loket", pays: CZE, date_a_confirmer: true}
+  - {nom: "Grand Prix des Flandres", competitions: [mxgp, mx2], debut: "2027-08-01", ville: "Lommel", pays: BEL, date_a_confirmer: true}
+  - {nom: "Grand Prix de Suède", competitions: [mxgp, mx2], debut: "2027-08-15", ville: "Uddevalla", pays: SWE, date_a_confirmer: true}
+  - {nom: "Grand Prix des Pays-Bas", competitions: [mxgp, mx2], debut: "2027-08-22", ville: "Arnhem", pays: NED, date_a_confirmer: true}
+  - {nom: "Grand Prix de Turquie", competitions: [mxgp, mx2], debut: "2027-09-05", ville: "Afyonkarahisar", pays: TUR, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Australie", competitions: [mxgp, mx2], debut: "2027-09-19", ville: "Darwin", pays: AUS, date_a_confirmer: true}
+  - {nom: "Grand Prix de Suisse", competitions: [mxgp, mx2], debut: "2027-10-03", pays: SUI, date_a_confirmer: true}
+  - {nom: "Élite — Lacapelle-Marival", competitions: [elite_mx1, elite_mx2], debut: "2027-02-20", fin: "2027-02-21", ville: "Lacapelle-Marival", pays: FRA, date_a_confirmer: true}
+  - {nom: "Élite — Castelnau-de-Lévis", competitions: [elite_mx1, elite_mx2], debut: "2027-03-06", fin: "2027-03-07", ville: "Castelnau-de-Lévis", pays: FRA, date_a_confirmer: true}
+  - {nom: "Élite — Romagné", competitions: [elite_mx1, elite_mx2], debut: "2027-03-20", fin: "2027-03-21", ville: "Romagné", pays: FRA, date_a_confirmer: true}
+  - {nom: "Élite — Ernée", competitions: [elite_mx1, elite_mx2], debut: "2027-04-10", fin: "2027-04-11", ville: "Ernée", pays: FRA, date_a_confirmer: true}
+  - {nom: "Élite — Magescq", competitions: [elite_mx1, elite_mx2], debut: "2027-05-15", fin: "2027-05-16", ville: "Magescq", pays: FRA, date_a_confirmer: true}
+  - {nom: "Élite — Brou", competitions: [elite_mx1, elite_mx2], debut: "2027-06-05", fin: "2027-06-06", ville: "Brou", pays: FRA, date_a_confirmer: true}
+  - {nom: "Élite — Iffendic (finale)", competitions: [elite_mx1, elite_mx2], debut: "2027-07-03", fin: "2027-07-04", ville: "Iffendic", pays: FRA, date_a_confirmer: true}
