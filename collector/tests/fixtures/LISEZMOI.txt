@@ -1,0 +1,5 @@
+Réponses FICTIVES au format des API (TheSportsDB, football-data), pour les tests et les maquettes. Ce ne sont pas de vrais calendriers.
+
+epreuves.json : données FICTIVES (noms d'athlètes, pilotes et résultats inventés) au format réel
+des sources Jolpica (F1), IBU (biathlon) et TheSportsDB (rugby, WRC). Une épreuve piégée
+(« <script> ») vérifie que la validation la rejette.

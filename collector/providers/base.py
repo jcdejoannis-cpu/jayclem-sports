@@ -1,0 +1,122 @@
+"""Interface commune à toutes les sources de données.
+
+Chaque fournisseur renvoie des dictionnaires « Evenement » ; build.py les valide ensuite avec
+validate.evenement(). Ajouter une source = écrire une classe qui hérite de Fournisseur et
+implémente evenements() (et, si la source en publie, classements()).
+
+Evenement de type "match" (sports d'équipe) :
+    id, type="match", sport, niveau ("pro" | "amateur"), genre ("hommes" | "femmes"),
+    competition, competition_id, debut (ISO 8601), domicile, exterieur,
+    ville_domicile, ville_exterieur, lieu, statut, score_domicile, score_exterieur,
+    tv (liste de {"chaine", "acces", "url", "confirme"}), source
+
+Evenement de type "epreuve" (sports individuels) :
+    id, type="epreuve", sport, genre ("hommes" | "femmes" | "mixte"), competition,
+    competition_id, nom, discipline, categorie (valeurs fermées : collector/sports.yaml),
+    debut, fin, date_confirmee, ville, pays (code à 3 lettres), statut,
+    etapes (liste de {"numero", "date", "nom", "depart", "arrivee", "parcours"}),
+    resultat ({"podium": [...3], "francais": [...], "leader": {...}} ou None), tv, source
+
+statut : "a_venir" | "en_cours" | "termine" | "reporte" | "annule"
+"""
+from __future__ import annotations
+
+import logging
+import os
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+import requests
+
+log = logging.getLogger("collecteur")
+
+# User-Agent générique : aucune donnée personnelle (règle de sécurité du projet).
+USER_AGENT = "JayClemSports-collecteur/1.0 (+https://github.com)"
+DELAI_ENTRE_REQUETES = 1.5  # secondes, pour ne pas surcharger les sites
+
+
+class SourceIndisponible(RuntimeError):
+    """La source n'a pas répondu correctement ; le build continue sans elle."""
+
+
+class Fournisseur:
+    nom = "base"
+
+    def __init__(self, session: requests.Session | None = None, hors_ligne: bool = False):
+        self.session = session or requests.Session()
+        self.session.headers["User-Agent"] = USER_AGENT
+        self.hors_ligne = hors_ligne
+        self._derniere_requete = 0.0
+        self.maintenant = datetime.now(timezone.utc)  # remplacé par build.py (date de référence)
+
+    @staticmethod
+    def cle(nom_variable: str) -> str | None:
+        """Lit une clé d'API dans les variables d'environnement (jamais dans le code)."""
+        valeur = os.environ.get(nom_variable, "").strip()
+        return valeur or None
+
+    def get_json(self, url: str, params: dict | None = None, headers: dict | None = None) -> Any:
+        attente = DELAI_ENTRE_REQUETES - (time.monotonic() - self._derniere_requete)
+        if attente > 0:
+            time.sleep(attente)
+        try:
+            r = self.session.get(url, params=params, headers=headers, timeout=20)
+            self._derniere_requete = time.monotonic()
+            r.raise_for_status()
+            return r.json()
+        except (requests.RequestException, ValueError) as exc:
+            # On ne journalise que l'hôte : l'URL complète pourrait contenir une clé.
+            hote = requests.utils.urlparse(url).hostname
+            raise SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({type(exc).__name__})") from None
+
+    def evenements(self, competition: dict, jours_a_venir: int | None, jours_resultats: int) -> list[dict]:
+        """Matchs ou épreuves de la compétition ; [] si la source ne la couvre pas."""
+        raise NotImplementedError
+
+    def classements(self, competition: dict) -> dict | None:
+        """Classement de la compétition, si la source en publie un (sinon None)."""
+        return None
+
+
+def podium_et_francais(lignes: list[dict]) -> dict | None:
+    """Réduit un classement complet au format de l'appli : les 3 premiers + les Français.
+
+    lignes : [{"rang", "nom", "nation", "ecart"}, ...] (rang entier, nation code à 3 lettres)."""
+    propres = [l for l in lignes if isinstance(l.get("rang"), int) and l.get("nom")]
+    propres.sort(key=lambda l: l["rang"])
+    if not propres:
+        return None
+    francais = [{"rang": l["rang"], "nom": l["nom"], "nation": "FRA", "ecart": l.get("ecart")}
+                for l in propres if l.get("nation") == "FRA"][:30]
+    return {"podium": propres[:3], "francais": francais, "leader": None}
+
+
+def statut_par_dates(debut: datetime | None, fin: datetime | None, maintenant: datetime) -> str:
+    """Statut d'une épreuve d'après ses dates (une épreuve sans heure de fin dure la journée)."""
+    if debut is None:
+        return "a_venir"
+    fin = fin or debut.replace(hour=23, minute=59)
+    if maintenant < debut:
+        return "a_venir"
+    if maintenant <= fin:
+        return "en_cours"
+    return "termine"
+
+
+def lire_date(valeur) -> datetime | None:
+    if not isinstance(valeur, str) or not valeur:
+        return None
+    try:
+        d = datetime.fromisoformat(valeur.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def ecart_court(valeur) -> str | None:
+    """Temps ou écart affichable (« +1:23.4 ») ; trop long ou bizarre -> None."""
+    if valeur in (None, ""):
+        return None
+    s = str(valeur).strip()
+    return s if len(s) <= 20 and "<" not in s and ">" not in s else None

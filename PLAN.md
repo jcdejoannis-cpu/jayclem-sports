@@ -1,0 +1,163 @@
+# PLAN — JayClem Sports
+
+> Plan validé le 16/12/2026. Il est mis à jour à chaque étape, en même temps que `CLAUDE.md`.
+
+## 1. Objectif
+
+**JayClem Sports** (anciennement « Mes Matchs ») est une appli mobile installable par un simple lien, sur iPhone, Android et ordinateur. Elle est partagée avec la famille, puis avec des amis.
+
+Elle affiche :
+- **Les matchs et épreuves à venir**, aussi loin que les sources le permettent.
+- **Les résultats des 6 derniers mois**, avec une **analyse automatique des 3 derniers matchs** ou des 3 dernières courses.
+- **Les sports suivants** :
+  - sports d'équipe : football, handball, hockey sur glace, rugby ;
+  - cyclisme : route et cyclocross UCI ;
+  - ski : alpin et biathlon d'abord, puis nordique et freestyle ;
+  - natation internationale ;
+  - sport automobile : F1 et rallye WRC ;
+  - moto : MotoGP, Moto2, Moto3 ; motocross : Mondial MXGP et MX2, Championnat de France Élite.
+- **Pour chaque événement, les chaînes TV** : gratuites ou payantes, avec un lien « Regarder ».
+- **Des filtres** :
+  - Hommes / Femmes / Tous ;
+  - Domicile / Extérieur pour les sports d'équipe ;
+  - En France / À l'étranger pour les épreuves.
+- **Les clubs pros et locaux d'une ville.** La ville vient du GPS, avec Gap par défaut, et on peut garder plusieurs villes favorites.
+- **Une page d'accueil personnelle** avec mes villes, mes sports, mes équipes et mes athlètes favoris. Elle est enregistrée sur le téléphone, sans compte.
+
+L'utilisateur ne code pas : tout est expliqué en français simple. Le nom **JayClem Sports** a été choisi le 16/12. Aucune appli homonyme n'a été trouvée, mais il faudra vérifier la marque avant une diffusion large.
+
+## 2. Décisions et leurs raisons
+
+| Décision | Raison |
+|---|---|
+| PWA installable par un lien, sans passer par les stores | Elle marche sur iPhone et Android, se partage avec un simple lien et ne coûte rien. |
+| Collecte toutes les 3 h par GitHub Actions, qui produit des fichiers JSON publiés sur GitHub Pages | C'est gratuit, les clés d'accès restent secrètes, et les sites des fédérations bloquent les appels directs depuis un navigateur. |
+| Données gratuites d'abord ; API-Sports (payant) prêt mais désactivé | Aucun coût au départ. Passer au payant ne demande qu'un réglage dans `config.yaml` et l'ajout d'une clé secrète. |
+| Pas de compte ; les favoris restent sur le téléphone | C'est plus simple, et aucune donnée personnelle n'est stockée sur un serveur. |
+| Position GPS traitée uniquement sur le téléphone ; Gap par défaut | Cela protège la vie privée ; Gap est la ville de l'utilisateur. |
+| Réseaux sociaux : un simple lien « Voir les actus du club », sans lecture automatique | Il faut être connecté pour les lire, les conditions de Meta et de X l'interdisent, et le texte libre est peu fiable. |
+| Design A2 « Panneau de score » : mode sombre, cases pour les heures et les scores, accent rouge brique | Choisi par l'utilisateur parmi 4 maquettes. |
+| Analyse automatique calculée sans IA | Elle est gratuite, prévisible et vérifiable par des tests. |
+| Matchs à venir sans limite de date ; résultats sur 6 mois (183 jours) | Demande de l'utilisateur. |
+| Chaînes TV sous forme de liste, chacune avec gratuit/payant et un lien https | Un match peut passer sur plusieurs chaînes (demande de l'utilisateur). |
+| Registre `sports.yaml`, un fichier de données par sport et un petit `index.json` | Avec 9 sports, l'appli ne charge que ce qu'on suit et reste légère. |
+| 4 onglets (Accueil, Agenda, Résultats, Mes suivis) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
+| Premier lancement en 3 écrans qu'on peut passer : villes, sports, à suivre | La page d'accueil est personnalisée dès le départ. |
+| Modèle de données `Evenement` avec un type `match` ou `epreuve` | Une épreuve n'a ni domicile ni extérieur : elle a des étapes et un classement. |
+| Épreuves : filtre En France / À l'étranger, résultats « podium + Français », athlètes favoris | Choix de l'utilisateur. |
+| Ski : alpin et biathlon d'abord, puis nordique et freestyle | Choix de l'utilisateur, pour une première version plus légère. |
+| Genre « mixte » pour le sport automobile | Les catégories sont ouvertes aux hommes et aux femmes. |
+| Moto : MotoGP + Moto2 + Moto3 ; motocross : MXGP + MX2 + Élite (17/12) | Choix de l'utilisateur avant la mise en ligne. Une épreuve par catégorie et par Grand Prix, car chaque course a son heure, ses chaînes et son podium. Équipe de France = « pilotes français », comme la F1. |
+| Icônes SVG dessinées sur mesure, toujours accompagnées d'un texte, jamais d'emojis | Règles de design de l'utilisateur, pour un style qui ne fasse pas « généré par IA ». |
+| Toute donnée externe est validée ; affichage avec `textContent` uniquement ; CSP stricte | Empêche l'injection de code si une source est piégée. |
+
+## 3. Fichiers concernés
+
+```
+CLAUDE.md                 mémoire du projet (but, décisions, règles de sécurité et de design)
+PLAN.md                   ce plan
+GUIDE.md                  guide pour non-codeur : GitHub, Pages, partage, API-Sports (étape 5)
+app/                      PWA en HTML/CSS/JS sans compilation
+  index.html, styles.css, app.js
+  routeur (#accueil, #agenda, #resultats, #suivis, #competition-<id>, #equipe-<id>, #athlete-<id>)
+  preferences.js          villes, sports, suivis et thème dans localStorage (chaque valeur est contrôlée à la lecture)
+  chargement.js           charge index.json, puis seulement les sports affichés
+  geo.js                  GPS, puis ville la plus proche calculée localement
+  manifest.json           nom « JayClem Sports », nom court « JayClem »
+  sw.js                   fonctionnement hors ligne
+  data/index.json         liste des sports, équipes et athlètes connus, dates, tailles
+  data/sports/<sport>.json
+  data/analyses/<sport>.json
+  data/competitions/<id>.json   classements
+collector/                collecte en Python (GitHub Actions)
+  config.yaml             compétitions suivies et choix du fournisseur pro
+  sports.yaml             registre des sports (type, disciplines, filtre de lieu, actif par défaut)
+  cities.yaml             villes, coordonnées et autres noms
+  clubs.yaml              clubs locaux et liens vers leurs réseaux sociaux
+  calendriers/<sport>.yaml   calendrier de référence des grandes épreuves (filet de sécurité)
+  tv/broadcasters.yaml    chaînes par compétition (accès, url, confirme)
+  validate.py             match() et epreuve() ; GENRES = hommes | femmes | mixte
+  analyse.py              analyse des 3 derniers matchs ou courses
+  build.py                fusion, validation, puis ecrire_index() et ecrire_sport()
+  providers/base.py       interface commune ; User-Agent « JayClemSports-collecteur »
+  providers/thesportsdb.py, football_data.py, apisports.py (désactivé)
+  providers/jolpica_f1.py, ibu_biathlon.py, fis.py, uci.py, world_aquatics.py, calendrier_yaml.py
+  providers/federations/  FFF, FFHB, FFHG, FFR, Scorenco
+  tests/                  pytest + fixtures (fausses données au format réel)
+.github/workflows/update.yml   collecte planifiée et publication sur Pages (permissions minimales)
+mockups/                  maquettes (A2 retenue ; maquettes de la refonte à venir)
+```
+
+## 4. Étapes numérotées
+
+Chaque étape comporte sa vérification de sécurité.
+
+1. ✅ **`CLAUDE.md`** créé.
+   - **À faire :** y reporter le nom JayClem Sports, les nouveaux sports, la refonte et l'architecture par sport.
+2. ✅ **Collecte pro** (TheSportsDB et football-data), validation, analyse des 3 derniers matchs, genre, chaînes multiples avec liens, matchs à venir sans limite et 6 mois de résultats. Tous les tests passent.
+3. ✅ **Renommage en JayClem Sports**, dans ces fichiers et services :
+   - `CLAUDE.md` et le User-Agent du collecteur ;
+   - le manifest et le titre de l'appli ;
+   - le canevas des maquettes ;
+   - plus tard, le dépôt GitHub et l'adresse `<compte>.github.io/jayclem-sports`.
+4. ✅ **Sports individuels et nouvelle architecture** (fait le 16/12, 84 tests). Restent les lecteurs FIS, UCI et World Aquatics, qui attendent l'accès réseau (question ouverte 3) :
+   1. `sports.yaml` et le modèle `Evenement`, avec `validate.epreuve()` et le genre `mixte`.
+   2. `build.py` écrit `index.json` et un fichier par sport. Les tests existants sont adaptés.
+   3. Les lecteurs de données, du plus fiable au plus fragile :
+      - F1 avec l'API Jolpica ;
+      - biathlon avec l'API de l'IBU ;
+      - cyclisme sur route, rallye WRC et rugby avec TheSportsDB ;
+      - calendriers de référence en YAML ;
+      - ski alpin avec la FIS ;
+      - cyclocross avec l'UCI ;
+      - natation avec World Aquatics.
+
+      Chaque lecteur est testé avec de fausses données, et une donnée piégée doit être rejetée.
+   4. Les chaînes TV des nouveaux sports, avec leurs sites ajoutés à la liste des sites autorisés.
+5. ✅ **Maquettes de la refonte**, dans le style A2 (validées le 16/12, avec les équipes de France) :
+   - le premier lancement ;
+   - l'Accueil ;
+   - l'Agenda, avec ses filtres à icônes ;
+   - les Résultats, avec le podium et l'analyse ;
+   - Mes suivis ;
+   - une fiche compétition ;
+   - une fiche épreuve ;
+   - l'icône « JC ».
+
+   **Pause : validation par l'utilisateur.**
+6. ✅ **Interface réelle** dans `app/`, avec le routeur, `preferences.js` et `donnees.js` (fait le 16/12 : 65 contrôles navigateur dans `outils/verifier_appli.js`, audit d'accessibilité sans défaut, 91 tests du collecteur).
+   - *Sécurité :* CSP stricte, aucun `innerHTML` ni `eval`, liens externes en `noopener noreferrer`.
+6 bis. ✅ **Moto et motocross** (fait le 17/12 : 96 tests, 83 contrôles navigateur, axe sans défaut). Calendriers 2027 saisis à la main (« date à confirmer »), chaînes `confirme: false`, deux icônes maison.
+   Restent les lecteurs officiels (API MotoGP, mxgp.com, FFM pour l'Élite), qui attendent l'accès réseau (question ouverte 3).
+7. **GPS et favoris.**
+   - *Sécurité :* la position ne quitte jamais le téléphone, la saisie est contrôlée, et l'appli marche même si la localisation est refusée.
+8. **Lecteurs des fédérations, de Scorenco et des sites des clubs**, d'abord pour Gap. On crée aussi `clubs.yaml`.
+   - *Sécurité :* les données sont nettoyées, les délais entre requêtes respectés, et chaque source est isolée.
+9. **Automatisation :** GitHub Actions et Pages, puis la rédaction de `GUIDE.md`. (Préparé le 17/12 : `.github/workflows/publier.yml`, `dependabot.yml`, `collector/requirements.lock`, `GUIDE.md`. Reste à créer le dépôt et à pousser.)
+   - *Sécurité :* permissions minimales, secrets GitHub, scan de secrets.
+10. **Fournisseur API-Sports**, prêt mais désactivé, avec son guide d'activation.
+    - *Sécurité :* la clé est stockée uniquement en secret GitHub.
+11. **Audit de sécurité avant la mise en ligne :**
+    - recherche de secrets dans l'historique git (gitleaks) ;
+    - recherche de `innerHTML` et `eval` ;
+    - vérification des dépendances (`pip-audit`) ;
+    - vérification de la CSP ;
+    - aucune coordonnée GPS envoyée sur le réseau ;
+    - accessibilité et contrastes (Lighthouse) ;
+    - tests Playwright sur iPhone, Android et ordinateur.
+
+## 5. Questions ouvertes
+
+1. **Compte GitHub** : ✅ l'utilisateur en a un (17/12). Le dépôt `jayclem-sports` doit être **public** (Pages gratuit).
+2. **Clé football-data.org** (gratuite) : faut-il la demander, ou rester sur TheSportsDB seul ?
+3. **Réseau de développement** : faut-il autoriser ici les sites suivants pour tester la vraie collecte ?
+   - Scorenco ;
+   - les sites des clubs ;
+   - la FIS, l'UCI, World Aquatics et l'IBU ;
+   - l'API MotoGP (`api.motogp.pulselive.com`), mxgp.com et le site de la FFM ;
+   - Jolpica.
+4. **Chaînes TV 2026-2027** : la liste est à confirmer (tout est noté `confirme: false`).
+5. **Compétitions féminines dans TheSportsDB** (Première Ligue, LBE) : leurs noms exacts sont à vérifier à la première collecte réelle.
+6. ✅ **Icône « JC »** : validée avec la refonte, intégrée dans `app/icones/`.
+7. **Marque « JayClem Sports »** : faut-il la vérifier (INPI ou EUIPO) avant de partager l'appli au-delà de la famille ?
+| Suivi des équipes de France (par sport, Hommes / Femmes) ; pour un sport individuel, tous les Français engagés | Demande de l'utilisateur du 16/12 : voir les Bleus en foot, rugby, biathlon… sans devoir ajouter tout le sport |

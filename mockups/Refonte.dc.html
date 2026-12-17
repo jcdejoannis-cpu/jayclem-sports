@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>JayClem Sports, 4 · Accueil personnel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ff6b5c;outline-offset:2px}
+a{color:inherit}
+.cd{font-family:'Barlow Condensed',sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Barlow, system-ui, sans-serif; font-size: 16px; overflow: hidden; position: relative; background: {{c.bg}}; color: {{c.ink}}">
+
+<!-- ============ PREMIER LANCEMENT ============ -->
+<sc-if value="{{showOnb}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+<header style="padding: 18px 16px 14px; background: {{c.panel}}; border-bottom: 3px solid {{c.accent}}">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" class="cd" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: {{c.accent}}; color: {{c.onAccent}}; font-weight: 800; font-size: 22px; letter-spacing: -0.5px">JC</span>
+<span class="cd" style="font-weight: 800; font-size: 22px">JayClem Sports</span>
+</div>
+<button onClick="{{onbPasser}}" style="height: 44px; padding: 0 10px; background: transparent; border: 0; color: {{c.muted}}; font-weight: 600; font-size: 15px">Passer</button>
+</div>
+<div style="display: flex; gap: 4px; margin-top: 14px" aria-label="{{onbEtapeTxt}}">
+<sc-for list="{{onbBarres}}" as="b" hint-placeholder-count="3">
+<span style="flex: 1; height: 4px; background: {{b.bg}}"></span>
+</sc-for>
+</div>
+<div style="margin-top: 14px; font-size: 14px; color: {{c.muted}}">{{onbEtapeTxt}}</div>
+<h1 class="cd" style="margin: 2px 0 0; font-weight: 800; font-size: 34px; line-height: 1.05">{{onbTitre}}</h1>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4; color: {{c.ink2}}">{{onbAide}}</p>
+</header>
+<main style="flex: 1; overflow-y: auto; padding: 16px">
+
+<sc-if value="{{onb1}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{localiser}}" style="width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; background: {{c.ink}}; color: {{c.bg}}; border: 0; border-radius: 2px; font-weight: 700; font-size: 16px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M12 1v4 M12 19v4 M1 12h4 M19 12h4"></path></svg>
+{{locLabel}}
+</button>
+<p style="margin: 8px 0 18px; font-size: 13px; color: {{c.muted}}; line-height: 1.4">Votre position reste sur le téléphone : seul le nom de la ville est gardé.</p>
+<label for="ville-recherche" style="font-size: 14px; font-weight: 600">Ou cherchez une ville</label>
+<input id="ville-recherche" placeholder="Ex. Grenoble, Lyon…" maxlength="40" style="display: block; width: 100%; box-sizing: border-box; height: 48px; margin-top: 6px; padding: 0 12px; background: {{c.panel}}; color: {{c.ink}}; border: 1.5px solid {{c.rule}}; border-radius: 2px; font-size: 16px">
+<h2 class="cd" style="margin: 22px 0 6px; font-weight: 700; font-size: 22px">Mes villes</h2>
+<sc-for list="{{villes}}" as="v" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid {{c.rule}}">
+<span><span class="cd" style="font-weight: 700; font-size: 22px">{{v.nom}}</span><span style="font-size: 14px; color: {{c.muted}}"> {{v.note}}</span></span>
+<button onClick="{{v.retirer}}" aria-label="Retirer {{v.nom}}" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+<sc-for list="{{villesProposees}}" as="v" hint-placeholder-count="1">
+<button onClick="{{v.ajouter}}" style="margin-top: 10px; margin-right: 6px; height: 40px; padding: 0 12px; background: transparent; color: {{c.ink}}; border: 1.5px dashed {{c.ink}}; border-radius: 2px; font-weight: 600; font-size: 15px">+ {{v.nom}}</button>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{onb2}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{grilleSports}}" as="g" hint-placeholder-count="9">
+<button onClick="{{g.basculer}}" aria-pressed="{{g.on}}" style="height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: {{g.bg}}; color: {{g.fg}}; border: 1.5px solid {{g.bd}}; border-radius: 2px; font-weight: 700; font-size: 14px; position: relative">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icone}}"></path></svg>
+{{g.nom}}
+</button>
+</sc-for>
+</div>
+<p style="margin: 14px 0 0; font-size: 13px; color: {{c.muted}}; line-height: 1.4">Ski : alpin et biathlon pour l'instant, le nordique et le freestyle arrivent plus tard.</p>
+</sc-if>
+
+<sc-if value="{{onb3}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{suggestions}}" as="g" hint-placeholder-count="3">
+<h2 class="cd" style="margin: 14px 0 2px; font-weight: 700; font-size: 20px; color: {{c.muted}}">{{g.titre}}</h2>
+<sc-for list="{{g.items}}" as="x" hint-placeholder-count="2">
+<button onClick="{{x.basculer}}" aria-pressed="{{x.on}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; background: transparent; border: 0; border-bottom: 1px solid {{c.rule}}; padding: 0; color: {{c.ink}}; text-align: left">
+<span aria-hidden="true" style="width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{x.bd}}; background: {{x.bg}}; color: {{c.onAccent}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" style="opacity: {{x.op}}"><path d="M5 12l5 5 9-10"></path></svg></span>
+<span style="flex: 1"><span class="cd" style="display: block; font-weight: 700; font-size: 20px; line-height: 1.1">{{x.nom}}</span><span style="font-size: 13px; color: {{c.muted}}">{{x.detail}}</span></span>
+</button>
+</sc-for>
+</sc-for>
+</sc-if>
+</main>
+<div style="padding: 12px 16px 20px; display: flex; gap: 8px; border-top: 1px solid {{c.rule}}; background: {{c.panel}}">
+<sc-if value="{{onbRetour}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{onbPrec}}" style="height: 52px; padding: 0 18px; background: transparent; color: {{c.ink}}; border: 1.5px solid {{c.ink}}; border-radius: 2px; font-weight: 700; font-size: 16px">Retour</button>
+</sc-if>
+<button onClick="{{onbSuiv}}" style="flex: 1; height: 52px; background: {{c.accent}}; color: {{c.onAccent}}; border: 0; border-radius: 2px; font-weight: 700; font-size: 17px">{{onbSuivLabel}}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- ============ APPLI ============ -->
+<sc-if value="{{showApp}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; min-height: 0">
+
+<!-- En-tête des onglets -->
+<sc-if value="{{showTete}}" hint-placeholder-val="{{ true }}">
+<header style="padding: 12px 16px 12px; background: {{c.panel}}; border-bottom: 3px solid {{c.accent}}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+<span aria-hidden="true" class="cd" style="width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; background: {{c.accent}}; color: {{c.onAccent}}; font-weight: 800; font-size: 22px; letter-spacing: -0.5px">JC</span>
+<div style="min-width: 0">
+<div style="font-size: 13px; color: {{c.muted}}">{{teteSous}}</div>
+<h1 class="cd" style="margin: 0; font-weight: 800; font-size: 30px; line-height: 1">{{teteTitre}}</h1>
+</div>
+</div>
+<button onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; background: transparent; border: 1.5px solid {{c.ink}}; border-radius: 2px; color: {{c.ink}}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="{{themeIcon}}"></path></svg>
+</button>
+</div>
+
+<sc-if value="{{showFiltres}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none">
+<sc-for list="{{chips}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="flex: none; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 6px; border-radius: 2px; border: 1.5px solid {{c.ink}}; font-weight: 600; font-size: 15px; background: {{s.bg}}; color: {{s.fg}}">
+<sc-if value="{{s.aIcone}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icone}}"></path></svg></sc-if>
+{{s.label}}</button>
+</sc-for>
+<button onClick="{{openAjout}}" aria-label="Ajouter un sport" style="flex: none; width: 44px; height: 44px; padding: 0; border-radius: 2px; border: 1.5px dashed {{c.ink}}; background: transparent; color: {{c.ink}}; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
+<div role="group" aria-label="Hommes ou femmes" style="flex: 1; display: flex; border: 1.5px solid {{c.ink}}; border-radius: 2px">
+<sc-for list="{{genres}}" as="g" hint-placeholder-count="3">
+<button onClick="{{g.pick}}" aria-pressed="{{g.on}}" aria-label="{{g.aria}}" style="flex: 1; height: 40px; border: 0; display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 600; font-size: 13px; background: {{g.bg}}; color: {{g.fg}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icone}}"></path></svg>{{g.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{showLieu}}" hint-placeholder-val="{{ true }}">
+<div role="group" aria-label="{{lieuAria}}" style="flex: 1; display: flex; border: 1.5px solid {{c.ink}}; border-radius: 2px">
+<sc-for list="{{lieux}}" as="l" hint-placeholder-count="3">
+<button onClick="{{l.pick}}" aria-pressed="{{l.on}}" aria-label="{{l.aria}}" style="flex: 1; height: 40px; border: 0; display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 600; font-size: 13px; background: {{l.bg}}; color: {{l.fg}}">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{l.icone}}"></path></svg>{{l.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</header>
+</sc-if>
+
+<!-- En-tête d'une fiche -->
+<sc-if value="{{showFicheTete}}" hint-placeholder-val="{{ false }}">
+<header style="padding: 8px 16px 14px; background: {{c.panel}}; border-bottom: 3px solid {{c.accent}}">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button onClick="{{retour}}" style="height: 44px; margin-left: -8px; padding: 0 8px; display: flex; align-items: center; gap: 4px; background: transparent; border: 0; color: {{c.ink}}; font-weight: 600; font-size: 15px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>{{retourLabel}}</button>
+<button onClick="{{fiche.suivre}}" aria-pressed="{{fiche.suiviOn}}" style="height: 40px; padding: 0 14px; border-radius: 2px; border: 1.5px solid {{c.accent}}; background: {{fiche.suiviBg}}; color: {{fiche.suiviFg}}; font-weight: 700; font-size: 15px">{{fiche.suiviLabel}}</button>
+</div>
+<div style="margin-top: 6px; font-size: 14px; color: {{c.muted}}">{{fiche.sur}}</div>
+<h1 class="cd" style="margin: 2px 0 0; font-weight: 800; font-size: 32px; line-height: 1.05">{{fiche.titre}}</h1>
+<div style="margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 14px; color: {{c.ink2}}">
+<span>{{fiche.sous}}</span>
+<sc-if value="{{fiche.aConfirmer}}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 7px; border: 1.5px dashed {{c.ink2}}; font-size: 13px; font-weight: 700">Date à confirmer</span></sc-if>
+</div>
+<sc-if value="{{fiche.aOnglets}}" hint-placeholder-val="{{ false }}">
+<div role="tablist" style="display: flex; margin-top: 12px; border: 1.5px solid {{c.ink}}; border-radius: 2px">
+<sc-for list="{{fiche.onglets}}" as="o" hint-placeholder-count="3">
+<button role="tab" onClick="{{o.pick}}" aria-selected="{{o.on}}" style="flex: 1; height: 40px; border: 0; font-weight: 600; font-size: 15px; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+</header>
+</sc-if>
+
+<main style="flex: 1; overflow-y: auto; padding: 0 16px 20px">
+
+<!-- ---------- ACCUEIL ---------- -->
+<sc-if value="{{showAccueil}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{blocs}}" as="b" hint-placeholder-count="2">
+<section style="margin-top: 22px">
+<h2 class="cd" style="margin: 0 -16px 2px; padding: 8px 16px; background: {{c.ink}}; color: {{c.bg}}; font-weight: 700; font-size: 20px; line-height: 1.1; display: flex; justify-content: space-between; align-items: center; gap: 8px">{{b.titre}}<sc-if value="{{b.aTag}}" hint-placeholder-val="{{ false }}"><span style="font-family: Barlow, sans-serif; font-size: 13px; font-weight: 700; padding: 2px 8px; background: {{c.accent}}; color: {{c.onAccent}}">{{b.tag}}</span></sc-if></h2>
+<sc-if value="{{b.listeEvt}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{b.items}}" as="m" hint-placeholder-count="1">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; row-gap: 8px; padding: 12px 0; border-bottom: 1px solid {{c.rule}}">
+<div class="cd" style="align-self: start; padding: 6px 2px; text-align: center; background: {{c.panel}}; font-weight: 700; font-size: {{m.boxTaille}}; line-height: 1.05; font-variant-numeric: tabular-nums">{{m.box}}</div>
+<div style="min-width: 0">
+<div style="font-size: 13px; font-weight: 700; color: {{c.accent}}; margin-bottom: 2px">{{m.pour}}</div>
+<button onClick="{{m.ouvrir}}" class="cd" style="display: block; padding: 0; background: transparent; border: 0; color: {{c.ink}}; text-align: left; font-weight: 700; font-size: 20px; line-height: 1.1">{{m.l1}}<sc-if value="{{m.fem}}" hint-placeholder-val="{{ false }}"><span aria-label="équipe féminine" style="display: inline-block; margin-left: 6px; padding: 0 5px; border: 1.5px solid {{c.ink}}; font-family: Barlow, sans-serif; font-size: 12px; font-weight: 700; line-height: 1.4; vertical-align: 3px">F</span></sc-if></button>
+<div class="cd" style="font-weight: 600; font-size: 19px; line-height: 1.1; color: {{c.ink2}}">{{m.l2}}</div>
+<div style="font-size: 13px; color: {{c.muted}}; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center">
+<button onClick="{{m.ouvrirComp}}" style="padding: 0; min-height: 24px; background: transparent; border: 0; color: {{c.muted}}; font-size: 13px; text-decoration: underline; text-underline-offset: 2px">{{m.comp}}</button><span>· {{m.lieuTxt}}</span>
+<sc-if value="{{m.aConfirmer}}" hint-placeholder-val="{{ false }}"><span style="padding: 0 6px; border: 1.5px dashed {{c.ink2}}; color: {{c.ink2}}; font-weight: 700">Date à confirmer</span></sc-if>
+</div>
+<sc-if value="{{m.aEtapes}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 4px; font-size: 13px; font-weight: 700; color: {{c.ink2}}">{{m.etapes}}</div></sc-if>
+</div>
+<div style="grid-column: 2; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{m.tv}}" as="t" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 14px; font-weight: 700">{{t.chaine}}</span>
+<span style="padding: 1px 7px; font-size: 13px; font-weight: 700; border: 1.5px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}">{{t.acces}}</span>
+<sc-if value="{{t.lien}}" hint-placeholder-val="{{ false }}">
+<a href="{{t.url}}" target="_blank" rel="noopener noreferrer" aria-label="Regarder sur {{t.chaine}} (nouvel onglet)" style="margin-left: auto; min-height: 32px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: {{c.accent}}; text-decoration: none; border-bottom: 1.5px solid {{c.accent}}">Regarder<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{m.sansTv}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{c.muted}}">Pas de diffusion TV</span></sc-if>
+</div>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{b.listeRes}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{b.items}}" as="r" hint-placeholder-count="2">
+<button onClick="{{r.ouvrir}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 0; background: transparent; border: 0; border-bottom: 1px solid {{c.rule}}; color: {{c.ink}}; text-align: left">
+<span style="flex: 1; min-width: 0"><span class="cd" style="display: block; font-weight: 700; font-size: 20px; line-height: 1.1">{{r.qui}}</span><span style="display: block; margin-top: 3px; font-size: 14px; color: {{c.ink2}}">{{r.resume}}</span></span>
+<span style="display: flex; gap: 3px" aria-label="{{r.formeTxt}}">
+<sc-for list="{{r.tuiles}}" as="f" hint-placeholder-count="3">
+<span aria-hidden="true" class="cd" style="min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 1.5px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}">{{f.l}}</span>
+</sc-for>
+</span>
+</button>
+</sc-for>
+</sc-if>
+</section>
+</sc-for>
+<sc-if value="{{accueilVide}}" hint-placeholder-val="{{ false }}"><p style="padding: 28px 0; color: {{c.muted}}">Tous les blocs sont masqués. Touchez « Personnaliser l'accueil » pour en réafficher.</p></sc-if>
+<button onClick="{{openPerso}}" style="margin-top: 20px; width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; background: transparent; color: {{c.ink}}; border: 1.5px solid {{c.ink}}; border-radius: 2px; font-weight: 700; font-size: 16px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4"></path></svg>Personnaliser l'accueil</button>
+</sc-if>
+
+<!-- ---------- AGENDA ---------- -->
+<sc-if value="{{showAgenda}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{jours}}" as="j" hint-placeholder-count="2">
+<section style="margin-top: 24px">
+<h2 class="cd" style="margin: 0 -16px 2px; padding: 8px 16px; background: {{c.ink}}; color: {{c.bg}}; font-weight: 700; font-size: 20px; line-height: 1.1; display: flex; justify-content: space-between; gap: 8px">{{j.titre}}<sc-if value="{{j.aTag}}" hint-placeholder-val="{{ false }}"><span style="font-family: Barlow, sans-serif; font-size: 13px; font-weight: 700; padding: 2px 8px; background: {{c.accent}}; color: {{c.onAccent}}; align-self: center">Ce soir</span></sc-if></h2>
+<sc-for list="{{j.items}}" as="m" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; row-gap: 8px; padding: 12px 0; border-bottom: 1px solid {{c.rule}}">
+<div class="cd" style="align-self: start; padding: 6px 2px; text-align: center; background: {{c.panel}}; font-weight: 700; font-size: {{m.boxTaille}}; line-height: 1.05; font-variant-numeric: tabular-nums">{{m.box}}<sc-if value="{{m.aIcone}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{c.muted}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; margin: 4px auto 0"><path d="{{m.icone}}"></path></svg></sc-if></div>
+<div style="min-width: 0">
+<button onClick="{{m.ouvrir}}" class="cd" style="display: block; padding: 0; background: transparent; border: 0; color: {{c.ink}}; text-align: left; font-weight: 700; font-size: 20px; line-height: 1.1">{{m.l1}}<sc-if value="{{m.fem}}" hint-placeholder-val="{{ false }}"><span aria-label="équipe féminine" style="display: inline-block; margin-left: 6px; padding: 0 5px; border: 1.5px solid {{c.ink}}; font-family: Barlow, sans-serif; font-size: 12px; font-weight: 700; line-height: 1.4; vertical-align: 3px">F</span></sc-if></button>
+<div class="cd" style="font-weight: 600; font-size: 19px; line-height: 1.1; color: {{c.ink2}}">{{m.l2}}</div>
+<div style="font-size: 13px; color: {{c.muted}}; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center">
+<button onClick="{{m.ouvrirComp}}" style="padding: 0; min-height: 24px; background: transparent; border: 0; color: {{c.muted}}; font-size: 13px; text-decoration: underline; text-underline-offset: 2px">{{m.comp}}</button><span>· {{m.lieuTxt}}</span>
+<sc-if value="{{m.aConfirmer}}" hint-placeholder-val="{{ false }}"><span style="padding: 0 6px; border: 1.5px dashed {{c.ink2}}; color: {{c.ink2}}; font-weight: 700">Date à confirmer</span></sc-if>
+</div>
+<sc-if value="{{m.aEtapes}}" hint-placeholder-val="{{ false }}"><button onClick="{{m.ouvrir}}" style="margin-top: 4px; padding: 0; min-height: 28px; background: transparent; border: 0; color: {{c.ink}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 2px">{{m.etapes}}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-if>
+</div>
+<div style="grid-column: 2; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{m.tv}}" as="t" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 14px; font-weight: 700">{{t.chaine}}</span>
+<span style="padding: 1px 7px; font-size: 13px; font-weight: 700; border: 1.5px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}">{{t.acces}}</span>
+<sc-if value="{{t.lien}}" hint-placeholder-val="{{ false }}">
+<a href="{{t.url}}" target="_blank" rel="noopener noreferrer" aria-label="Regarder sur {{t.chaine}} (nouvel onglet)" style="margin-left: auto; min-height: 32px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: {{c.accent}}; text-decoration: none; border-bottom: 1.5px solid {{c.accent}}">Regarder<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{m.sansTv}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{c.muted}}">Pas de diffusion TV</span></sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+</sc-for>
+<sc-if value="{{agendaVide}}" hint-placeholder-val="{{ false }}"><p style="padding: 32px 0; color: {{c.muted}}">Rien pour ce filtre.</p></sc-if>
+<sc-if value="{{showPlus}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{voirPlus}}" style="margin-top: 20px; width: 100%; height: 48px; background: transparent; color: {{c.ink}}; border: 1.5px solid {{c.ink}}; border-radius: 2px; font-weight: 700; font-size: 16px">{{plusLabel}}</button>
+</sc-if>
+</sc-if>
+
+<!-- ---------- RÉSULTATS ---------- -->
+<sc-if value="{{showRes}}" hint-placeholder-val="{{ false }}">
+<h2 class="cd" style="margin: 20px 0 8px; font-weight: 800; font-size: 24px">Forme de mes suivis</h2>
+<sc-for list="{{analyses}}" as="a" hint-placeholder-count="2">
+<button onClick="{{a.ouvrir}}" style="display: block; width: 100%; padding: 12px; margin-bottom: 8px; background: {{c.panel}}; border: 0; color: {{c.ink}}; text-align: left">
+<span style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span class="cd" style="font-weight: 700; font-size: 20px; line-height: 1.1">{{a.qui}}</span>
+<span style="display: flex; gap: 3px" aria-label="{{a.formeTxt}}">
+<sc-for list="{{a.tuiles}}" as="f" hint-placeholder-count="3">
+<span aria-hidden="true" class="cd" style="min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 1.5px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}">{{f.l}}</span>
+</sc-for>
+</span>
+</span>
+<span style="display: block; margin-top: 6px; font-size: 15px; line-height: 1.4">{{a.phrase}}</span>
+</button>
+</sc-for>
+<h2 class="cd" style="margin: 20px 0 0; font-weight: 800; font-size: 24px">Les 6 derniers mois</h2>
+<sc-for list="{{resMois}}" as="j" hint-placeholder-count="1">
+<section style="margin-top: 16px">
+<h3 class="cd" style="margin: 0 -16px 2px; padding: 8px 16px; background: {{c.ink}}; color: {{c.bg}}; font-weight: 700; font-size: 20px; line-height: 1.1">{{j.titre}}</h3>
+<sc-for list="{{j.items}}" as="r" hint-placeholder-count="2">
+<div style="padding: 12px 0; border-bottom: 1px solid {{c.rule}}">
+<sc-if value="{{r.estMatch}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 12px; align-items: center">
+<div>
+<div class="cd" style="font-weight: {{r.wd}}; font-size: 20px; line-height: 1.15">{{r.dom}}</div>
+<div class="cd" style="font-weight: {{r.we}}; font-size: 20px; line-height: 1.15">{{r.ext}}</div>
+<div style="font-size: 13px; color: {{c.muted}}; margin-top: 5px">{{r.jour}} · {{r.comp}} · <strong style="color: {{r.issueFg}}">{{r.issue}}</strong></div>
+</div>
+<div class="cd" style="display: grid; gap: 4px; font-weight: 800; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; text-align: center">
+<div style="padding: 5px 0; background: {{c.panel}}; color: {{r.cd}}">{{r.sd}}</div>
+<div style="padding: 5px 0; background: {{c.panel}}; color: {{r.ce}}">{{r.se}}</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{r.estEpreuve}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{r.ouvrir}}" class="cd" style="display: block; padding: 0; background: transparent; border: 0; color: {{c.ink}}; text-align: left; font-weight: 700; font-size: 20px; line-height: 1.1">{{r.nom}}</button>
+<div style="font-size: 13px; color: {{c.muted}}; margin: 3px 0 8px">{{r.jour}} · {{r.comp}} · {{r.lieu}}</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{r.podium}}" as="p" hint-placeholder-count="3">
+<div style="padding: 6px 6px 7px; background: {{c.panel}}; border-top: 3px solid {{p.bd}}; min-width: 0">
+<div class="cd" style="font-weight: 800; font-size: 22px; line-height: 1; color: {{p.fg}}">{{p.rang}}</div>
+<div class="cd" style="margin-top: 3px; font-weight: 700; font-size: 16px; line-height: 1.1; overflow-wrap: anywhere">{{p.nom}}</div>
+<div style="font-size: 12px; color: {{c.muted}}; margin-top: 2px">{{p.nation}} · {{p.ecart}}</div>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{r.aFr}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; font-size: 14px; line-height: 1.4"><strong>Français :</strong> {{r.francais}}</div></sc-if>
+</sc-if>
+</div>
+</sc-for>
+</section>
+</sc-for>
+<sc-if value="{{resVide}}" hint-placeholder-val="{{ false }}"><p style="padding: 24px 0; color: {{c.muted}}">Aucun résultat pour ce filtre.</p></sc-if>
+</sc-if>
+
+<!-- ---------- MES SUIVIS ---------- -->
+<sc-if value="{{showSuivis}}" hint-placeholder-val="{{ false }}">
+<h2 class="cd" style="margin: 20px 0 4px; font-weight: 800; font-size: 24px">Mes villes</h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{villes}}" as="v" hint-placeholder-count="2">
+<span style="height: 40px; padding: 0 4px 0 12px; display: inline-flex; align-items: center; gap: 2px; border: 1.5px solid {{c.ink}}; border-radius: 2px; font-weight: 700; font-size: 16px">{{v.nom}}<button onClick="{{v.retirer}}" aria-label="Retirer {{v.nom}}" style="width: 34px; height: 34px; background: transparent; border: 0; color: {{c.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+</sc-for>
+<button onClick="{{ajouterVille}}" style="height: 40px; padding: 0 12px; background: transparent; color: {{c.ink}}; border: 1.5px dashed {{c.ink}}; border-radius: 2px; font-weight: 600; font-size: 15px">+ Ville</button>
+</div>
+<h2 class="cd" style="margin: 22px 0 4px; font-weight: 800; font-size: 24px">Mes sports</h2>
+<p style="margin: 0 0 8px; font-size: 14px; color: {{c.muted}}">Ils apparaissent dans l'Agenda et sur l'Accueil.</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{grilleSports}}" as="g" hint-placeholder-count="9">
+<button onClick="{{g.basculer}}" aria-pressed="{{g.on}}" style="height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: {{g.bg}}; color: {{g.fg}}; border: 1.5px solid {{g.bd}}; border-radius: 2px; font-weight: 700; font-size: 13px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icone}}"></path></svg>{{g.nom}}</button>
+</sc-for>
+</div>
+<h2 class="cd" style="margin: 22px 0 0; font-weight: 800; font-size: 24px">Mes équipes</h2>
+<sc-for list="{{mesEquipes}}" as="x" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; border-bottom: 1px solid {{c.rule}}">
+<button onClick="{{x.ouvrir}}" style="flex: 1; min-height: 56px; padding: 0; background: transparent; border: 0; color: {{c.ink}}; text-align: left"><span class="cd" style="font-weight: 700; font-size: 20px">{{x.nom}}</span><span style="font-size: 14px; color: {{c.muted}}"> · {{x.detail}}</span></button>
+<button onClick="{{x.retirer}}" aria-label="Ne plus suivre {{x.nom}}" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+<button onClick="{{openEdf}}" style="margin-top: 10px; height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; background: transparent; color: {{c.ink}}; border: 1.5px dashed {{c.ink}}; border-radius: 2px; font-weight: 600; font-size: 15px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{iconeFrance}}"></path></svg>+ Une équipe de France</button>
+<h2 class="cd" style="margin: 22px 0 0; font-weight: 800; font-size: 24px">Mes athlètes et épreuves</h2>
+<sc-for list="{{mesAthletes}}" as="x" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; border-bottom: 1px solid {{c.rule}}">
+<button onClick="{{x.ouvrir}}" style="flex: 1; min-height: 56px; padding: 0; background: transparent; border: 0; color: {{c.ink}}; text-align: left"><span class="cd" style="font-weight: 700; font-size: 20px">{{x.nom}}</span><span style="font-size: 14px; color: {{c.muted}}"> · {{x.detail}}</span></button>
+<button onClick="{{x.retirer}}" aria-label="Ne plus suivre {{x.nom}}" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+</sc-for>
+<label for="athlete-recherche" style="display: block; margin-top: 12px; font-size: 14px; font-weight: 600">Suivre un athlète</label>
+<input id="athlete-recherche" placeholder="Nom d'un ou d'une athlète" maxlength="40" style="display: block; width: 100%; box-sizing: border-box; height: 48px; margin-top: 6px; padding: 0 12px; background: {{c.panel}}; color: {{c.ink}}; border: 1.5px solid {{c.rule}}; border-radius: 2px; font-size: 16px">
+<p style="margin: 6px 0 0; font-size: 13px; color: {{c.muted}}; line-height: 1.4">Analyse complète pour les athlètes français ; partielle pour les autres (on ne garde que les podiums).</p>
+<h2 class="cd" style="margin: 22px 0 6px; font-weight: 800; font-size: 24px">Affichage</h2>
+<div role="group" aria-label="Thème" style="display: flex; border: 1.5px solid {{c.ink}}; border-radius: 2px">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; height: 44px; border: 0; font-weight: 600; font-size: 15px; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="margin-top: 10px; min-height: 52px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid {{c.rule}}">
+<span style="font-weight: 600">Notifications</span><span style="font-size: 14px; color: {{c.muted}}">Bientôt</span>
+</div>
+<button onClick="{{revoirBienvenue}}" style="margin-top: 16px; width: 100%; height: 48px; background: transparent; color: {{c.ink}}; border: 1.5px solid {{c.ink}}; border-radius: 2px; font-weight: 700; font-size: 16px">Revoir l'accueil de bienvenue</button>
+<p style="margin: 12px 0 0; font-size: 13px; color: {{c.muted}}; line-height: 1.4">Tout est enregistré sur ce téléphone, sans compte.</p>
+</sc-if>
+
+<!-- ---------- FICHES ---------- -->
+<sc-if value="{{showFiche}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{fiche.aLien}}" hint-placeholder-val="{{ false }}">
+<a href="{{fiche.lienUrl}}" target="_blank" rel="noopener noreferrer" style="margin-top: 16px; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: {{c.accent}}; text-decoration: none">{{fiche.lienLabel}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a>
+</sc-if>
+<sc-if value="{{fiche.aAnalyse}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 16px; padding: 12px; background: {{c.panel}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span class="cd" style="font-weight: 700; font-size: 20px">{{fiche.analyseTitre}}</span>
+<span style="display: flex; gap: 3px" aria-label="{{fiche.formeTxt}}">
+<sc-for list="{{fiche.tuiles}}" as="f" hint-placeholder-count="3">
+<span aria-hidden="true" class="cd" style="min-width: 26px; height: 26px; padding: 0 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; border: 1.5px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}">{{f.l}}</span>
+</sc-for>
+</span>
+</div>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.4">{{fiche.phrase}}</p>
+</div>
+</sc-if>
+<sc-if value="{{fiche.aPodium}}" hint-placeholder-val="{{ false }}">
+<h2 class="cd" style="margin: 18px 0 8px; font-weight: 800; font-size: 22px">Podium</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{fiche.podium}}" as="p" hint-placeholder-count="3">
+<div style="padding: 6px 6px 7px; background: {{c.panel}}; border-top: 3px solid {{p.bd}}; min-width: 0">
+<div class="cd" style="font-weight: 800; font-size: 22px; line-height: 1; color: {{p.fg}}">{{p.rang}}</div>
+<div class="cd" style="margin-top: 3px; font-weight: 700; font-size: 16px; line-height: 1.1; overflow-wrap: anywhere">{{p.nom}}</div>
+<div style="font-size: 12px; color: {{c.muted}}; margin-top: 2px">{{p.nation}} · {{p.ecart}}</div>
+</div>
+</sc-for>
+</div>
+<div style="margin-top: 8px; font-size: 14px; line-height: 1.4"><strong>Français :</strong> {{fiche.francais}}</div>
+</sc-if>
+<sc-if value="{{fiche.aListe}}" hint-placeholder-val="{{ false }}">
+<h2 class="cd" style="margin: 18px 0 2px; font-weight: 800; font-size: 22px">{{fiche.listeTitre}}</h2>
+<sc-for list="{{fiche.liste}}" as="l" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid {{c.rule}}; align-items: center">
+<div class="cd" style="padding: 5px 2px; text-align: center; background: {{l.boxBg}}; color: {{l.boxFg}}; font-weight: 700; font-size: 16px; line-height: 1.1">{{l.box}}</div>
+<div style="min-width: 0"><div class="cd" style="font-weight: {{l.w}}; font-size: 19px; line-height: 1.15">{{l.t1}}</div><div style="font-size: 13px; color: {{c.muted}}; margin-top: 2px">{{l.t2}}</div></div>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{fiche.aListe2}}" hint-placeholder-val="{{ false }}">
+<h2 class="cd" style="margin: 18px 0 2px; font-weight: 800; font-size: 22px">{{fiche.listeTitre2}}</h2>
+<sc-for list="{{fiche.liste2}}" as="l" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid {{c.rule}}; align-items: center">
+<div class="cd" style="padding: 5px 2px; text-align: center; background: {{l.boxBg}}; color: {{l.boxFg}}; font-weight: 700; font-size: 16px; line-height: 1.1">{{l.box}}</div>
+<div style="min-width: 0"><div class="cd" style="font-weight: {{l.w}}; font-size: 19px; line-height: 1.15">{{l.t1}}</div><div style="font-size: 13px; color: {{c.muted}}; margin-top: 2px">{{l.t2}}</div></div>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{fiche.aTable}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 16px 0 6px; font-size: 14px; color: {{c.muted}}">{{fiche.tableSous}}</p>
+<table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums">
+<thead><tr style="font-size: 13px; color: {{c.muted}}; text-align: left; border-bottom: 2px solid {{c.ink}}"><th style="padding: 6px 0; width: 36px; font-weight: 600">Pos.</th><th style="padding: 6px 0; font-weight: 600">{{fiche.tableCol}}</th><th style="padding: 6px 0; width: 52px; text-align: right; font-weight: 600">Pts</th></tr></thead>
+<tbody>
+<sc-for list="{{fiche.table}}" as="e" hint-placeholder-count="6">
+<tr style="border-bottom: 1px solid {{c.rule}}; color: {{e.fg}}">
+<td style="padding: 8px 0"><span class="cd" style="display: inline-block; width: 26px; padding: 3px 0; text-align: center; background: {{c.panel}}; font-weight: 700; font-size: 18px">{{e.pos}}</span></td>
+<td style="padding: 8px 0"><span class="cd" style="font-weight: {{e.w}}; font-size: 19px; line-height: 1.15">{{e.nom}}</span><span style="font-size: 13px; color: {{c.muted}}"> {{e.detail}}</span></td>
+<td class="cd" style="padding: 8px 0; text-align: right; font-weight: 800; font-size: 20px">{{e.pts}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</sc-if>
+<sc-if value="{{fiche.aTv}}" hint-placeholder-val="{{ false }}">
+<h2 class="cd" style="margin: 18px 0 6px; font-weight: 800; font-size: 22px">Où regarder</h2>
+<sc-for list="{{fiche.tv}}" as="t" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid {{c.rule}}">
+<span style="font-size: 15px; font-weight: 700">{{t.chaine}}</span>
+<span style="padding: 1px 7px; font-size: 13px; font-weight: 700; border: 1.5px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}">{{t.acces}}</span>
+<sc-if value="{{t.lien}}" hint-placeholder-val="{{ false }}"><a href="{{t.url}}" target="_blank" rel="noopener noreferrer" aria-label="Regarder sur {{t.chaine}} (nouvel onglet)" style="margin-left: auto; min-height: 32px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: {{c.accent}}; text-decoration: none; border-bottom: 1.5px solid {{c.accent}}">Regarder<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"></path></svg></a></sc-if>
+</div>
+</sc-for>
+</sc-if>
+<p style="margin: 16px 0 0; font-size: 13px; color: {{c.muted}}">Lien partageable : {{fiche.adresse}}</p>
+</sc-if>
+
+<p style="font-size: 13px; color: {{c.muted}}; margin: 18px 0 0">Données d'exemple pour la maquette (athlètes fictifs).</p>
+</main>
+
+<!-- Personnaliser l'accueil -->
+<sc-if value="{{showPerso}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; z-index: 2">
+<div role="dialog" aria-label="Personnaliser l'accueil" style="width: 100%; box-sizing: border-box; padding: 18px 16px 24px; background: {{c.bg}}; border-top: 3px solid {{c.accent}}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 class="cd" style="margin: 0; font-weight: 800; font-size: 26px">Mon accueil</h2>
+<button onClick="{{closePerso}}" aria-label="Fermer" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<p style="margin: 0 0 6px; font-size: 14px; color: {{c.muted}}">Choisissez l'ordre et les blocs affichés.</p>
+<sc-for list="{{persoBlocs}}" as="p" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 4px; min-height: 56px; border-bottom: 1px solid {{c.rule}}">
+<span style="flex: 1; font-weight: 600; font-size: 16px; color: {{p.fg}}">{{p.titre}}</span>
+<button onClick="{{p.monter}}" aria-label="Monter {{p.titre}}" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.ink}}; opacity: {{p.opM}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
+<button onClick="{{p.descendre}}" aria-label="Descendre {{p.titre}}" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.ink}}; opacity: {{p.opD}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<button onClick="{{p.basculer}}" aria-pressed="{{p.on}}" style="width: 82px; height: 36px; border-radius: 2px; border: 1.5px solid {{c.ink}}; background: {{p.bg}}; color: {{p.bfg}}; font-weight: 700; font-size: 14px">{{p.etat}}</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- Équipes de France -->
+<sc-if value="{{showEdf}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; z-index: 2">
+<div role="dialog" aria-label="Suivre une équipe de France" style="width: 100%; max-height: 92%; overflow-y: auto; box-sizing: border-box; padding: 18px 16px 24px; background: {{c.bg}}; border-top: 3px solid {{c.accent}}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 class="cd" style="margin: 0; font-weight: 800; font-size: 26px">Les équipes de France</h2>
+<button onClick="{{closeEdf}}" aria-label="Fermer" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<p style="margin: 0 0 4px; font-size: 14px; color: {{c.muted}}; line-height: 1.4">Pour les sports individuels, on suit tous les Français et Françaises engagés.</p>
+<sc-for list="{{edfLignes}}" as="r" hint-placeholder-count="9">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid {{c.rule}}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icone}}"></path></svg>
+<span style="flex: 1; font-weight: 600; font-size: 16px">{{r.label}}</span>
+<sc-for list="{{r.opts}}" as="o" hint-placeholder-count="2">
+<button onClick="{{o.basculer}}" aria-pressed="{{o.on}}" aria-label="{{o.aria}}" style="height: 38px; padding: 0 10px; border-radius: 2px; border: 1.5px solid {{c.ink}}; background: {{o.bg}}; color: {{o.fg}}; font-weight: 700; font-size: 14px">{{o.label}}</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<!-- Ajouter un sport -->
+<sc-if value="{{showAjout}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; z-index: 2">
+<div role="dialog" aria-label="Ajouter un sport" style="width: 100%; box-sizing: border-box; padding: 18px 16px 24px; background: {{c.bg}}; border-top: 3px solid {{c.accent}}">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 class="cd" style="margin: 0; font-weight: 800; font-size: 26px">Ajouter un sport</h2>
+<button onClick="{{closeAjout}}" aria-label="Fermer" style="width: 44px; height: 44px; background: transparent; border: 0; color: {{c.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+</div>
+<sc-for list="{{dispo}}" as="d" hint-placeholder-count="3">
+<button onClick="{{d.add}}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; background: transparent; border: 0; border-bottom: 1px solid {{c.rule}}; padding: 0; color: {{c.ink}}; font-size: 17px; font-weight: 600">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{d.icone}}"></path></svg>
+<span style="flex: 1; text-align: left">{{d.label}}</span><span style="font-size: 14px; color: {{c.accent}}; font-weight: 700">Ajouter</span></button>
+</sc-for>
+<sc-if value="{{dispoVide}}" hint-placeholder-val="{{ false }}"><p style="color: {{c.muted}}">Tous les sports sont déjà dans vos sports.</p></sc-if>
+</div>
+</div>
+</sc-if>
+
+<nav style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid {{c.rule}}; background: {{c.panel}}">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button onClick="{{t.pick}}" aria-current="{{t.current}}" style="height: 64px; background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 700; color: {{t.fg}}; box-shadow: inset 0 3px 0 {{t.bar}}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg>
+{{t.label}}
+</button>
+</sc-for>
+</nav>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({
+      onb: 0, onbEtape: 1, tab: 'accueil', pile: [], ficheOnglet: 'calendrier', dark: true,
+      sport: 'tous', genre: 'tous', lieu: 'tous', mois: 1, ajout: false, perso: false, localise: false,
+      villes: ['Gap', 'Paris'],
+      sports: ['hockey', 'hand', 'foot', 'ski', 'cyclisme', 'f1'],
+      suivis: ['rapaces', 'gaphand', 'gapfoot', 'edf-foot-h', 'edf-rugby-h', 'edf-ski-f', 'roussel', 'marchand', 'tdf', 'f1champ'], edfOuvert: false,
+      ordre: ['auj', 'rdv', 'res', 'pres'], masques: []
+    }, {});
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const c = s.dark
+      ? { bg: '#101113', panel: '#1d2024', ink: '#f4f1ea', ink2: '#d6d1c7', muted: '#a3a09a', rule: '#2c3036', accent: '#ff6b5c', onAccent: '#101113' }
+      : { bg: '#ffffff', panel: '#efede8', ink: '#121212', ink2: '#383633', muted: '#5c5954', rule: '#dedad3', accent: '#b3261e', onAccent: '#ffffff' };
+
+    // ---- Icônes SVG maison (trait simple) ----
+    const I = {
+      foot: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 8l3.3 2.4-1.3 3.9h-4l-1.3-3.9z M12 3v5 M15.3 10.4l4.9-1.6 M14 14.3l3 4.2 M10 14.3l-3 4.2 M8.7 10.4L3.8 8.8',
+      hand: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M4.5 7.5c4.5 2.5 10.5 2.5 15 0 M4.5 16.5c4.5-2.5 10.5-2.5 15 0 M12 3v18',
+      hockey: 'M7 3l6.5 13H20v3h-8.2L4.6 4.2 M3 20h6 M15 20.5a2.5 1.2 0 1 0 5 0a2.5 1.2 0 1 0-5 0',
+      rugby: 'M4.5 19.5C2.5 13.5 9.5 3 19.5 4.5c1.5 6.5-8.5 17-15 15z M8 16l8-8 M10 11.5l2.5 2.5 M12 9.5l2.5 2.5',
+      cyclisme: 'M2 16.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z M15 16.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0z M5.5 16.5L9 9h7l2.5 7.5 M9 9l3.5 7.5H5.5 M14.5 5H17l-1 4',
+      ski: 'M14.5 4a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M3 17.5l18 3 M8.5 9.5l4-2.5 2.5 3.5-3 3 1.5 4.5 M11.5 13.5l-4.5 2.5',
+      natation: 'M17 7a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z M2 18c2.2 0 2.2-1.6 4.4-1.6s2.2 1.6 4.4 1.6 2.2-1.6 4.4-1.6 2.2 1.6 4.4 1.6 M5 13.5l5.5-4.5 3 2.5 4-1.5',
+      f1: 'M2 15.5h20 M4 15.5v-3h5.5l2-3h4l1.5 3H21v3 M4 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0z M16 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0z',
+      rallye: 'M3 16v-4l3-5h9.5l4 5H21v4z M5 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0z M15 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0z M8 7v5 M3 12h18',
+      homme: 'M12 2.5a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6z M9 21.5v-7H7V10a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4.5h-2v7',
+      femme: 'M12 2.5a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6z M10 21.5v-5H7l2.6-6.6A2 2 0 0 1 11.5 8.6h1a2 2 0 0 1 1.9 1.3L17 16.5h-3v5',
+      tous: 'M7.5 3.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M16.5 3.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4z M5.5 20v-6H4v-3.5A1.8 1.8 0 0 1 5.8 9h3.4A1.8 1.8 0 0 1 11 10.8V14H9.5v6 M15 20v-4.5h-2.5l2.2-5.3A1.8 1.8 0 0 1 16.3 9h.4a1.8 1.8 0 0 1 1.6 1.2l2.2 5.3H18V20',
+      maison: 'M3 11l9-7 9 7 M5.5 9.5V20h13V9.5 M10 20v-5.5h4V20',
+      route: 'M5 21L10 3 M19 21L14 3 M12 6v2 M12 11v2 M12 16v3',
+      france: 'M12 2.5l5 2.5 3.8 4.5-1.3 5.5-3.5 4.5-5 1.5-5-2.5-1.6-5.5L6.5 6z',
+      globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3.2 3 3.2 15 0 18 M12 3c-3.2 3-3.2 15 0 18'
+    };
+    const SPORTS = {
+      foot: { nom: 'Foot', long: 'Football', type: 'equipe' }, hand: { nom: 'Hand', long: 'Handball', type: 'equipe' },
+      hockey: { nom: 'Hockey', long: 'Hockey sur glace', type: 'equipe' }, rugby: { nom: 'Rugby', long: 'Rugby', type: 'equipe' },
+      cyclisme: { nom: 'Cyclisme', long: 'Cyclisme', type: 'epreuve' }, ski: { nom: 'Ski', long: 'Ski alpin, biathlon', type: 'epreuve' },
+      natation: { nom: 'Natation', long: 'Natation', type: 'epreuve' }, f1: { nom: 'F1', long: 'Formule 1', type: 'epreuve' },
+      rallye: { nom: 'Rallye', long: 'Rallye WRC', type: 'epreuve' }
+    };
+    const ORDRE_SPORTS = ['foot', 'hand', 'hockey', 'rugby', 'cyclisme', 'ski', 'natation', 'f1', 'rallye'];
+
+    // ---- Chaînes ----
+    const T = {
+      sef: { chaine: 'Sport en France', acces: 'Gratuit', url: 'https://www.sportenfrance.com/' },
+      lmtv: { chaine: 'Ligue Magnus TV', acces: 'Payant', url: '' },
+      htv: { chaine: 'HandballTV', acces: 'Payant', url: 'https://www.handballtv.fr/' },
+      lequipe: { chaine: "L'Équipe", acces: 'Gratuit', url: 'https://www.lequipe.fr/' },
+      euro: { chaine: 'Eurosport', acces: 'Payant', url: 'https://www.eurosport.fr/' },
+      ftv: { chaine: 'France TV', acces: 'Gratuit', url: 'https://www.france.tv/sport/' },
+      canal: { chaine: 'Canal+', acces: 'Payant', url: 'https://www.canalplus.com/' },
+      wrc: { chaine: 'WRC+', acces: 'Payant', url: 'https://www.wrc.com/' },
+      tf1: { chaine: 'TF1', acces: 'Gratuit', url: 'https://www.tf1.fr/' },
+      bein: { chaine: 'beIN Sports', acces: 'Payant', url: 'https://www.beinsports.com/fr-fr/' }
+    };
+    const badge = (acces) => acces === 'Payant' ? { bd: c.accent, bg: 'transparent', fg: c.accent } : { bd: c.ink, bg: c.ink, fg: c.bg };
+    const chaines = (liste) => liste.map((k) => ({ ...T[k], ...badge(T[k].acces), lien: !!T[k].url }));
+
+    // ---- Navigation ----
+    const ouvrir = (k, id) => () => set({ pile: s.pile.concat([{ k, id }]), ficheOnglet: k === 'comp' ? 'calendrier' : s.ficheOnglet });
+    const fiche0 = s.pile.length ? s.pile[s.pile.length - 1] : null;
+
+    // ---- Événements de l'agenda (exemples) ----
+    const JOURS = [
+      { t: "Aujourd'hui, mercredi 16 décembre", m: 0, tag: true, d: '2026-12-16', c: 'auj.' }, { t: 'Vendredi 18 décembre', m: 0, d: '2026-12-18', c: 'ven. 18' },
+      { t: 'Samedi 19 décembre', m: 0, d: '2026-12-19', c: 'sam. 19' }, { t: 'Dimanche 20 décembre', m: 0, d: '2026-12-20', c: 'dim. 20' },
+      { t: 'Mercredi 23 décembre', m: 0, d: '2026-12-23', c: 'mer. 23' }, { t: 'Samedi 9 janvier', m: 1, d: '2027-01-09', c: 'sam. 9 janv.' },
+      { t: 'Du 22 au 25 janvier', m: 1, d: '2027-01-22', c: '22–25 janv.' }, { t: 'Du 2 au 14 février', m: 2, d: '2027-02-02', c: '2–14 févr.' },
+      { t: 'Mardi 16 février', m: 2, d: '2027-02-16', c: 'mar. 16 févr.' }, { t: 'Du 12 au 14 mars', m: 3, d: '2027-03-12', c: '12–14 mars' },
+      { t: 'Samedi 20 mars', m: 3, d: '2027-03-20', c: 'sam. 20 mars' }, { t: 'Dimanche 11 avril', m: 4, d: '2027-04-11', c: 'dim. 11 avr.' },
+      { t: 'Du 3 au 25 juillet', m: 5, d: '2027-07-03', c: '3–25 juil.' }, { t: 'Jeudi 14 janvier', m: 1, d: '2027-01-14', c: 'jeu. 14 janv.' },
+      { t: 'Samedi 6 février', m: 2, d: '2027-02-06', c: 'sam. 6 févr.' }, { t: 'Vendredi 26 mars', m: 3, d: '2027-03-26', c: 'ven. 26 mars' },
+      { t: 'Mardi 2 mars', m: 3, d: '2027-03-02', c: 'mar. 2 mars' }
+    ];
+    const MOIS = ['décembre', 'janvier', 'février', 'mars', 'avril', 'juillet'];
+    const E = [
+      { id: 'm1', j: 0, sport: 'hockey', genre: 'hommes', type: 'match', box: '20:00', l1: 'Rapaces de Gap', l2: "Ducs d'Angers", comp: 'Coupe de France', compId: 'magnus', lieu: 'dom', tv: ['sef'], suivi: 'rapaces', equipe: 'rapaces' },
+      { id: 'e0', j: 1, sport: 'ski', genre: 'femmes', type: 'epreuve', box: '14:15', l1: 'Sprint femmes', l2: 'Le Grand-Bornand, FRA', comp: 'Coupe du monde de biathlon', compId: 'biathlon', lieu: 'fr', tv: ['lequipe', 'euro'], suivi: 'roussel', edf: 'edf-ski-f', epreuve: 'bornand' },
+      { id: 'm2', j: 2, sport: 'hockey', genre: 'hommes', type: 'match', box: '20:30', l1: 'Rapaces de Gap', l2: 'Diables Rouges de Briançon', comp: 'Ligue Magnus', compId: 'magnus', lieu: 'dom', tv: ['sef', 'lmtv'], suivi: 'rapaces', equipe: 'rapaces' },
+      { id: 'e1', j: 2, sport: 'ski', genre: 'hommes', type: 'epreuve', box: '12:45', l1: 'Poursuite hommes', l2: 'Le Grand-Bornand, FRA', comp: 'Coupe du monde de biathlon', compId: 'biathlon', lieu: 'fr', tv: ['lequipe', 'euro'], suivi: 'marchand', edf: 'edf-ski-h', epreuve: 'bornand' },
+      { id: 'm3', j: 2, sport: 'hand', genre: 'hommes', type: 'match', box: '20:45', l1: 'Gap Handball', l2: 'Manosque HB', comp: 'Nationale 3', lieu: 'dom', tv: [], suivi: 'gaphand', equipe: 'gaphand' },
+      { id: 'e2', j: 3, sport: 'ski', genre: 'mixte', type: 'epreuve', box: '13:00', l1: 'Relais mixte', l2: 'Le Grand-Bornand, FRA', comp: 'Coupe du monde de biathlon', compId: 'biathlon', lieu: 'fr', tv: ['lequipe', 'euro'], epreuve: 'bornand' },
+      { id: 'm4', j: 3, sport: 'foot', genre: 'hommes', type: 'match', box: '15:00', l1: 'FC Digne', l2: 'Gap Foot 05', comp: 'Régional 3', lieu: 'ext', tv: [], suivi: 'gapfoot', equipe: 'gapfoot' },
+      { id: 'm5', j: 3, sport: 'rugby', genre: 'hommes', type: 'match', box: '21:05', l1: 'RC Toulon', l2: 'Stade Toulousain', comp: 'Top 14', lieu: 'dom', tv: ['canal'] },
+      { id: 'm6', j: 4, sport: 'hockey', genre: 'hommes', type: 'match', box: '20:30', l1: 'Brûleurs de Loups de Grenoble', l2: 'Rapaces de Gap', comp: 'Ligue Magnus', compId: 'magnus', lieu: 'ext', tv: ['sef', 'lmtv'], suivi: 'rapaces', equipe: 'rapaces' },
+      { id: 'm7', j: 5, sport: 'hockey', genre: 'hommes', type: 'match', box: '18:00', l1: 'Rapaces de Gap', l2: 'Dragons de Rouen', comp: 'Ligue Magnus', compId: 'magnus', lieu: 'dom', tv: ['sef'], suivi: 'rapaces', equipe: 'rapaces' },
+      { id: 'e3', j: 6, sport: 'rallye', genre: 'mixte', type: 'epreuve', box: '22–25 janv.', l1: 'Rallye Monte-Carlo', l2: 'Monaco et Alpes, MON', comp: 'Championnat du monde des rallyes', lieu: 'etr', tv: ['canal', 'wrc'], etapes: '17 spéciales' },
+      { id: 'e4', j: 7, sport: 'ski', genre: 'mixte', type: 'epreuve', box: '2–14 févr.', l1: 'Mondiaux de ski alpin', l2: 'Crans-Montana, SUI', comp: 'Mondiaux de ski alpin', lieu: 'etr', tv: ['ftv', 'euro'], confirmer: true, etapes: '13 courses' },
+      { id: 'e5', j: 8, sport: 'ski', genre: 'femmes', type: 'epreuve', box: '13:10', l1: 'Individuel femmes', l2: 'Otepää, EST', comp: 'Mondiaux de biathlon', compId: 'biathlon', lieu: 'etr', tv: ['lequipe', 'euro'], suivi: 'roussel', edf: 'edf-ski-f' },
+      { id: 'e6', j: 9, sport: 'f1', genre: 'mixte', type: 'epreuve', box: '12–14 mars', l1: "Grand Prix d'Australie", l2: 'Melbourne, AUS', comp: 'Championnat du monde de F1', compId: 'f1', lieu: 'etr', tv: ['canal'], etapes: '5 séances', suivi: 'f1champ', epreuve: 'australie' },
+      { id: 'e7', j: 10, sport: 'cyclisme', genre: 'hommes', type: 'epreuve', box: '20 mars', l1: 'Milan-San Remo', l2: 'Sanremo, ITA', comp: 'Monuments', lieu: 'etr', tv: ['ftv', 'euro'], confirmer: true },
+      { id: 'e8', j: 11, sport: 'cyclisme', genre: 'hommes', type: 'epreuve', box: '11 avr.', l1: 'Paris-Roubaix', l2: 'Roubaix, FRA', comp: 'Monuments', lieu: 'fr', tv: ['ftv', 'euro'], confirmer: true },
+      { id: 'e9', j: 12, sport: 'cyclisme', genre: 'hommes', type: 'epreuve', box: '3–25 juil.', l1: 'Tour de France', l2: 'Départ d’Édimbourg, GBR', comp: 'Grands Tours', lieu: 'etr', tv: ['ftv', 'euro'], confirmer: true, etapes: '21 étapes', suivi: 'tdf', epreuve: 'tdf' },
+      { id: 'n1', j: 13, sport: 'hand', genre: 'hommes', type: 'match', box: '18:00', l1: 'France', l2: 'Pologne', comp: 'Mondial de handball', lieu: 'ext', tv: ['bein'], suivi: 'edf-hand-h', equipe: 'edf-hand-h' },
+      { id: 'n2', j: 14, sport: 'rugby', genre: 'hommes', type: 'match', box: '21:10', l1: 'France', l2: 'Irlande', comp: 'Tournoi des Six Nations', lieu: 'dom', tv: ['ftv'], suivi: 'edf-rugby-h', equipe: 'edf-rugby-h' },
+      { id: 'n3', j: 16, sport: 'foot', genre: 'femmes', type: 'match', box: '21:10', l1: 'France', l2: 'Espagne', comp: 'Ligue des nations féminine', lieu: 'dom', tv: ['ftv'], suivi: 'edf-foot-f', equipe: 'edf-foot-f' },
+      { id: 'n4', j: 15, sport: 'foot', genre: 'hommes', type: 'match', box: '20:45', l1: 'France', l2: 'Pays-Bas', comp: 'Match international', lieu: 'dom', tv: ['tf1'], suivi: 'edf-foot-h', equipe: 'edf-foot-h' }
+    ];
+    const LIEUTXT = { dom: 'Domicile', ext: 'Extérieur', fr: 'En France', etr: 'À l’étranger' };
+    const versLigne = (e) => ({
+      ...e, fem: e.genre === 'femmes' && e.type === 'match', lieuTxt: LIEUTXT[e.lieu],
+      boxTaille: e.box.length > 6 ? '15px' : '22px', aIcone: e.type === 'epreuve', icone: I[e.sport],
+      aConfirmer: !!e.confirmer, aEtapes: !!e.etapes, tv: chaines(e.tv), sansTv: e.tv.length === 0,
+      ouvrir: e.epreuve ? ouvrir('epreuve', e.epreuve) : e.equipe ? ouvrir('equipe', e.equipe) : e.compId ? ouvrir('comp', e.compId) : () => {},
+      ouvrirComp: e.compId ? ouvrir('comp', e.compId) : () => {},
+      pour: ''
+    });
+
+    // ---- Filtres de l'agenda ----
+    const typeSport = s.sport === 'tous' ? null : SPORTS[s.sport].type;
+    const suiviDirect = (x) => s.suivis.includes(x.suivi) || s.suivis.includes(x.edf);
+    const garde = (e) => (s.sport === 'tous' ? (s.sports.includes(e.sport) || suiviDirect(e)) : e.sport === s.sport)
+      && (s.genre === 'tous' || e.genre === s.genre || e.genre === 'mixte')
+      && (s.lieu === 'tous' || e.lieu === s.lieu);
+    const choix = (key, value, label, icone, aria) => ({ label, icone, aria: aria || label, aIcone: !!icone,
+      on: s[key] === value ? 'true' : 'false', bg: s[key] === value ? c.ink : 'transparent', fg: s[key] === value ? c.bg : c.ink,
+      pick: () => set({ [key]: value, ...(key === 'sport' ? { lieu: 'tous', mois: 1 } : {}) }) });
+    const tousJours = JOURS.map((d, i) => ({ titre: d.t, aTag: !!d.tag, mo: d.m, d: d.d, items: E.filter((e) => e.j === i && garde(e)).map(versLigne) })).filter((d) => d.items.length).sort((x, y) => x.d < y.d ? -1 : 1);
+    const moisDispo = [...new Set(tousJours.map((d) => d.mo))];
+    const montres = moisDispo.slice(0, s.mois);
+    const jours = tousJours.filter((d) => montres.includes(d.mo));
+    const prochain = moisDispo[s.mois];
+
+    // ---- Résultats et analyses (exemples) ----
+    const tuile = (l) => /^[VND]$/.test(l)
+      ? (l === 'V' ? { l, bd: c.accent, bg: c.accent, fg: c.onAccent } : l === 'D' ? { l, bd: c.rule, bg: c.bg, fg: c.ink2 } : { l, bd: c.ink, bg: 'transparent', fg: c.ink })
+      : (/^(1er|1re|2e|3e)$/.test(l) ? { l, bd: c.accent, bg: c.accent, fg: c.onAccent } : { l, bd: c.ink, bg: 'transparent', fg: c.ink });
+    const MOT = { V: 'victoire', N: 'nul', D: 'défaite' };
+    const ANALYSES = [
+      { id: 'rapaces', k: 'equipe', qui: 'Rapaces de Gap', sport: 'hockey', forme: ['D', 'V', 'V'], phrase: '2 victoires sur 3, 8 buts marqués, 8 encaissés, 2 victoires de suite.', resume: 'Victoire 4–2 à Chamonix, dim. 13 déc.' },
+      { id: 'roussel', k: 'athlete', qui: 'Camille Roussel', sport: 'ski', forme: ['5e', '3e', '2e'], phrase: '5e, 3e, 2e : en progrès. Meilleure Française des 3 dernières courses.', resume: '2e du sprint de Hochfilzen, ven. 11 déc.' },
+      { id: 'marchand', k: 'athlete', qui: 'Hugo Marchand', sport: 'ski', forme: ['6e', '2e', '1er'], phrase: '6e, 2e, 1er : en progrès, première victoire de la saison.', resume: 'Vainqueur du sprint de Hochfilzen, sam. 12 déc.' },
+      { id: 'gaphand', k: 'equipe', qui: 'Gap Handball', sport: 'hand', forme: ['D', 'V'], phrase: '1 victoire sur 2, 54 buts marqués, 55 encaissés, défense en progrès.', resume: 'Victoire 28–25 contre Aubagne, sam. 12 déc.' },
+      { id: 'gapfoot', k: 'equipe', qui: 'Gap Foot 05', sport: 'foot', forme: ['V', 'V', 'N'], phrase: '2 victoires sur 3, 6 buts marqués, 1 encaissé.', resume: 'Nul 1–1 contre Gémenos, dim. 13 déc.' },
+      { id: 'edf-rugby-h', k: 'equipe', qui: 'XV de France', sport: 'rugby', forme: ['V', 'D', 'V'], phrase: '2 victoires sur 3, 78 points marqués, 61 encaissés.', resume: 'Victoire 24–21 contre l’Afrique du Sud, sam. 14 nov.' },
+      { id: 'edf-foot-h', k: 'equipe', qui: 'Équipe de France de football', sport: 'foot', forme: ['N', 'V', 'V'], phrase: '2 victoires sur 3, 5 buts marqués, 1 encaissé, 2 victoires de suite.', resume: 'Victoire 2–0 contre l’Ukraine, mar. 17 nov.' }
+    ];
+    const A = (id) => ANALYSES.find((a) => a.id === id);
+    const formeTxt = (a) => 'Du plus ancien au plus récent : ' + a.forme.map((f) => MOT[f] || f).join(', ');
+    const analysesVues = ANALYSES.filter((a) => s.suivis.includes(a.id) && (s.sport === 'tous' || a.sport === s.sport))
+      .map((a) => ({ ...a, tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), ouvrir: ouvrir(a.k, a.id) }));
+    const P = (rang, nom, nation, ecart) => ({ rang, nom, nation, ecart });
+    const RES = [
+      { mo: 'Décembre 2026', sport: 'hockey', genre: 'hommes', estMatch: true, jour: 'dim. 13', dom: 'Pionniers de Chamonix', ext: 'Rapaces de Gap', sd: 2, se: 4, comp: 'Ligue Magnus', gap: 'ext' },
+      { mo: 'Décembre 2026', sport: 'foot', genre: 'hommes', estMatch: true, jour: 'dim. 13', dom: 'Gap Foot 05', ext: 'AS Gémenos', sd: 1, se: 1, comp: 'Régional 3', gap: 'dom' },
+      { mo: 'Décembre 2026', sport: 'ski', genre: 'hommes', estEpreuve: true, jour: 'sam. 12', nom: 'Sprint hommes', comp: 'Coupe du monde de biathlon', lieu: 'Hochfilzen, AUT', podium: [P('1er', 'Hugo Marchand', 'FRA', '23:10.0'), P('2e', 'Erik Solberg', 'NOR', '+2.4'), P('3e', 'Simon Brunner', 'SUI', '+9.9')], francais: '1er Hugo Marchand, 11e Paul Girard' },
+      { mo: 'Décembre 2026', sport: 'hand', genre: 'hommes', estMatch: true, jour: 'sam. 12', dom: 'Gap Handball', ext: 'HBC Aubagne', sd: 28, se: 25, comp: 'Nationale 3', gap: 'dom' },
+      { mo: 'Décembre 2026', sport: 'ski', genre: 'femmes', estEpreuve: true, jour: 'ven. 11', nom: 'Sprint femmes', comp: 'Coupe du monde de biathlon', lieu: 'Hochfilzen, AUT', podium: [P('1re', 'Ingrid Lundberg', 'NOR', '20:41.3'), P('2e', 'Camille Roussel', 'FRA', '+7.7'), P('3e', 'Anna Keller', 'GER', '+13.8')], francais: '2e Camille Roussel, 7e Léa Boyer', ficheId: 'hochfilzen' },
+      { mo: 'Décembre 2026', sport: 'f1', genre: 'mixte', estEpreuve: true, jour: 'dim. 6', nom: "Grand Prix d'Abu Dhabi", comp: 'Championnat du monde de F1', lieu: 'Abu Dhabi, UAE', podium: [P('1er', 'Alex Norrin', 'GBR', '1:28:01'), P('2e', 'Mika Salonen', 'FIN', '+3.5'), P('3e', 'Jonas Weber', 'GER', '+6.5')], francais: '4e Lucas Martel, 5e Théo Garnier' },
+      { mo: 'Novembre 2026', sport: 'ski', genre: 'femmes', estEpreuve: true, jour: 'dim. 29', nom: 'Individuel court femmes', comp: 'Coupe du monde de biathlon', lieu: 'Östersund, SWE', podium: [P('1re', 'Anna Keller', 'GER', '38:02.5'), P('2e', 'Ingrid Lundberg', 'NOR', '+4.1'), P('3e', 'Tove Lind', 'SWE', '+20.8')], francais: '5e Camille Roussel, 14e Léa Boyer' },
+      { mo: 'Novembre 2026', sport: 'hockey', genre: 'hommes', estMatch: true, jour: 'sam. 28', dom: 'Rapaces de Gap', ext: "Ducs d'Angers", sd: 1, se: 4, comp: 'Ligue Magnus', gap: 'dom' },
+      { mo: 'Novembre 2026', sport: 'foot', genre: 'hommes', estMatch: true, jour: 'mar. 17', dom: 'France', ext: 'Ukraine', sd: 2, se: 0, comp: 'Match international', gap: 'dom', suivi: 'edf-foot-h' },
+      { mo: 'Novembre 2026', sport: 'rugby', genre: 'hommes', estMatch: true, jour: 'sam. 14', dom: 'France', ext: 'Afrique du Sud', sd: 24, se: 21, comp: 'Test-match', gap: 'dom', suivi: 'edf-rugby-h' },
+      { mo: 'Octobre 2026', sport: 'cyclisme', genre: 'hommes', estEpreuve: true, jour: 'sam. 10', nom: 'Tour de Lombardie', comp: 'Monuments', lieu: 'Côme, ITA', podium: [P('1er', 'Marco Ferri', 'ITA', '6:12:40'), P('2e', 'Bastien Leroy', 'FRA', '+8'), P('3e', 'Jan Dekker', 'NED', '+8')], francais: '2e Bastien Leroy, 9e Nolan Petit' }
+    ];
+    const resF = RES.filter((r) => (s.sport === 'tous' ? (s.sports.includes(r.sport) || s.suivis.includes(r.suivi)) : r.sport === s.sport)
+      && (s.genre === 'tous' || r.genre === s.genre || r.genre === 'mixte')).map((r) => {
+      if (r.estMatch) {
+        const gagne = r.gap === 'dom' ? r.sd > r.se : r.se > r.sd, nul = r.sd === r.se;
+        return { ...r, estEpreuve: false, wd: r.sd > r.se ? 800 : 600, we: r.se > r.sd ? 800 : 600,
+          issue: nul ? 'Nul' : gagne ? 'Victoire' : 'Défaite', issueFg: nul ? c.muted : gagne ? c.accent : c.ink2,
+          cd: r.sd > r.se ? c.accent : c.ink, ce: r.se > r.sd ? c.accent : c.ink };
+      }
+      return { ...r, estMatch: false, aFr: !!r.francais, ouvrir: r.ficheId ? ouvrir('epreuve', r.ficheId) : () => {},
+        podium: r.podium.map((p, i) => ({ ...p, bd: i === 0 ? c.accent : c.rule, fg: i === 0 ? c.accent : c.ink })) };
+    });
+    const resMois = ['Décembre 2026', 'Novembre 2026', 'Octobre 2026'].map((mo) => ({ titre: mo, items: resF.filter((r) => r.mo === mo) })).filter((x) => x.items.length);
+
+    // ---- Accueil ----
+    const auj = E.filter((e) => e.j === 0).map(versLigne).map((x) => ({ ...x, pour: 'Vous suivez les Rapaces de Gap' }));
+    // ---- Équipes de France ----
+    const GENRE_EDF = { h: 'Hommes', f: 'Femmes', m: 'Pilotes français' };
+    const optsEdf = (k) => SPORTS[k].type === 'equipe' || ['cyclisme', 'ski', 'natation'].includes(k) ? ['h', 'f'] : ['m'];
+    const nomEdf = (id) => { const [, k, g] = id.split('-');
+      const special = { 'rugby-h': 'XV de France', 'rugby-f': 'XV de France féminin', 'foot-h': 'Équipe de France de football', 'foot-f': 'Équipe de France féminine de football', 'f1-m': 'Pilotes français de F1', 'rallye-m': 'Pilotes français en WRC' };
+      return special[k + '-' + g] || 'Équipe de France de ' + SPORTS[k].long.toLowerCase().replace('ski alpin, biathlon', 'ski') + (g === 'f' ? ' féminine' : g === 'h' ? ' masculine' : ''); };
+    const edfSuivies = s.suivis.filter((x) => x.startsWith('edf-'));
+    const NOMS_SUIVIS = { rapaces: 'Rapaces de Gap', gaphand: 'Gap Handball', gapfoot: 'Gap Foot 05', roussel: 'Camille Roussel', marchand: 'Hugo Marchand', tdf: 'Tour de France', f1champ: 'Formule 1' };
+    edfSuivies.forEach((id) => { NOMS_SUIVIS[id] = nomEdf(id); });
+    const rdv = s.suivis.map((id) => E.filter((e) => (e.suivi === id || e.edf === id) && e.j > 0).sort((x, y) => JOURS[x.j].d < JOURS[y.j].d ? -1 : 1)[0]
+        && { e: E.filter((e) => (e.suivi === id || e.edf === id) && e.j > 0).sort((x, y) => JOURS[x.j].d < JOURS[y.j].d ? -1 : 1)[0], id })
+      .filter(Boolean).sort((x, y) => JOURS[x.e.j].d < JOURS[y.e.j].d ? -1 : 1)
+      .map(({ e, id }) => ({ ...versLigne(e), pour: NOMS_SUIVIS[id], box: e.type === 'match' || e.box.length <= 6 ? JOURS[e.j].c : e.box, boxTaille: '15px' }));
+    const derniers = ['rapaces', 'edf-rugby-h', 'roussel', 'edf-foot-h', 'marchand', 'gaphand', 'gapfoot'].filter((id) => s.suivis.includes(id)).map(A).slice(0, 3)
+      .map((a) => ({ qui: a.qui, resume: a.resume, tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), ouvrir: ouvrir(a.k, a.id) }));
+    const pres = E.filter((e) => (e.j === 2 || e.j === 3) && (e.lieu === 'fr' || e.lieu === 'dom') && (e.l1.includes('Gap') || e.lieu === 'fr'))
+      .map(versLigne).map((x) => ({ ...x, pour: x.lieu === 'fr' ? 'En France · 2 h 30 de Gap' : 'À Gap' }));
+    const BLOCS = {
+      auj: { titre: "Aujourd'hui", tag: 'Ce soir', aTag: true, listeEvt: true, items: auj },
+      rdv: { titre: 'Mes prochains rendez-vous', listeEvt: true, items: rdv },
+      res: { titre: 'Mes derniers résultats', listeRes: true, items: derniers },
+      pres: { titre: 'Ce week-end près de chez moi', listeEvt: true, items: pres }
+    };
+    const blocs = s.ordre.filter((k) => !s.masques.includes(k)).map((k) => ({ listeEvt: false, listeRes: false, aTag: false, tag: '', ...BLOCS[k] }));
+    const deplacer = (k, d) => () => { const o = s.ordre.slice(), i = o.indexOf(k), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; set({ ordre: o }); };
+    const persoBlocs = s.ordre.map((k, i) => { const on = !s.masques.includes(k); return { titre: BLOCS[k].titre, on: on ? 'true' : 'false', etat: on ? 'Affiché' : 'Masqué',
+      bg: on ? c.ink : 'transparent', bfg: on ? c.bg : c.ink, fg: on ? c.ink : c.muted, opM: i === 0 ? 0.3 : 1, opD: i === s.ordre.length - 1 ? 0.3 : 1,
+      monter: deplacer(k, -1), descendre: deplacer(k, 1),
+      basculer: () => set({ masques: on ? s.masques.concat(k) : s.masques.filter((x) => x !== k) }) }; });
+
+    // ---- Fiches ----
+    const suivreBtn = (id) => { const on = s.suivis.includes(id); return { suiviOn: on ? 'true' : 'false', suiviLabel: on ? 'Suivi' : 'Suivre',
+      suiviBg: on ? c.accent : 'transparent', suiviFg: on ? c.onAccent : c.accent,
+      suivre: () => set({ suivis: on ? s.suivis.filter((x) => x !== id) : s.suivis.concat(id) }) }; };
+    const onglets = (ids) => ids.map(([id, label]) => ({ label, on: s.ficheOnglet === id ? 'true' : 'false', bg: s.ficheOnglet === id ? c.ink : 'transparent', fg: s.ficheOnglet === id ? c.bg : c.ink, pick: () => set({ ficheOnglet: id }) }));
+    const L = (box, t1, t2, fort) => ({ box, t1, t2, w: fort ? 800 : 600, boxBg: fort ? c.accent : c.panel, boxFg: fort ? c.onAccent : c.ink });
+    const vide = { aListe2: false, liste2: [], listeTitre2: '', aOnglets: false, aAnalyse: false, aPodium: false, aListe: false, aTable: false, aTv: false, aLien: false, aConfirmer: false, onglets: [], tuiles: [], podium: [], liste: [], table: [], tv: [] };
+    const FICHES = {
+      'comp:magnus': () => ({ sur: 'Hockey sur glace · Hommes', titre: 'Ligue Magnus', sous: 'Saison 2026-2027, 44 journées', adresse: '#competition-magnus', ...suivreBtn('magnus'),
+        aOnglets: true, onglets: onglets([['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['classement', 'Classement']]),
+        ...(s.ficheOnglet === 'classement' ? { aTable: true, tableSous: 'Saison régulière, après 22 journées', tableCol: 'Équipe',
+          table: [['Dragons de Rouen', 49], ['Brûleurs de Loups de Grenoble', 47], ["Ducs d'Angers", 41], ['Rapaces de Gap', 38], ['Pionniers de Chamonix', 33], ["Gothiques d'Amiens", 30], ['Diables Rouges de Briançon', 27], ['Boxers de Bordeaux', 24]]
+            .map(([nom, pts], i) => ({ pos: i + 1, nom, pts, detail: '', fg: /Gap/.test(nom) ? c.accent : c.ink, w: /Gap/.test(nom) ? 800 : 600 })) }
+        : s.ficheOnglet === 'resultats' ? { aListe: true, listeTitre: 'Derniers résultats', liste: [L('2 – 4', 'Chamonix – Gap', 'dim. 13 déc. · Victoire de Gap', true), L('3 – 2', 'Rouen – Grenoble', 'sam. 12 déc.'), L('1 – 4', 'Gap – Angers', 'sam. 28 nov. · Défaite de Gap')] }
+        : { aListe: true, listeTitre: 'Prochains matchs', liste: [L('sam. 19', 'Gap – Briançon', '20:30 · Sport en France, Ligue Magnus TV', true), L('sam. 19', 'Rouen – Amiens', '19:30 · Ligue Magnus TV'), L('mer. 23', 'Grenoble – Gap', '20:30 · Sport en France', true), L('sam. 9', 'Gap – Rouen', 'janvier · 18:00 · Sport en France', true)] }) }),
+      'comp:f1': () => ({ sur: 'Formule 1', titre: 'Championnat du monde de F1', sous: 'Saison 2026 terminée · 2027 dès le 14 mars', adresse: '#competition-f1', ...suivreBtn('f1champ'),
+        aOnglets: true, onglets: onglets([['calendrier', 'Calendrier'], ['resultats', 'Résultats'], ['classement', 'Classement']]),
+        ...(s.ficheOnglet === 'classement' ? { aTable: true, tableSous: 'Classement final des pilotes 2026', tableCol: 'Pilote',
+          table: [['Alex Norrin', 'GBR', 410], ['Mika Salonen', 'FIN', 395.5], ['Lucas Martel', 'FRA', 288], ['Jonas Weber', 'GER', 150], ['Théo Garnier', 'FRA', 42]]
+            .map(([nom, nat, pts], i) => ({ pos: i + 1, nom, detail: nat, pts: String(pts).replace('.', ','), fg: nat === 'FRA' ? c.accent : c.ink, w: nat === 'FRA' ? 800 : 600 })) }
+        : s.ficheOnglet === 'resultats' ? { aListe: true, listeTitre: 'Derniers Grands Prix', liste: [L('6 déc.', "GP d'Abu Dhabi", '1er Alex Norrin · Français : 4e Lucas Martel'), L('29 nov.', 'GP du Qatar', '1er Lucas Martel · Français : 1er Lucas Martel, 5e Théo Garnier', true)] }
+        : { aListe: true, listeTitre: 'Calendrier 2027', liste: [L('14 mars', "GP d'Australie", 'Melbourne, AUS · Canal+'), L('6 juin', 'GP de Monaco', 'Monte-Carlo, MON · Canal+')] }) }),
+      'comp:biathlon': () => ({ sur: 'Ski · Biathlon', titre: 'Coupe du monde de biathlon', sous: 'Saison 2026-2027', adresse: '#competition-biathlon', ...suivreBtn('biathlon'),
+        aListe: true, listeTitre: 'Prochaines étapes', liste: [L('17–20 déc.', 'Le Grand-Bornand', 'En France · 4 courses', true), L('8–11 janv.', 'Oberhof', 'GER · 4 courses'), L('10–21 févr.', 'Mondiaux à Otepää', 'EST · 12 courses')] }),
+      'epreuve:australie': () => ({ sur: 'Formule 1 · Manche 1', titre: "Grand Prix d'Australie", sous: 'Du 12 au 14 mars 2027 · Melbourne, AUS · À l’étranger', adresse: '#epreuve-f1-2027-1', ...suivreBtn('f1champ'),
+        aListe: true, listeTitre: 'Les 5 séances (heure de Paris)', liste: [L('ven. 12', 'Essais libres 1', '02:30'), L('ven. 12', 'Essais libres 2', '06:00'), L('sam. 13', 'Essais libres 3', '02:30'), L('sam. 13', 'Qualifications', '06:00'), L('dim. 14', 'Course', '05:00', true)],
+        aTv: true, tv: chaines(['canal']) }),
+      'epreuve:bornand': () => ({ sur: 'Biathlon · Coupe du monde', titre: 'Le Grand-Bornand', sous: 'Du 17 au 20 décembre · Haute-Savoie · En France', adresse: '#epreuve-biathlon-bornand', ...suivreBtn('biathlon'),
+        aListe: true, listeTitre: 'Les 4 courses', liste: [L('ven. 18', 'Sprint femmes', '14:15 · Camille Roussel au départ', true), L('sam. 19', 'Sprint hommes', '11:30'), L('sam. 19', 'Poursuite hommes', '12:45 · Hugo Marchand au départ', true), L('dim. 20', 'Relais mixte', '13:00')],
+        aTv: true, tv: chaines(['lequipe', 'euro']) }),
+      'epreuve:hochfilzen': () => ({ sur: 'Biathlon · Coupe du monde · Terminée', titre: 'Sprint femmes, Hochfilzen', sous: 'Vendredi 11 décembre · AUT', adresse: '#epreuve-ibu-bt2627swrlcp02swsp', ...suivreBtn('biathlon'),
+        aPodium: true, podium: [P('1re', 'Ingrid Lundberg', 'NOR', '20:41.3'), P('2e', 'Camille Roussel', 'FRA', '+7.7'), P('3e', 'Anna Keller', 'GER', '+13.8')].map((p, i) => ({ ...p, bd: i === 0 ? c.accent : c.rule, fg: i === 0 ? c.accent : c.ink })),
+        francais: '2e Camille Roussel, 7e Léa Boyer' }),
+      'equipe:rapaces': () => { const a = A('rapaces'); return { sur: 'Hockey sur glace · Gap', titre: 'Rapaces de Gap', sous: 'Ligue Magnus · 4e', adresse: '#equipe-hockey-rapaces-de-gap', ...suivreBtn('rapaces'),
+        aLien: true, lienUrl: 'https://www.facebook.com/LesRapacesdeGap', lienLabel: 'Voir les actus du club',
+        aAnalyse: true, analyseTitre: 'Les 3 derniers matchs', tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), phrase: a.phrase,
+        aListe: true, listeTitre: 'Prochains matchs', liste: [L("auj.", "Gap – Angers", '20:00 · Coupe de France · Domicile', true), L('sam. 19', 'Gap – Briançon', '20:30 · Ligue Magnus · Domicile', true), L('mer. 23', 'Grenoble – Gap', '20:30 · Ligue Magnus · Extérieur')] }; },
+      'equipe:gaphand': () => { const a = A('gaphand'); return { sur: 'Handball · Gap', titre: 'Gap Handball', sous: 'Nationale 3 · 2e', adresse: '#equipe-hand-gap-handball', ...suivreBtn('gaphand'),
+        aLien: true, lienUrl: 'https://www.facebook.com/GapHandball', lienLabel: 'Voir les actus du club',
+        aAnalyse: true, analyseTitre: 'Les derniers matchs', tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), phrase: a.phrase,
+        aListe: true, listeTitre: 'Prochains matchs', liste: [L('sam. 19', 'Gap – Manosque', '20:45 · Domicile · Pas de TV', true)] }; },
+      'equipe:gapfoot': () => { const a = A('gapfoot'); return { sur: 'Football · Gap', titre: 'Gap Foot 05', sous: 'Régional 3 · 2e', adresse: '#equipe-foot-gap-foot-05', ...suivreBtn('gapfoot'),
+        aLien: true, lienUrl: 'https://www.facebook.com/gapfoot05officiel', lienLabel: 'Voir les actus du club',
+        aAnalyse: true, analyseTitre: 'Les 3 derniers matchs', tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), phrase: a.phrase,
+        aListe: true, listeTitre: 'Prochains matchs', liste: [L('dim. 20', 'Digne – Gap', '15:00 · Extérieur · Pas de TV')] }; },
+      'athlete:roussel': () => { const a = A('roussel'); return { sur: 'Biathlon · France', titre: 'Camille Roussel', sous: 'Coupe du monde · 6e au général', adresse: '#athlete-ski-camille-roussel', ...suivreBtn('roussel'),
+        aAnalyse: true, analyseTitre: 'Les 3 dernières courses', tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), phrase: a.phrase,
+        aListe: true, listeTitre: 'Prochaines courses', liste: [L('ven. 18', 'Sprint, Le Grand-Bornand', '14:15 · En France · L’Équipe, Eurosport', true), L('16 févr.', 'Individuel, Mondiaux d’Otepää', '13:10 · EST')] }; },
+      'athlete:marchand': () => { const a = A('marchand'); return { sur: 'Biathlon · France', titre: 'Hugo Marchand', sous: 'Coupe du monde · 3e au général', adresse: '#athlete-ski-hugo-marchand', ...suivreBtn('marchand'),
+        aAnalyse: true, analyseTitre: 'Les 3 dernières courses', tuiles: a.forme.map(tuile), formeTxt: formeTxt(a), phrase: a.phrase,
+        aListe: true, listeTitre: 'Prochaines courses', liste: [L('sam. 19', 'Poursuite, Le Grand-Bornand', '12:45 · En France · L’Équipe, Eurosport', true)] }; },
+      'epreuve:tdf': () => ({ sur: 'Cyclisme · Grand Tour', titre: 'Tour de France 2027', sous: 'Du 3 au 25 juillet · départ d’Édimbourg, GBR', aConfirmer: true, adresse: '#epreuve-tour-de-france-2027', ...suivreBtn('tdf'),
+        aListe: true, listeTitre: '21 étapes', liste: [L('3 juil.', 'Étape 1, Édimbourg', 'Parcours publié en octobre'), L('…', 'Étapes 2 à 20', 'À venir'), L('25 juil.', 'Étape 21, Paris', 'Arrivée')], aTv: true, tv: chaines(['ftv', 'euro']) })
+    };
+    const ficheEdf = (id) => { const [, k, g] = id.split('-'); const a = A(id);
+      const genreOk = (x) => g === 'm' || x.genre === (g === 'f' ? 'femmes' : 'hommes') || x.genre === 'mixte';
+      const evts = E.filter((e) => e.suivi === id || e.edf === id || (SPORTS[k].type === 'epreuve' && e.sport === k && genreOk(e))).sort((x, y) => JOURS[x.j].d < JOURS[y.j].d ? -1 : 1)
+        .map((e) => L(JOURS[e.j].c, e.type === 'match' ? e.l1 + ' – ' + e.l2 : e.l1 + ', ' + e.l2.split(',')[0], (e.box.length <= 6 ? e.box + ' · ' : '') + e.comp + ' · ' + e.tv.map((t) => T[t].chaine).join(', '), e.j === 0));
+      const frRes = SPORTS[k].type === 'epreuve' ? RES.filter((r) => r.estEpreuve && r.sport === k && genreOk(r)).map((r) => L(r.jour, r.nom + ', ' + r.lieu.split(',')[0], 'Français : ' + r.francais, /^(1|2|3)(er|re|e) /.test(r.francais))) : [];
+      return { sur: SPORTS[k].long + ' · Équipe de France', titre: nomEdf(id), sous: g === 'm' ? 'Tous les pilotes français engagés' : GENRE_EDF[g] + (SPORTS[k].type === 'epreuve' ? ' · tous les Français engagés' : ''), adresse: '#equipe-' + id, ...suivreBtn(id),
+        aAnalyse: !!a, analyseTitre: 'Les 3 derniers matchs', tuiles: a ? a.forme.map(tuile) : [], formeTxt: a ? formeTxt(a) : '', phrase: a ? a.phrase : '',
+        aListe: true, listeTitre: SPORTS[k].type === 'epreuve' ? 'Prochaines courses' : 'Prochains matchs', liste: evts.length ? evts : [L('—', 'Pas encore de date publiée', 'Le calendrier apparaîtra dès sa publication')],
+        aListe2: frRes.length > 0, listeTitre2: 'Les Français dans les derniers résultats', liste2: frRes };
+    };
+    const ALIAS = { 'comp:f1champ': 'comp:f1', 'athlete:tdf': 'epreuve:tdf', 'athlete:f1champ': 'comp:f1', 'equipe:roussel': 'athlete:roussel', 'equipe:marchand': 'athlete:marchand' };
+    const cleFiche = fiche0 ? (ALIAS[fiche0.k + ':' + fiche0.id] || fiche0.k + ':' + fiche0.id) : null;
+    const fiche = cleFiche && cleFiche.startsWith('equipe:edf-') ? { ...vide, ...ficheEdf(cleFiche.slice(7)) } : cleFiche && FICHES[cleFiche] ? { ...vide, ...FICHES[cleFiche]() } : { ...vide, sur: '', titre: '', sous: '', adresse: '', suiviOn: 'false', suiviLabel: '', suiviBg: 'transparent', suiviFg: c.accent, suivre: () => {} };
+    const NOM_TAB = { accueil: 'Accueil', agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes suivis' };
+
+    // ---- Mes suivis ----
+    const EQUIPES = [['rapaces', 'Rapaces de Gap', 'Hockey'], ['gaphand', 'Gap Handball', 'Handball'], ['gapfoot', 'Gap Foot 05', 'Foot']];
+    const ATHL = [['roussel', 'Camille Roussel', 'Biathlon, FRA', 'athlete'], ['marchand', 'Hugo Marchand', 'Biathlon, FRA', 'athlete'], ['tdf', 'Tour de France', 'Cyclisme', 'epreuve'], ['f1champ', 'Formule 1', 'Championnat', 'comp']];
+    const retirer = (id) => () => set({ suivis: s.suivis.filter((x) => x !== id) });
+    const grilleSports = ORDRE_SPORTS.map((k) => { const on = s.sports.includes(k); return { nom: SPORTS[k].nom, icone: I[k], on: on ? 'true' : 'false',
+      bg: on ? c.ink : 'transparent', fg: on ? c.bg : c.ink, bd: c.ink,
+      basculer: () => set({ sports: on ? s.sports.filter((x) => x !== k) : s.sports.concat(k), sport: 'tous' }) }; });
+
+    // ---- Premier lancement ----
+    const SUGG = [
+      { titre: 'À Gap', items: [['rapaces', 'Rapaces de Gap', 'Hockey · Ligue Magnus'], ['gaphand', 'Gap Handball', 'Handball · Nationale 3'], ['gapfoot', 'Gap Foot 05', 'Football · Régional 3']] },
+      { titre: 'Équipes de France', items: [['edf-foot-h', 'Équipe de France de football', 'Football · Hommes'], ['edf-foot-f', 'Équipe de France féminine de football', 'Football · Femmes'], ['edf-rugby-h', 'XV de France', 'Rugby · Hommes'], ['edf-ski-f', 'Équipe de France de ski féminine', 'Biathlon et ski alpin · toutes les Françaises']] },
+      { titre: 'Ski', items: [['roussel', 'Camille Roussel', 'Biathlon, France'], ['marchand', 'Hugo Marchand', 'Biathlon, France'], ['biathlon', 'Coupe du monde de biathlon', 'Toutes les courses']] },
+      { titre: 'Cyclisme et F1', items: [['tdf', 'Tour de France', 'Juillet 2027'], ['f1champ', 'Championnat du monde de F1', 'Toutes les courses']] }
+    ];
+    const suggestions = SUGG.map((g) => ({ titre: g.titre, items: g.items.map(([id, nom, detail]) => { const on = s.suivis.includes(id); return { nom, detail, on: on ? 'true' : 'false',
+      bd: on ? c.accent : c.ink, bg: on ? c.accent : 'transparent', op: on ? 1 : 0,
+      basculer: () => set({ suivis: on ? s.suivis.filter((x) => x !== id) : s.suivis.concat(id) }) }; }) }));
+    const ONB = [
+      ['Mes villes', 'Pour voir les matchs à domicile et à l’extérieur près de chez vous.'],
+      ['Mes sports', 'Touchez ceux que vous voulez suivre. Vous pourrez changer à tout moment.'],
+      ['À suivre', 'Des équipes et des athlètes choisis selon vos villes et vos sports.']
+    ];
+
+    const enFiche = !!fiche0;
+    const tabs = [
+      { id: 'accueil', label: 'Accueil', icon: 'M3 11l9-7 9 7 M5.5 9.5V20h13V9.5' },
+      { id: 'agenda', label: 'Agenda', icon: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4' },
+      { id: 'resultats', label: 'Résultats', icon: 'M5 20V10 M12 20V4 M19 20v-7' },
+      { id: 'suivis', label: 'Mes suivis', icon: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z' }
+    ].map((t) => { const on = s.tab === t.id; return { ...t, current: on && !enFiche ? 'page' : 'false', fg: on ? c.accent : c.muted, bar: on ? c.accent : 'transparent', pick: () => set({ tab: t.id, pile: [] }) }; });
+
+    const sportsChips = ['tous'].concat(s.sports.slice().sort((a, b) => ORDRE_SPORTS.indexOf(a) - ORDRE_SPORTS.indexOf(b)));
+    return {
+      c,
+      // premier lancement
+      showOnb: s.onb === 1, showApp: s.onb !== 1,
+      onb1: s.onbEtape === 1, onb2: s.onbEtape === 2, onb3: s.onbEtape === 3,
+      onbEtapeTxt: 'Étape ' + s.onbEtape + ' sur 3', onbTitre: ONB[s.onbEtape - 1][0], onbAide: ONB[s.onbEtape - 1][1],
+      onbBarres: [1, 2, 3].map((n) => ({ bg: n <= s.onbEtape ? c.accent : c.rule })),
+      onbRetour: s.onbEtape > 1, onbPrec: () => set({ onbEtape: s.onbEtape - 1 }),
+      onbSuivLabel: s.onbEtape === 3 ? "C'est parti" : 'Suivant',
+      onbSuiv: () => s.onbEtape === 3 ? set({ onb: 0, tab: 'accueil', pile: [] }) : set({ onbEtape: s.onbEtape + 1 }),
+      onbPasser: () => set({ onb: 0, tab: 'accueil', pile: [] }),
+      localiser: () => set({ localise: true, villes: s.villes.includes('Gap') ? s.villes : ['Gap'].concat(s.villes) }),
+      locLabel: s.localise ? 'Position trouvée : Gap' : 'Me localiser',
+      villes: s.villes.map((v, i) => ({ nom: v, note: i === 0 ? '(principale)' : '', retirer: () => set({ villes: s.villes.filter((x) => x !== v) }) })),
+      villesProposees: ['Gap', 'Paris', 'Grenoble'].filter((v) => !s.villes.includes(v)).map((v) => ({ nom: v, ajouter: () => set({ villes: s.villes.concat(v) }) })),
+      ajouterVille: () => set({ villes: s.villes.includes('Grenoble') ? s.villes : s.villes.concat('Grenoble') }),
+      grilleSports, suggestions,
+      // en-têtes
+      showTete: !enFiche, showFicheTete: enFiche,
+      teteTitre: NOM_TAB[s.tab], teteSous: s.tab === 'accueil' ? 'JayClem Sports · ' + s.villes.join(' · ') : 'JayClem Sports',
+      themeLabel: s.dark ? 'Passer en mode clair' : 'Passer en mode sombre',
+      themeIcon: s.dark ? 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z' : 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+      toggleTheme: () => set({ dark: !s.dark }),
+      showFiltres: !enFiche && (s.tab === 'agenda' || s.tab === 'resultats'),
+      chips: sportsChips.map((k) => choix('sport', k, k === 'tous' ? 'Tous' : SPORTS[k].nom, k === 'tous' ? '' : I[k], k === 'tous' ? 'Tous mes sports' : SPORTS[k].long)),
+      genres: [choix('genre', 'tous', 'Tous', I.tous, 'Hommes et femmes'), choix('genre', 'hommes', 'H', I.homme, 'Hommes'), choix('genre', 'femmes', 'F', I.femme, 'Femmes')],
+      showLieu: s.tab === 'agenda' && typeSport !== null,
+      lieuAria: typeSport === 'equipe' ? 'Domicile ou extérieur' : 'En France ou à l’étranger',
+      lieux: typeSport === 'equipe'
+        ? [choix('lieu', 'dom', 'Dom.', I.maison, 'Domicile'), choix('lieu', 'ext', 'Ext.', I.route, 'Extérieur'), choix('lieu', 'tous', 'Tous', '', 'Domicile et extérieur')]
+        : [choix('lieu', 'fr', 'France', I.france, 'En France'), choix('lieu', 'etr', 'Étranger', I.globe, 'À l’étranger'), choix('lieu', 'tous', 'Tous', '', 'Partout')],
+      openAjout: () => set({ ajout: true }), closeAjout: () => set({ ajout: false }), showAjout: s.ajout,
+      dispo: ORDRE_SPORTS.filter((k) => !s.sports.includes(k)).map((k) => ({ label: SPORTS[k].long, icone: I[k], add: () => set({ sports: s.sports.concat(k), sport: k, ajout: false, lieu: 'tous' }) })),
+      dispoVide: ORDRE_SPORTS.every((k) => s.sports.includes(k)),
+      // écrans
+      showAccueil: !enFiche && s.tab === 'accueil', showAgenda: !enFiche && s.tab === 'agenda',
+      showRes: !enFiche && s.tab === 'resultats', showSuivis: !enFiche && s.tab === 'suivis', showFiche: enFiche,
+      blocs, accueilVide: blocs.length === 0,
+      openPerso: () => set({ perso: true }), closePerso: () => set({ perso: false }), showPerso: s.perso, persoBlocs,
+      jours, agendaVide: jours.length === 0,
+      showPlus: prochain !== undefined, plusLabel: prochain !== undefined ? 'Voir ' + (MOIS[prochain] === 'avril' ? "l'agenda d'avril" : MOIS[prochain] === 'août' ? "l'agenda d'août" : "l'agenda de " + MOIS[prochain]) : '',
+      voirPlus: () => set({ mois: s.mois + 1 }),
+      analyses: analysesVues, resMois, resVide: resMois.length === 0,
+      mesEquipes: EQUIPES.filter(([id]) => s.suivis.includes(id)).concat(edfSuivies.map((id) => [id, nomEdf(id), GENRE_EDF[id.split('-')[2]]])).map(([id, nom, detail]) => ({ nom, detail, ouvrir: ouvrir('equipe', id), retirer: retirer(id) })),
+      iconeFrance: I.france, openEdf: () => set({ edfOuvert: true }), closeEdf: () => set({ edfOuvert: false }), showEdf: s.edfOuvert,
+      edfLignes: ORDRE_SPORTS.map((k) => ({ label: SPORTS[k].long, icone: I[k], opts: optsEdf(k).map((g) => { const id = 'edf-' + k + '-' + g, on = s.suivis.includes(id); return { label: g === 'm' ? 'Suivre' : GENRE_EDF[g], aria: nomEdf(id), on: on ? 'true' : 'false', bg: on ? c.accent : 'transparent', fg: on ? c.onAccent : c.ink, basculer: () => set({ suivis: on ? s.suivis.filter((x) => x !== id) : s.suivis.concat(id) }) }; }) })),
+      mesAthletes: ATHL.filter(([id]) => s.suivis.includes(id)).map(([id, nom, detail, k]) => ({ nom, detail, ouvrir: ouvrir(k, id), retirer: retirer(id) })),
+      themes: [['sombre', 'Sombre', true], ['clair', 'Clair', false]].map(([id, label, d]) => ({ label, on: s.dark === d ? 'true' : 'false', bg: s.dark === d ? c.ink : 'transparent', fg: s.dark === d ? c.bg : c.ink, pick: () => set({ dark: d }) })),
+      revoirBienvenue: () => set({ onb: 1, onbEtape: 1 }),
+      fiche, retour: () => set({ pile: s.pile.slice(0, -1) }),
+      retourLabel: s.pile.length > 1 ? 'Retour' : NOM_TAB[s.tab],
+      tabs
+    };
+  }
+}
+</script>
+</body>
+</html>

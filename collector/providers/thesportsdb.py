@@ -1,0 +1,247 @@
+"""TheSportsDB (gratuit). Clé publique « 3 » par défaut, ou THESPORTSDB_KEY (Patreon).
+
+Sert pour les matchs (foot, hand, hockey, rugby) et pour certaines épreuves
+(cyclisme sur route, ski alpin, rallye WRC) : voir « type: epreuve » dans config.yaml.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+
+from . import pays
+from .base import (Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais,
+                   statut_par_dates)
+
+BASE = "https://www.thesportsdb.com/api/v1/json/{cle}/"
+SPORT_TSDB = {"foot": "Soccer", "hand": "Handball", "hockey": "Ice Hockey", "rugby": "Rugby",
+              "cyclisme": "Cycling", "ski": "Skiing", "rallye": "Motorsport", "f1": "Motorsport",
+              "moto": "Motorsport", "motocross": "Motorsport"}
+MAX_RESULTATS_PAR_COMPETITION = 40  # nombre max de requêtes « résultats » par compétition et par collecte
+
+# Discipline de ski déduite du nom de l'épreuve (l'ordre compte : « géant » avant « slalom »).
+_DISCIPLINES_SKI = [("geant", "geant"), ("giant", "geant"), ("super g", "super_g"), ("super-g", "super_g"),
+                    ("downhill", "descente"), ("descente", "descente"), ("combin", "combine"),
+                    ("parallel", "parallele"), ("slalom", "slalom")]
+_FEMMES = re.compile(r"(?<![a-z])(women|womens|ladies|dames|femmes|feminin\w*)(?![a-z])")
+_MIXTE = re.compile(r"(?<![a-z])(mixed|mixte)(?![a-z])")
+_HOMMES = re.compile(r"(?<![a-z])(men|mens|hommes|masculin\w*)(?![a-z])")
+
+
+def _simple(s: str) -> str:
+    s = unicodedata.normalize("NFD", (s or "").lower().replace("'", ""))
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def genre_epreuve(nom: str | None, defaut: str) -> str:
+    n = _simple(nom or "")
+    if _MIXTE.search(n):
+        return "mixte"
+    if _FEMMES.search(n):
+        return "femmes"
+    if _HOMMES.search(n):
+        return "hommes"
+    return defaut
+
+
+def discipline_ski(nom: str | None, defaut: str) -> str:
+    n = _simple(nom or "")
+    for mot, discipline in _DISCIPLINES_SKI:
+        if mot in n:
+            return discipline
+    return defaut
+
+STATUTS_TERMINES = {"match finished", "ft", "aet", "pen", "aot", "ap", "finished", "after over time", "after penalties"}
+STATUTS_REPORTES = {"postponed", "post", "pst"}
+STATUTS_ANNULES = {"cancelled", "canceled", "canc", "abandoned", "abd"}
+STATUTS_EN_COURS = {"1h", "2h", "ht", "live", "p1", "p2", "p3", "ot", "in progress"}
+
+
+def statut_depuis(ev: dict) -> str:
+    s = (ev.get("strStatus") or "").strip().lower()
+    if (ev.get("strPostponed") or "").lower() == "yes" or s in STATUTS_REPORTES:
+        return "reporte"
+    if s in STATUTS_ANNULES:
+        return "annule"
+    if s in STATUTS_EN_COURS:
+        return "en_cours"
+    if s in STATUTS_TERMINES:
+        return "termine"
+    if ev.get("intHomeScore") not in (None, "") and ev.get("intAwayScore") not in (None, ""):
+        return "termine"
+    return "a_venir"
+
+
+def debut_depuis(ev: dict) -> str | None:
+    ts = ev.get("strTimestamp")
+    if ts:
+        return ts if ("+" in ts[10:] or ts.endswith("Z")) else ts + "+00:00"
+    if ev.get("dateEvent"):
+        heure = (ev.get("strTime") or "00:00:00")[:8]
+        return f"{ev['dateEvent']}T{heure}+00:00"
+    return None
+
+
+def saisons(maintenant, annuelle: bool = False) -> list[str]:
+    """Saisons à lire.
+
+    - à cheval sur deux ans (foot, hand…) : en cours et précédente, ex. ['2026-2027', '2025-2026'] ;
+    - annuelles (cyclisme, WRC…) : année en cours, suivante, et précédente au premier semestre."""
+    if annuelle:
+        annees = [maintenant.year, maintenant.year + 1] + ([maintenant.year - 1] if maintenant.month < 7 else [])
+        return [str(a) for a in annees]
+    debut = maintenant.year if maintenant.month >= 7 else maintenant.year - 1
+    return [f"{debut}-{debut + 1}", f"{debut - 1}-{debut}"]
+
+
+class TheSportsDB(Fournisseur):
+    nom = "thesportsdb"
+
+    def __init__(self, *args, fixtures: dict | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.base = BASE.format(cle=self.cle("THESPORTSDB_KEY") or "3")
+        self.fixtures = fixtures or {}
+        self._ligues: dict[str, str] = {}
+
+    def _get(self, endpoint: str, params: dict) -> dict:
+        if self.hors_ligne:
+            cle = endpoint + "?" + "&".join(f"{k}={v}" for k, v in sorted(params.items()))
+            if cle not in self.fixtures:
+                raise SourceIndisponible(f"{self.nom} : pas de fixture pour {cle}")
+            return self.fixtures[cle]
+        return self.get_json(self.base + endpoint, params=params) or {}
+
+    def id_ligue(self, competition: dict) -> str:
+        """Retrouve l'identifiant TheSportsDB d'une ligue à partir de son nom."""
+        if competition.get("thesportsdb_id"):
+            return str(competition["thesportsdb_id"])
+        sport = SPORT_TSDB[competition["sport"]]
+        # Ligues nationales : recherche par pays (France par défaut) ; compétitions
+        # internationales (Six Nations, WorldTour, WRC…) : thesportsdb_pays: null.
+        pays_tsdb = competition.get("thesportsdb_pays", "France")
+        params = {"s": sport, **({"c": pays_tsdb} if pays_tsdb else {})}
+        recherche = f"{sport}|{pays_tsdb}"
+        if recherche not in self._ligues:
+            data = self._get("search_all_leagues.php", params)
+            for lig in data.get("countries") or data.get("countrys") or data.get("leagues") or []:
+                if isinstance(lig, dict):
+                    self._ligues[f"{sport}|{(lig.get('strLeague') or '').lower()}"] = str(lig.get("idLeague"))
+            self._ligues[recherche] = "charge"
+        cle = f"{sport}|{competition['thesportsdb_nom'].lower()}"
+        if cle not in self._ligues:
+            raise SourceIndisponible(f"{self.nom} : ligue introuvable « {competition['thesportsdb_nom']} »")
+        return self._ligues[cle]
+
+    def evenements(self, competition: dict, jours_a_venir: int, jours_resultats: int) -> list[dict]:
+        if not competition.get("thesportsdb_nom") and not competition.get("thesportsdb_id"):
+            return []
+        evenements = self._evenements_bruts(competition)
+        if competition.get("type") == "epreuve":
+            return self._epreuves(competition, evenements, jours_resultats)
+        return self._matchs(competition, evenements)
+
+    def _evenements_bruts(self, competition: dict) -> list[dict]:
+        id_ligue = self.id_ligue(competition)
+        evenements = []
+        # Saison complète (en cours + précédente) pour aller aussi loin que possible
+        # dans le futur et couvrir 6 mois de résultats ; puis les listes « prochains » /
+        # « derniers », plus fraîches. Une requête en échec n'annule pas les autres.
+        requetes = [("eventsseason.php", {"id": id_ligue, "s": sz}) for sz in saisons(self.maintenant, competition.get("thesportsdb_saison") == "annuelle")]
+        requetes += [("eventsnextleague.php", {"id": id_ligue}), ("eventspastleague.php", {"id": id_ligue})]
+        echecs = 0
+        for endpoint, params in requetes:
+            try:
+                data = self._get(endpoint, params)
+            except SourceIndisponible:
+                echecs += 1
+                continue
+            evenements += data.get("events") or []
+        if echecs == len(requetes):
+            raise SourceIndisponible(f"{self.nom} : aucune réponse pour {competition['nom']}")
+        uniques, vus = [], set()
+        for ev in evenements:
+            if isinstance(ev, dict) and ev.get("idEvent") not in vus:
+                vus.add(ev.get("idEvent"))
+                uniques.append(ev)
+        return uniques
+
+    def _epreuves(self, competition: dict, evenements: list[dict], jours_resultats: int) -> list[dict]:
+        resultat, requetes_resultats = [], 0
+        for ev in sorted(evenements, key=lambda e: debut_depuis(e) or "", reverse=True):
+            debut_iso = debut_depuis(ev)
+            debut = lire_date(debut_iso)
+            nom = ev.get("strEvent")
+            statut = statut_depuis(ev) if ev.get("strStatus") or ev.get("strPostponed") == "yes" else None
+            statut = statut or statut_par_dates(debut, None, self.maintenant)
+            classement = None
+            recent = debut and (self.maintenant - debut).days <= jours_resultats
+            if (statut == "termine" and recent and requetes_resultats < MAX_RESULTATS_PAR_COMPETITION):
+                requetes_resultats += 1
+                classement = self._resultat(ev.get("idEvent"))
+            discipline = competition["discipline"]
+            if competition["sport"] == "ski":
+                discipline = discipline_ski(nom, discipline)
+            resultat.append({
+                "id": f"tsdb:{ev.get('idEvent')}",
+                "type": "epreuve",
+                "sport": competition["sport"],
+                "genre": genre_epreuve(nom, competition.get("genre", "hommes")),
+                "competition": competition["nom"],
+                "competition_id": competition["id"],
+                "nom": nom,
+                "discipline": discipline,
+                "categorie": competition["categorie"],
+                "debut": debut_iso,
+                "fin": None,
+                "ville": ev.get("strCity") or None,
+                "pays": pays.code(ev.get("strCountry")),
+                "statut": statut,
+                "etapes": [],
+                "resultat": classement,
+                "tv": [],
+                "source": self.nom,
+            })
+        return resultat
+
+    def _resultat(self, id_event) -> dict | None:
+        """Podium + Français d'une épreuve terminée (eventresults.php). Échec -> pas de résultat."""
+        try:
+            data = self._get("eventresults.php", {"id": id_event})
+        except SourceIndisponible:
+            return None
+        lignes = []
+        for r in (data or {}).get("results") or []:
+            if not isinstance(r, dict):
+                continue
+            try:
+                rang = int(str(r.get("intPosition")).strip())
+            except ValueError:
+                continue
+            lignes.append({"rang": rang, "nom": r.get("strPlayer"),
+                           "nation": pays.code(r.get("strCountry") or r.get("strNationality")),
+                           "ecart": ecart_court(r.get("strResult"))})
+        return podium_et_francais(lignes)
+
+    def _matchs(self, competition: dict, evenements: list[dict]) -> list[dict]:
+        resultat = []
+        for ev in evenements:
+            resultat.append({
+                "id": f"tsdb:{ev.get('idEvent')}",
+                "type": "match",
+                "sport": competition["sport"],
+                "niveau": "pro",
+                "genre": competition.get("genre", "hommes"),
+                "competition": competition["nom"],
+                "competition_id": competition["id"],
+                "debut": debut_depuis(ev),
+                "domicile": ev.get("strHomeTeam"),
+                "exterieur": ev.get("strAwayTeam"),
+                "ville_domicile": None,
+                "ville_exterieur": None,
+                "lieu": ev.get("strVenue"),
+                "statut": statut_depuis(ev),
+                "score_domicile": ev.get("intHomeScore"),
+                "score_exterieur": ev.get("intAwayScore"),
+                "tv": [],
+                "source": self.nom,
+            })
+        return resultat

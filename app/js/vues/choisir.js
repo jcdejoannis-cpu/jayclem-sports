@@ -1,0 +1,113 @@
+// Fenêtres de choix partagées par « Mes suivis », les fiches et le premier lancement :
+// ville (GPS ou recherche), équipe, équipe de France, athlète, compétition.
+import { h, icone } from '../outils.js';
+import { ETAT, nomSport, nomLongSport, nomEdf, estEquipe, cherche, GENRE_EDF } from '../modele.js';
+import { ouvrirFeuille } from '../composants.js';
+import { villeLaPlusProche } from '../geo.js';
+
+const MAX_SAISIE = 40;
+
+/** Champ de recherche dans une liste fermée (rien n'est envoyé à un serveur). */
+function recherche(label, elements, rendreElement, { vide = 'Aucun résultat.', max = 30 } = {}) {
+  const liste = h('ul', { class: 'liste-choix' });
+  const champ = h('input', { type: 'search', class: 'champ', 'aria-label': label, placeholder: label, maxlength: MAX_SAISIE, autocomplete: 'off', spellcheck: 'false' });
+  const maj = () => {
+    const q = champ.value.slice(0, MAX_SAISIE);
+    const trouves = elements.filter((e) => !q.trim() || cherche(q, e.texte)).slice(0, max);
+    liste.replaceChildren(...(trouves.length ? trouves.map((e) => h('li', {}, rendreElement(e))) : [h('li', { class: 'aide', texte: vide })]));
+  };
+  champ.addEventListener('input', maj);
+  maj();
+  return h('div', { class: 'recherche' }, [h('div', { class: 'champ-ligne' }, [icone('loupe', 18), champ]), liste]);
+}
+
+function ligneChoix(texte, detail, action, iconeNom = 'plus') {
+  return h('button', { type: 'button', class: 'choix', onclick: action }, [
+    h('span', { class: 'choix-txt' }, [h('span', { class: 'choix-nom', texte }), detail ? h('span', { class: 'choix-detail', texte: detail }) : null]),
+    icone(iconeNom, 18),
+  ]);
+}
+
+export function choisirVille(ctx, { apres } = {}) {
+  let fermer;
+  const ajouter = (nom) => {
+    if (!ctx.prefs.villes.includes(nom)) ctx.majPrefs({ villes: ctx.prefs.villes.concat(nom).slice(0, 6) });
+    fermer();
+    if (apres) apres(nom);
+  };
+  const etat = h('p', { class: 'aide', 'aria-live': 'polite' });
+  const gps = h('button', { type: 'button', class: 'bouton-plein large', onclick: async () => {
+    etat.textContent = 'Recherche de votre position…';
+    try {
+      const nom = await villeLaPlusProche(ETAT.index.villes);
+      if (nom) ajouter(nom); else etat.textContent = 'Aucune ville trouvée.';
+    } catch {
+      etat.textContent = 'Position non disponible ou refusée. Choisissez une ville dans la liste.';
+    }
+  } }, [icone('cible', 20), h('span', { texte: 'Me localiser' })]);
+  const villes = ETAT.index.villes.filter((v) => !ctx.prefs.villes.includes(v.nom)).map((v) => ({ texte: v.nom }));
+  fermer = ouvrirFeuille('Ajouter une ville', h('div', {}, [
+    gps, etat,
+    h('p', { class: 'aide', texte: 'Votre position reste sur le téléphone : seul le nom de la ville est gardé.' }),
+    recherche('Chercher une ville', villes, (v) => ligneChoix(v.texte, null, () => ajouter(v.texte)), { vide: 'Ville pas encore disponible.' }),
+  ]));
+}
+
+export function choisirEquipe(ctx) {
+  let fermer;
+  const villes = new Set(ctx.prefs.villes);
+  const equipes = ETAT.index.equipes.filter((e) => !ctx.prefs.suivis.includes(e.id))
+    .sort((a, b) => (villes.has(b.ville) - villes.has(a.ville)) || a.nom.localeCompare(b.nom, 'fr'))
+    .map((e) => ({ ...e, texte: `${e.nom} ${e.ville || ''} ${nomSport(e.sport)}` }));
+  fermer = ouvrirFeuille('Suivre une équipe', recherche('Nom ou ville de l’équipe', equipes, (e) => ligneChoix(e.nom,
+    [nomSport(e.sport), e.genre === 'femmes' ? 'Femmes' : null, e.ville].filter(Boolean).join(' · '), () => { ctx.basculerSuivi(e.id); fermer(); })));
+}
+
+export function choisirAthlete(ctx) {
+  let fermer;
+  const athletes = ETAT.index.athletes.filter((a) => !ctx.prefs.suivis.includes(a.id))
+    .sort((a, b) => ((b.nation === 'FRA') - (a.nation === 'FRA')) || a.nom.localeCompare(b.nom, 'fr'))
+    .map((a) => ({ ...a, texte: `${a.nom} ${nomSport(a.sport)} ${a.nation || ''}` }));
+  fermer = ouvrirFeuille('Suivre un athlète', h('div', {}, [
+    h('p', { class: 'aide', texte: 'Les athlètes viennent des résultats déjà publiés (podiums et Français).' }),
+    recherche('Nom de l’athlète', athletes, (a) => ligneChoix(a.nom, [nomSport(a.sport), a.nation].filter(Boolean).join(' · '),
+      () => { ctx.basculerSuivi(a.id); fermer(); })),
+  ]));
+}
+
+export function choisirCompetition(ctx) {
+  let fermer;
+  const comps = ETAT.index.competitions.filter((c) => !ctx.prefs.suivis.includes('comp:' + c.id) && ETAT.index.sports.some((s) => s.id === c.sport))
+    .map((c) => ({ ...c, texte: `${c.nom} ${nomSport(c.sport)}` }));
+  fermer = ouvrirFeuille('Suivre une compétition', recherche('Nom de la compétition', comps, (c) => ligneChoix(c.nom,
+    [nomSport(c.sport), c.genre === 'femmes' ? 'Femmes' : null].filter(Boolean).join(' · '), () => { ctx.basculerSuivi('comp:' + c.id); fermer(); })));
+}
+
+/** Liste des équipes de France : un sport par ligne, boutons Hommes / Femmes (ou « Suivre »). */
+export function lignesEquipesDeFrance(ctx, rafraichir) {
+  const parSport = new Map();
+  for (const e of ETAT.index.equipesDeFrance) {
+    if (!ETAT.index.sports.some((s) => s.id === e.sport)) continue;
+    if (!parSport.has(e.sport)) parSport.set(e.sport, []);
+    parSport.get(e.sport).push(e);
+  }
+  return h('ul', { class: 'liste-edf' }, [...parSport.entries()].map(([sport, lst]) => h('li', { class: 'edf' }, [
+    icone(sport, 22),
+    h('span', { class: 'edf-nom', texte: nomLongSport(sport) }),
+    h('span', { class: 'edf-boutons' }, lst.map((e) => {
+      const on = ctx.prefs.suivis.includes(e.id);
+      return h('button', { type: 'button', class: 'bascule' + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': nomEdf(e.id),
+        onclick: () => { ctx.basculerSuivi(e.id); rafraichir(); }, texte: e.genre === 'm' ? 'Suivre' : GENRE_EDF[e.genre] });
+    })),
+  ])));
+}
+
+export function choisirEquipeDeFrance(ctx) {
+  const zone = h('div');
+  const maj = () => zone.replaceChildren(lignesEquipesDeFrance(ctx, maj));
+  maj();
+  ouvrirFeuille('Les équipes de France', h('div', {}, [
+    h('p', { class: 'aide', texte: 'Pour les sports individuels, on suit tous les Français et Françaises engagés.' }), zone]));
+}
+
+export { estEquipe };

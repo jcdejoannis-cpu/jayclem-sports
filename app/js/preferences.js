@@ -1,0 +1,42 @@
+// Préférences enregistrées sur le téléphone (localStorage), sans compte ni serveur.
+// Sécurité : le localStorage peut être modifié à la main ; chaque valeur lue est contrôlée
+// (type, format, longueur, liste autorisée). Une valeur invalide est ignorée, jamais exécutée.
+const CLE = 'jayclem.preferences.v1';
+const ID = /^[a-z0-9][a-z0-9:_-]{0,79}$/;   // identifiants d'équipes, d'athlètes, de compétitions
+const NOM_VILLE = /^[\p{L}0-9' .-]{1,40}$/u;
+export const BLOCS = ['auj', 'rdv', 'res', 'pres'];
+
+export function defaut(sportsParDefaut) {
+  return { villes: ['Gap'], sports: sportsParDefaut.slice(0, 12), suivis: [], theme: 'sombre',
+    ordre: BLOCS.slice(), masques: [], bienvenueFaite: false };
+}
+
+const liste = (v, test, max) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && test(x)))].slice(0, max) : null);
+
+/** Lit et nettoie les préférences. `connus` = listes fermées issues des données (villes, sports). */
+export function lire(connus) {
+  const base = defaut(connus.sportsParDefaut);
+  let brut;
+  try { brut = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch { brut = null; }
+  if (!brut || typeof brut !== 'object' || Array.isArray(brut)) return base;
+  const p = { ...base };
+  const villes = liste(brut.villes, (v) => NOM_VILLE.test(v) && connus.villes.has(v), 6);
+  if (villes && villes.length) p.villes = villes;
+  const sports = liste(brut.sports, (s) => connus.sports.has(s), 20);
+  if (sports) p.sports = sports;
+  const suivis = liste(brut.suivis, (s) => ID.test(s), 200);
+  if (suivis) p.suivis = suivis;
+  if (brut.theme === 'clair' || brut.theme === 'sombre') p.theme = brut.theme;
+  const ordre = liste(brut.ordre, (b) => BLOCS.includes(b), 4);
+  if (ordre && ordre.length === BLOCS.length) p.ordre = ordre;
+  const masques = liste(brut.masques, (b) => BLOCS.includes(b), 4);
+  if (masques) p.masques = masques;
+  p.bienvenueFaite = brut.bienvenueFaite === true;
+  return p;
+}
+
+export function ecrire(p) {
+  try { localStorage.setItem(CLE, JSON.stringify(p)); } catch { /* stockage plein ou interdit : l'appli marche quand même */ }
+}
+
+export const idValide = (s) => typeof s === 'string' && ID.test(s);

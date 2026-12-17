@@ -1,0 +1,42 @@
+// Chargement des données publiées par le collecteur (app/data). Seuls les fichiers des sports
+// affichés sont téléchargés ; le service worker les garde pour le mode hors ligne.
+const cache = new Map();
+
+async function json(chemin) {
+  if (!/^[a-z0-9_/-]+\.json$/.test(chemin)) throw new Error('chemin refusé');
+  if (!cache.has(chemin)) {
+    cache.set(chemin, fetch('data/' + chemin, { credentials: 'omit' }).then((r) => {
+      if (!r.ok) throw new Error(`${chemin} : ${r.status}`);
+      return r.json();
+    }).catch((e) => { cache.delete(chemin); throw e; }));
+  }
+  return cache.get(chemin);
+}
+
+const tableau = (v) => (Array.isArray(v) ? v : []);
+
+export async function chargerIndex() {
+  const [index, villes] = await Promise.all([json('index.json'), json('villes.json').catch(() => [])]);
+  return {
+    genereLe: typeof index.genere_le === 'string' ? index.genere_le : null,
+    sports: tableau(index.sports).filter((s) => s && s.phase === 1 && typeof s.id === 'string'),
+    competitions: tableau(index.competitions),
+    equipes: tableau(index.equipes),
+    equipesDeFrance: tableau(index.equipes_de_france),
+    athletes: tableau(index.athletes),
+    sources: tableau(index.sources),
+    villes: tableau(villes).filter((v) => v && typeof v.nom === 'string' && Number.isFinite(v.lat) && Number.isFinite(v.lon)),
+  };
+}
+
+/** Événements d'un sport (matchs ou épreuves). En cas d'échec : liste vide + signalement. */
+export async function chargerSport(sport) {
+  if (!sport.fichier) return { evenements: [], analyses: [] };
+  const [d, a] = await Promise.all([
+    json(sport.fichier),
+    sport.analyses ? json(sport.analyses).catch(() => ({ analyses: [] })) : Promise.resolve({ analyses: [] }),
+  ]);
+  return { evenements: tableau(d.evenements), analyses: tableau(a.analyses) };
+}
+
+export const chargerClassement = (chemin) => json(chemin);

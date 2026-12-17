@@ -1,0 +1,97 @@
+# Registre des sports de JayClem Sports.
+# L'appli construit ses boutons et ses filtres à partir de cette liste : ajouter un sport =
+# une entrée ici + une source de données (collector/providers/), sans toucher à l'interface.
+#
+#   id           identifiant court (minuscules), utilisé dans les fichiers app/data/sports/<id>.json
+#   nom          nom affiché
+#   icone        nom de l'icône SVG maison (dessinée dans l'appli, jamais un emoji)
+#   type         equipe (matchs : domicile / extérieur) | individuel (épreuves : classement)
+#   lieu         filtre de lieu affiché : domicile_exterieur | france_etranger
+#   defaut       true = proposé d'office dans « Mes sports »
+#   phase        1 = maintenant ; 2 = plus tard (masqué dans l'appli)
+#   disciplines  valeurs autorisées pour le champ « discipline » d'une épreuve
+#   categories   valeurs autorisées pour le champ « categorie » d'une épreuve
+#   edf          pilotes = sport mécanique : l'« équipe de France » est l'ensemble des pilotes français (sans genre)
+
+sports:
+  - {id: foot, nom: Football, icone: ballon-foot, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
+  - {id: hand, nom: Handball, icone: ballon-hand, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
+  - {id: hockey, nom: Hockey sur glace, icone: crosse-palet, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
+  - {id: rugby, nom: Rugby, icone: ballon-ovale, type: equipe, lieu: domicile_exterieur, defaut: false, phase: 1}
+
+  - id: cyclisme
+    nom: Cyclisme
+    icone: velo
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [route, cyclocross]
+    categories: [worldtour, monument, grand_tour, coupe_du_monde, mondiaux, europe, jo]
+
+  - id: ski
+    nom: Ski
+    icone: skieur
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    # Phase 1 : ski alpin et biathlon. Phase 2 : nordique et freestyle (à ajouter ici).
+    disciplines: [slalom, geant, super_g, descente, combine, parallele, alpin,
+                  biathlon_sprint, biathlon_poursuite, biathlon_individuel, biathlon_individuel_court,
+                  biathlon_mass_start, biathlon_relais, biathlon_relais_mixte, biathlon_simple_mixte, biathlon]
+    categories: [coupe_du_monde, mondiaux, jo]
+
+  - id: natation
+    nom: Natation
+    icone: nageur
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [bassin, eau_libre]
+    categories: [coupe_du_monde, mondiaux, europe, jo]
+
+  - id: f1
+    nom: Formule 1
+    icone: monoplace
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [grand_prix]
+    categories: [championnat]
+    edf: pilotes
+
+  - id: rallye
+    nom: Rallye WRC
+    icone: voiture-rallye
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [rallye]
+    categories: [championnat]
+    edf: pilotes
+
+  - id: moto
+    nom: Moto GP
+    icone: moto-vitesse
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [motogp, moto2, moto3]
+    categories: [championnat]
+    edf: pilotes
+
+  - id: motocross
+    nom: Motocross
+    icone: moto-cross
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [mxgp, mx2, elite_mx1, elite_mx2]
+    categories: [championnat, championnat_france]
+    edf: pilotes

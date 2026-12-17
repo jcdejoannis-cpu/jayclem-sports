@@ -1,0 +1,186 @@
+// Le « modèle » : données chargées + préférences, et tout ce qu'on en déduit (sans affichage).
+import { slug, sansAccents, cleJour, date } from './outils.js';
+
+export const ETAT = {
+  index: null,          // sommaire (chargerIndex)
+  prefs: null,          // préférences du téléphone
+  parSport: new Map(),  // sport -> { evenements, analyses }
+  enErreur: new Set(),  // sports dont le fichier n'a pas pu être chargé
+  maintenant: new Date(),
+};
+
+export const GENRE_EDF = { h: 'Hommes', f: 'Femmes', m: 'Pilotes français' };
+const GENRE_CODE = { hommes: 'h', femmes: 'f', mixte: 'm' };
+const NOMS_LONGS = { ski: 'Ski alpin, biathlon', f1: 'Formule 1', rallye: 'Rallye WRC' };
+
+export const sport = (id) => ETAT.index.sports.find((s) => s.id === id);
+export const nomSport = (id) => (sport(id) || {}).nom || id;
+/** Nom court pour les boutons (« Hockey » plutôt que « Hockey sur glace »). */
+export const nomCourtSport = (id) => ({ hockey: 'Hockey', f1: 'F1', rallye: 'Rallye', moto: 'MotoGP' }[id] || nomSport(id));
+export const nomLongSport = (id) => NOMS_LONGS[id] || nomSport(id);
+export const estEquipe = (id) => (sport(id) || {}).type === 'equipe';
+export const competition = (id) => ETAT.index.competitions.find((c) => c.id === id);
+
+export function tousLesEvenements() {
+  const tout = [];
+  for (const d of ETAT.parSport.values()) tout.push(...d.evenements);
+  return tout.sort((a, b) => (a.debut < b.debut ? -1 : 1));
+}
+export const toutesLesAnalyses = () => [...ETAT.parSport.values()].flatMap((d) => d.analyses);
+
+// ---- Identifiants de suivi ----
+//   équipe : <sport>:<slug>   athlète : <sport>:<slug> (athlete)   équipe de France : edf-<sport>-<h|f|m>
+//   compétition : comp:<id>
+export const idEquipe = (sportId, nom) => `${sportId}:${slug(nom)}`;
+export const estEdf = (id) => /^edf-[a-z]+-[hfm]$/.test(id);
+export function partiesEdf(id) { const [, s, g] = id.split('-'); return { sport: s, g }; }
+
+export function nomEdf(id) {
+  const { sport: s, g } = partiesEdf(id);
+  const special = { 'rugby-h': 'XV de France', 'rugby-f': 'XV de France féminin', 'foot-h': 'Équipe de France de football',
+    'foot-f': 'Équipe de France féminine de football', 'f1-m': 'Pilotes français de F1', 'rallye-m': 'Pilotes français en WRC',
+    'moto-m': 'Pilotes français en MotoGP', 'motocross-m': 'Pilotes français en motocross' };
+  if (special[`${s}-${g}`]) return special[`${s}-${g}`];
+  const nom = s === 'ski' ? 'ski' : nomSport(s).toLowerCase();
+  return `Équipe de France de ${nom}${g === 'f' ? ' féminine' : g === 'h' ? ' masculine' : ''}`;
+}
+
+export function equipeParId(id) {
+  const e = ETAT.index.equipes.find((x) => x.id === id);
+  if (e) return e;
+  // équipe vue seulement dans les événements chargés
+  const [s] = id.split(':');
+  for (const ev of tousLesEvenements()) {
+    if (ev.type === 'match' && ev.sport === s) {
+      for (const [nom, ville] of [[ev.domicile, ev.ville_domicile], [ev.exterieur, ev.ville_exterieur]]) {
+        if (idEquipe(s, nom) === id) return { id, nom, sport: s, ville, genre: ev.genre };
+      }
+    }
+  }
+  return null;
+}
+export const athleteParId = (id) => ETAT.index.athletes.find((x) => x.id === id) || null;
+
+export function nomSuivi(id) {
+  if (estEdf(id)) return nomEdf(id);
+  if (id.startsWith('comp:')) return (competition(id.slice(5)) || {}).nom || id.slice(5);
+  return (equipeParId(id) || athleteParId(id) || {}).nom || id.split(':')[1] || id;
+}
+
+export function genreAthlete(id) {
+  const a = athleteParId(id);
+  if (!a) return null;
+  for (const e of tousLesEvenements()) {
+    if (e.type === 'epreuve' && e.sport === a.sport && e.genre !== 'mixte' && personnes(e).some((p) => idEquipe(e.sport, p.nom) === id)) return e.genre;
+  }
+  return null;
+}
+
+/** Toutes les personnes citées dans le résultat d'une épreuve (podium, Français, leader). */
+export function personnes(e) {
+  const r = e.resultat;
+  if (!r) return [];
+  return [...(r.podium || []), ...(r.francais || []), ...(r.leader ? [r.leader] : [])];
+}
+
+/** Les suivis concernés par un événement (pour l'Accueil et le badge « Vous suivez… »). */
+export function suivisDe(e, suivis = ETAT.prefs.suivis) {
+  const out = [];
+  for (const id of suivis) {
+    if (concerne(id, e)) out.push(id);
+  }
+  return out;
+}
+
+export function concerne(id, e) {
+  if (id.startsWith('comp:')) return e.competition_id === id.slice(5);
+  if (estEdf(id)) {
+    const { sport: s, g } = partiesEdf(id);
+    if (e.sport !== s) return false;
+    if (e.type === 'match') return e.edf === id;
+    return g === 'm' || GENRE_CODE[e.genre] === g || e.genre === 'mixte';
+  }
+  const [s] = id.split(':');
+  if (e.sport !== s) return false;
+  if (e.type === 'match') return idEquipe(s, e.domicile) === id || idEquipe(s, e.exterieur) === id;
+  // athlète : ses résultats, et les prochaines courses de son sport et de son genre
+  if (personnes(e).some((p) => idEquipe(s, p.nom) === id)) return true;
+  if (e.statut !== 'a_venir' || !athleteParId(id)) return false;
+  const g = genreAthlete(id);
+  return !g || e.genre === g || e.genre === 'mixte';
+}
+
+/** Sports à charger : mes sports + ceux de mes suivis (une équipe de France de rugby, etc.). */
+export function sportsUtiles(prefs = ETAT.prefs) {
+  const s = new Set(prefs.sports);
+  for (const id of prefs.suivis) {
+    if (estEdf(id)) s.add(partiesEdf(id).sport);
+    else if (id.startsWith('comp:')) { const c = competition(id.slice(5)); if (c) s.add(c.sport); }
+    else s.add(id.split(':')[0]);
+  }
+  return [...s].filter((x) => sport(x));
+}
+
+// ---- Lieu par rapport à mes villes ----
+export function cotesDansMesVilles(e) {
+  const v = new Set(ETAT.prefs.villes);
+  return { dom: v.has(e.ville_domicile), ext: v.has(e.ville_exterieur) };
+}
+
+// ---- Analyse ----
+/** Analyse calculée par le collecteur pour une équipe (forme, phrase…). */
+export function analyseEquipe(sportId, nom, genre) {
+  return toutesLesAnalyses().find((a) => a.sport === sportId && a.equipe === nom && (!genre || a.genre === genre)) || null;
+}
+
+/** Analyse d'un athlète, calculée sur le téléphone à partir de ses 3 dernières courses. */
+export function analyseAthlete(id) {
+  const courses = tousLesEvenements().filter((e) => e.type === 'epreuve' && e.statut === 'termine')
+    .map((e) => ({ e, p: personnes(e).find((p) => idEquipe(e.sport, p.nom) === id) }))
+    .filter((x) => x.p).slice(-3);
+  if (!courses.length) return null;
+  const rangs = courses.map((x) => x.p.rang);
+  const tendance = rangs.length < 2 ? 'stable' : rangs[rangs.length - 1] < rangs[0] ? 'en progrès' : rangs[rangs.length - 1] > rangs[0] ? 'en baisse' : 'stable';
+  const places = rangs.map(rang).join(', ');
+  const victoires = rangs.filter((r) => r === 1).length;
+  const podiums = rangs.filter((r) => r <= 3).length;
+  let phrase = `${places} : ${tendance}`;
+  if (victoires) phrase += `, ${victoires > 1 ? victoires + ' victoires' : '1 victoire'}`;
+  else if (podiums) phrase += `, ${podiums > 1 ? podiums + ' podiums' : '1 podium'}`;
+  return { rangs, phrase: phrase + '.', courses };
+}
+
+export const rang = (n) => (n === 1 ? '1er' : `${n}e`);
+
+export function formeTexte(forme) {
+  const mots = { V: 'victoire', N: 'nul', D: 'défaite' };
+  return 'Forme, du plus ancien au plus récent : ' + forme.map((x) => mots[x]).join(', ');
+}
+
+// ---- Libellés d'épreuves ----
+const DISCIPLINES = {
+  route: 'Route', cyclocross: 'Cyclocross', slalom: 'Slalom', geant: 'Slalom géant', super_g: 'Super-G', descente: 'Descente',
+  combine: 'Combiné', parallele: 'Parallèle', alpin: 'Ski alpin', biathlon_sprint: 'Biathlon, sprint',
+  biathlon_poursuite: 'Biathlon, poursuite', biathlon_individuel: 'Biathlon, individuel', biathlon_individuel_court: 'Biathlon, individuel court',
+  biathlon_mass_start: 'Biathlon, mass start', biathlon_relais: 'Biathlon, relais', biathlon_relais_mixte: 'Biathlon, relais mixte',
+  biathlon_simple_mixte: 'Biathlon, relais simple mixte', biathlon: 'Biathlon', bassin: 'Bassin', eau_libre: 'Eau libre',
+  grand_prix: 'Grand Prix', rallye: 'Rallye', motogp: 'MotoGP', moto2: 'Moto2', moto3: 'Moto3',
+  mxgp: 'MXGP', mx2: 'MX2', elite_mx1: 'Élite MX1', elite_mx2: 'Élite MX2',
+};
+const CATEGORIES = { worldtour: 'WorldTour', monument: 'Monument', grand_tour: 'Grand Tour', coupe_du_monde: 'Coupe du monde',
+  mondiaux: 'Mondiaux', europe: "Championnats d'Europe", jo: 'Jeux olympiques', championnat: 'Championnat du monde',
+  championnat_france: 'Championnat de France' };
+// Ce que contient une épreuve : séances (F1, MotoGP), manches (motocross) ou étapes (cyclisme).
+export const motEtapes = (sport) => ({ f1: 'séances', moto: 'séances', motocross: 'manches' }[sport] || 'étapes');
+export const libelleDiscipline = (d) => DISCIPLINES[d] || '';
+export const libelleCategorie = (c) => CATEGORIES[c] || '';
+
+export function aujourdhui(e) { return cleJour(date(e.debut)) === cleJour(ETAT.maintenant); }
+export function estAVenir(e) {
+  if (e.statut === 'termine' || e.statut === 'annule') return false;
+  const fin = date(e.fin || e.debut);
+  return fin >= ETAT.maintenant || cleJour(fin) === cleJour(ETAT.maintenant);
+}
+export const estResultat = (e) => e.statut === 'termine';
+
+export function cherche(texte, cible) { return sansAccents(cible).includes(sansAccents(texte.trim())); }

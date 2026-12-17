@@ -1,0 +1,169 @@
+// Morceaux d'interface réutilisés par tous les écrans (style A2 « Panneau de score »).
+import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourCourt, titreJour, cleJour } from './outils.js';
+import { ETAT, nomSport, estEquipe, idEquipe, cotesDansMesVilles, libelleDiscipline, libelleCategorie, motEtapes, rang, formeTexte, nomSuivi } from './modele.js';
+
+export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
+
+// ---- Chaînes TV : nom, pastille Gratuit / Payant écrite en texte, lien « Regarder » ----
+export function chaines(tv) {
+  if (!tv || !tv.length) return h('p', { class: 'tv-vide', texte: 'Pas de diffusion TV connue' });
+  return h('ul', { class: 'tv', 'aria-label': 'Où regarder' }, tv.map((c) => h('li', { class: 'tv-ligne' }, [
+    h('span', { class: 'tv-nom', texte: c.chaine }),
+    h('span', { class: 'pastille ' + (c.acces === 'gratuit' ? 'gratuit' : c.acces === 'payant' ? 'payant' : 'inconnu'),
+      texte: c.acces === 'gratuit' ? 'Gratuit' : c.acces === 'payant' ? 'Payant' : 'Accès ?' }),
+    lienExterne(c.url, 'Regarder', 'regarder', `Regarder sur ${c.chaine} (nouvel onglet)`) || h('span', { class: 'regarder-vide' }),
+  ])));
+}
+
+function lienCompetition(e) {
+  return h('a', { href: lienFiche('competition', e.competition_id), class: 'lien-comp', texte: e.competition });
+}
+
+function nomEquipe(e, nom) {
+  const f = e.genre === 'femmes' ? h('abbr', { class: 'mention-f', title: 'Équipe féminine', texte: ' F' }) : null;
+  return h('a', { href: lienFiche('equipe', e.edf && nom === 'France' ? e.edf : idEquipe(e.sport, nom)), class: 'equipe' }, [nom, f]);
+}
+
+/** Une ligne d'agenda : un match (heure en case) ou une épreuve (dates en case). */
+export function ligneEvenement(e, { pour, caseJour } = {}) {
+  const d = date(e.debut);
+  const auj = cleJour(d) === cleJour(ETAT.maintenant);
+  let boite;
+  if (caseJour) boite = e.type === 'epreuve' && e.fin ? plageDates(e.debut, e.fin, ETAT.maintenant) : jourCourt(d, ETAT.maintenant);
+  else if (e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d)) boite = plageDates(e.debut, e.fin, ETAT.maintenant);
+  else boite = sansHeure(e.debut) ? jourCourt(d, ETAT.maintenant) : heure(d);
+  const enCours = e.statut === 'en_cours';
+  const caseEl = h('div', { class: 'case' + (boite.length > 6 ? ' case-petite' : '') + (auj && caseJour ? ' case-auj' : '') }, [
+    h('span', { class: 'case-txt', texte: boite }),
+    !estEquipe(e.sport) || pour ? h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 18)) : null,
+  ]);
+  const corps = [];
+  if (pour) corps.push(h('p', { class: 'pour', texte: pour }));
+  if (enCours) corps.push(h('p', { class: 'direct', texte: 'En cours' }));
+  if (e.statut === 'reporte' || e.statut === 'annule') corps.push(h('p', { class: 'direct', texte: e.statut === 'reporte' ? 'Reporté' : 'Annulé' }));
+  if (e.type === 'match') {
+    corps.push(h('p', { class: 'equipes' }, [nomEquipe(e, e.domicile), h('br'), nomEquipe(e, e.exterieur)]));
+    const { dom, ext } = cotesDansMesVilles(e);
+    corps.push(h('p', { class: 'meta' }, [lienCompetition(e), dom ? ' · Domicile' : ext ? ' · Extérieur' : e.ville_domicile ? ` · à ${e.ville_domicile}` : '']));
+  } else {
+    corps.push(h('p', { class: 'equipes' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), h('br'),
+      h('span', { class: 'lieu-epreuve', texte: [e.ville, e.pays].filter(Boolean).join(', ') })]));
+    const details = [libelleDiscipline(e.discipline), e.en_france ? 'En France' : e.pays ? 'À l’étranger' : ''].filter(Boolean).join(' · ');
+    corps.push(h('p', { class: 'meta' }, [lienCompetition(e), details ? ' · ' + details : '']));
+    if (!e.date_confirmee) corps.push(h('p', { class: 'a-confirmer', texte: 'Date à confirmer' }));
+    if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
+  }
+  corps.push(chaines(e.tv));
+  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [caseEl, h('div', { class: 'ligne-corps' }, corps)]);
+}
+
+/** Liste groupée par journée, avec un bandeau par jour. */
+export function parJours(evenements, options = {}) {
+  const groupes = new Map();
+  for (const e of evenements) {
+    const k = cleJour(date(e.debut));
+    if (!groupes.has(k)) groupes.set(k, []);
+    groupes.get(k).push(e);
+  }
+  return [...groupes.values()].map((evts) => {
+    const d = date(evts[0].debut);
+    const auj = cleJour(d) === cleJour(ETAT.maintenant);
+    return h('section', { class: 'jour', 'aria-label': titreJour(d, ETAT.maintenant) }, [
+      h('h3', { class: 'bandeau' }, [titreJour(d, ETAT.maintenant), auj ? h('span', { class: 'etiquette', texte: 'Ce soir' }) : null]),
+      h('ul', { class: 'lignes' }, evts.map((e) => ligneEvenement(e, options))),
+    ]);
+  });
+}
+
+// ---- Forme : tuiles V / N / D ou places ----
+export function tuilesForme(forme) {
+  return h('span', { class: 'tuiles', role: 'img', 'aria-label': formeTexte(forme) },
+    forme.map((x) => h('span', { class: 'tuile tuile-' + x, 'aria-hidden': 'true', texte: x })));
+}
+export function tuilesPlaces(rangs) {
+  return h('span', { class: 'tuiles', role: 'img', 'aria-label': 'Places, de la plus ancienne à la plus récente : ' + rangs.map(rang).join(', ') },
+    rangs.map((r) => h('span', { class: 'tuile ' + (r <= 3 ? 'tuile-V' : 'tuile-N'), 'aria-hidden': 'true', texte: rang(r) })));
+}
+
+/** Résultat d'un match : équipes et score en cases. */
+export function ligneScore(e) {
+  const d = date(e.debut);
+  const gagne = (a, b) => (a > b ? ' gagnant' : '');
+  return h('li', { class: 'ligne' }, [
+    h('div', { class: 'case case-petite' }, h('span', { class: 'case-txt', texte: jourCourt(d, ETAT.maintenant) })),
+    h('div', { class: 'ligne-corps' }, [
+      h('div', { class: 'score' }, [
+        nomEquipe(e, e.domicile), h('span', { class: 'score-case' + gagne(e.score_domicile, e.score_exterieur), texte: e.score_domicile }),
+        nomEquipe(e, e.exterieur), h('span', { class: 'score-case' + gagne(e.score_exterieur, e.score_domicile), texte: e.score_exterieur }),
+      ]),
+      h('p', { class: 'meta' }, [lienCompetition(e), ' · ', nomSport(e.sport)]),
+    ]),
+  ]);
+}
+
+/** Résultat d'une épreuve : podium en 3 cases puis « Français : … ». */
+export function ligneEpreuveResultat(e) {
+  const d = date(e.debut);
+  const r = e.resultat || { podium: [], francais: [] };
+  return h('li', { class: 'ligne' }, [
+    h('div', { class: 'case case-petite' }, [h('span', { class: 'case-txt', texte: jourCourt(d, ETAT.maintenant) }), h('span', { class: 'case-sport' }, icone(e.sport, 18))]),
+    h('div', { class: 'ligne-corps' }, [
+      h('p', { class: 'equipes' }, h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom })),
+      h('p', { class: 'meta' }, [lienCompetition(e), ' · ', [e.ville, e.pays].filter(Boolean).join(', ')]),
+      podium(r),
+    ]),
+  ]);
+}
+
+export function podium(r) {
+  if (!r || !r.podium || !r.podium.length) return h('p', { class: 'meta', texte: 'Résultat pas encore publié' });
+  const fr = (r.francais || []).filter((p) => p.rang > 3 || !r.podium.some((q) => q.nom === p.nom));
+  return h('div', { class: 'podium-bloc' }, [
+    h('ol', { class: 'podium' }, r.podium.map((p) => h('li', { class: 'marche' + (p.nation === 'FRA' ? ' marche-fr' : '') }, [
+      h('span', { class: 'marche-rang', texte: rang(p.rang) }),
+      h('span', { class: 'marche-nom', texte: p.nom }),
+      h('span', { class: 'marche-detail', texte: [p.nation, p.ecart].filter(Boolean).join(' · ') }),
+    ]))),
+    fr.length ? h('p', { class: 'francais' }, [h('strong', { texte: 'Français : ' }), fr.map((p) => `${rang(p.rang)} ${p.nom}`).join(', ')]) : null,
+    r.leader ? h('p', { class: 'meta', texte: `Leader : ${r.leader.nom}` }) : null,
+  ]);
+}
+
+// ---- Choix (boutons à bascule) ----
+export function segment(aria, options, valeur, choisir, classe = '') {
+  return h('div', { class: 'segment ' + classe, role: 'group', 'aria-label': aria }, options.map((o) =>
+    h('button', { type: 'button', class: 'seg' + (o.id === valeur ? ' actif' : ''), 'aria-pressed': o.id === valeur ? 'true' : 'false',
+      'aria-label': o.aria || null, onclick: () => choisir(o.id) }, [o.icone ? icone(o.icone, 18) : null, h('span', { texte: o.label })])));
+}
+
+// ---- Feuille (fenêtre qui monte du bas) ----
+let retourFocus = null;
+export function ouvrirFeuille(titre, contenu, { onFermer } = {}) {
+  const fond = document.getElementById('feuille');
+  retourFocus = document.activeElement;
+  const fermer = () => { fond.hidden = true; fond.replaceChildren(); document.removeEventListener('keydown', echap); if (onFermer) onFermer(); if (retourFocus) retourFocus.focus(); };
+  const echap = (ev) => { if (ev.key === 'Escape') fermer(); };
+  const titreId = 'feuille-titre';
+  const boite = h('div', { class: 'feuille', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': titreId }, [
+    h('div', { class: 'feuille-tete' }, [
+      h('h2', { id: titreId, class: 'titre-2', texte: titre }),
+      h('button', { type: 'button', class: 'bouton-icone', 'aria-label': 'Fermer', onclick: fermer }, icone('croix', 20)),
+    ]),
+    contenu,
+  ]);
+  fond.replaceChildren(boite);
+  fond.hidden = false;
+  fond.onclick = (ev) => { if (ev.target === fond) fermer(); };
+  document.addEventListener('keydown', echap);
+  boite.querySelector('button').focus();
+  return fermer;
+}
+
+export function boutonSuivre(id, suivis, basculer) {
+  const on = suivis.includes(id);
+  return h('button', { type: 'button', class: 'bouton-suivre' + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false',
+    'aria-label': (on ? 'Ne plus suivre ' : 'Suivre ') + nomSuivi(id), onclick: () => basculer(id), texte: on ? 'Suivi' : 'Suivre' });
+}
+
+export const titre2 = (texte, extra) => h('div', { class: 'titre-ligne' }, [h('h2', { class: 'titre-2', texte }), extra || null]);
+export const vide = (texte, action) => h('div', { class: 'vide' }, [h('p', { texte }), action || null]);
