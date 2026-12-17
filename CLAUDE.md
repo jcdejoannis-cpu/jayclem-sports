@@ -190,9 +190,16 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - Ligue 1, Ligue 2, Starligue, Ligue Magnus, compétitions féminines ;
   - rugby, cyclisme sur route, ski alpin et WRC (noms de ligues « à vérifier » à la première vraie collecte) ;
   - `eventsseason.php` couvre la saison en cours et la précédente.
+  - **Constat de la 1re vraie collecte (17/12/2026)** : environ 30 requêtes/minute au plus (erreur 429) → 2,5 s entre deux
+    requêtes, puis une pause et un seul nouvel essai. La recherche de ligues sans pays ne renvoie que le début de la liste :
+    les compétitions internationales doivent avoir un `thesportsdb_id` dans `config.yaml` (confirmés : MotoGP 4407,
+    Moto2 4436, Moto3 4437, MXGP 4587, WRC 4409, Six Nations 4714, UCI World Tour 4465). Absents de la liste France :
+    D1 Arkema (Première Ligue), LBE (hand féminin), Élite 1 féminine (rugby). Quand une ligue est introuvable, le journal
+    donne les noms réellement publiés.
 - **football-data.org** (gratuit avec clé) : complément pour la Ligue 1.
 - **Jolpica** (`api.jolpi.ca`, gratuit, sans clé) : F1 — calendrier avec séances, résultats, classements.
 - **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
+  **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
 - **Calendriers de référence** (`collector/calendriers/`) : Monuments, Grands Tours, Mondiaux, MotoGP 2027, MXGP 2027 et Élite 2027… saisis à la main, dates à confirmer.
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.

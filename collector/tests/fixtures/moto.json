@@ -1,15 +1,15 @@
 {
   "search_all_leagues.php?s=Motorsport": {"countries": [
-    {"idLeague": "9201", "strLeague": "WRC"},
-    {"idLeague": "9401", "strLeague": "MotoGP"},
-    {"idLeague": "9402", "strLeague": "Moto2"},
-    {"idLeague": "9403", "strLeague": "Moto3"},
-    {"idLeague": "9501", "strLeague": "MXGP"}
+    {"idLeague": "4409", "strLeague": "WRC"},
+    {"idLeague": "4407", "strLeague": "MotoGP"},
+    {"idLeague": "4436", "strLeague": "Moto2"},
+    {"idLeague": "4437", "strLeague": "Moto3"},
+    {"idLeague": "4587", "strLeague": "MXGP"}
   ]},
-  "eventsseason.php?id=9401&s=2026": {"events": [
+  "eventsseason.php?id=4407&s=2026": {"events": [
     {"idEvent": "8001", "strEvent": "Grand Prix de Valence", "dateEvent": "2026-11-15", "strTime": "13:00:00", "strCity": "Cheste", "strCountry": "Spain"}
   ]},
-  "eventsseason.php?id=9401&s=2027": {"events": [
+  "eventsseason.php?id=4407&s=2027": {"events": [
     {"idEvent": "8101", "strEvent": "Grand Prix de France", "dateEvent": "2027-05-16", "strTime": "12:00:00", "strCity": "Le Mans", "strCountry": "France"},
     {"idEvent": "8102", "strEvent": "Grand Prix <script>alert(1)</script>", "dateEvent": "2027-06-13", "strCountry": "Spain"}
   ]},
@@ -19,14 +19,14 @@
     {"intPosition": "3", "strPlayer": "Jorge Molina", "strCountry": "Spain", "strResult": "+3.877"},
     {"intPosition": "7", "strPlayer": "Hugo Marchand", "strCountry": "France", "strResult": "+9.310"}
   ]},
-  "eventsseason.php?id=9402&s=2026": {"events": []},
-  "eventsseason.php?id=9402&s=2027": {"events": []},
-  "eventsseason.php?id=9403&s=2026": {"events": []},
-  "eventsseason.php?id=9403&s=2027": {"events": []},
-  "eventsseason.php?id=9501&s=2026": {"events": [
+  "eventsseason.php?id=4436&s=2026": {"events": []},
+  "eventsseason.php?id=4436&s=2027": {"events": []},
+  "eventsseason.php?id=4437&s=2026": {"events": []},
+  "eventsseason.php?id=4437&s=2027": {"events": []},
+  "eventsseason.php?id=4587&s=2026": {"events": [
     {"idEvent": "8201", "strEvent": "Grand Prix des Pays-Bas", "dateEvent": "2026-10-04", "strTime": "14:10:00", "strCity": "Arnhem", "strCountry": "Netherlands"}
   ]},
-  "eventsseason.php?id=9501&s=2027": {"events": []},
+  "eventsseason.php?id=4587&s=2027": {"events": []},
   "eventresults.php?id=8201": {"results": [
     {"intPosition": "1", "strPlayer": "Théo Vasseur", "strCountry": "France", "strResult": "35:02.551"},
     {"intPosition": "2", "strPlayer": "Jan De Wit", "strCountry": "Belgium", "strResult": "+4.120"},
