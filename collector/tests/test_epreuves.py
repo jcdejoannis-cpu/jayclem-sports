@@ -219,3 +219,35 @@ def test_trop_de_requetes_pause_puis_un_seul_nouvel_essai(monkeypatch):
     f._attente_429 = base.BUDGET_ATTENTE_429
     with pytest.raises(base.SourceIndisponible):
         f.get_json("https://exemple.test/d")
+
+
+def test_aucune_source_ne_remplace_les_requetes_communes():
+    """Régression du 17/12 : base.py appelait self._get, que TheSportsDB redéfinit -> la collecte réelle plantait."""
+    import inspect
+    import build
+    from providers import base
+    for f in build.fournisseurs_par_defaut(True, {}):
+        for nom in ("_requete_http", "_erreur_source_http", "get_json", "get_texte"):
+            assert getattr(type(f), nom) is getattr(base.Fournisseur, nom), f"{type(f).__name__} redéfinit {nom}"
+    source = inspect.getsource(base.Fournisseur)
+    assert "self._get(" not in source  # les sources gardent leur propre _get sans conflit
+
+
+def test_get_json_marche_pour_chaque_source():
+    """Chaque source passe vraiment par la requête commune (sans Internet : fausse session)."""
+    import build
+
+    class Reponse:
+        status_code, headers, content, text, url = 200, {}, b"{}", "{}", "https://exemple.fr/"
+        def raise_for_status(self): pass
+        def json(self): return {"ok": True}
+
+    class Session:
+        headers = {}
+        def get(self, *a, **k): return Reponse()
+
+    for f in build.fournisseurs_par_defaut(False, {}):
+        if hasattr(f, "session"):
+            f.session, f.delai = Session(), 0
+            assert f.get_json("https://exemple.fr/x") == {"ok": True}
+            assert f.get_texte("https://exemple.fr/x")[0] == "{}"

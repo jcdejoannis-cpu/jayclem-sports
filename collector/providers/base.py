@@ -62,7 +62,8 @@ class Fournisseur:
         valeur = os.environ.get(nom_variable, "").strip()
         return valeur or None
 
-    def _get(self, url: str, params: dict | None = None, headers: dict | None = None) -> requests.Response:
+    def _requete_http(self, url: str, params: dict | None = None, headers: dict | None = None) -> requests.Response:
+        """Requête GET commune (nom réservé : les sources ont souvent leur propre _get)."""
         attente = self.delai - (time.monotonic() - self._derniere_requete)
         if attente > 0:
             time.sleep(attente)
@@ -81,9 +82,9 @@ class Fournisseur:
             r.raise_for_status()
             return r
         except requests.RequestException as exc:
-            raise self._indisponible(url, exc) from None
+            raise self._erreur_source_http(url, exc) from None
 
-    def _indisponible(self, url: str, exc: Exception) -> "SourceIndisponible":
+    def _erreur_source_http(self, url: str, exc: Exception) -> "SourceIndisponible":
         # On ne journalise que l'hôte : l'URL complète pourrait contenir une clé.
         # Le code HTTP (404, 429…) aide au diagnostic et ne contient aucune donnée sensible.
         hote = requests.utils.urlparse(url).hostname
@@ -92,16 +93,16 @@ class Fournisseur:
         return SourceIndisponible(f"{self.nom} : échec de la requête vers {hote} ({detail})")
 
     def get_json(self, url: str, params: dict | None = None, headers: dict | None = None) -> Any:
-        r = self._get(url, params, headers)
+        r = self._requete_http(url, params, headers)
         try:
             return r.json()
         except ValueError as exc:
-            raise self._indisponible(url, exc) from None
+            raise self._erreur_source_http(url, exc) from None
 
     def get_texte(self, url: str, max_octets: int = TAILLE_MAX_PAGE) -> tuple[str, str]:
         """Page web brute (jamais exécutée ni affichée) et son adresse finale après redirection.
         Une page plus grosse que max_octets est refusée."""
-        r = self._get(url)
+        r = self._requete_http(url)
         if len(r.content) > max_octets:
             raise SourceIndisponible(f"{self.nom} : page trop grosse ({len(r.content)} octets)")
         return r.text, r.url
