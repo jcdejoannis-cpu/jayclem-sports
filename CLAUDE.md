@@ -216,7 +216,9 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **football-data.org** (gratuit avec clé, secret GitHub `FOOTBALL_DATA_KEY`) : **source principale de la Ligue 1**
   (saison complète, 10 requêtes/min, 6,5 s entre deux requêtes). Elle passe **avant** TheSportsDB et elle est « complète » : quand elle
   répond, `build.py` saute la Ligue 1 chez les autres sources (sauf le calendrier de référence). Sans clé ou en panne,
-  TheSportsDB reprend. « PSG » est ramené à « Paris Saint-Germain » (nom TheSportsDB) pour ne pas doubler les fiches équipe.
+  TheSportsDB reprend. Les noms courts sont ramenés aux noms TheSportsDB (« PSG » → « Paris Saint-Germain », « Olympique Lyon » → « Lyon »…,
+  table `NOMS`) pour garder les mêmes fiches équipe. **Active depuis le 17/12/2026** : 306 matchs de Ligue 1 (126 joués, 180 à venir),
+  547 événements au total.
 - **Jolpica** (`api.jolpi.ca`, gratuit, sans clé) : F1 — calendrier avec séances, résultats, classements.
 - **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
   **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
@@ -275,5 +277,5 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [ ] Étape 11 : audit de sécurité — **premier rapport le 17/12 (`SECURITE.md`)** : 0 critique, 0 élevée, 1 moyenne (e-mail du propriétaire dans le 1er commit public), 2 faibles
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
-  - [ ] le propriétaire crée la clé et l'ajoute en secret GitHub `FOOTBALL_DATA_KEY` (GUIDE.md, section 3)
+  - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)
   - [ ] plus tard, éventuellement : clé TheSportsDB personnelle pour Ligue 2, hand, hockey, rugby

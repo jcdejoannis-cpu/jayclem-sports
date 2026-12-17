@@ -46,6 +46,14 @@ def test_pas_d_equipe_en_double(tmp_path):
     assert len(noms) == len(set(noms))
 
 
+def test_noms_ramenes_aux_noms_habituels():
+    from providers.football_data import nom_equipe
+    assert nom_equipe({"shortName": "Olympique Lyon"}) == "Lyon"
+    assert nom_equipe({"shortName": "Stade Rennais"}) == "Rennes"
+    assert nom_equipe({"name": "Paris FC"}) == "Paris FC"
+    assert nom_equipe({"shortName": "Nouveau Club"}) == "Nouveau Club"
+
+
 def test_piege_rejete():
     d = construire()
     assert not any("<" in (m["domicile"] + m["exterieur"]) for m in d["matchs"])
