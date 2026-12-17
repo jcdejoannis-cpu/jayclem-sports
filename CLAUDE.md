@@ -55,6 +55,8 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 ```
 PLAN.md              plan complet (objectif, décisions, fichiers, étapes, questions ouvertes)
 GUIDE.md             mise en ligne et installation, en français simple (pour le propriétaire)
+SECURITE.md          rapport de sécurité classé par gravité (à refaire avant chaque grosse mise à jour)
+.env.example         noms des clés facultatives, sans valeur
 .github/workflows/publier.yml  collecte toutes les 3 h + tests + publication GitHub Pages (actions épinglées sur un SHA)
 .github/dependabot.yml         mises à jour hebdomadaires (actions, pip)
 app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle quelle
@@ -90,6 +92,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
   build.py           fusionne, valide, puis écrit app/data/*.json
   tests/             pytest (fausses données dans fixtures/)
 outils/verifier_appli.js  vérification de l'appli dans un navigateur (écrans, sécurité, GPS, hors ligne)
+outils/verifier_en_ligne.js  même chose sur l'appli publiée, avec les vraies données (55 contrôles)
 mockups/             maquettes (A, B, A1, A2 ; A2 retenue) + Refonte.dc.html (prototype de la refonte) + IconeJC.dc.html
 ```
 
@@ -101,8 +104,20 @@ python collector/build.py --offline  # utilise les fausses données de test (san
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
 node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 83 contrôles
+node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `APISPORTS_KEY`, `THESPORTSDB_KEY`.
+
+## Règles de travail GitHub (règles personnelles du propriétaire, obligatoires)
+- **Une branche par fonctionnalité** (`claude/<sujet>`), **jamais de push direct sur `main`**.
+  Chaque modification arrive par une **demande de fusion (pull request)** ; c'est le propriétaire qui clique sur « Merge ».
+  (Exception passée : les 5 premiers commits du 17/12 ont été poussés sur `main`, avant que ces règles soient connues.)
+- **Avant chaque push :** gitleaks (`gitleaks git .` et `gitleaks dir .`), et vérifier qu'aucun `.env` ni aucune donnée
+  personnelle (e-mail, nom, téléphone) ne part.
+- **Jamais** de push forcé, ni de changement de visibilité du dépôt, sans accord explicite du propriétaire.
+- **Toute nouvelle dépendance** est expliquée au propriétaire avant d'être installée.
+- **Nouveau projet :** le dépôt est proposé **privé** et créé seulement avec l'accord du propriétaire. Ici, il est public par choix
+  du propriétaire, pour GitHub Pages.
 
 ## Règles de sécurité (obligatoires)
 - **Aucun secret dans le dépôt.**
@@ -250,6 +265,7 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [x] Ajout de la moto (MotoGP, Moto2, Moto3) et du motocross (MXGP, MX2, Élite) : registre, calendriers 2027, chaînes, icônes, libellés « séances / manches » — 96 tests, 83 contrôles, axe sans défaut
 - [ ] Étape 7 : GPS et favoris
 - [ ] Étape 8 : fédérations, Scorenco, sites des clubs, clubs.yaml
-- [ ] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). Dépôt créé et code poussé le 17/12. Reste : activer Pages (source GitHub Actions) et les protections
+- [x] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). **En ligne le 17/12/2026** (Pages et protections activées par le propriétaire ; 55 contrôles sur le site publié)
 - [ ] Étape 10 : fournisseur API-Sports (désactivé)
-- [ ] Étape 11 : audit de sécurité avant la mise en ligne
+- [ ] Étape 11 : audit de sécurité — **premier rapport le 17/12 (`SECURITE.md`)** : 0 critique, 0 élevée, 1 moyenne (e-mail du propriétaire dans le 1er commit public), 2 faibles
+- [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés) : décider d'une clé (football-data.org gratuite, ou TheSportsDB personnelle)
