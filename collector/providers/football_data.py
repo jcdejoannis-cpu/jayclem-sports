@@ -1,4 +1,9 @@
-"""football-data.org (gratuit avec une clé : variable FOOTBALL_DATA_KEY). Complément pour la Ligue 1."""
+"""football-data.org (gratuit avec une clé : variable FOOTBALL_DATA_KEY). Source principale de la Ligue 1.
+
+Offre gratuite : saison complète (calendrier, heures, résultats), 10 requêtes par minute ; une seule requête par
+compétition. Quand cette source répond, elle est « complète » : build.py ne demande plus la compétition à TheSportsDB
+(qui, avec sa clé gratuite, n'en donne que quelques matchs). Sans clé ou en panne, TheSportsDB reprend la main.
+"""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -13,8 +18,21 @@ STATUTS = {
 }
 
 
+# Noms courts de football-data ramenés aux noms déjà utilisés par TheSportsDB, pour garder les mêmes fiches équipe.
+NOMS = {"PSG": "Paris Saint-Germain"}
+
+
+def nom_equipe(equipe) -> str | None:
+    if not isinstance(equipe, dict):
+        return None
+    nom = equipe.get("shortName") or equipe.get("name")
+    return NOMS.get(nom, nom)
+
+
 class FootballData(Fournisseur):
     nom = "football_data"
+    complet = True   # saison entière : les sources suivantes sautent la compétition
+    delai = 6.5      # offre gratuite : 10 requêtes par minute au plus
 
     def __init__(self, *args, fixtures: dict | None = None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -34,12 +52,18 @@ class FootballData(Fournisseur):
                 return []  # source facultative : sans clé, on s'en passe
             aujourd_hui = self.maintenant.date()
             fin = aujourd_hui + timedelta(days=jours_a_venir if jours_a_venir else 365)
-            data = self.get_json(
-                f"{BASE}competitions/{code}/matches",
-                params={"dateFrom": str(aujourd_hui - timedelta(days=jours_resultats)),
-                        "dateTo": str(fin)},
-                headers={"X-Auth-Token": cle},
-            )
+            try:
+                data = self.get_json(
+                    f"{BASE}competitions/{code}/matches",
+                    params={"dateFrom": str(aujourd_hui - timedelta(days=jours_resultats)),
+                            "dateTo": str(fin)},
+                    headers={"X-Auth-Token": cle},
+                )
+            except SourceIndisponible as exc:
+                # Le message ne contient que l'hôte et le code HTTP, jamais la clé.
+                if " 401" in str(exc) or " 403" in str(exc):
+                    raise SourceIndisponible(f"{self.nom} : clé refusée ({exc}) — vérifier le secret FOOTBALL_DATA_KEY") from None
+                raise
         if not isinstance(data, dict):
             raise SourceIndisponible(f"{self.nom} : réponse inattendue")
         resultat = []
@@ -56,8 +80,8 @@ class FootballData(Fournisseur):
                 "competition": competition["nom"],
                 "competition_id": competition["id"],
                 "debut": m.get("utcDate"),
-                "domicile": (m.get("homeTeam") or {}).get("shortName") or (m.get("homeTeam") or {}).get("name"),
-                "exterieur": (m.get("awayTeam") or {}).get("shortName") or (m.get("awayTeam") or {}).get("name"),
+                "domicile": nom_equipe(m.get("homeTeam")),
+                "exterieur": nom_equipe(m.get("awayTeam")),
                 "ville_domicile": None,
                 "ville_exterieur": None,
                 "lieu": m.get("venue"),

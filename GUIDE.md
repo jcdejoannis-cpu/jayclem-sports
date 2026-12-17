@@ -29,10 +29,28 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Chaque étape se fait dans l
 
 Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
 
-## 3. Clés facultatives (plus tard)
-Certaines sources donnent plus d'informations avec une clé gratuite (football-data.org) ou payante (API-Sports).
-Une clé ne s'écrit **jamais** dans le code ni dans un message : **Settings** → **Secrets and variables** → **Actions** →
-**New repository secret**, avec l'un de ces noms : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`, `APISPORTS_KEY`.
+## 3. Ajouter la clé football-data.org (gratuite) : toute la Ligue 1
+Sans cette clé, l'appli ne montre que quelques matchs de Ligue 1. Avec elle, elle montre la saison complète (heures et résultats).
+
+1. **Créer un compte gratuit**
+   - Aller sur https://www.football-data.org/client/register.
+   - Remplir le nom et l'e-mail, et choisir l'offre **Free**.
+   - La clé arrive par e-mail : une suite de lettres et de chiffres.
+2. **Ranger la clé dans GitHub**
+   - Une clé ne s'écrit **jamais** dans un message, dans le code ni dans un fichier.
+   - Dans le dépôt, ouvrir **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+   - **Name** : `FOOTBALL_DATA_KEY`.
+   - **Secret** : coller la clé reçue.
+   - Cliquer **Add secret**.
+3. **Relancer le robot**
+   - Onglet **Actions** → « Collecter et publier » → **Run workflow**.
+   - Au bout d'environ 15 minutes, la Ligue 1 est complète.
+
+Si la clé est refusée, le journal du robot l'indique (« clé refusée — vérifier le secret FOOTBALL_DATA_KEY »), et l'appli
+continue avec les données de TheSportsDB.
+
+Autres clés possibles plus tard, à ranger de la même façon : `THESPORTSDB_KEY` (clé personnelle TheSportsDB, payante, pour
+compléter la Ligue 2, le hand, le hockey et le rugby) et `APISPORTS_KEY` (API-Sports, payante).
 
 ## 4. Si quelque chose ne va pas
 - **Croix rouge dans l'onglet Actions** : la collecte ou les tests ont échoué. L'appli reste en ligne avec les données
