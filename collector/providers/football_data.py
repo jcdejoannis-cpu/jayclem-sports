@@ -22,7 +22,9 @@ STATUTS = {
 
 
 # Noms courts de football-data ramenés aux noms déjà utilisés par TheSportsDB, pour garder les mêmes fiches équipe.
-NOMS = {"PSG": "Paris Saint-Germain"}
+# (relevé sur les vraies données du 17/12/2026 ; un nom absent de la table est gardé tel quel)
+NOMS = {"PSG": "Paris Saint-Germain", "Olympique Lyon": "Lyon", "RC Lens": "Lens", "Stade Rennais": "Rennes",
+        "Angers SCO": "Angers"}
 
 
 def nom_equipe(equipe) -> str | None:
