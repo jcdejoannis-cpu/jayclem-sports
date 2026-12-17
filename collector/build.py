@@ -128,9 +128,15 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
         fournisseur.maintenant = maintenant
 
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
+    completes = {}  # compétitions déjà fournies en entier par une source « complète » (ex. football-data)
     for fournisseur in fournisseurs:
         for comp in config["competitions"]:
             etiquette = f"{fournisseur.nom}/{comp['id']}"
+            if comp["id"] in completes and not isinstance(fournisseur, Calendrier):
+                if completes[comp["id"]]:  # une seule ligne dans le journal par compétition
+                    log.info("%s sauté : compétition déjà fournie en entier par une autre source", etiquette)
+                    completes[comp["id"]] = False
+                continue
             try:
                 bruts = fournisseur.evenements(comp, a_venir, config["jours_resultats"])
             except SourceIndisponible as exc:
@@ -139,6 +145,8 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 continue
             if bruts:
                 etat_sources.append({"source": etiquette, "ok": True, "nombre": len(bruts)})
+                if getattr(fournisseur, "complet", False):
+                    completes[comp["id"]] = True
             if comp.get("classement") and comp["id"] not in classements:
                 brut_classement = fournisseur.classements(comp)
                 if brut_classement:
@@ -316,8 +324,8 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
 def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = None) -> list:
     """Ordre important : sources en ligne d'abord, calendrier de référence en dernier (filet)."""
     return [
+        FootballData(hors_ligne=hors_ligne, fixtures=fixtures),  # complète : passe avant TheSportsDB
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
-        FootballData(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
         Calendrier(),
