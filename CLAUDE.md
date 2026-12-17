@@ -208,7 +208,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - rugby, cyclisme sur route, ski alpin et WRC (noms de ligues « à vérifier » à la première vraie collecte) ;
   - `eventsseason.php` couvre la saison en cours et la précédente.
   - **Constat de la 1re vraie collecte (17/12/2026)** : environ 30 requêtes/minute au plus (erreur 429) → 2,5 s entre deux
-    requêtes, puis une pause et un seul nouvel essai. La recherche de ligues sans pays ne renvoie que le début de la liste :
+    requêtes ; après un refus, jusqu'à 3 nouveaux essais (pauses de 20, 40, 60 s ; 15 min d'attente au plus par source et par collecte). La recherche de ligues sans pays ne renvoie que le début de la liste :
     les compétitions internationales doivent avoir un `thesportsdb_id` dans `config.yaml` (confirmés : MotoGP 4407,
     Moto2 4436, Moto3 4437, MXGP 4587, WRC 4409, Six Nations 4714, UCI World Tour 4465). Absents de la liste France :
     D1 Arkema (Première Ligue), LBE (hand féminin), Élite 1 féminine (rugby). Quand une ligue est introuvable, le journal

@@ -176,7 +176,7 @@ def test_noms_des_grands_prix_en_francais():
 
 
 def test_trop_de_requetes_pause_puis_un_seul_nouvel_essai(monkeypatch):
-    """Réponse 429 : pause bornée (Retry-After), un nouvel essai, puis la source est déclarée indisponible."""
+    """Réponse 429 : pauses croissantes et bornées, 3 nouveaux essais au plus, puis la source est déclarée indisponible."""
     import pytest
     from providers import base
 
@@ -205,7 +205,17 @@ def test_trop_de_requetes_pause_puis_un_seul_nouvel_essai(monkeypatch):
     f = base.Fournisseur(session=Session([429, 200]))
     assert f.get_json("https://exemple.test/a") == {"ok": True}
     assert base.ATTENTE_MAX_429 in pauses  # Retry-After de 999 s ramené à 60 s
-    f = base.Fournisseur(session=Session([429, 429]))
+    f = base.Fournisseur(session=Session([429, 429, 429, 200]))
+    assert f.get_json("https://exemple.test/c") == {"ok": True}  # réussit au 4e essai
+    f = base.Fournisseur(session=Session([429] * 4))
+    pauses.clear(); appels.clear()
     with pytest.raises(base.SourceIndisponible, match="HTTPError 429"):
         f.get_json("https://exemple.test/b")
-    assert len(appels) == 4  # jamais plus de 2 essais par adresse
+    assert len(appels) == 4  # jamais plus de 4 essais par adresse
+    assert pauses[-3:] == [60, 60, 60]  # Retry-After de 999 s ramené au plafond
+    assert base.Fournisseur._pause_429(None, 1) == 20 and base.Fournisseur._pause_429(None, 2) == 40
+    # budget épuisé : plus de nouvel essai, la source est déclarée en panne tout de suite
+    f = base.Fournisseur(session=Session([429, 200]))
+    f._attente_429 = base.BUDGET_ATTENTE_429
+    with pytest.raises(base.SourceIndisponible):
+        f.get_json("https://exemple.test/d")
