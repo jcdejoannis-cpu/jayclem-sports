@@ -37,7 +37,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Comptes | **Aucun** dans la v1. Les préférences sont dans le localStorage du téléphone. Des comptes pourront venir plus tard (voir Sécurité) |
 | Sports | Foot, hand, hockey et rugby (sports d'équipe) ; cyclisme route et cyclocross, ski alpin et biathlon (phase 1), nordique et freestyle (phase 2), natation, F1, WRC, moto (MotoGP, Moto2, Moto3) et motocross (MXGP, MX2, Élite) (épreuves) |
 | Ville | Ville la plus proche selon le GPS (calcul fait sur le téléphone). **Gap** par défaut. On peut enregistrer plusieurs villes favorites |
-| Données | Gratuites d'abord. API-Sports (payant) est prêt et s'active dans `config.yaml` |
+| Données | **Gratuites uniquement** (choix du propriétaire, 17/12/2026) : football-data, ESPN, TheSportsDB (clé publique), Jolpica, calendriers. Pas de clé payante pour l'instant |
 | Réseaux sociaux | **Pas de lecture automatique**. Seulement un lien « Voir les actus du club » (`collector/clubs.yaml`) |
 | Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, bandeau plein pour chaque journée, accent rouge brique |
 | Navigation (refonte) | 4 onglets : **Accueil** (page personnelle), **Agenda**, **Résultats**, **Mes suivis**. Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
@@ -286,11 +286,13 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [ ] Étape 7 : GPS et favoris
 - [ ] Étape 8 : fédérations, Scorenco, sites des clubs, clubs.yaml
 - [x] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). **En ligne le 17/12/2026** (Pages et protections activées par le propriétaire ; 55 contrôles sur le site publié)
-- [ ] Étape 10 : fournisseur API-Sports (désactivé)
+- [x] Étape 10 : API-Sports — **abandonné le 17/12/2026** : l'offre gratuite ne donne que les saisons 2022 à 2024 (« Free plans do not have access to this season »). Aucun lecteur écrit
 - [ ] Étape 11 : audit de sécurité — **premier rapport le 17/12 (`SECURITE.md`)** : 0 critique, 0 élevée, 1 moyenne (e-mail du propriétaire dans le 1er commit public), 2 faibles
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)
   - [x] plan B (17/12) : **ESPN** en secours gratuit (foot, rugby) — 114 tests
-  - [ ] **API-Sports gratuit** (hockey, hand, Pro D2, Élite 1) : le propriétaire crée le compte et le secret `APISPORTS_KEY`
-  - [ ] plus tard, éventuellement : clé TheSportsDB personnelle
+  - [x] API-Sports gratuit essayé : saison en cours refusée → abandonné
+  - [x] **choix du propriétaire (17/12) : rester gratuit.** Hand et hockey viennent de TheSportsDB (clé publique), gardés par le
+    filet « collecte précédente ». 1re collecte avec ESPN : 1 224 événements (foot 758, rugby 258, Magnus 17, Starligue 17).
+    Option écartée pour l'instant : clé TheSportsDB personnelle (environ 9 $/mois, une seule clé pour tous les sports)
