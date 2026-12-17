@@ -33,7 +33,7 @@ def test_index_liste_les_equipes_de_france(tmp_path):
     ids = {e["id"]: e for e in index["equipes_de_france"]}
     assert {"edf-foot-h", "edf-foot-f", "edf-rugby-h", "edf-ski-f", "edf-f1-m"} <= set(ids)
     assert "edf-f1-h" not in ids  # sport automobile : « pilotes français », sans genre
-    assert ids["edf-foot-h"]["nombre"] == 3
+    assert ids["edf-foot-h"]["nombre"] == 4  # dont le match amical France-Brésil venu d'ESPN
     assert ids["edf-ski-f"]["nombre"] > 0  # sport individuel : toutes les courses femmes
     assert not any(e["nom"] == "France" for e in index["equipes"])  # pas en double avec les clubs
 

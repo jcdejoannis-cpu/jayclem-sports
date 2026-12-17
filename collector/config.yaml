@@ -1,6 +1,9 @@
 # Compétitions suivies. "provider_pro" choisit la source des compétitions pros :
 #   thesportsdb (gratuit, par défaut) ou apisports (payant, clé APISPORTS_KEY requise).
 provider_pro: thesportsdb
+# Champ « espn » d'une compétition : son chemin chez ESPN (secours gratuit, foot et rugby), ex. soccer/fra.2 ou
+# rugby/270559 ; « espn_france_seulement: true » ne garde que les matchs de la France (sélections nationales) ;
+# « selections: true » écrit les noms de pays en français (« Ireland » -> « Irlande »), pour tous les matchs.
 
 # Matchs à venir : null = aucune limite (tout ce que les sources publient, saison complète).
 jours_a_venir: null
@@ -22,16 +25,19 @@ competitions:
     genre: hommes
     thesportsdb_nom: French Ligue 1
     football_data_code: FL1
+    espn: soccer/fra.1
   - id: ligue2
     nom: Ligue 2
     sport: foot
     genre: hommes
     thesportsdb_nom: French Ligue 2
+    espn: soccer/fra.2
   - id: premiere_ligue
     nom: Arkema Première Ligue
     sport: foot
     genre: femmes
     thesportsdb_nom: French Division 1 Feminine   # à vérifier
+    espn: soccer/fra.w.1
   - id: starligue
     nom: Liqui Moly Starligue
     sport: hand
@@ -51,11 +57,14 @@ competitions:
   # --- Équipes de France (sports d'équipe) ----------------------------------
   # L'équipe « France » est repérée automatiquement dans ces compétitions (et dans le Six Nations).
   - {id: nations_league, nom: Ligue des nations, sport: foot, genre: hommes,
-     thesportsdb_nom: UEFA Nations League, thesportsdb_pays: null}
+     thesportsdb_nom: UEFA Nations League, thesportsdb_pays: null,
+     espn: soccer/uefa.nations, espn_france_seulement: true}
   - {id: foot_amicaux, nom: Matchs internationaux, sport: foot, genre: hommes,
-     thesportsdb_nom: International Friendlies, thesportsdb_pays: null}  # à vérifier
+     thesportsdb_nom: International Friendlies, thesportsdb_pays: null,
+     espn: soccer/fifa.friendly, espn_france_seulement: true}  # à vérifier
   - {id: nations_league_f, nom: Ligue des nations féminine, sport: foot, genre: femmes,
-     thesportsdb_nom: UEFA Womens Nations League, thesportsdb_pays: null}  # à vérifier
+     thesportsdb_nom: UEFA Womens Nations League, thesportsdb_pays: null,
+     espn: soccer/uefa.w.nations, espn_france_seulement: true}  # à vérifier
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
      thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
      thesportsdb_saison: annuelle}  # à vérifier
@@ -65,16 +74,20 @@ competitions:
   - {id: mondial_hockey, nom: Championnat du monde de hockey, sport: hockey, genre: hommes,
      thesportsdb_nom: IIHF World Championship, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
   - {id: coupe_monde_rugby, nom: Coupe du monde de rugby, sport: rugby, genre: hommes,
-     thesportsdb_nom: Rugby World Cup, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
+     thesportsdb_nom: Rugby World Cup, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     espn: rugby/164205, espn_france_seulement: true}  # à vérifier
 
   # --- Rugby ---------------------------------------------------------------
-  - {id: top14, nom: Top 14, sport: rugby, genre: hommes, thesportsdb_nom: French Top 14}
+  - {id: top14, nom: Top 14, sport: rugby, genre: hommes, thesportsdb_nom: French Top 14,
+     espn: rugby/270559}
   - {id: pro_d2, nom: Pro D2, sport: rugby, genre: hommes, thesportsdb_nom: French Pro D2}  # à vérifier
   - {id: elite1, nom: Élite 1 féminine, sport: rugby, genre: femmes, thesportsdb_nom: French Elite 1 Feminine}  # à vérifier
   - {id: champions_cup, nom: Champions Cup, sport: rugby, genre: hommes,
-     thesportsdb_nom: European Rugby Champions Cup, thesportsdb_pays: null}
+     thesportsdb_nom: European Rugby Champions Cup, thesportsdb_pays: null,
+     espn: rugby/271937}
   - {id: six_nations, nom: Tournoi des Six Nations, sport: rugby, genre: hommes,
-     thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null}
+     thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null,
+     espn: rugby/180659, selections: true}
   - {id: six_nations_f, nom: Six Nations féminin, sport: rugby, genre: femmes,
      thesportsdb_nom: Womens Six Nations Championship, thesportsdb_pays: null}  # à vérifier
 
