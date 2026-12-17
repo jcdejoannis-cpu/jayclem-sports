@@ -6,9 +6,12 @@ compétition. Quand cette source répond, elle est « complète » : build.py ne
 """
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 
 from .base import Fournisseur, SourceIndisponible
+
+log = logging.getLogger("collecteur")
 
 BASE = "https://api.football-data.org/v4/"
 STATUTS = {
@@ -49,7 +52,12 @@ class FootballData(Fournisseur):
         else:
             cle = self.cle("FOOTBALL_DATA_KEY")
             if not cle:
-                return []  # source facultative : sans clé, on s'en passe
+                # Source facultative : sans clé, on s'en passe, mais on le dit une fois dans le journal.
+                if not getattr(self, "_absence_signalee", False):
+                    self._absence_signalee = True
+                    log.warning("%s : pas de clé (secret GitHub FOOTBALL_DATA_KEY absent ou vide) — "
+                                "la Ligue 1 vient de TheSportsDB", self.nom)
+                return []
             aujourd_hui = self.maintenant.date()
             fin = aujourd_hui + timedelta(days=jours_a_venir if jours_a_venir else 365)
             try:
