@@ -2,6 +2,7 @@
 import { h, icone } from '../outils.js';
 import { ETAT, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, GENRE_EDF } from '../modele.js';
 import { titre2, segment, lienFiche } from '../composants.js';
+import { RAYONS } from '../preferences.js';
 import { choisirVille, choisirEquipe, choisirAthlete, choisirCompetition, choisirEquipeDeFrance } from './choisir.js';
 
 function ligneSuivi(ctx, id, nom, detail, fiche) {
@@ -23,7 +24,9 @@ export function grilleSports(ctx) {
 export function puceVilles(ctx) {
   return h('ul', { class: 'puces-villes' }, [
     ...ctx.prefs.villes.map((v, i) => h('li', { class: 'puce-ville' }, [
-      h('span', { texte: v }), i === 0 ? h('span', { class: 'note', texte: ' (principale)' }) : null,
+      h('span', { texte: v }), i === 0 ? h('span', { class: 'note', texte: ' (principale)' })
+        : h('button', { type: 'button', class: 'lien-discret petit', 'aria-label': `Faire de ${v} ma ville principale`,
+          onclick: () => ctx.majPrefs({ villes: [v, ...ctx.prefs.villes.filter((x) => x !== v)] }), texte: 'Principale' }),
       ctx.prefs.villes.length > 1 ? h('button', { type: 'button', class: 'bouton-icone petit', 'aria-label': `Retirer ${v}`,
         onclick: () => ctx.majPrefs({ villes: ctx.prefs.villes.filter((x) => x !== v) }) }, icone('croix', 16)) : null,
     ])),
@@ -54,7 +57,10 @@ export function rendre(ctx) {
     }
   }
   const contenu = h('div', { class: 'suivis' }, [
-    h('section', { class: 'bloc' }, [titre2('Mes villes'), puceVilles(ctx)]),
+    h('section', { class: 'bloc' }, [titre2('Mes villes'), puceVilles(ctx),
+      h('p', { class: 'aide', texte: '« Près de chez moi » montre aussi les matchs et épreuves autour de vos villes :' }),
+      segment('Rayon autour de mes villes', RAYONS.map((r) => ({ id: String(r), label: r ? `${r} km` : 'Ma ville' })),
+        String(p.rayon), (r) => ctx.majPrefs({ rayon: Number(r) }), 'segment-large')]),
     h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Ils apparaissent dans l’Agenda et sur l’Accueil.' }), grilleSports(ctx)]),
     h('section', { class: 'bloc' }, [titre2('Mes équipes'),
       equipes.length ? h('ul', { class: 'liste-suivis' }, equipes) : h('p', { class: 'aide', texte: 'Aucune équipe suivie pour l’instant.' }),
