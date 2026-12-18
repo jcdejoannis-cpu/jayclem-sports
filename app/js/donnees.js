@@ -42,3 +42,18 @@ export async function chargerSport(sport) {
 }
 
 export const chargerClassement = (chemin) => json(chemin);
+
+const CATEGORIES = new Set(['senior', 'junior']);
+const NIVEAUX = new Set(['international', 'national']);
+const GENRES = new Set(['hommes', 'femmes']);
+
+/** Athlètes des listes officielles d'un sport (fichier athletes/<sport>.json, chargé à la demande). */
+export async function chargerAthletes(sport) {
+  if (!sport || typeof sport.athletes !== 'string') return [];
+  const d = await json(sport.athletes);
+  return tableau(d.athletes).filter((a) => a && typeof a.id === 'string' && /^[a-z0-9_.:-]{1,64}$/.test(a.id)
+    && typeof a.nom === 'string' && a.nom.length <= 80 && a.sport === sport.id && /^[A-Z]{3}$/.test(a.nation)
+    && GENRES.has(a.genre) && CATEGORIES.has(a.categorie) && NIVEAUX.has(a.niveau))
+    .map((a) => ({ id: a.id, nom: a.nom, sport: a.sport, nation: a.nation, genre: a.genre, categorie: a.categorie,
+      niveau: a.niveau, disciplines: tableau(a.disciplines).filter((x) => typeof x === 'string').slice(0, 8) }));
+}

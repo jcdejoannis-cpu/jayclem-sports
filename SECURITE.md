@@ -25,6 +25,7 @@ Gravités : **critique** (à corriger tout de suite), **élevée**, **moyenne**,
 | E-mail du propriétaire | historique git | lecture publique | historique réécrit le 18/12 (voir point 1) | `git log` : aucune adresse personnelle |
 | Données des sites tiers (ESPN, FFHB…) | collecte | texte ou lien piégé | `validate.py` refuse `<`, `>`, caractères de contrôle, liens non https ; listes fermées | pièges dans les tests |
 | Noms de personnes privées (arbitres sur le site FFHB) | pages de la FFHB | publication de données personnelles | jamais lus ni gardés | recherche dans les données en ligne : aucun |
+| **Noms d'athlètes, dont des juniors mineurs** (ajout du 18/12, étape 12) | listes officielles FIS, IBU, UCI, World Aquatics → `data/athletes/*.json` (public) | publier plus que nécessaire sur des personnes réelles, en particulier des mineurs | seulement nom, nation, genre, catégorie, niveau, disciplines (`validate.athlete()`, liste fermée) ; **jamais** de date ou d'année de naissance, de club, de photo ni de numéro de licence ; personne de moins de 16 ans ; sources officielles et publiques | tests « aucune date, club ni numéro » sur les fichiers produits ; à refaire sur les fichiers en ligne |
 
 **« Chaque utilisateur n'accède qu'à ses propres données ».** L'appli n'a **ni compte ni serveur** : les données de chacun restent
 sur son téléphone, et personne d'autre ne peut les lire. Ce contrôle est donc testé autrement : sur tout un parcours de l'appli,
@@ -73,7 +74,11 @@ par ligne (voir CLAUDE.md).
 9. **Collecte** : `yaml.safe_load` partout ; aucun `eval`, `exec`, `pickle`, `subprocess` ; adresses construites seulement depuis la
    configuration ; les noms de fichiers viennent du registre `sports.yaml`, jamais des sources externes ; délai entre requêtes,
    User-Agent générique, `robots.txt` respecté.
-10. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+10. **Listes d'athlètes (18/12)** : le zip FIS est lu en mémoire (téléchargement limité à 15 Mo, seuls deux fichiers ouverts après
+    contrôle du nom et de la taille décompressée : pas de « bombe zip ») ; l'API de résultats de l'IBU exige une authentification et
+    n'est pas contournée (on lit la liste publique du site officiel) ; ProCyclingStats écarté (ses conditions interdisent les robots) ;
+    World Aquatics limite le rythme : 4 s entre deux requêtes. Une liste publiée la fois précédente est revalidée avant d'être reprise.
+11. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
     adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
     JavaScript extérieure (donc rien à auditer avec `npm audit`).
 
@@ -90,8 +95,8 @@ par ligne (voir CLAUDE.md).
 | Fichiers privés en ligne (`.git`, `.env`, `collector/config.yaml`, `CLAUDE.md`) | introuvables (404) |
 | http → https | redirection automatique (301) |
 | Accès et saisies (nouveau) : requêtes, adresses piégées, saisie trop longue | 5 contrôles réussis |
-| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis |
-| Tests du collecteur | 132 réussis |
+| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis (119 après l'étape 12, dont 17 sur les athlètes et les favoris) |
+| Tests du collecteur | 132 réussis (144 après l'étape 12) |
 | Appli en ligne (`outils/verifier_en_ligne.js`) | 55 contrôles réussis (à refaire après la fusion) |
 
 ## Refaire ce contrôle

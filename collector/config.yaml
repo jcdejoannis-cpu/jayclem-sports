@@ -12,6 +12,39 @@ provider_pro: thesportsdb
 # sur le téléphone (le robot ne les connaît pas) : cette zone est réglée ici, une fois pour la famille.
 ffhb_zone: {centre: Gap, rayon_km: 100}
 
+# Athlètes à suivre (sports individuels), tirés des listes officielles : tous les Français classés (niveau national ou
+# mieux) et les étrangers de niveau international. Choix du propriétaire (18/12/2026) : juniors compris, mais jamais
+# de date de naissance, de club ni de photo (seulement nom, nation, genre, catégorie, niveau, disciplines).
+# age_min : personne de plus jeune n'est publié, quelle que soit la source.
+athletes:
+  age_min: 16
+  relire_heures: 24   # listes officielles relues une fois par jour (entre deux : liste publiée reprise)
+  fis:          # ski alpin : dernière liste de points FIS
+    page: https://www.fis-ski.com/DB/alpine-skiing/fis-points-lists.html
+    rang_international: 100   # étrangers gardés s'ils sont dans les 100 premiers d'au moins une discipline
+    age_junior_max: 20
+  ibu:          # biathlon : liste publique des athlètes de l'IBU (Français seulement : elle ne donne pas le niveau)
+    nations: [FRA]
+    age_min: 19   # les juniors IBU ont 19 à 21 ans ; plus jeunes = catégorie jeunes, non gardée
+    age_max: 40   # la liste garde aussi les anciens athlètes
+    age_junior_max: 21
+  uci:          # cyclisme : classements de l'UCI (discipline_uci 10 = route, 3 = cyclocross)
+    rang_international: 200
+    classements:
+      - {classement: 1, discipline_uci: 10, categorie_uci: 22, discipline: route, genre: hommes, categorie: senior}
+      - {classement: 32, discipline_uci: 10, categorie_uci: 23, discipline: route, genre: femmes, categorie: senior}
+      - {classement: 337, discipline_uci: 10, categorie_uci: 24, discipline: route, genre: hommes, categorie: junior}
+      - {classement: 338, discipline_uci: 10, categorie_uci: 25, discipline: route, genre: femmes, categorie: junior}
+      - {classement: 163, discipline_uci: 3, categorie_uci: 22, discipline: cyclocross, genre: hommes, categorie: senior}
+      - {classement: 168, discipline_uci: 3, categorie_uci: 23, discipline: cyclocross, genre: femmes, categorie: senior}
+      - {classement: 166, discipline_uci: 3, categorie_uci: 24, discipline: cyclocross, genre: hommes, categorie: junior}
+      - {classement: 312, discipline_uci: 3, categorie_uci: 25, discipline: cyclocross, genre: femmes, categorie: junior}
+  natation:     # natation : classements mondiaux World Aquatics, bassin de 50 m, épreuves individuelles
+    rang_monde: 50
+    rang_france: 100
+    france_id: 598bf5ba-8c96-442c-b3cf-87632d238add   # identifiant de la France chez World Aquatics
+    age_junior_max: 18
+
 # Matchs à venir : null = aucune limite (tout ce que les sources publient, saison complète).
 jours_a_venir: null
 # Résultats : les 6 derniers mois.

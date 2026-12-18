@@ -3,7 +3,7 @@
 import { h, icone, dateMaj } from './outils.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
-import { ETAT, sportsUtiles } from './modele.js';
+import { ETAT, sportsUtiles, assurerAthletes, sportsDesAthletesSuivis } from './modele.js';
 import * as accueil from './vues/accueil.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
@@ -70,7 +70,8 @@ async function chargerUtiles() {
       ETAT.enErreur.add(id);
     }
   }));
-  return attendus.length > 0;
+  const listes = await Promise.all(sportsDesAthletesSuivis().map(assurerAthletes));
+  return attendus.length > 0 || listes.some(Boolean);
 }
 
 /** Une fiche ouverte depuis un lien partagé peut concerner un sport pas encore chargé. */
@@ -84,8 +85,10 @@ function sportsDeLaRoute(route) {
 }
 
 async function chargerPourRoute() {
-  const manquants = sportsDeLaRoute(lireRoute()).filter((id) => !ETAT.parSport.has(id) && ETAT.index.sports.some((s) => s.id === id));
-  if (!manquants.length) return;
+  const route = lireRoute();
+  const manquants = sportsDeLaRoute(route).filter((id) => !ETAT.parSport.has(id) && ETAT.index.sports.some((s) => s.id === id));
+  const athletes = route.type === 'fiche' && route.genre === 'athlete' ? await assurerAthletes(route.id.split(':')[0]) : false;
+  if (!manquants.length) { if (athletes) rendre(); return; }
   await Promise.all(manquants.map(async (id) => {
     try { ETAT.parSport.set(id, await chargerSport(ETAT.index.sports.find((s) => s.id === id))); } catch { ETAT.enErreur.add(id); }
   }));

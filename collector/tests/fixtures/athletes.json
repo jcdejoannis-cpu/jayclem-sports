@@ -1,0 +1,188 @@
+{
+ "fis:liste": "504b0304140000000800a13d925d9960d4511c010000260200000d000000414c32353237636f6d2e63737665d0ed6a83301406e0df6faf623720c4f8d10963908a1dd9ac952665fecd545898d5a129ec96761dbbb1452bb86108e4e4e3c93949dc5d3e6ba34dd7eb0aa22e6d5076558dbd1ea631558369d5655ce8e7e8a96eabbac74ef7e6bd52a646a68ceedae9f82d54cd34111fba6cae6f60c3d0957ada8130ca5c878d0b9622226373b1e7b1e47bb0a6fed2030e70a3e8de21ae336e9d185cc4e97977379f2a0a1c3774e11489108c23fdf956780525c4dac0f6c9d2b5f516eb214f249790ddc5a6a5c4a50ef16c9fa8b7a6fe427d244572c8d304cff6bd73d5a143ec0d14d9f1047fcd838507488f3c938c6778517d73e3c1ccd9592258f370e1211e447ce2b97c44f1df8e95876bbb5dec168265221fd323d3edf869d6477ffc76e57f01504b0304140000000800a13d925d6987fa779a000000ed0000000d000000414c323532377074732e6373764dcc310f83201086e1f9f3c734a8803ab7693b3898bab81a65b8c40229d7a1ffbe075d0a21179ebcf0701bed1829b18c737846c7c4e125970ba58de241de6d6177b8528a813c274c211153f0989c5f0ffe605c13bfe3beb2ab6ae43d8fd0eaa4148c1c544dc1db0c6d325a93b1156a32da52f6a5d4826d7e3e146c555123aa71b9c3fcfe14b24226875d0987d27582f61f6bc15eb0c3b240d617504b0304140000000800a13d925d5ec441570b000000090000000d000000414c323532376864722e637376f3c92c2ec94ce132e40200504b01021403140000000800a13d925d9960d4511c010000260200000d0000000000000000000000800100000000414c32353237636f6d2e637376504b01021403140000000800a13d925d6987fa779a000000ed0000000d0000000000000000000000800147010000414c323532377074732e637376504b01021403140000000800a13d925d5ec441570b000000090000000d000000000000000000000080010c020000414c323532376864722e637376504b05060000000003000300b1000000420200000000",
+ "ibu:FRA-1": [
+  {
+   "IBUId": "BTFRA10101199801",
+   "FamilyName": "FICTIVE",
+   "GivenName": "Camille",
+   "NAT": "FRA",
+   "GenderId": "W"
+  },
+  {
+   "IBUId": "BTFRA10101200601",
+   "FamilyName": "JUNIOR",
+   "GivenName": "Hugo",
+   "NAT": "FRA",
+   "GenderId": "M"
+  },
+  {
+   "IBUId": "BTFRA10101201201",
+   "FamilyName": "ENFANT",
+   "GivenName": "Zoé",
+   "NAT": "FRA",
+   "GenderId": "W"
+  },
+  {
+   "IBUId": "BTFRA10101196501",
+   "FamilyName": "ANCIEN",
+   "GivenName": "Paul",
+   "NAT": "FRA",
+   "GenderId": "M"
+  },
+  {
+   "IBUId": "BT-FRA-M-XXXX._",
+   "FamilyName": "SANSAGE",
+   "GivenName": "Luc",
+   "NAT": "FRA",
+   "GenderId": "M"
+  }
+ ],
+ "uci:saisons-10": [
+  {
+   "StartDate": "/Date(1760911200000)/",
+   "EndDate": "/Date(1823724000000)/",
+   "Id": 477,
+   "Name": "2027"
+  }
+ ],
+ "uci:saisons-3": [
+  {
+   "StartDate": "/Date(1760911200000)/",
+   "EndDate": "/Date(1823724000000)/",
+   "Id": 472,
+   "Name": "2027"
+  }
+ ],
+ "uci:classement-1-0": {
+  "total": 3,
+  "data": [
+   {
+    "Rank": 1,
+    "IndividualFullName": "EXEMPLAIRE Tomas",
+    "NationName": "SLO       ",
+    "BirthDate": "/Date(906328800000)/",
+    "Ages": 28,
+    "UciId": 10000000001,
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": 150,
+    "IndividualFullName": "FICTIF Julien",
+    "NationName": "FRA       ",
+    "BirthDate": "/Date(906328800000)/",
+    "Ages": 28,
+    "UciId": 10000000150,
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": 900,
+    "IndividualFullName": "INCONNU Pedro",
+    "NationName": "ESP       ",
+    "BirthDate": "/Date(906328800000)/",
+    "Ages": 28,
+    "UciId": 10000000900,
+    "TeamName": "EQUIPE FICTIVE"
+   }
+  ]
+ },
+ "uci:classement-32-0": {
+  "total": 2,
+  "data": [
+   {
+    "Rank": 5,
+    "IndividualFullName": "VAN DER ESSAI Anouk",
+    "NationName": "NED       ",
+    "BirthDate": "/Date(906328800000)/",
+    "Ages": 28,
+    "UciId": 10000000005,
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": 400,
+    "IndividualFullName": "MODELE Chloé",
+    "NationName": "FRA       ",
+    "BirthDate": "/Date(906328800000)/",
+    "Ages": 28,
+    "UciId": 10000000400,
+    "TeamName": "EQUIPE FICTIVE"
+   }
+  ]
+ },
+ "uci:classement-337-0": {
+  "total": 0,
+  "data": []
+ },
+ "uci:classement-338-0": {
+  "total": 0,
+  "data": []
+ },
+ "uci:classement-163-0": {
+  "total": 0,
+  "data": []
+ },
+ "uci:classement-168-0": {
+  "total": 0,
+  "data": []
+ },
+ "uci:classement-166-0": {
+  "total": 0,
+  "data": []
+ },
+ "uci:classement-312-0": {
+  "total": 0,
+  "data": []
+ },
+ "natation:M-FREESTYLE-100-monde": {
+  "swimmingWorldRankings": [
+   {
+    "rank": 1,
+    "lastName": "RAPIDE",
+    "firstName": "Ivan",
+    "participantCountryCode": "ROU",
+    "yearOfBirth": 2004,
+    "dateOfBirth": "2004-01-01T00:00:00",
+    "clubName": "CLUB FICTIF"
+   },
+   {
+    "rank": 2,
+    "lastName": "FICTIF",
+    "firstName": "Max",
+    "participantCountryCode": "FRA",
+    "yearOfBirth": 2002,
+    "dateOfBirth": "2002-01-01T00:00:00",
+    "clubName": "CLUB FICTIF"
+   }
+  ]
+ },
+ "natation:M-FREESTYLE-100-fra": {
+  "swimmingWorldRankings": [
+   {
+    "rank": 1,
+    "lastName": "FICTIF",
+    "firstName": "Max",
+    "participantCountryCode": "FRA",
+    "yearOfBirth": 2002,
+    "dateOfBirth": "2002-01-01T00:00:00",
+    "clubName": "CLUB FICTIF"
+   },
+   {
+    "rank": 2,
+    "lastName": "JEUNE",
+    "firstName": "Noé",
+    "participantCountryCode": "FRA",
+    "yearOfBirth": 2009,
+    "dateOfBirth": "2009-01-01T00:00:00",
+    "clubName": "CLUB FICTIF"
+   },
+   {
+    "rank": 3,
+    "lastName": "TROPJEUNE",
+    "firstName": "Eli",
+    "participantCountryCode": "FRA",
+    "yearOfBirth": 2013,
+    "dateOfBirth": "2013-01-01T00:00:00",
+    "clubName": "CLUB FICTIF"
+   }
+  ]
+ }
+}

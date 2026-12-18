@@ -228,6 +228,69 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('6 quinquies. Athlètes des listes officielles et vue « Favoris » des Résultats');
+  {
+    const p = await page(nav, devices['iPhone 13'], PREFS);
+    const requetes = [];
+    p.on('request', (r) => requetes.push(r.url()));
+    // Résultats : la puce « Favoris » est en tête, avant « Tous »
+    await p.goto(BASE + '#resultats'); await attendre(p);
+    const puces = await p.locator('.puces .puce span').allTextContents();
+    ok(puces[0] === 'Favoris' && puces[1] === 'Tous', 'Résultats : la puce « Favoris » est en tête, avant « Tous »');
+    ok(!requetes.some((u) => u.includes('/data/athletes/cyclisme.json')), 'la liste des cyclistes n’est pas chargée tant qu’on ne la demande pas');
+    await p.getByRole('button', { name: /Mes favoris/ }).click(); await attendre(p);
+    const blocs = p.locator('.bloc-favori');
+    ok(await blocs.count() === PREFS.suivis.length, `Favoris : un bloc par suivi (${await blocs.count()} sur ${PREFS.suivis.length})`);
+    const rapaces = blocs.filter({ hasText: 'Rapaces' });
+    ok(await rapaces.getByText('À venir', { exact: true }).count() === 1 && await rapaces.getByText('Derniers résultats', { exact: true }).count() === 1,
+      'Favoris : chaque bloc a « À venir » et « Derniers résultats »');
+    const lignesRapaces = await rapaces.locator('.ligne').count();
+    ok(lignesRapaces > 0 && await rapaces.getByRole('link', { name: 'Tout voir' }).getAttribute('href') === '#equipe-hockey%3Arapaces-de-gap',
+      'Favoris : les matchs des Rapaces et un lien « Tout voir » vers leur fiche');
+    ok(await blocs.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Favoris : la forme de l’athlète suivie (places des dernières courses)');
+    await p.getByRole('button', { name: 'Femmes', exact: true }).click(); await attendre(p);
+    ok(await p.locator('.bloc-favori').filter({ hasText: 'Rapaces' }).locator('.ligne').count() === 0 && await p.locator('.bloc-favori').count() === PREFS.suivis.length,
+      'Favoris : le filtre Hommes / Femmes s’applique (aucun match des Rapaces côté Femmes)');
+    await p.getByRole('button', { name: 'Hommes et femmes' }).click();
+    await p.getByRole('button', { name: 'Tous mes sports' }).click(); await attendre(p);
+    ok(await p.locator('.bloc-favori').count() === 0 && await p.locator('.ligne').count() > 0, 'Résultats : « Tous » garde l’affichage habituel par mois');
+
+    // Suivre un athlète : choix du sport, recherche à 2 lettres, filtres
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    await p.getByRole('button', { name: 'Un athlète' }).click(); await attendre(p);
+    const feuille = p.locator('.feuille');
+    await feuille.getByRole('button', { name: 'Ski alpin, biathlon' }).click(); await attendre(p);
+    ok(requetes.some((u) => u.endsWith('/data/athletes/ski.json')), 'la liste des skieurs est chargée à la demande');
+    const champ = feuille.locator('input[type=search]');
+    await champ.fill('fic'); await p.waitForTimeout(300);
+    const noms = await feuille.locator('.choix-nom').allTextContents();
+    ok(noms.includes('Alexis Fictif') && noms.includes('Camille Fictive') && !noms.includes('Jonas Exemple'), 'recherche « fic » : les athlètes de la liste officielle');
+    ok(!noms.some((n) => /<|script/i.test(n)), 'aucun nom piégé dans la liste');
+    await champ.fill('');
+    await feuille.getByRole('button', { name: 'Juniors seulement' }).click(); await p.waitForTimeout(300);
+    const juniors = await feuille.locator('.choix-detail').allTextContents();
+    ok(juniors.length > 0 && juniors.every((d) => d.includes('Junior')), 'filtre « Juniors » : seulement des juniors');
+    await feuille.getByRole('button', { name: 'Toutes', exact: true }).click();
+    await feuille.getByRole('button', { name: 'Français seulement' }).click(); await champ.fill('ex'); await p.waitForTimeout(300);
+    ok(!(await feuille.locator('.choix-nom').allTextContents()).includes('Jonas Exemple'), 'filtre « Français » : l’étranger n’apparaît plus');
+    await feuille.getByRole('button', { name: 'Tous', exact: true }).click(); await champ.fill('fictif'); await p.waitForTimeout(300);
+    await feuille.getByRole('button', { name: /Alexis Fictif/ }).click(); await attendre(p);
+    const prefs = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
+    ok(prefs.suivis.includes('ski:alexis-fictif'), 'l’athlète choisi est suivi (enregistré sur le téléphone)');
+    await p.goto(BASE + '#athlete-ski%3Aalexis-fictif'); await attendre(p);
+    const sous = await p.locator('.fiche-sous').first().textContent();
+    ok(await p.locator('h1').textContent() === 'Alexis Fictif' && /Senior · Niveau national · Slalom géant, Slalom/.test(sous), 'fiche athlète : catégorie, niveau et disciplines');
+    const publie = fs.readFileSync(path.join(RACINE, 'data', 'athletes', 'ski.json'), 'utf8');
+    ok(!/naissance|birth|club|1998|9000001/i.test(publie), 'fichier des athlètes publié : ni date de naissance, ni club, ni numéro de licence');
+    await p.context().close();
+
+    const vide = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [] });
+    await vide.goto(BASE + '#resultats'); await attendre(vide);
+    await vide.getByRole('button', { name: /Mes favoris/ }).click(); await attendre(vide);
+    ok(await vide.getByRole('link', { name: 'Aller dans Mes suivis' }).count() === 1, 'Favoris sans suivi : un message et un lien vers Mes suivis');
+    await vide.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);

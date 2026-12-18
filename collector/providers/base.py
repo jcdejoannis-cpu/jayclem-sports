@@ -62,13 +62,21 @@ class Fournisseur:
         valeur = os.environ.get(nom_variable, "").strip()
         return valeur or None
 
-    def _requete_http(self, url: str, params: dict | None = None, headers: dict | None = None) -> requests.Response:
-        """Requête GET commune (nom réservé : les sources ont souvent leur propre _get)."""
+    def _requete_http(self, url: str, params: dict | None = None, headers: dict | None = None,
+                      *, donnees: dict | None = None, flux: bool = False) -> requests.Response:
+        """Requête commune (nom réservé : les sources ont souvent leur propre _get).
+        GET par défaut ; POST de formulaire si `donnees` est donné (ex. classements UCI) ; `flux` : corps lu plus tard, par morceaux."""
         attente = self.delai - (time.monotonic() - self._derniere_requete)
         if attente > 0:
             time.sleep(attente)
+
+        def envoyer():
+            if donnees is not None:
+                return self.session.post(url, params=params, data=donnees, headers=headers, timeout=20)
+            return self.session.get(url, params=params, headers=headers, timeout=20, stream=flux)
+
         try:
-            r = self.session.get(url, params=params, headers=headers, timeout=20)
+            r = envoyer()
             self._derniere_requete = time.monotonic()
             essai = 0
             # trop de requêtes : pauses de plus en plus longues (20, 40, 60 s), puis la source est déclarée en panne
@@ -77,7 +85,7 @@ class Fournisseur:
                 pause = self._pause_429(r.headers.get("Retry-After"), essai)
                 self._attente_429 += pause
                 time.sleep(pause)
-                r = self.session.get(url, params=params, headers=headers, timeout=20)
+                r = envoyer()
                 self._derniere_requete = time.monotonic()
             r.raise_for_status()
             return r
@@ -98,6 +106,30 @@ class Fournisseur:
             return r.json()
         except ValueError as exc:
             raise self._erreur_source_http(url, exc) from None
+
+    def post_json(self, url: str, donnees: dict, headers: dict | None = None) -> Any:
+        """POST de formulaire, réponse JSON (lecture seule : ces adresses renvoient des listes publiques)."""
+        r = self._requete_http(url, headers=headers, donnees=donnees)
+        try:
+            return r.json()
+        except ValueError as exc:
+            raise self._erreur_source_http(url, exc) from None
+
+    def get_octets(self, url: str, max_octets: int) -> bytes:
+        """Fichier brut (ex. zip) lu par morceaux : au-delà de max_octets, il est refusé sans être lu en entier."""
+        r = self._requete_http(url, flux=True)
+        morceaux, total = [], 0
+        try:
+            for morceau in r.iter_content(65536):
+                total += len(morceau)
+                if total > max_octets:
+                    raise SourceIndisponible(f"{self.nom} : fichier trop gros (plus de {max_octets} octets)")
+                morceaux.append(morceau)
+        except requests.RequestException as exc:
+            raise self._erreur_source_http(url, exc) from None
+        finally:
+            r.close()
+        return b"".join(morceaux)
 
     def get_texte(self, url: str, max_octets: int = TAILLE_MAX_PAGE) -> tuple[str, str]:
         """Page web brute (jamais exécutée ni affichée) et son adresse finale après redirection.

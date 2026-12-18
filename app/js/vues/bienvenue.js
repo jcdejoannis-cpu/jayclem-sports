@@ -1,6 +1,6 @@
 // Premier lancement : 3 écrans qu'on peut passer (mes villes, mes sports, à suivre).
 import { h, icone } from '../outils.js';
-import { ETAT, nomSport, nomEdf, estEquipe, GENRE_EDF } from '../modele.js';
+import { ETAT, nomSport, nomEdf, estEquipe, GENRE_EDF, athletesDuSport, assurerAthletes } from '../modele.js';
 import { puceVilles, grilleSports } from './suivis.js';
 import { choisirVille } from './choisir.js';
 
@@ -9,6 +9,8 @@ const ETAPES = {
   2: { titre: 'Mes sports', texte: 'Touchez ceux que vous voulez suivre. Vous pourrez changer à tout moment.' },
   3: { titre: 'À suivre', texte: 'Des équipes et des athlètes choisis selon vos villes et vos sports.' },
 };
+
+const MAX_SUGGESTIONS_ATHLETES = 12;
 
 function suggestions(ctx) {
   const p = ctx.prefs;
@@ -20,7 +22,9 @@ function suggestions(ctx) {
   const edf = ETAT.index.equipesDeFrance.filter((e) => p.sports.includes(e.sport))
     .map((e) => [e.id, nomEdf(e.id), `${nomSport(e.sport)} · ${e.genre === 'm' ? 'Pilotes français' : GENRE_EDF[e.genre]}${estEquipe(e.sport) || e.genre === 'm' ? '' : ' · tous les Français'}`]);
   if (edf.length) groupes.push({ titre: 'Équipes de France', items: edf });
-  const fr = ETAT.index.athletes.filter((a) => a.nation === 'FRA' && p.sports.includes(a.sport));
+  // Athlètes français : les mieux classés de chaque sport choisi (12 au plus), pas des milliers.
+  const fr = p.sports.flatMap((s) => athletesDuSport(s).filter((a) => a.nation === 'FRA')
+    .sort((a, b) => (a.niveau === 'international' ? 0 : 1) - (b.niveau === 'international' ? 0 : 1))).slice(0, MAX_SUGGESTIONS_ATHLETES);
   if (fr.length) groupes.push({ titre: 'Athlètes français', items: fr.map((a) => [a.id, a.nom, nomSport(a.sport)]) });
   return groupes;
 }
@@ -49,6 +53,8 @@ export function rendre(ctx, etape) {
   } else if (e === 2) {
     corps = h('div', {}, [grilleSports(ctx), h('p', { class: 'aide', texte: 'Ski : alpin et biathlon pour l’instant, le nordique et le freestyle arrivent plus tard.' })]);
   } else {
+    // listes officielles des sports choisis, chargées une fois (sans réseau : athlètes des résultats seulement)
+    Promise.all(ctx.prefs.sports.map(assurerAthletes)).then((r) => { if (r.some(Boolean)) ctx.rendre(); });
     const groupes = suggestions(ctx);
     corps = groupes.length ? h('div', {}, groupes.map((g) => h('section', { class: 'bloc' }, [
       h('h2', { class: 'titre-2', texte: g.titre }),

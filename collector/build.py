@@ -4,6 +4,7 @@
     sports/<sport>.json         matchs ou épreuves d'un sport (chargé seulement si affiché)
     analyses/<sport>.json       analyses des 3 derniers matchs (sports d'équipe)
     competitions/<id>.json      classements publiés par les sources (ex. F1)
+    athletes/<sport>.json       athlètes des listes officielles (FIS, UCI, IBU, World Aquatics), chargés à la demande
     villes.json                 villes et coordonnées (GPS calculé sur le téléphone)
 
 
@@ -29,6 +30,11 @@ sys.path.insert(0, str(ICI))
 import analyse  # noqa: E402
 from providers import pays  # noqa: E402
 import validate  # noqa: E402
+from providers.athletes_commun import fusionner  # noqa: E402
+from providers.athletes_fis import AthletesFIS  # noqa: E402
+from providers.athletes_ibu import AthletesIBU  # noqa: E402
+from providers.athletes_natation import AthletesNatation  # noqa: E402
+from providers.athletes_uci import AthletesUCI  # noqa: E402
 from providers.base import SourceIndisponible  # noqa: E402
 from providers.calendrier import Calendrier  # noqa: E402
 from providers.precedent import Precedent  # noqa: E402
@@ -295,6 +301,103 @@ def athletes_connus(evenements: list[dict], classements: dict) -> list[dict]:
     return sorted(athletes.values(), key=lambda x: (x["sport"], x["nom"]))
 
 
+SPORT_DES_SOURCES_ATHLETES = {"fis": "ski", "ibu": "ski", "uci": "cyclisme", "natation": "natation"}
+TAILLE_MAX_PRECEDENT_ATHLETES = 5_000_000
+
+
+def athletes_precedents(dossier: str | Path | None, sport: str) -> tuple[list[dict], datetime | None]:
+    """Athlètes publiés la fois précédente pour un sport, et leur date de collecte (filet, et relecture une fois par jour)."""
+    fichier = Path(dossier) / "athletes" / f"{sport}.json" if dossier else None
+    if not fichier or not fichier.is_file() or fichier.stat().st_size > TAILLE_MAX_PRECEDENT_ATHLETES:
+        return [], None
+    try:
+        data = json.loads(fichier.read_text(encoding="utf-8"))
+    except (ValueError, OSError):
+        log.warning("precedent : athletes/%s.json illisible, ignoré", sport)
+        return [], None
+    liste = data.get("athletes") if isinstance(data, dict) else None
+    try:
+        quand = datetime.fromisoformat(validate.date_utc(data.get("collecte_le")).replace("Z", "+00:00"))
+    except (validate.DonneeInvalide, AttributeError, ValueError):
+        quand = None
+    return ([a for a in liste if isinstance(a, dict)] if isinstance(liste, list) else []), quand
+
+
+def collecter_athletes(sources: list, reglages: dict | None, maintenant: datetime | None = None,
+                       precedent: str | Path | None = None) -> dict:
+    """Lit les listes officielles d'athlètes, valide chaque ligne (champs fermés), fusionne les doublons.
+    Renvoie {"par_sport": {sport: [athlète…]}, "sources": [...], "rejets": n}."""
+    reglages = reglages or {}
+    maintenant = maintenant or datetime.now(timezone.utc)
+    bruts, etat, rejets, en_panne = [], [], 0, set()
+    collecte_le: dict[str, str] = {}  # sport -> date de la lecture des listes officielles
+    # Les listes officielles changent peu : relues une fois par jour (`relire_heures`) ; entre deux, la liste publiée
+    # la fois précédente est reprise (et revalidée). Sans fichier précédent, tout est relu.
+    relire = timedelta(hours=float(reglages.get("relire_heures", 24)))
+    recents = {}
+    for sport in sorted({SPORT_DES_SOURCES_ATHLETES.get(s.nom) for s in sources} - {None}):
+        liste, quand = athletes_precedents(precedent, sport)
+        if liste and quand and maintenant - quand < relire:
+            recents[sport] = liste
+            collecte_le[sport] = quand.strftime("%Y-%m-%dT%H:%M:%SZ")
+    for sport, liste in recents.items():
+        log.info("athlètes de %s : liste du %s reprise (relue une fois par jour)", sport, collecte_le[sport])
+        bruts.append([{**a, "sport": sport} for a in liste])
+        etat.append({"source": f"precedent/athletes-{sport}", "ok": True, "nombre": len(liste)})
+    for source in sources:
+        if SPORT_DES_SOURCES_ATHLETES.get(source.nom) in recents:
+            continue
+        source.maintenant = maintenant
+        try:
+            lignes = source.athletes(reglages)
+            etat.append({"source": f"{source.nom}/athletes", "ok": True, "nombre": len(lignes)})
+        except SourceIndisponible as exc:
+            log.warning("%s", exc)
+            etat.append({"source": f"{source.nom}/athletes", "ok": False})
+            en_panne.add(SPORT_DES_SOURCES_ATHLETES.get(source.nom))
+            continue
+        bruts.append(lignes)
+        sport = SPORT_DES_SOURCES_ATHLETES.get(source.nom)
+        if sport:
+            collecte_le.setdefault(sport, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    for sport in sorted(s for s in en_panne if s):
+        repris, quand = athletes_precedents(precedent, sport)
+        if repris:
+            if quand:  # la liste reprise garde sa date : elle sera relue dès que la source répondra
+                collecte_le[sport] = min(collecte_le.get(sport, "9"), quand.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            log.warning("precedent : %d athlètes de %s repris de la publication précédente", len(repris), sport)
+            bruts.append([{**a, "sport": sport} for a in repris])
+    valides = []
+    for liste in bruts:
+        propres = []
+        for brut in liste:
+            try:
+                propres.append(validate.athlete(brut))
+            except validate.DonneeInvalide as exc:
+                rejets += 1
+                log.debug("Athlète rejeté : %s", exc)
+        valides.append(propres)
+    par_sport: dict[str, list[dict]] = {}
+    ids: dict[str, str] = {}  # id -> nation (homonymes de nations différentes : id complété par la nation)
+    for a in fusionner(*valides):
+        if a["id"] in ids and ids[a["id"]] != a["nation"]:
+            a["id"] = f"{a['id']}-{a['nation'].lower()}"
+        if a["id"] in ids:
+            continue
+        ids[a["id"]] = a["nation"]
+        par_sport.setdefault(a["sport"], []).append(a)
+    for liste in par_sport.values():
+        liste.sort(key=lambda a: (a["nation"] != "FRA", a["niveau"] != "international", a["nom"]))
+    if rejets:
+        log.warning("%d athlètes rejetés par la validation", rejets)
+    return {"par_sport": par_sport, "collecte_le": collecte_le, "sources": etat, "rejets": rejets}
+
+
+def sources_athletes_par_defaut(hors_ligne: bool = False, fixtures: dict | None = None) -> list:
+    return [AthletesFIS(hors_ligne=hors_ligne, fixtures=fixtures), AthletesIBU(hors_ligne=hors_ligne, fixtures=fixtures),
+            AthletesUCI(hors_ligne=hors_ligne, fixtures=fixtures), AthletesNatation(hors_ligne=hors_ligne, fixtures=fixtures)]
+
+
 def clubs_valides(clubs_bruts, villes: list[dict]) -> list[dict]:
     """Clubs de clubs.yaml, validés un par un (un club invalide est rejeté et noté dans le journal)."""
     connues = {v["nom"] for v in villes}
@@ -320,6 +423,14 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
                               {"genere_le": genere, "sport": sport_id, "evenements": evts})
         entree = {k: sport[k] for k in ("id", "nom", "icone", "type", "lieu", "defaut", "phase")}
         entree.update({"fichier": f"sports/{sport_id}.json", "nombre": len(evts), "octets": octets})
+        athletes = (donnees.get("athletes") or {}).get("par_sport", {}).get(sport_id) or []
+        if athletes:
+            collecte = (donnees.get("athletes") or {}).get("collecte_le", {}).get(sport_id, genere)
+            _ecrire_json(dossier / "athletes" / f"{sport_id}.json", {"genere_le": genere, "collecte_le": collecte,
+                                                                      "sport": sport_id, "athletes": athletes})
+            entree.update({"athletes": f"athletes/{sport_id}.json", "nombre_athletes": len(athletes)})
+        else:
+            (dossier / "athletes" / f"{sport_id}.json").unlink(missing_ok=True)
         if sport["type"] == "equipe":
             analyses = [a for a in donnees["analyses"] if a["sport"] == sport_id]
             _ecrire_json(dossier / "analyses" / f"{sport_id}.json", {"genere_le": genere, "analyses": analyses})
@@ -338,8 +449,8 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
         "equipes_de_france": equipes_de_france(donnees["evenements"]),
         "athletes": athletes_connus(donnees["evenements"], donnees["classements"]),
         "clubs": clubs_valides(charger_yaml("clubs.yaml") if clubs is None else clubs, villes),
-        "sources": donnees["sources"],
-        "rejets": donnees["rejets"],
+        "sources": donnees["sources"] + (donnees.get("athletes") or {}).get("sources", []),
+        "rejets": donnees["rejets"] + (donnees.get("athletes") or {}).get("rejets", 0),
     }
     _ecrire_json(dossier / "index.json", index)
     _ecrire_json(dossier / "villes.json", [{"nom": v["nom"], "lat": v["lat"], "lon": v["lon"]} for v in villes])
@@ -379,7 +490,10 @@ def main(argv=None) -> int:
     if args.maintenant:
         maintenant = datetime.fromisoformat(validate.date_utc(args.maintenant).replace("Z", "+00:00"))
     donnees = construire(fournisseurs, config, villes, diffuseurs, maintenant)
+    donnees["athletes"] = collecter_athletes(sources_athletes_par_defaut(args.offline, fixtures), config.get("athletes"),
+                                             maintenant, args.precedent)
     ecrire(donnees, villes, config)
+    log.info("athlètes : %s", ", ".join(f"{k}={len(v)}" for k, v in donnees["athletes"]["par_sport"].items()) or "aucun")
     log.info("%d événements écrits, %d analyses, %d rejetés, sources : %s", len(donnees["evenements"]),
              len(donnees["analyses"]), donnees["rejets"],
              ", ".join(f"{s['source']}={'ok' if s['ok'] else 'KO'}" for s in donnees["sources"]))

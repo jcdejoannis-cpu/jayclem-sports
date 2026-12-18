@@ -1,10 +1,12 @@
 // Le « modèle » : données chargées + préférences, et tout ce qu'on en déduit (sans affichage).
 import { slug, sansAccents, cleJour, date } from './outils.js';
+import { chargerAthletes } from './donnees.js';
 
 export const ETAT = {
   index: null,          // sommaire (chargerIndex)
   prefs: null,          // préférences du téléphone
   parSport: new Map(),  // sport -> { evenements, analyses }
+  athletes: new Map(),  // sport -> athlètes des listes officielles (chargés à la demande)
   enErreur: new Set(),  // sports dont le fichier n'a pas pu être chargé
   maintenant: new Date(),
 };
@@ -59,7 +61,43 @@ export function equipeParId(id) {
   }
   return null;
 }
-export const athleteParId = (id) => ETAT.index.athletes.find((x) => x.id === id) || null;
+export function athleteParId(id) {
+  const liste = ETAT.athletes.get(String(id).split(':')[0]);
+  const officiel = liste ? liste.find((x) => x.id === id) : null;
+  return officiel || ETAT.index.athletes.find((x) => x.id === id) || null;
+}
+
+/** Athlètes connus d'un sport : listes officielles + ceux des résultats publiés (sans doublon). */
+export function athletesDuSport(sportId) {
+  const officiels = ETAT.athletes.get(sportId) || [];
+  const ids = new Set(officiels.map((a) => a.id));
+  return officiels.concat(ETAT.index.athletes.filter((a) => a.sport === sportId && !ids.has(a.id)));
+}
+
+/** Charge (une fois) la liste officielle des athlètes d'un sport. Sans réseau : on garde ceux des résultats. */
+export async function assurerAthletes(sportId) {
+  if (ETAT.athletes.has(sportId)) return false;
+  const s = sport(sportId);
+  if (!s || !s.athletes) return false;
+  try {
+    ETAT.athletes.set(sportId, await chargerAthletes(s));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Sports des athlètes suivis (pour charger leurs listes au démarrage). */
+export function sportsDesAthletesSuivis(prefs = ETAT.prefs) {
+  return [...new Set(prefs.suivis.filter((id) => !estEdf(id) && !id.startsWith('comp:'))
+    .map((id) => id.split(':')[0]).filter((x) => (sport(x) || {}).type === 'individuel'))];
+}
+
+/** Sports individuels qui ont une liste d'athlètes publiée. */
+export const sportsAvecAthletes = () => ETAT.index.sports.filter((s) => s.type === 'individuel' && (s.athletes || ETAT.index.athletes.some((a) => a.sport === s.id)));
+
+export const LIBELLE_CATEGORIE_ATHLETE = { senior: 'Senior', junior: 'Junior' };
+export const LIBELLE_NIVEAU = { international: 'Niveau international', national: 'Niveau national' };
 
 export function nomSuivi(id) {
   if (estEdf(id)) return nomEdf(id);
@@ -70,6 +108,7 @@ export function nomSuivi(id) {
 export function genreAthlete(id) {
   const a = athleteParId(id);
   if (!a) return null;
+  if (a.genre === 'hommes' || a.genre === 'femmes') return a.genre;
   for (const e of tousLesEvenements()) {
     if (e.type === 'epreuve' && e.sport === a.sport && e.genre !== 'mixte' && personnes(e).some((p) => idEquipe(e.sport, p.nom) === id)) return e.genre;
   }

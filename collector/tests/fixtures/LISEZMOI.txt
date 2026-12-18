@@ -3,3 +3,7 @@ Réponses FICTIVES au format des API (TheSportsDB, football-data), pour les test
 epreuves.json : données FICTIVES (noms d'athlètes, pilotes et résultats inventés) au format réel
 des sources Jolpica (F1), IBU (biathlon) et TheSportsDB (rugby, WRC). Une épreuve piégée
 (« <script> ») vérifie que la validation la rejette.
+
+athletes.json : listes d'athlètes FICTIVES (noms inventés, dates de naissance fausses) au format réel des sources
+FIS (zip en hexadécimal), IBU (biathlonworld), UCI (DataRide) et World Aquatics. Pièges : un nom « <SCRIPT> », un enfant,
+un ancien athlète, un identifiant sans âge.
