@@ -160,6 +160,14 @@ Chaque étape comporte sa vérification de sécurité.
     « 30 premiers + tous les Français », tableau dans la fiche épreuve.
     - *Sécurité :* date de naissance, âge, dossard et équipe jetés dès la lecture ; 80 courses au plus par collecte, 1 s entre deux
       requêtes ; robots.txt de uci.org respecté (tout autorisé) ; classement plafonné à 30 lignes par la validation ; course au nom piégé rejetée (testé).
+12 ter. ✅ **Audit et parcours « favoris »** (18/12, demande du propriétaire : « balaye mon site… liste de tous mes favoris cliquable »)
+    - défauts corrigés : biathlètes « Nom Prénom » dans les résultats, relais en double, équipes masculine / féminine et équipe 1 /
+      réserve mélangées, données anciennes présentées comme récentes ;
+    - Résultats : Favoris par défaut, rangée cliquable, détail d'un favori (`#favori-<id>`) ; « Tous » = dernière journée par compétition ;
+      Accueil : « Mes favoris » (résumés cliquables) ;
+    - *Sécurité :* l'adresse `#favori-…` passe par le même filtre que les fiches (lettres, chiffres, `:_.-`) ; la conversion des anciens
+      suivis ne touche que des identifiants valides et connus ; rien ne quitte le téléphone.
+    - reste (données) : hockey, ski alpin, Mondial de hand, natation, rugby (Six Nations, Pro D2, Élite 1), F1 2027, WRC.
 13. **Séparer le ski et le cyclisme, résultats complets** (accord du propriétaire le 18/12) : Ski alpin, Ski nordique, Biathlon,
     Cyclisme sur route, Cyclocross, VTT (XCO / XCC) ; anciens réglages convertis ; résultats FIS, IBU (site officiel public) et UCI,
     30 premiers + Français ; Coupes du monde, Mondiaux, Jeux.

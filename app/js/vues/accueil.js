@@ -3,9 +3,9 @@ import { h, icone, date, cleJour } from '../outils.js';
 import { ETAT, tousLesEvenements, estAVenir, suivisDe, nomSuivi, cotesDansMesVilles, aujourdhui, distanceKm, procheDeMesVilles, texteDistance } from '../modele.js';
 import { ligneEvenement, titre2, vide, ouvrirFeuille } from '../composants.js';
 import { BLOCS } from '../preferences.js';
-import { cartesForme } from './resultats.js';
+import { resumesFavoris } from './resultats.js';
 
-const TITRES = { auj: "Aujourd'hui", rdv: 'Mes prochains rendez-vous', res: 'Mes derniers résultats', pres: 'Ce week-end près de chez moi' };
+const TITRES = { auj: "Aujourd'hui", rdv: 'Mes prochains rendez-vous', res: 'Mes favoris', pres: 'Ce week-end près de chez moi' };
 const texteRayon = (r) => (r ? `dans un rayon de ${r} km` : 'dans mes villes');
 
 function pourQui(e) {
@@ -45,9 +45,11 @@ function blocRendezVous(evts, prefs) {
 }
 
 function blocResultats(prefs) {
-  const cartes = cartesForme(prefs.suivis).slice(0, 3);
-  if (!cartes.length) return h('p', { class: 'aide marge', texte: 'Les résultats de vos suivis apparaîtront ici.' });
-  return h('div', {}, [h('ul', { class: 'cartes-forme' }, cartes), h('a', { href: '#resultats', class: 'lien-suite' }, ['Tous les résultats', icone('suite', 16)])]);
+  // Un résumé par favori (forme, dernier résultat, prochain rendez-vous) ; le toucher ouvre son détail dans Résultats.
+  if (!prefs.suivis.length) return h('p', { class: 'aide marge', texte: 'Les résultats de vos suivis apparaîtront ici.' });
+  const resumes = resumesFavoris(prefs.suivis);
+  return h('div', {}, [h('ul', { class: 'resumes' }, resumes),
+    h('a', { href: '#favori-tous', class: 'lien-suite' }, [prefs.suivis.length > resumes.length ? `Mes ${prefs.suivis.length} favoris` : 'Tous mes favoris', icone('suite', 16)])]);
 }
 
 function blocPres(evts, prefs) {

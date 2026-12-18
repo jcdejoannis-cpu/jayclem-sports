@@ -37,7 +37,7 @@ def test_noms_ramenes_aux_noms_habituels():
 def test_pas_d_equipe_en_double(tmp_path):
     index = ecrire(construire(), tmp_path)
     for sport in ("foot", "rugby"):
-        noms = [e["nom"] for e in index["equipes"] if e["sport"] == sport]
+        noms = [(e["nom"], e["genre"]) for e in index["equipes"] if e["sport"] == sport]  # OM et OM féminin : deux équipes
         assert len(noms) == len(set(noms))
     rugby = {e["nom"] for e in index["equipes"] if e["sport"] == "rugby"}
     assert "Union Bordeaux Bègles" in rugby and "Bordeaux Begles" not in rugby and "Pau" not in rugby

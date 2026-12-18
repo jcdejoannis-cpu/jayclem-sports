@@ -52,7 +52,12 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Moto et motocross (17/12/2026) | Une épreuve **par catégorie et par Grand Prix** (discipline = catégorie). Genre `mixte`, équipe de France « Pilotes français » (`edf-moto-m`, `edf-motocross-m`), comme la F1 et le WRC (`edf: pilotes` dans `sports.yaml`). Pas de Motocross des Nations ni de WMX pour l'instant |
 | Athlètes (18/12/2026) | **Sports individuels seulement** (équipes suivies comme avant). Listes officielles : **tous les Français classés** (niveau national ou mieux) et les **étrangers de niveau international**. Juniors compris, mais **jamais de date de naissance, de club, de photo ni de numéro de licence** ; personne de moins de 16 ans (`athletes.age_min`). Listes relues une fois par jour |
 | Cyclocross (18/12/2026) | Sources officielles de l'UCI : **calendrier** des courses à venir (uci.org) et **résultats** (DataRide). Coupe du monde, Mondiaux, championnats d'Europe et de France ; élites, espoirs et juniors. Chaque résultat garde les **30 premiers et tous les Français** |
-| Résultats « Favoris » (18/12/2026) | Puce **« Favoris »** (étoile) en tête des filtres de l'onglet Résultats : un bloc par suivi (équipe, club, athlète, équipe de France, compétition) avec sa forme, ses 3 prochains rendez-vous, ses 5 derniers résultats et « Tout voir ». Les filtres sport et Hommes / Femmes restent comme avant |
+| Résultats « Favoris » (18/12/2026, refait le 18/12 après l'audit) | Puce **« Favoris »** (étoile) en tête des filtres, **choisie par défaut** quand on suit quelque chose. Dessous, une **rangée cliquable** : « Tous mes favoris » (un résumé par favori : forme, dernier résultat, prochain rendez-vous) puis un bouton par favori → son **détail** (forme, 5 à venir, tous ses résultats des 6 mois, « Fiche complète », classement). Adresse partageable `#favori-<id>` (`#favori-tous`). Les boutons sport et Hommes / Femmes restent au-dessus pour voir les autres résultats |
+| Accueil « Mes favoris » (18/12/2026) | Le bloc « Mes derniers résultats » devient **« Mes favoris »** : les mêmes résumés (6 au plus), chacun ouvre le détail du favori dans Résultats |
+| Résultats « Tous » / un sport (18/12/2026) | **La dernière journée de chaque compétition** (6 lignes au plus, lien vers la fiche pour tout voir). Championnats amateurs : seulement les matchs des clubs près de chez moi ou suivis. (Avant : 74 écrans de téléphone) |
+| Équipes masculines et féminines (18/12/2026) | Un club a souvent le même nom pour les deux : l'identifiant d'une équipe **féminine finit par `-f`** (`foot:marseille-f`). Les anciens suivis qui ne désignaient qu'une équipe féminine sont convertis une fois au démarrage |
+| Équipes réserves (18/12/2026) | Hand amateur (FFHB) : un club présent dans deux championnats du même genre a deux équipes ; celle du plus bas niveau devient « Gap Handball 2 » (`numeroter_reserves`, ordre de `config.yaml`) |
+| Données anciennes (18/12/2026) | Quand le dernier résultat a plus de 30 jours : « Dernier résultat connu le 22 septembre. » (forme, résumés, fiche équipe) |
 | Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
 
 ## Organisation
@@ -67,7 +72,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   index.html           coquille + politique de sécurité du contenu (CSP)
   styles.css           style A2 (thèmes sombre / clair, mobile puis ordinateur ≥ 900 px)
   manifest.json, sw.js installation et mode hors ligne (VERSION à changer à chaque mise à jour du code)
-  js/app.js            routeur (#accueil, #agenda, #resultats, #suivis, #competition-…, #equipe-…, #athlete-…, #epreuve-…, #bienvenue-1..3)
+  js/app.js            routeur (#accueil, #agenda, #resultats, #suivis, #favori-…, #competition-…, #equipe-…, #athlete-…, #epreuve-…, #bienvenue-1..3)
   js/outils.js         h() (création d'éléments, textContent seulement), icônes, dates à l'heure de Paris, slug
   js/donnees.js        chargement de data/ (index, puis seulement les sports utiles)
   js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
@@ -111,7 +116,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 126 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 134 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -319,6 +324,9 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 (senior | junior), `niveau` (international | national), `disciplines` (valeurs de `sports.yaml`). Tout autre champ est jeté.
 `index.json` donne pour chaque sport `athletes` (chemin) et `nombre_athletes`, et garde la liste `athletes` tirée des résultats.
 
+**Identifiants de suivi** (téléphone) : équipe `<sport>:<slug>` (féminine : `<sport>:<slug>-f`), athlète `<sport>:<slug>`,
+équipe de France `edf-<sport>-<h|f|m>`, compétition `comp:<id>`.
+
 **Analyses :** `app/data/analyses/<sport>.json`, avec une entrée par équipe : forme, buts pour et contre, tendance, série et une phrase.
 
 ## Avancement
@@ -354,6 +362,14 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   cache `jayclem-v7` — 152 tests, 126 contrôles navigateur
   - limite : un athlète n'a de résultats que si une source publie le classement complet de la course (podium + Français)
   - [ ] reste : nordique et freestyle (mêmes fichiers FIS, quand ces disciplines entreront dans `sports.yaml`) ; biathlètes étrangers
+- [x] Audit du site et parcours « favoris » (18/12/2026, demande du propriétaire) — défauts corrigés : noms des biathlètes
+  inversés dans les résultats (« Simon Julia » : une biathlète suivie n'avait aucun résultat) et relayeurs en double ; équipes
+  masculine et féminine mélangées ; équipe 1 et réserve mélangées ; forme présentée comme récente avec des données de septembre.
+  Nouveau parcours : rangée de favoris cliquable et détail dans Résultats, résumés sur l'Accueil, « Tous » par compétition —
+  156 tests, 134 contrôles navigateur
+  - [ ] reste (constats de l'audit) : hockey (Magnus arrêtée au 22/09 : Rapaces sans données), ski alpin Coupe du monde,
+    Mondial de hand (janvier 2027), natation, Six Nations 2027, Pro D2 et Élite 1, calendrier F1 2027, résultats WRC 2026 ;
+    5 matchs de Top 14 de septembre-octobre restés « à venir » chez ESPN (invisibles dans l'appli : ni à venir, ni résultat)
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)

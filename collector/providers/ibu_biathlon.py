@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from .athletes_commun import nom_propre
+from .athletes_uci import nom_uci
 from .base import Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais, statut_par_dates
 
 BASE = "https://biathlonresults.com/modules/sportapi/api/"
@@ -51,6 +53,22 @@ def nom_lisible(nom):
             return "-".join(p[:1] + p[1:].lower() for p in m.split("-"))
         return m
     return " ".join(mot(m) for m in nom.split(" "))
+
+
+def nom_ibu(ligne: dict):
+    """Nom affiché « Prénom Nom », écrit comme dans la liste des athlètes (sinon un biathlète suivi n'a aucun résultat).
+
+    L'IBU donne FamilyName / GivenName ; à défaut, Name est « SIMON Julia » (résultats) ou « Julia SIMON »."""
+    famille, prenom = ligne.get("FamilyName"), ligne.get("GivenName")
+    if isinstance(famille, str) and isinstance(prenom, str) and famille.strip() and prenom.strip():
+        return nom_propre(famille, prenom)
+    brut = ligne.get("Name") or ligne.get("ShortName")
+    if not isinstance(brut, str):
+        return brut
+    mots = brut.split()
+    if len(mots) > 1 and mots[0].isupper() and len(mots[0]) > 1 and not mots[-1].isupper():
+        return nom_uci(brut)  # « SIMON Julia » -> « Julia Simon »
+    return nom_lisible(brut)
 
 
 class IBUBiathlon(Fournisseur):
@@ -118,7 +136,10 @@ class IBUBiathlon(Fournisseur):
             self._resultats[race_id] = None
             return None
         lignes = []
-        for r in (data or {}).get("Results") or [] if isinstance(data, dict) else []:
+        brutes = [r for r in ((data or {}).get("Results") or [] if isinstance(data, dict) else []) if isinstance(r, dict)]
+        if any(r.get("IsTeam") is True for r in brutes):
+            brutes = [r for r in brutes if r.get("IsTeam") is True]  # relais : une ligne par nation, pas une par relayeur
+        for r in brutes:
             if not isinstance(r, dict):
                 continue
             try:
@@ -126,7 +147,7 @@ class IBUBiathlon(Fournisseur):
             except ValueError:
                 continue  # abandon, non-partant…
             nat = r.get("Nat") if isinstance(r.get("Nat"), str) and len(r.get("Nat")) == 3 else None
-            lignes.append({"rang": rang, "nom": nom_lisible(r.get("Name") or r.get("ShortName")), "nation": nat,
+            lignes.append({"rang": rang, "nom": nom_ibu(r), "nation": nat,
                            "ecart": ecart_court(r.get("TotalTime") if rang == 1 else r.get("Behind"))})
         self._resultats[race_id] = podium_et_francais(lignes)
         return self._resultats[race_id]

@@ -40,9 +40,9 @@ def test_football_data_en_panne_thesportsdb_reprend():
 
 def test_pas_d_equipe_en_double(tmp_path):
     index = ecrire(construire(), tmp_path)
-    noms = [e["nom"] for e in index["equipes"] if e["sport"] == "foot"]
-    assert "Paris Saint-Germain" in noms   # « PSG » de football-data ramené au nom habituel
-    assert "PSG" not in noms
+    noms = [(e["nom"], e["genre"]) for e in index["equipes"] if e["sport"] == "foot"]  # OM et OM féminin : deux équipes
+    assert ("Paris Saint-Germain", "hommes") in noms   # « PSG » de football-data ramené au nom habituel
+    assert "PSG" not in {n for n, _ in noms}
     assert len(noms) == len(set(noms))
 
 
