@@ -3,15 +3,18 @@ import { h, icone } from '../outils.js';
 import { ETAT, sport, nomCourtSport, nomLongSport, estEquipe, cotesDansMesVilles, concerne } from '../modele.js';
 import { segment, ouvrirFeuille } from '../composants.js';
 
-export function barreFiltres(ctx, f, { avecLieu }) {
+const LIBELLES_PUCE = { favoris: ['Favoris', 'Mes favoris : équipes, clubs et athlètes suivis'], tous: ['Tous', 'Tous mes sports'] };
+
+export function barreFiltres(ctx, f, { avecLieu, avecFavoris = false }) {
   const mesSports = ctx.prefs.sports.filter((s) => sport(s));
-  if (f.sport !== 'tous' && !mesSports.includes(f.sport)) f.sport = 'tous';
+  const speciales = avecFavoris ? ['favoris', 'tous'] : ['tous'];
+  if (!speciales.includes(f.sport) && !mesSports.includes(f.sport)) f.sport = 'tous';
   const puces = h('div', { class: 'puces', role: 'group', 'aria-label': 'Sport' }, [
-    ['tous', ...mesSports].map((id) => h('button', {
-      type: 'button', class: 'puce' + (f.sport === id ? ' actif' : ''), 'aria-pressed': f.sport === id ? 'true' : 'false',
-      'aria-label': id === 'tous' ? 'Tous mes sports' : nomLongSport(id),
+    [...speciales, ...mesSports].map((id) => h('button', {
+      type: 'button', class: 'puce' + (f.sport === id ? ' actif' : '') + (id === 'favoris' ? ' puce-favoris' : ''), 'aria-pressed': f.sport === id ? 'true' : 'false',
+      'aria-label': LIBELLES_PUCE[id] ? LIBELLES_PUCE[id][1] : nomLongSport(id),
       onclick: () => { f.sport = id; f.lieu = 'tous'; f.mois = 1; ctx.rendre(); },
-    }, [id === 'tous' ? null : icone(id, 18), h('span', { texte: id === 'tous' ? 'Tous' : nomCourtSport(id) })])),
+    }, [id === 'tous' ? null : icone(id, 18), h('span', { texte: LIBELLES_PUCE[id] ? LIBELLES_PUCE[id][0] : nomCourtSport(id) })])),
     h('button', { type: 'button', class: 'puce puce-plus', 'aria-label': 'Ajouter un sport', onclick: () => ajouterSport(ctx, f) }, [icone('plus', 18), h('span', { texte: 'Sport' })]),
   ]);
   const genres = segment('Hommes ou femmes', [

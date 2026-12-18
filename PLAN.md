@@ -134,7 +134,7 @@ Chaque étape comporte sa vérification de sécurité.
 8. ✅ **Clubs locaux** (fait le 17/12 : 130 tests, 97 contrôles navigateur).
    - Hand : lecteur du site officiel de la FFHB (pro en entier ; amateur pour les clubs à moins de 100 km de Gap : Gap, Champsaur, Embrun, Digne, Manosque, Grenoble).
    - `clubs.yaml` : liens vérifiés à la main ; bouton « Voir les actus du club » ; « Clubs près de chez moi » dans Mes suivis.
-   - Foot : la FFF refuse les robots, donc lien seulement. Rugby (FFR) et hockey (FFHG) : à explorer. Site officiel des Rapaces : à confirmer.
+   - Foot : la FFF refuse les robots, donc lien seulement. Rugby (FFR) et hockey (FFHG) : à explorer. Site officiel des Rapaces : ajouté le 18/12.
    - *Sécurité :* seuls les blocs JSON des pages sont lus (jamais exécutés), tout passe par `validate.py`, liens https vers les bons sites, aucune lecture des réseaux sociaux, aucune clé.
 9. ✅ **Automatisation :** GitHub Actions et Pages, puis `GUIDE.md`. **En ligne le 17/12** : https://jcdejoannis-cpu.github.io/jayclem-sports/ (55 contrôles sur le site publié, rapport `SECURITE.md`).
    - *Sécurité :* permissions minimales, secrets GitHub, scan de secrets.
@@ -149,6 +149,11 @@ Chaque étape comporte sa vérification de sécurité.
     - accessibilité et contrastes (Lighthouse) ;
     - tests Playwright sur iPhone, Android et ordinateur.
     - ajouté le 18/12 : tests « accès et saisies » (toutes les requêtes en lecture sur le même site, rien de personnel dans les adresses, adresses piégées sans effet) ; e-mail effacé de l'historique ; clé inutile retirée du robot.
+12. ✅ **Athlètes et « Favoris »** (18/12, demandes du propriétaire) :
+    - listes officielles d'athlètes : FIS (ski alpin), IBU (biathlon, Français), UCI (cyclisme route et cyclocross), World Aquatics (natation) ; tous les Français classés, étrangers de niveau international, juniors compris ;
+    - « + Un athlète » : choix du sport, recherche à 2 lettres, filtres Français / Juniors ; fiche athlète avec catégorie, niveau, disciplines ;
+    - onglet Résultats : puce « Favoris » (un bloc par suivi : forme, 3 prochains rendez-vous, 5 derniers résultats, « Tout voir ») ;
+    - *Sécurité :* liste fermée de champs (`validate.athlete()`), jamais de date de naissance, de club, de photo ni de numéro de licence, personne de moins de 16 ans ; zip FIS lu en mémoire avec tailles limitées ; aucun contournement d'authentification (API de résultats IBU) ; ProCyclingStats écarté (robots interdits).
 
 ## 5. Questions ouvertes
 

@@ -50,6 +50,8 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Chaînes TV | **Liste** de chaînes par événement, chacune gratuite ou payante, avec un lien https vers son site s'il existe |
 | Équipes de France | On peut suivre l'**équipe de France** de chaque sport, Hommes et/ou Femmes (« + Une équipe de France » dans Mes suivis, et au premier lancement). Pour un sport individuel, suivre l'équipe de France = suivre **tous les Français engagés**. Leurs matchs apparaissent dans l'Accueil, l'Agenda et les Résultats même si le sport n'est pas dans « mes sports ». Identifiant : `edf-<sport>-<h\|f\|m>` |
 | Moto et motocross (17/12/2026) | Une épreuve **par catégorie et par Grand Prix** (discipline = catégorie). Genre `mixte`, équipe de France « Pilotes français » (`edf-moto-m`, `edf-motocross-m`), comme la F1 et le WRC (`edf: pilotes` dans `sports.yaml`). Pas de Motocross des Nations ni de WMX pour l'instant |
+| Athlètes (18/12/2026) | **Sports individuels seulement** (équipes suivies comme avant). Listes officielles : **tous les Français classés** (niveau national ou mieux) et les **étrangers de niveau international**. Juniors compris, mais **jamais de date de naissance, de club, de photo ni de numéro de licence** ; personne de moins de 16 ans (`athletes.age_min`). Listes relues une fois par jour |
+| Résultats « Favoris » (18/12/2026) | Puce **« Favoris »** (étoile) en tête des filtres de l'onglet Résultats : un bloc par suivi (équipe, club, athlète, équipe de France, compétition) avec sa forme, ses 3 prochains rendez-vous, ses 5 derniers résultats et « Tout voir ». Les filtres sport et Hommes / Femmes restent comme avant |
 | Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
 
 ## Organisation
@@ -79,6 +81,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
     sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
     analyses/<sport>.json    analyses des 3 derniers matchs (sports d'équipe)
     competitions/<id>.json   classements publiés par les sources (F1 pour l'instant)
+    athletes/<sport>.json    athlètes des listes officielles (ski, cyclisme, natation), chargés seulement à la demande
 collector/           collecte en Python (lancée par GitHub Actions)
   config.yaml        compétitions suivies et choix du fournisseur pro
   sports.yaml        registre des sports (type, filtre de lieu, disciplines et catégories autorisées)
@@ -88,7 +91,8 @@ collector/           collecte en Python (lancée par GitHub Actions)
   tv/broadcasters.yaml  chaînes par compétition : accès, url, confirme
   providers/         une source par fichier ; interface commune dans base.py
                      thesportsdb, football_data, espn (secours foot et rugby), ffhb (hand), jolpica_f1 (F1), ibu_biathlon, calendrier,
-                     precedent (filet), pays (codes pays)
+                     precedent (filet), pays (codes pays) ;
+                     athletes_fis, athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
   build.py           fusionne, valide, puis écrit app/data/*.json
@@ -105,7 +109,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 102 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 119 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -235,8 +239,22 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **Calendriers de référence** (`collector/calendriers/`) : Monuments, Grands Tours, Mondiaux, MotoGP 2027, MXGP 2027 et Élite 2027… saisis à la main, dates à confirmer.
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
-- **À brancher** (bloqué : sites non autorisés par le réseau de ce conteneur) : pages de la FIS (ski alpin),
-  de l'UCI (cyclocross), de World Aquatics (natation), API MotoGP (`api.motogp.pulselive.com`), mxgp.com et FFM (Élite). Pas de lecture de pages écrite « à l'aveugle ».
+- **Listes d'athlètes** (18/12/2026, sources officielles, gratuites, sans clé ; bloc `athletes:` de `config.yaml`) :
+  - **FIS** (ski alpin) : dernière liste de points, zip de CSV (`assets.fis-ski.com/DB/v2/download/fis-list/ALFP….zip`, repéré
+    sur la page « FIS points lists »). Tous les Français ayant des points, étrangers dans les 100 premiers d'une discipline.
+    Zip lu en mémoire, taille limitée, seuls `…com.csv` et `…pts.csv` ouverts. 998 skieurs à la 1re lecture.
+  - **IBU** (biathlon) : liste publique du site officiel (`api.biathlonworld.com/content/v1/athletes?nat=FRA`, 20 par page).
+    L'API de résultats (biathlonresults.com) exige une authentification : pas de contournement. L'identifiant IBU contient
+    la date de naissance : il sert à garder les 19-40 ans, puis il est jeté. Français seulement. 255 biathlètes.
+  - **UCI DataRide** (cyclisme, `dataride.uci.ch/iframe/…`, JSON du site de l'UCI) : World Ranking route H/F, Nations' Cup
+    juniors, classements cyclocross élite et juniors (identifiants dans `config.yaml`). Français classés + étrangers dans les
+    200 premiers. 1 524 cyclistes.
+  - **World Aquatics** (natation, `api.worldaquatics.com/fina/rankings/swimming`) : bassin 50 m, 17 épreuves individuelles
+    × 2 genres ; 50 premiers mondiaux + 100 premiers Français. Lent (environ 20 requêtes/min, 4 s entre deux) : 8 min. 532 nageurs.
+  - **ProCyclingStats écarté** : ses conditions interdisent les robots.
+  - Les listes sont **relues une fois par jour** (`relire_heures: 24`) ; entre deux, et si une source est en panne, la liste
+    publiée la fois précédente est reprise (le robot télécharge `data/athletes/*.json` dans `precedent/athletes/`) et revalidée.
+- **À brancher** (bloqué : sites non autorisés par le réseau de ce conteneur) : API MotoGP (`api.motogp.pulselive.com`), mxgp.com et FFM (Élite). Pas de lecture de pages écrite « à l'aveugle ».
 - **FFHB** (`www.ffhandball.fr`, site officiel, gratuit, sans clé, robots.txt autorise tout ; ajouté le 17/12/2026) : source
   « complète » du **hand** (Starligue, Proligue, LBE, D2F en entier ; N1 à N3 et championnats de la Ligue Région Sud seulement
   pour les poules où joue un club de la zone locale). Ce n'est pas une API : on lit les blocs JSON des pages
@@ -282,6 +300,11 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 
 **Classement** (`validate.classement()`, fichier `competitions/<id>.json`) : `tableaux` de `{titre, lignes: [{rang, nom, nation, equipe, points}]}`.
 
+**Athlète** (`validate.athlete()`, fichier `athletes/<sport>.json`, champs fermés) : `id` (`<sport>:<slug du nom>`, complété par
+la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres), `genre` (hommes | femmes), `categorie`
+(senior | junior), `niveau` (international | national), `disciplines` (valeurs de `sports.yaml`). Tout autre champ est jeté.
+`index.json` donne pour chaque sport `athletes` (chemin) et `nombre_athletes`, et garde la liste `athletes` tirée des résultats.
+
 **Analyses :** `app/data/analyses/<sport>.json`, avec une entrée par équipe : forme, buts pour et contre, tendance, série et une phrase.
 
 ## Avancement
@@ -291,7 +314,7 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [x] PLAN.md
 - [x] Étape 3 : renommage en JayClem Sports (CLAUDE.md, User-Agent). Le manifest, le titre de l'appli et le dépôt GitHub suivront à leur création
 - [x] Étape 4 : sports.yaml, modèle Evenement, un fichier par sport, lecteurs F1 / biathlon / TheSportsDB (rugby, cyclisme, ski alpin, WRC) / calendriers, chaînes TV — 84 tests
-  - [ ] reste : lecteurs FIS, UCI (cyclocross), World Aquatics — quand le réseau le permettra
+  - [ ] reste : calendriers et résultats FIS, UCI (cyclocross), World Aquatics (les listes d'athlètes, elles, sont branchées depuis l'étape 12)
 - [x] Étape 5 : maquettes de la refonte (canevas « JayClem Sports, maquettes », `mockups/Refonte.dc.html`) — **validées le 16/12/2026**
 - [x] Étape 6 : interface réelle dans `app/` (4 onglets, fiches, premier lancement, équipes de France, thème, hors ligne) — 65 contrôles navigateur + audit d'accessibilité axe sans défaut
   - collecte des équipes de France : compétitions internationales dans `config.yaml` (noms TheSportsDB « à vérifier »), équipe « France » repérée (`edf` sur le match), adversaires en français, `equipes_de_france` dans `index.json`, analyses séparées par sport et genre — 91 tests
@@ -307,6 +330,12 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
     par l'adresse masquée GitHub. Les empreintes (SHA) des commits de `main` ont changé : une ancienne copie locale doit être reclonée
   - secret `APISPORTS_KEY` supprimé par le propriétaire, retiré du robot ; adresse mal formée (`#%E0`) gérée
   - [ ] reste (propriétaire) : supprimer les anciennes branches `claude/…` fusionnées ; demander au support GitHub d'effacer les copies des demandes de fusion n°1 et n°2
+- [x] Étape 12 : athlètes et « Favoris » (18/12/2026) — lecteurs FIS, IBU, UCI, World Aquatics ; `validate.athlete()` (champs
+  fermés, aucune date de naissance) ; `athletes/<sport>.json` chargé à la demande ; « + Un athlète » avec choix du sport, recherche
+  à 2 lettres, filtres Français / Juniors (50 résultats au plus) ; fiche athlète (catégorie, niveau, disciplines) ; puce
+  « Favoris » des Résultats — 144 tests, 119 contrôles navigateur
+  - limite : un athlète n'a de résultats que si une source publie le classement complet de la course (podium + Français)
+  - [ ] reste : nordique et freestyle (mêmes fichiers FIS, quand ces disciplines entreront dans `sports.yaml`) ; biathlètes étrangers
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)

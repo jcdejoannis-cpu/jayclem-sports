@@ -3,7 +3,7 @@ import { h, icone, lienExterne, date, heure, sansHeure, jourCourt, plageDates, c
 import { chargerClassement } from '../donnees.js';
 import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
-  equipeParId, athleteParId, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idEquipe, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
+  equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idEquipe, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
 import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonSuivre, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
@@ -177,7 +177,8 @@ function ficheAthlete(ctx, id) {
   const courses = evts.filter(estResultat).reverse().slice(0, 10);
   return {
     titreDoc: at.nom,
-    tete: tete([nomLongSport(at.sport), at.nation === 'FRA' ? 'France' : at.nation].filter(Boolean).join(' · '), at.nom, null),
+    tete: tete([nomLongSport(at.sport), at.nation === 'FRA' ? 'France' : at.nation].filter(Boolean).join(' · '), at.nom,
+      [LIBELLE_CATEGORIE_ATHLETE[at.categorie], LIBELLE_NIVEAU[at.niveau], (at.disciplines || []).map(libelleDiscipline).filter(Boolean).join(', ')].filter(Boolean).join(' · ') || null),
     action: boutonSuivre(id, ctx.prefs.suivis, ctx.basculerSuivi),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 dernières courses', tuilesPlaces(a.rangs), a.phrase) : null,
@@ -189,7 +190,8 @@ function ficheAthlete(ctx, id) {
         const p = personnes(e).find((x) => idEquipe(e.sport, x.nom) === id);
         return ligneCompacte(e, [e.nom, e.ville].filter(Boolean).join(', '), `${rang(p.rang)}${p.ecart ? ' · ' + p.ecart : ''}`, lienFiche('epreuve', e.id));
       })) : null,
-      h('p', { class: 'note-fiche', texte: at.nation === 'FRA' ? '' : 'Pour un athlète étranger, seuls ses podiums sont connus : l’analyse est partielle.' }),
+      h('p', { class: 'note-fiche', texte: at.nation === 'FRA' ? 'Ses résultats apparaissent quand une source publie le classement complet de la course (podium et Français).'
+        : 'Pour un athlète étranger, seuls ses podiums sont connus : l’analyse est partielle.' }),
       partage('#athlete-' + id),
     ]),
   };

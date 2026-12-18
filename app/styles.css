@@ -146,6 +146,19 @@ ul, ol { padding: 0; list-style: none; }
 }
 .puce.actif { background: var(--ink); color: var(--bg); }
 .puce-plus { border-style: dashed; }
+.puce-favoris { border-color: var(--accent); }
+.puce-favoris.actif { background: var(--accent); color: var(--sur-accent); }
+
+/* ---------- Résultats : vue « Favoris » (un bloc par suivi) ---------- */
+.bloc-favori { margin-top: 22px; padding-top: 12px; border-top: 3px solid var(--ink); }
+.bloc-favori:first-child { margin-top: 12px; }
+.lien-favori { text-decoration: none; }
+.lien-favori:hover, .lien-favori:focus-visible { text-decoration: underline; }
+.favori-sport { font-size: 14px; color: var(--ink2); font-weight: 600; white-space: nowrap; }
+.favori-forme { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 4px; }
+.favori-forme .carte-forme-phrase { margin-top: 0; flex: 1 1 200px; }
+.bloc-favori .sous-titre { margin: 14px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
+.lien-tout-voir { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent); }
 .filtres-ligne { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .segment { display: flex; border: 1.5px solid var(--ink); border-radius: 2px; }
 .seg {

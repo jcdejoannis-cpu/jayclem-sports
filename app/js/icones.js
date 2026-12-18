@@ -23,6 +23,7 @@ export const CHEMINS = {
   agenda: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',
   resultats: 'M5 20V10 M12 20V4 M19 20v-7',
   suivis: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
+  favoris: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z M12 8.5v5 M9.5 11h5',
   croix: 'M6 6l12 12M18 6L6 18',
   sortie: 'M7 17L17 7M9 7h8v8',
   suite: 'M9 6l6 6-6 6',

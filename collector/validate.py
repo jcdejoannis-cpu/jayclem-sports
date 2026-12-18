@@ -389,3 +389,38 @@ def club(brut: dict, villes_connues: set[str]) -> dict:
         liens.append({"type": type_, "url": url})
     return {"id": f"{sport}:{slug(nom)}", "nom": nom, "sport": sport, "ville": ville, "equipes": equipes,
             "liens": liens}
+
+
+# --- Athlètes (listes officielles : FIS, UCI, IBU, World Aquatics) ------------------------------------------------
+# Liste FERMÉE des champs publiés : nom, nation, genre, catégorie, niveau, disciplines. Tout le reste (date ou année
+# de naissance, club, photo, numéro de licence, identifiant de la source…) est jeté ici, quelle que soit la source.
+CATEGORIES_ATHLETE = {"senior", "junior"}
+NIVEAUX_ATHLETE = {"international", "national"}
+GENRES_ATHLETE = {"hommes", "femmes"}
+MAX_DISCIPLINES_ATHLETE = 8
+
+
+def athlete(brut: dict) -> dict:
+    """Valide un athlète venu d'une liste officielle et ne garde que les champs autorisés."""
+    if not isinstance(brut, dict):
+        raise DonneeInvalide("athlete : objet attendu")
+    sport = enum(brut.get("sport"), SPORTS_INDIVIDUELS, "athlete.sport")
+    nom = texte(brut.get("nom"), "athlete.nom")
+    if len(nom) < 3 or not any(c.isalpha() for c in nom):
+        raise DonneeInvalide("athlete.nom : trop court")
+    disciplines = brut.get("disciplines") or []
+    if not isinstance(disciplines, list) or len(disciplines) > MAX_DISCIPLINES_ATHLETE:
+        raise DonneeInvalide("athlete.disciplines : liste attendue")
+    autorisees = set(REGISTRE[sport].get("disciplines") or [])
+    disciplines = sorted({enum(d, autorisees, "athlete.disciplines") for d in disciplines})
+    return {
+        "id": f"{sport}:{slug(nom)}",
+        "nom": nom,
+        "sport": sport,
+        "nation": pays(brut.get("nation"), "athlete.nation", obligatoire=True),
+        "genre": enum(brut.get("genre"), GENRES_ATHLETE, "athlete.genre"),
+        "categorie": enum(brut.get("categorie"), CATEGORIES_ATHLETE, "athlete.categorie"),
+        "niveau": enum(brut.get("niveau"), NIVEAUX_ATHLETE, "athlete.niveau"),
+        "disciplines": disciplines,
+    }
+
