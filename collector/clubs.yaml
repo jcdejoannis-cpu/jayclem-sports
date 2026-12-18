@@ -22,7 +22,9 @@
 - nom: Rapaces de Gap
   sport: hockey
   ville: Gap
-  liens: []   # site officiel pas encore confirmé (à compléter quand il aura été vérifié)
+  # site officiel donné par le propriétaire le 18/12/2026 (aussi cité comme site du club par Wikipédia)
+  liens:
+    - {type: site, url: "https://www.lesrapacesdegap.fr/"}
 
 - nom: Gap Foot 05
   sport: foot

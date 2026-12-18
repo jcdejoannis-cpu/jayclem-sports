@@ -80,7 +80,7 @@ collector/                collecte en Python (GitHub Actions)
   analyse.py              analyse des 3 derniers matchs ou courses
   build.py                fusion, validation, puis ecrire_index() et ecrire_sport()
   providers/base.py       interface commune ; User-Agent « JayClemSports-collecteur »
-  providers/thesportsdb.py, football_data.py, apisports.py (désactivé)
+  providers/thesportsdb.py, football_data.py, espn.py, ffhb.py (API-Sports abandonné)
   providers/jolpica_f1.py, ibu_biathlon.py, fis.py, uci.py, world_aquatics.py, calendrier_yaml.py
   providers/federations/  FFF, FFHB, FFHG, FFR, Scorenco
   tests/                  pytest + fixtures (fausses données au format réel)
@@ -140,7 +140,7 @@ Chaque étape comporte sa vérification de sécurité.
    - *Sécurité :* permissions minimales, secrets GitHub, scan de secrets.
 10. ❌ **Fournisseur API-Sports** : abandonné le 17/12 (offre gratuite limitée aux saisons 2022 à 2024 ; le propriétaire reste gratuit).
     - *Sécurité :* la clé est stockée uniquement en secret GitHub.
-11. **Audit de sécurité avant la mise en ligne :**
+11. ✅ **Audit de sécurité avant la mise en ligne** (fait le 18/12, rapport `SECURITE.md`) :
     - recherche de secrets dans l'historique git (gitleaks) ;
     - recherche de `innerHTML` et `eval` ;
     - vérification des dépendances (`pip-audit`) ;
@@ -148,6 +148,7 @@ Chaque étape comporte sa vérification de sécurité.
     - aucune coordonnée GPS envoyée sur le réseau ;
     - accessibilité et contrastes (Lighthouse) ;
     - tests Playwright sur iPhone, Android et ordinateur.
+    - ajouté le 18/12 : tests « accès et saisies » (toutes les requêtes en lecture sur le même site, rien de personnel dans les adresses, adresses piégées sans effet) ; e-mail effacé de l'historique ; clé inutile retirée du robot.
 
 ## 5. Questions ouvertes
 

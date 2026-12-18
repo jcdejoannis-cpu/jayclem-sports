@@ -105,10 +105,10 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 97 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 102 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
-Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `APISPORTS_KEY`, `THESPORTSDB_KEY`.
+Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
 
 ## Règles de travail GitHub (règles personnelles du propriétaire, obligatoires)
 - **Une branche par fonctionnalité** (`claude/<sujet>`), **jamais de push direct sur `main`**.
@@ -298,10 +298,15 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - [x] Ajout de la moto (MotoGP, Moto2, Moto3) et du motocross (MXGP, MX2, Élite) : registre, calendriers 2027, chaînes, icônes, libellés « séances / manches » — 96 tests, 83 contrôles, axe sans défaut
 - [x] Étape 7 : GPS et favoris (17/12/2026) — rayon autour de mes villes (`procheDeMesVilles()` dans `modele.js`, préférence `rayon`), ville principale, 25 villes ajoutées dans `cities.yaml` pour rattacher les clubs (surtout rugby) — 115 tests, 89 contrôles navigateur
 - [x] Étape 8 : clubs locaux (17/12/2026) — lecteur FFHB (`providers/ffhb.py`, hand pro et amateur de la zone locale), `clubs.yaml` (liens vérifiés), bouton « Voir les actus du club » sur la fiche équipe, « Clubs près de chez moi » dans Mes suivis, villes Saint-Bonnet-en-Champsaur et Manosque ajoutées — 130 tests, 97 contrôles navigateur
-  - [ ] reste : site officiel des Rapaces à confirmer ; FFR (rugby) et FFHG (hockey) à explorer
+  - [x] site officiel des Rapaces ajouté le 18/12 (https://www.lesrapacesdegap.fr/, donné par le propriétaire)
+  - [ ] reste : FFR (rugby) et FFHG (hockey) à explorer
 - [x] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). **En ligne le 17/12/2026** (Pages et protections activées par le propriétaire ; 55 contrôles sur le site publié)
 - [x] Étape 10 : API-Sports — **abandonné le 17/12/2026** : l'offre gratuite ne donne que les saisons 2022 à 2024 (« Free plans do not have access to this season »). Aucun lecteur écrit
-- [ ] Étape 11 : audit de sécurité — **premier rapport le 17/12 (`SECURITE.md`)** : 0 critique, 0 élevée, 1 moyenne (e-mail du propriétaire dans le 1er commit public), 2 faibles
+- [x] Étape 11 : audit de sécurité complet (18/12/2026, `SECURITE.md`) : 0 critique, 0 élevée, 1 moyenne, 3 faibles (2 corrigées) — 132 tests, 102 contrôles navigateur (dont « accès et saisies », partie 6 quater)
+  - **historique réécrit le 18/12** (push forcé autorisé par le propriétaire) : l'e-mail personnel des 3 premiers commits est remplacé
+    par l'adresse masquée GitHub. Les empreintes (SHA) des commits de `main` ont changé : une ancienne copie locale doit être reclonée
+  - secret `APISPORTS_KEY` supprimé par le propriétaire, retiré du robot ; adresse mal formée (`#%E0`) gérée
+  - [ ] reste (propriétaire) : supprimer les anciennes branches `claude/…` fusionnées ; demander au support GitHub d'effacer les copies des demandes de fusion n°1 et n°2
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)
