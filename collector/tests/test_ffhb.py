@@ -18,7 +18,7 @@ def test_starligue_vient_de_la_federation(caplog):
         d = construire()
     matchs = _de(d, "starligue")
     assert matchs and {m["source"] for m in matchs} == {"ffhb"} and {m["niveau"] for m in matchs} == {"pro"}
-    assert "thesportsdb/starligue sauté" in caplog.text  # source complète : TheSportsDB n'est plus sollicité
+    assert "/starligue sauté" in caplog.text and "thesportsdb/starligue=" not in caplog.text  # source complète : les suivantes sont sautées
     noms = {m["domicile"] for m in matchs} | {m["exterieur"] for m in matchs}
     assert "USAM Nîmes Gard" in noms and "PAUC Handball" in noms  # mêmes noms qu'avant (fiches et suivis gardés)
 

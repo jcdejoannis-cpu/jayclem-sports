@@ -39,7 +39,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Ville | Ville la plus proche selon le GPS (calcul fait sur le téléphone). **Gap** par défaut. On peut enregistrer jusqu'à 6 villes favorites et choisir la **principale** (bouton « Principale »). **Rayon** « près de chez moi » : Ma ville, 30, **60** (défaut) ou 100 km, réglé dans Mes suivis (Briançon est à 58 km de Gap) |
 | Données | **Gratuites uniquement** (choix du propriétaire, 17/12/2026) : football-data, ESPN, TheSportsDB (clé publique), Jolpica, calendriers. Pas de clé payante pour l'instant |
 | Réseaux sociaux | **Pas de lecture automatique**. Seulement un lien « Voir les actus du club » (`collector/clubs.yaml`) |
-| Clubs locaux (17/12/2026) | Hand : **automatique** via le site officiel de la FFHB, pour les clubs de la **zone locale** (`ffhb_zone` dans `config.yaml` : 100 km autour de Gap ; les favoris restent sur le téléphone, le robot ne les connaît pas). Équipes seniors seulement. Foot : la FFF refuse les robots (403) → lien seulement. Rugby et hockey : liens seulement pour l'instant. Liens des clubs vérifiés à la main dans `clubs.yaml` |
+| Clubs locaux (17/12/2026) | Hand : **automatique** via le site officiel de la FFHB, pour les clubs de la **zone locale** (`ffhb_zone` dans `config.yaml` : 100 km autour de Gap ; les favoris restent sur le téléphone, le robot ne les connaît pas). Équipes seniors seulement. Foot : la FFF refuse les robots (403) → lien seulement. Hockey : site officiel de la FFHG (Magnus, Coupe de France, D1, Élite féminine). Rugby : liens seulement pour l’instant. Liens des clubs vérifiés à la main dans `clubs.yaml` |
 | Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, bandeau plein pour chaque journée, accent rouge brique |
 | Navigation (refonte) | 4 onglets : **Accueil** (page personnelle), **Agenda**, **Résultats**, **Mes suivis**. Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
 | Premier lancement | 3 écrans qu'on peut passer : mes villes, mes sports, à suivre |
@@ -52,6 +52,8 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Moto et motocross (17/12/2026) | Une épreuve **par catégorie et par Grand Prix** (discipline = catégorie). Genre `mixte`, équipe de France « Pilotes français » (`edf-moto-m`, `edf-motocross-m`), comme la F1 et le WRC (`edf: pilotes` dans `sports.yaml`). Pas de Motocross des Nations ni de WMX pour l'instant |
 | Athlètes (18/12/2026) | **Sports individuels seulement** (équipes suivies comme avant). Listes officielles : **tous les Français classés** (niveau national ou mieux) et les **étrangers de niveau international**. Juniors compris, mais **jamais de date de naissance, de club, de photo ni de numéro de licence** ; personne de moins de 16 ans (`athletes.age_min`). Listes relues une fois par jour |
 | Cyclocross (18/12/2026) | Sources officielles de l'UCI : **calendrier** des courses à venir (uci.org) et **résultats** (DataRide). Coupe du monde, Mondiaux, championnats d'Europe et de France ; élites, espoirs et juniors. Chaque résultat garde les **30 premiers et tous les Français** |
+| Hockey (18/12/2026) | **Site officiel de la FFHG** : Ligue Magnus (et son classement), Coupe de France, Division 1 (amateur), championnat féminin Élite. Noms « Hormadi Anglet » et « Pionniers de Chamonix Mont-Blanc » gardés (suivis inchangés) |
+| Mondial de hand (18/12/2026) | **Site officiel de l'IHF** : tous les matchs dont les deux équipes sont connues, phase dans le nom (« – Tour préliminaire, groupe D »), pays en français |
 | Résultats « Favoris » (18/12/2026, refait le 18/12 après l'audit) | Puce **« Favoris »** (étoile) en tête des filtres, **choisie par défaut** quand on suit quelque chose. Dessous, une **rangée cliquable** : « Tous mes favoris » (un résumé par favori : forme, dernier résultat, prochain rendez-vous) puis un bouton par favori → son **détail** (forme, 5 à venir, tous ses résultats des 6 mois, « Fiche complète », classement). Adresse partageable `#favori-<id>` (`#favori-tous`). Les boutons sport et Hommes / Femmes restent au-dessus pour voir les autres résultats |
 | Accueil « Mes favoris » (18/12/2026) | Le bloc « Mes derniers résultats » devient **« Mes favoris »** : les mêmes résumés (6 au plus), chacun ouvre le détail du favori dans Résultats |
 | Résultats « Tous » / un sport (18/12/2026) | **La dernière journée de chaque compétition** (6 lignes au plus, lien vers la fiche pour tout voir). Championnats amateurs : seulement les matchs des clubs près de chez moi ou suivis. (Avant : 74 écrans de téléphone) |
@@ -99,6 +101,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
                      thesportsdb, football_data, espn (secours foot et rugby), ffhb (hand), jolpica_f1 (F1), ibu_biathlon, calendrier,
                      precedent (filet), pays (codes pays) ;
                      uci_resultats (cyclocross : calendrier uci.org + résultats DataRide) ;
+                     ffhg (hockey : site de la FFHG) ; ihf (Mondial de hand : site de l'IHF) ;
                      athletes_fis, athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
@@ -116,7 +119,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 134 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 139 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -257,6 +260,21 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - Jetés dès la lecture : date de naissance, âge, dossard, équipe. 80 courses lues au plus par collecte (1 s entre deux requêtes).
   - 1re lecture réelle : 26 courses (15 avec résultats : manches 1 à 3, championnats d'Europe ; 11 à venir dont Besançon le 29/12,
     les championnats de France à Quelneuc le 9/01 et les Mondiaux à Ostende le 29/01), 52 s.
+- **Hockey, FFHG** (18/12/2026, `providers/ffhg.py`, gratuit, sans clé ; robots.txt : tout autorisé sauf les statistiques
+  individuelles) : les pages « Calendrier / Résultats » de `www.hockeyfrance.com` lisent leurs données à l'adresse publique
+  `/competitions/wp-admin/admin-ajax.php` (JSON) : `get_competition_by_type?id_type=` (1 Magnus, 2 D1, 5 Coupe de France,
+  8 féminin Élite ; une compétition par saison, « saison » 2027 = 2026-2027) → `get_phases?competition_id=` →
+  `get_rencontres?competition_id&phase_id&par_page=1000` (heure de Paris, état T = terminé, E = en cours, R = reporté) et
+  `get_classementsphase?phase_id=`. Bloc `ffhg: {type: …}` dans `config.yaml`. Source « complète », placée avant TheSportsDB.
+  Saison précédente lue aussi jusqu'à fin octobre. 1re lecture réelle : Magnus 264 matchs (classement : Rouen 1er), Coupe de France
+  50 (Gap en demi-finale à Rouen le 5/01), D1 240, Élite féminine 138 ; 0 rejet ; 26 s. (Les sites `liguemagnus.com` et
+  `hockeynet.fr`, qui servent les mêmes données, ne sont pas utilisés.)
+- **Handball international, IHF** (18/12/2026, `providers/ihf.py`, gratuit, sans clé ; robots.txt : `/competitions` autorisé) :
+  ce n'est pas une API. Page d'accueil de la compétition → premier jour → liste de tous les jours (`…/matches/AAAA-MM-JJ`) →
+  blocs `data-ihf-competitions-match-id` (phase, salle, équipes, score « 33-31 », statut E = fini). L'heure publiée est l'heure
+  **locale** marquée à tort « Z » : bloc `ihf: {adresse, fuseau}` dans `config.yaml`. Matchs aux équipes inconnues (« W QF2 »)
+  ignorés jusqu'à leur publication. 1re lecture : 52 matchs du Mondial 2027 (France–Koweït le 14/01 à 20 h 30, France–Brésil
+  le 16/01 à 18 h, Argentine–France le 18/01 à 20 h 30), 33 s. Le site `handball-wm2027.com` coupe la connexion : pas utilisé.
 - **Listes d'athlètes** (18/12/2026, sources officielles, gratuites, sans clé ; bloc `athletes:` de `config.yaml`) :
   - **FIS** (ski alpin) : dernière liste de points, zip de CSV (`assets.fis-ski.com/DB/v2/download/fis-list/ALFP….zip`, repéré
     sur la page « FIS points lists »). Tous les Français ayant des points, étrangers dans les 100 premiers d'une discipline.
@@ -284,8 +302,8 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   par collecte, une par seconde (5 min). Matchs sans date encore fixée : ignorés. 1re collecte réelle : 1 181 matchs, Gap Handball
   en N3M (prochain match 19/12 contre Draguignan), Embrun, Champsaur, Digne (Honneur), Manosque (Pré-nat. F), Grenoble (N2M).
   Un agenda `.ics` par club existe (`competition-calendar.ffhandball.fr/c-<compétition>/s-<club>.ics`) mais sans score : pas utilisé.
-- **Niveau amateur, autres sports :** FFF (`fff.fr`, `api-dofa.fff.fr`) refuse les robots (403) ; FFR et FFHG pas encore
-  explorées (sites non autorisés par le réseau du conteneur) ; Scorenco : API payante. Liens seulement (`clubs.yaml`).
+- **Niveau amateur, autres sports :** FFF (`fff.fr`, `api-dofa.fff.fr`) refuse les robots (403) ; FFR pas encore explorée ; FFHG
+  branchée le 18/12 (Magnus, Coupe de France, D1, Élite féminine) ; Scorenco : API payante. Liens seulement (`clubs.yaml`).
 - **Filet « collecte précédente »** (`providers/precedent.py`) : avant chaque collecte, le robot télécharge les
   `data/sports/*.json` déjà publiés (dossier `precedent/`, ignoré par git). Si une source est en panne pour une compétition
   et qu'aucune autre ne fournit de matchs, ceux de la publication précédente sont repris (et revalidés comme toute donnée
@@ -345,7 +363,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 7 : GPS et favoris (17/12/2026) — rayon autour de mes villes (`procheDeMesVilles()` dans `modele.js`, préférence `rayon`), ville principale, 25 villes ajoutées dans `cities.yaml` pour rattacher les clubs (surtout rugby) — 115 tests, 89 contrôles navigateur
 - [x] Étape 8 : clubs locaux (17/12/2026) — lecteur FFHB (`providers/ffhb.py`, hand pro et amateur de la zone locale), `clubs.yaml` (liens vérifiés), bouton « Voir les actus du club » sur la fiche équipe, « Clubs près de chez moi » dans Mes suivis, villes Saint-Bonnet-en-Champsaur et Manosque ajoutées — 130 tests, 97 contrôles navigateur
   - [x] site officiel des Rapaces ajouté le 18/12 (https://www.lesrapacesdegap.fr/, donné par le propriétaire)
-  - [ ] reste : FFR (rugby) et FFHG (hockey) à explorer
+  - [x] FFHG (hockey) branchée le 18/12 ; [ ] reste : FFR (rugby) à explorer
 - [x] Étape 9 : GitHub Actions, Pages et GUIDE.md — **préparés le 17/12** (workflow, Dependabot, dépendances à jour et figées avec empreintes, pip-audit et gitleaks sans alerte, appli testée sous `/jayclem-sports/`). `app/data/` n'est plus dans git (recréé par le robot). **En ligne le 17/12/2026** (Pages et protections activées par le propriétaire ; 55 contrôles sur le site publié)
 - [x] Étape 10 : API-Sports — **abandonné le 17/12/2026** : l'offre gratuite ne donne que les saisons 2022 à 2024 (« Free plans do not have access to this season »). Aucun lecteur écrit
 - [x] Étape 11 : audit de sécurité complet (18/12/2026, `SECURITE.md`) : 0 critique, 0 élevée, 1 moyenne, 3 faibles (2 corrigées) — 132 tests, 102 contrôles navigateur (dont « accès et saisies », partie 6 quater)
@@ -367,8 +385,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   masculine et féminine mélangées ; équipe 1 et réserve mélangées ; forme présentée comme récente avec des données de septembre.
   Nouveau parcours : rangée de favoris cliquable et détail dans Résultats, résumés sur l'Accueil, « Tous » par compétition —
   156 tests, 134 contrôles navigateur
-  - [ ] reste (constats de l'audit) : hockey (Magnus arrêtée au 22/09 : Rapaces sans données), ski alpin Coupe du monde,
-    Mondial de hand (janvier 2027), natation, Six Nations 2027, Pro D2 et Élite 1, calendrier F1 2027, résultats WRC 2026 ;
+  - [x] hockey et Mondial de hand branchés le 18/12 (sites de la FFHG et de l'IHF) — 168 tests, 139 contrôles navigateur
+  - [ ] reste (constats de l'audit) : ski alpin Coupe du monde, natation, Six Nations 2027, Pro D2 et Élite 1, calendrier F1 2027, résultats WRC 2026 ;
     5 matchs de Top 14 de septembre-octobre restés « à venir » chez ESPN (invisibles dans l'appli : ni à venir, ni résultat)
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests

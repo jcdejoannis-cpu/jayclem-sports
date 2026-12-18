@@ -40,6 +40,8 @@ from providers.calendrier import Calendrier  # noqa: E402
 from providers.precedent import Precedent  # noqa: E402
 from providers.espn import ESPN  # noqa: E402
 from providers.ffhb import FFHB  # noqa: E402
+from providers.ffhg import FFHG  # noqa: E402
+from providers.ihf import IHF  # noqa: E402
 from providers.football_data import FootballData  # noqa: E402
 from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
 from providers.uci_resultats import UCIResultats  # noqa: E402
@@ -502,6 +504,8 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
         FootballData(hors_ligne=hors_ligne, fixtures=fixtures),  # complète : passe avant TheSportsDB
         ESPN(hors_ligne=hors_ligne, fixtures=fixtures),  # complète aussi (foot et rugby) : secours de TheSportsDB
         FFHB(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (hand pro et clubs locaux, site officiel)
+        FFHG(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (hockey, site officiel de la fédération)
+        IHF(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (Mondial de hand, site officiel de l'IHF)
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),

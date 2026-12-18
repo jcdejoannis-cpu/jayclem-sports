@@ -103,6 +103,17 @@ _SELECTIONS_FR = {
     "nigeria": "Nigeria", "japan": "Japon", "south korea": "Corée du Sud", "korea republic": "Corée du Sud",
     "australia": "Australie", "new zealand": "Nouvelle-Zélande", "south africa": "Afrique du Sud",
     "fiji": "Fidji", "samoa": "Samoa", "tonga": "Tonga", "qatar": "Qatar", "luxembourg": "Luxembourg",
+    # handball (IHF)
+    "angola": "Angola", "bahrain": "Bahreïn", "cape verde": "Cap-Vert", "cabo verde": "Cap-Vert",
+    "faroe islands": "Îles Féroé", "kuwait": "Koweït", "north macedonia": "Macédoine du Nord",
+    "saudi arabia": "Arabie saoudite", "montenegro": "Monténégro", "bosnia and herzegovina": "Bosnie-Herzégovine",
+    "iran": "Iran", "ir iran": "Iran", "guinea": "Guinée", "cuba": "Cuba", "china": "Chine", "paraguay": "Paraguay",
+    "kazakhstan": "Kazakhstan", "lithuania": "Lituanie", "latvia": "Lettonie", "estonia": "Estonie",
+    "israel": "Israël", "iraq": "Irak", "india": "Inde", "dr congo": "RD Congo", "congo": "Congo",
+    "kosovo": "Kosovo", "uzbekistan": "Ouzbékistan", "libya": "Libye", "jordan": "Jordanie",
+    "united arab emirates": "Émirats arabes unis", "bahamas": "Bahamas", "greenland": "Groenland",
+    "puerto rico": "Porto Rico", "venezuela": "Venezuela", "peru": "Pérou", "chinese taipei": "Taïwan",
+    "korea": "Corée du Sud", "kenya": "Kenya", "cameroun": "Cameroun", "belarus": "Biélorussie",
 }
 _SUFFIXE_FEMININ = re.compile(r"\s+(women|w|ladies|femmes)$")
 

@@ -113,11 +113,19 @@ competitions:
      ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: EXCELLENCE TERRITORIAL MASCULIN}}
   - {id: honneur_m_sud, nom: Honneur masculin (Région Sud), sport: hand, genre: hommes, niveau: amateur,
      ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: HONNEUR TERRITORIAL MASCULIN}}
+  # Hockey : site officiel de la FFHG (bloc ffhg, numéro de type de compétition) ; TheSportsDB en secours.
   - id: magnus
     nom: Ligue Magnus
     sport: hockey
     genre: hommes
     thesportsdb_nom: French Ligue Magnus
+    ffhg: {type: 1}
+    classement: true
+  - {id: coupe_france_hockey, nom: Coupe de France de hockey, sport: hockey, genre: hommes, ffhg: {type: 5}}
+  - {id: d1_hockey, nom: Division 1 de hockey, sport: hockey, genre: hommes, niveau: amateur,
+     ffhg: {type: 2}, classement: true}
+  - {id: elite_f_hockey, nom: Championnat de France féminin Élite, sport: hockey, genre: femmes,
+     ffhg: {type: 8}}
 
   # --- Équipes de France (sports d'équipe) ----------------------------------
   # L'équipe « France » est repérée automatiquement dans ces compétitions (et dans le Six Nations).
@@ -132,7 +140,9 @@ competitions:
      espn: soccer/uefa.w.nations, espn_france_seulement: true}  # à vérifier
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
      thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
-     thesportsdb_saison: annuelle}  # à vérifier
+     thesportsdb_saison: annuelle,
+     ihf: {adresse: /competitions/men/308/30th-ihf-mens-handball-world-championship-2027-germany/263667,
+           fuseau: Europe/Berlin}}  # Mondial 2027 en Allemagne (13-31 janvier), site officiel de l'IHF
   - {id: mondial_hand_f, nom: Championnat du monde de handball féminin, sport: hand, genre: femmes,
      thesportsdb_nom: IHF World Womens Handball Championship, thesportsdb_pays: null,
      thesportsdb_saison: annuelle}  # à vérifier
