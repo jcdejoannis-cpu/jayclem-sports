@@ -12,3 +12,11 @@ uci_resultats.json : courses de cyclocross FICTIVES (noms, lieux et temps invent
 l'UCI : DataRide (compétitions, courses, classements) et le calendrier de uci.org. Pièges : un nom « <SCRIPT> » (la course
 est rejetée), des champs interdits (date de naissance, âge, équipe) qui ne doivent jamais sortir, un abandon (« DNF »),
 une manche présente dans les deux sources (gardée une seule fois), une course sur route mélangée au calendrier.
+
+ffhg.json : matchs de Ligue Magnus INVENTÉS au format réel du site de la FFHG (adresse admin-ajax.php : compétitions par
+saison, phases, rencontres, classement). Une entrée « Non assigné » (tour pas encore tiré) qui doit être ignorée. Les pièges
+(nom « <script> », score illisible, date inconnue, nom en majuscules) sont fabriqués dans test_ffhg.py.
+
+ihf.json : pages INVENTÉES au format réel du site de l'IHF (page de la compétition, pages des jours de match). Un match dont
+une équipe n'est pas encore connue (« A3 ») et une finale sans équipes ni heure, qui doivent être ignorés ; un lien vers une
+autre compétition, qui ne doit pas être suivi. Les pièges (« &lt;script&gt; » caché, score illisible) sont dans test_ihf.py.

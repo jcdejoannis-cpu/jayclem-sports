@@ -168,6 +168,11 @@ Chaque étape comporte sa vérification de sécurité.
     - *Sécurité :* l'adresse `#favori-…` passe par le même filtre que les fiches (lettres, chiffres, `:_.-`) ; la conversion des anciens
       suivis ne touche que des identifiants valides et connus ; rien ne quitte le téléphone.
     - reste (données) : hockey, ski alpin, Mondial de hand, natation, rugby (Six Nations, Pro D2, Élite 1), F1 2027, WRC.
+12 quater. ✅ **Hockey et Mondial de hand** (18/12, suite de l'audit) : sources officielles.
+    - hockey : site de la FFHG (Ligue Magnus avec son classement, Coupe de France, D1, Élite féminine) ; TheSportsDB en secours ;
+    - Mondial de hand 2027 (Allemagne, 13-31 janvier) : site de l'IHF, heures converties depuis l'heure locale, pays en français ;
+    - *Sécurité :* lecture seule de pages publiques, champs gardés limités, tailles et nombres de pages plafonnés, tout revalidé.
+    - reste : Mondial de hand féminin (décembre 2027, pas encore publié), Mondial de hockey (mai 2027).
 13. **Séparer le ski et le cyclisme, résultats complets** (accord du propriétaire le 18/12) : Ski alpin, Ski nordique, Biathlon,
     Cyclisme sur route, Cyclocross, VTT (XCO / XCC) ; anciens réglages convertis ; résultats FIS, IBU (site officiel public) et UCI,
     30 premiers + Français ; Coupes du monde, Mondiaux, Jeux.

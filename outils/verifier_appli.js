@@ -331,6 +331,25 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('6 septies. Hockey (site de la FFHG) et Mondial de hand (site de l’IHF)');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'hand'] });
+    await p.goto(BASE + '#competition-magnus'); await attendre(p);
+    await p.getByText('Classement', { exact: true }).first().click(); await attendre(p);
+    const ligneGap = p.locator('section.classement tr').filter({ hasText: 'Rapaces de Gap' });
+    ok(await ligneGap.count() === 1 && (await ligneGap.textContent()).includes('41') && (await ligneGap.textContent()).includes('14 V · 9 D'),
+      'Ligue Magnus : classement publié par la fédération (points, victoires, défaites)');
+    await p.goto(BASE + '#equipe-hockey%3Arapaces-de-gap'); await attendre(p);
+    ok(await p.getByText('Pionniers de Chamonix Mont-Blanc').count() > 0, 'fiche des Rapaces : matchs venus de la fédération, noms habituels gardés');
+    await p.goto(BASE + '#competition-mondial_hand'); await attendre(p);
+    await p.locator('.segment-large').getByText('Résultats', { exact: true }).click(); await attendre(p);
+    ok(await p.locator('.ligne').filter({ hasText: 'Koweït' }).count() === 1, 'Mondial de hand : match de la France (noms de pays en français)');
+    const publie = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'hockey.json'), 'utf8');
+    ok(!/logo|hockeynet|participant/i.test(publie), 'fichier publié : ni logo ni identifiant interne de la fédération');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);

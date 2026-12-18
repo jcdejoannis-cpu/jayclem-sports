@@ -84,7 +84,13 @@ par ligne (voir CLAUDE.md).
 12. **Parcours favoris (18/12)** : la nouvelle adresse `#favori-<id>` passe par le même filtre que les fiches (lettres, chiffres,
     `:_.-`, 80 caractères) ; un favori inconnu est ignoré. La conversion des anciens suivis féminins (`-f`) n'accepte que des
     identifiants valides présents dans la liste publiée, puis réenregistre les préférences (toujours sur le téléphone seulement).
-13. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+13. **Hockey et Mondial de hand (18/12)** : sites officiels, publics et sans clé. FFHG (`www.hockeyfrance.com`, adresse
+    JSON de ses pages « Calendrier / Résultats » ; robots.txt : tout autorisé sauf les statistiques individuelles, non lues) ;
+    IHF (`www.ihf.info`, pages HTML des jours de match ; robots.txt : `/competitions` autorisé). Seuls les noms d'équipes, dates,
+    scores, salles et points sont gardés (ni logo, ni joueur, ni identifiant interne) ; pages IHF limitées à 1 Mo, 30 jours au
+    plus ; texte des pages débarrassé des balises puis revalidé (un `&lt;script&gt;` caché devient `<script>` et le match est
+    rejeté) ; adresse IHF et fuseau horaire de `config.yaml` contrôlés. Une requête par seconde.
+14. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
     adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
     JavaScript extérieure (donc rien à auditer avec `npm audit`).
 
@@ -101,8 +107,8 @@ par ligne (voir CLAUDE.md).
 | Fichiers privés en ligne (`.git`, `.env`, `collector/config.yaml`, `CLAUDE.md`) | introuvables (404) |
 | http → https | redirection automatique (301) |
 | Accès et saisies (nouveau) : requêtes, adresses piégées, saisie trop longue | 5 contrôles réussis |
-| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis (119 après l'étape 12, dont 17 sur les athlètes et les favoris) |
-| Tests du collecteur | 132 réussis (144 après l'étape 12) |
+| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis (119 après l'étape 12, dont 17 sur les athlètes et les favoris ; 139 le 18/12 au soir) |
+| Tests du collecteur | 132 réussis (144 après l'étape 12, 168 après le hockey et le Mondial de hand) |
 | Appli en ligne (`outils/verifier_en_ligne.js`) | 55 contrôles réussis (à refaire après la fusion) |
 
 ## Refaire ce contrôle

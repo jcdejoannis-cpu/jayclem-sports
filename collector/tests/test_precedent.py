@@ -19,9 +19,11 @@ class MagnusEnPanne(TheSportsDB):
 
 
 def _publier_avant(tmp_path):
-    """Une première collecte normale, écrite comme sur le site."""
+    """Une première collecte normale, écrite comme sur le site (mêmes sources que les tests ci-dessous)."""
     dossier = tmp_path / "precedent"
-    ecrire(construire(), dossier)
+    fixtures = build.charger_fixtures()
+    ecrire(construire([FootballData(hors_ligne=True, fixtures=fixtures), ESPN(hors_ligne=True, fixtures=fixtures),
+                       TheSportsDB(hors_ligne=True, fixtures=fixtures), Calendrier()]), dossier)
     return dossier
 
 

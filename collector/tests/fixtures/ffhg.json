@@ -1,0 +1,412 @@
+{
+ "ffhg:get_competition_by_type-1": {
+  "success": true,
+  "data": {
+   "data": [
+    {
+     "id": 220,
+     "saison": 2026,
+     "libelle": "Ligue Magnus"
+    },
+    {
+     "id": 240,
+     "saison": 2027,
+     "libelle": "Synerglace Ligue Magnus"
+    }
+   ]
+  }
+ },
+ "ffhg:get_phases-240": {
+  "success": true,
+  "data": {
+   "data": [
+    {
+     "id": 714,
+     "libelle": "Saison régulière",
+     "visible": true
+    }
+   ]
+  }
+ },
+ "ffhg:get_rencontres-240-714-1000": {
+  "success": true,
+  "data": {
+   "data": [
+    {
+     "id": 370,
+     "etat": "T",
+     "en_cours": false,
+     "date_rencontre": "2026-10-03 21:30",
+     "receveur": {
+      "id": 400,
+      "libelle": "0000S - BRIANÇON",
+      "libelle_complet": "Diables Rouges de Briançon",
+      "libelle_court": "BRIANÇON",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 400,
+       "score": 2
+      },
+      {
+       "equipe_id": 366,
+       "score": 3
+      }
+     ],
+     "lieu_de_pratique": null,
+     "victoire_par": "S"
+    },
+    {
+     "id": 380,
+     "etat": "T",
+     "en_cours": false,
+     "date_rencontre": "2026-11-28 20:30",
+     "receveur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 404,
+      "libelle": "0000S - ANGERS",
+      "libelle_complet": "Ducs d'Angers",
+      "libelle_court": "ANGERS",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 366,
+       "score": 1
+      },
+      {
+       "equipe_id": 404,
+       "score": 4
+      }
+     ],
+     "lieu_de_pratique": {
+      "id": 5,
+      "nom": "Gap - Alp'Arena"
+     },
+     "victoire_par": "S"
+    },
+    {
+     "id": 391,
+     "etat": "T",
+     "en_cours": false,
+     "date_rencontre": "2026-12-09 20:30",
+     "receveur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 103,
+      "libelle": "0000S - AMIENS",
+      "libelle_complet": "Gothiques d'Amiens",
+      "libelle_court": "AMIENS",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 366,
+       "score": 3
+      },
+      {
+       "equipe_id": 103,
+       "score": 2
+      }
+     ],
+     "lieu_de_pratique": {
+      "id": 5,
+      "nom": "Gap - Alp'Arena"
+     },
+     "victoire_par": "S"
+    },
+    {
+     "id": 390,
+     "etat": "T",
+     "en_cours": false,
+     "date_rencontre": "2026-12-13 20:00",
+     "receveur": {
+      "id": 611,
+      "libelle": "0000S - CHAMONIX",
+      "libelle_complet": "Pionniers de Chamonix",
+      "libelle_court": "CHAMONIX",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 611,
+       "score": 2
+      },
+      {
+       "equipe_id": 366,
+       "score": 4
+      }
+     ],
+     "lieu_de_pratique": null,
+     "victoire_par": "S"
+    },
+    {
+     "id": 400,
+     "etat": null,
+     "en_cours": false,
+     "date_rencontre": "2026-12-19 20:30",
+     "receveur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 400,
+      "libelle": "0000S - BRIANÇON",
+      "libelle_complet": "Diables Rouges de Briançon",
+      "libelle_court": "BRIANÇON",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 366,
+       "score": 0
+      },
+      {
+       "equipe_id": 400,
+       "score": 0
+      }
+     ],
+     "lieu_de_pratique": {
+      "id": 5,
+      "nom": "Gap - Alp'Arena"
+     },
+     "victoire_par": "S"
+    },
+    {
+     "id": 401,
+     "etat": null,
+     "en_cours": false,
+     "date_rencontre": "2026-12-23 20:30",
+     "receveur": {
+      "id": 401,
+      "libelle": "0000S - GRENOBLE",
+      "libelle_complet": "Brûleurs de Loups de Grenoble",
+      "libelle_court": "GRENOBLE",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 401,
+       "score": 0
+      },
+      {
+       "equipe_id": 366,
+       "score": 0
+      }
+     ],
+     "lieu_de_pratique": null,
+     "victoire_par": "S"
+    },
+    {
+     "id": 403,
+     "etat": null,
+     "en_cours": false,
+     "date_rencontre": "2027-01-03 18:00",
+     "receveur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 253,
+      "libelle": "0000S - ROUEN",
+      "libelle_complet": "Dragons de Rouen",
+      "libelle_court": "ROUEN",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 366,
+       "score": 0
+      },
+      {
+       "equipe_id": 253,
+       "score": 0
+      }
+     ],
+     "lieu_de_pratique": {
+      "id": 5,
+      "nom": "Gap - Alp'Arena"
+     },
+     "victoire_par": "S"
+    },
+    {
+     "id": 402,
+     "etat": null,
+     "en_cours": false,
+     "date_rencontre": "2027-01-09 20:30",
+     "receveur": {
+      "id": 400,
+      "libelle": "0000S - BRIANÇON",
+      "libelle_complet": "Diables Rouges de Briançon",
+      "libelle_court": "BRIANÇON",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 611,
+      "libelle": "0000S - CHAMONIX",
+      "libelle_complet": "Pionniers de Chamonix",
+      "libelle_court": "CHAMONIX",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 400,
+       "score": 0
+      },
+      {
+       "equipe_id": 611,
+       "score": 0
+      }
+     ],
+     "lieu_de_pratique": null,
+     "victoire_par": "S"
+    },
+    {
+     "id": 450,
+     "etat": null,
+     "en_cours": false,
+     "date_rencontre": "2027-03-06 20:30",
+     "receveur": {
+      "id": 366,
+      "libelle": "0000S - GAP",
+      "libelle_complet": "Rapaces de Gap",
+      "libelle_court": "GAP",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "visiteur": {
+      "id": 405,
+      "libelle": "0000S - BORDEAUX",
+      "libelle_complet": "Boxers de Bordeaux",
+      "libelle_court": "BORDEAUX",
+      "logo": "https://exemple.invalid/l.png",
+      "sexe": "M"
+     },
+     "score": [
+      {
+       "equipe_id": 366,
+       "score": 0
+      },
+      {
+       "equipe_id": 405,
+       "score": 0
+      }
+     ],
+     "lieu_de_pratique": {
+      "id": 5,
+      "nom": "Gap - Alp'Arena"
+     },
+     "victoire_par": "S"
+    },
+    {
+     "id": 499,
+     "etat": null,
+     "date_rencontre": "2027-02-01 20:00",
+     "receveur": "NA",
+     "visiteur": "NA",
+     "score": null
+    }
+   ]
+  }
+ },
+ "ffhg:get_classementsphase-714": {
+  "success": true,
+  "data": {
+   "data": {
+    "positions": [
+     {
+      "position": 1,
+      "equipe": {
+       "id": 253,
+       "nom_court": "ROUEN"
+      },
+      "nombre_point": 53,
+      "nombre_victoire": 14,
+      "nombre_vprl": 5,
+      "nombre_defaite": 3,
+      "nombre_dprl": 1
+     },
+     {
+      "position": 2,
+      "equipe": {
+       "id": 366,
+       "nom_court": "GAP"
+      },
+      "nombre_point": 41,
+      "nombre_victoire": 12,
+      "nombre_vprl": 2,
+      "nombre_defaite": 7,
+      "nombre_dprl": 2
+     },
+     {
+      "position": 3,
+      "equipe": {
+       "id": 611,
+       "nom_court": "CHAMONIX"
+      },
+      "nombre_point": 38,
+      "nombre_victoire": 11,
+      "nombre_vprl": 2,
+      "nombre_defaite": 8,
+      "nombre_dprl": 2
+     }
+    ]
+   }
+  }
+ }
+}
