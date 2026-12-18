@@ -374,9 +374,6 @@ def main(argv=None) -> int:
     diffuseurs = charger_yaml("tv/broadcasters.yaml")
     fixtures = charger_fixtures() if args.offline else None
 
-    if config.get("provider_pro") == "apisports":
-        log.error("Le fournisseur API-Sports n'est pas encore branché (étape 6 du plan).")
-        return 1
     fournisseurs = fournisseurs_par_defaut(args.offline, fixtures, args.precedent)
     maintenant = None
     if args.maintenant:

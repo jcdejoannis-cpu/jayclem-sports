@@ -1,5 +1,4 @@
-# Compétitions suivies. "provider_pro" choisit la source des compétitions pros :
-#   thesportsdb (gratuit, par défaut) ou apisports (payant, clé APISPORTS_KEY requise).
+# Compétitions suivies. Sources gratuites uniquement (choix du propriétaire, 17/12/2026).
 provider_pro: thesportsdb
 # Champ « espn » d'une compétition : son chemin chez ESPN (secours gratuit, foot et rugby), ex. soccer/fra.2 ou
 # rugby/270559 ; « espn_france_seulement: true » ne garde que les matchs de la France (sélections nationales) ;

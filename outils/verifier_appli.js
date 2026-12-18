@@ -201,6 +201,33 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('6 quater. Accès et saisies : rien de personnel ne quitte le téléphone, adresses et saisies piégées sans effet');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Embrun'] });
+    const requetes = [];
+    p.on('request', (r) => requetes.push({ url: r.url(), methode: r.method() }));
+    const plantages = [];
+    p.on('pageerror', (e) => plantages.push(String(e)));
+    for (const ecran of ['#accueil', '#agenda', '#resultats', '#equipe-hand%3Agap-handball', '#competition-f1', '#suivis']) {
+      await p.goto(BASE + ecran); await attendre(p);
+    }
+    await p.getByRole('button', { name: 'Ville', exact: true }).click();
+    const champ = p.locator('input[type=search]');
+    await champ.fill('x'.repeat(200));
+    ok((await champ.inputValue()).length <= 40, 'recherche : une saisie de 200 caractères est coupée à 40');
+    await champ.fill('Embr'); await p.waitForTimeout(300);
+    const autorises = /^\/(|index\.html|styles\.css|manifest\.json|sw\.js|js\/[a-z/]+\.js|polices\/[\w.-]+|icones\/[\w.-]+|data\/[a-z0-9_/-]+\.json)$/;
+    const hors = requetes.filter((r) => { const u = new URL(r.url); return u.origin !== new URL(BASE).origin || r.methode !== 'GET' || !autorises.test(u.pathname) || u.search; });
+    ok(requetes.length > 0 && hors.length === 0, 'toutes les requêtes sont des lectures (GET) des fichiers de l’appli, sur le même site' + (hors.length ? ' : ' + hors.map((r) => r.methode + ' ' + r.url).join(', ') : ''));
+    ok(!requetes.some((r) => /gap|embrun|rapaces|embr/i.test(new URL(r.url).pathname.replace(/^\/data\/.*$/, '') + new URL(r.url).search)),
+      'aucune préférence ni saisie dans une adresse envoyée');
+    await p.goto(BASE + '#equipe-<img src=x onerror=window.__pirate=1>'); await attendre(p);
+    ok(await p.evaluate(() => window.__pirate === undefined && !document.querySelector('img[src="x"]')), 'adresse piégée (#equipe-<img …>) : rien n’est exécuté ni inséré');
+    await p.goto(BASE + '#%E0%A4%A'); await attendre(p);
+    ok(plantages.length === 0 && await p.locator('h1').count() > 0, 'adresse mal formée (#%E0%A4%A) : pas de plantage, l’appli s’affiche' + (plantages.length ? ' : ' + plantages.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);

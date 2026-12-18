@@ -24,7 +24,8 @@ const $ = (id) => document.getElementById(id);
 
 // ---- Route ----
 function lireRoute() {
-  const brut = decodeURIComponent(location.hash.slice(1) || '');
+  let brut = '';
+  try { brut = decodeURIComponent(location.hash.slice(1) || ''); } catch { /* adresse mal formée (« %E0 ») : retour à l'accueil */ }
   if (/^bienvenue-[123]$/.test(brut)) return { type: 'bienvenue', etape: Number(brut.slice(-1)) };
   const onglet = ONGLETS.find((o) => o.id === brut);
   if (onglet) return { type: 'onglet', onglet };

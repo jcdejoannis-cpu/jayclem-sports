@@ -1,79 +1,104 @@
 # JayClem Sports — rapport de sécurité
 
-**Date :** 17/12/2026, après la première mise en ligne.
+**Date :** 18/12/2026, audit complet de l'étape 11 (avant de partager l'appli au-delà de la famille).
 **Adresse vérifiée :** https://jcdejoannis-cpu.github.io/jayclem-sports/
+**Précédent rapport :** 17/12/2026 (première mise en ligne).
 
-Gravités utilisées : **critique** (à corriger tout de suite), **élevée**, **moyenne**, **faible**, **info** (rien à corriger).
+Gravités : **critique** (à corriger tout de suite), **élevée**, **moyenne**, **faible**, **info** (rien à corriger).
 
 ## Résumé
-| Gravité | Nombre |
-|---|---|
-| Critique | 0 |
-| Élevée | 0 |
-| Moyenne | 1 |
-| Faible | 2 |
-| Info | 4 |
+| Gravité | Nombre | Détail |
+|---|---|---|
+| Critique | 0 | |
+| Élevée | 0 | |
+| Moyenne | 1 | ancien e-mail encore visible dans d'anciennes copies chez GitHub (action du propriétaire) |
+| Faible | 3 | dont 2 **corrigées** pendant cet audit |
+| Info | 6 | |
 
-## Points relevés
+## 1. Données sensibles et risques propres à l'appli
+| Donnée | Où elle est | Risque principal | Protection | Vérifié |
+|---|---|---|---|---|
+| Clé football-data | secret GitHub `FOOTBALL_DATA_KEY` | fuite dans le code, les journaux ou les fichiers publiés | jamais dans le code ; journaux sans adresse complète ; le robot bloque la publication si la clé apparaît dans `app/` | gitleaks, recherche dans les données en ligne |
+| Position GPS | téléphone seulement | envoi sur Internet, suivi de la personne | calcul de la ville sur le téléphone, seul le nom de la ville est gardé | test : aucune coordonnée envoyée ni gardée |
+| Préférences (villes, sports, suivis) | téléphone (localStorage) | valeurs piégées, envoi à un serveur | chaque valeur relue est contrôlée ; aucune n'est envoyée | tests de pièges + test « aucune préférence dans une adresse » |
+| Saisies (recherche de ville, d'équipe…) | téléphone | injection de code, envoi | 40 caractères au plus, comparées aux listes connues, jamais envoyées | tests |
+| E-mail du propriétaire | historique git | lecture publique | historique réécrit le 18/12 (voir point 1) | `git log` : aucune adresse personnelle |
+| Données des sites tiers (ESPN, FFHB…) | collecte | texte ou lien piégé | `validate.py` refuse `<`, `>`, caractères de contrôle, liens non https ; listes fermées | pièges dans les tests |
+| Noms de personnes privées (arbitres sur le site FFHB) | pages de la FFHB | publication de données personnelles | jamais lus ni gardés | recherche dans les données en ligne : aucun |
+
+**« Chaque utilisateur n'accède qu'à ses propres données ».** L'appli n'a **ni compte ni serveur** : les données de chacun restent
+sur son téléphone, et personne d'autre ne peut les lire. Ce contrôle est donc testé autrement : sur tout un parcours de l'appli,
+**toutes** les requêtes sont des lectures (GET) des fichiers de l'appli, sur le même site, sans aucune préférence ni saisie dans
+l'adresse (`outils/verifier_appli.js`, partie 6 quater). Si des comptes arrivent un jour, il faudra un contrôle côté serveur, ligne
+par ligne (voir CLAUDE.md).
+
+## 2. Points relevés
 
 ### Moyenne
-1. **Adresse e-mail personnelle visible dans l'historique public.**
-   - **Ce qui se passe :** le tout premier commit, « Initial commit », a été créé par GitHub au moment de la création du dépôt.
-     Il porte l'adresse e-mail du propriétaire, et tout le monde peut la lire puisque le dépôt est public.
-   - **À faire, par le propriétaire :** sur github.com, **Settings → Emails**, cocher **Keep my email addresses private**
-     et **Block command line pushes that expose my email**.
-   - **Effacer l'adresse déjà publiée :** il faudrait réécrire l'historique (« push forcé »). C'est interdit sans accord explicite
-     du propriétaire. Ce n'est pas fait.
+1. **Ancien e-mail du propriétaire dans d'anciennes copies chez GitHub.**
+   - **Avant :** l'adresse personnelle était dans 3 commits publics (« Initial commit », fusions n°1 et n°2).
+   - **Fait le 18/12 (avec l'accord du propriétaire) :** historique réécrit (push forcé) ; ces 3 commits portent maintenant
+     l'adresse masquée de GitHub. Contenu des fichiers identique (vérifié). Les fusions suivantes utilisaient déjà l'adresse masquée.
+   - **Reste, à faire par le propriétaire :**
+     - supprimer les 10 anciennes branches `claude/…` déjà fusionnées (elles contiennent l'ancien historique) : sur GitHub,
+       **Code → Branches**, puis la corbeille sur chaque branche `claude/…` sauf celle de l'audit, encore ouverte ;
+     - GitHub garde aussi une copie des anciennes demandes de fusion n°1 et n°2. On ne peut pas l'effacer soi-même : il faut
+       demander au support GitHub (https://support.github.com, « Remove sensitive data / cached views »). Ces copies ne se trouvent
+       qu'avec leur adresse exacte.
+   - **Pour l'avenir :** garder cochés **Settings → Emails → Keep my email addresses private** et
+     **Block command line pushes that expose my email**.
 
 ### Faible
-2. **Pas d'en-têtes de sécurité HTTP sur GitHub Pages.**
-   - **Ce qui se passe :** GitHub Pages ne permet pas de choisir ces en-têtes. La politique de sécurité du contenu est donc
-     placée dans la page elle-même. Elle bloque tout script et toute ressource venant d'un autre site.
-   - **Risque :** un autre site pourrait afficher l'appli dans un cadre, mais l'appli n'a ni compte, ni paiement, ni action sensible.
-3. **Collecte dépendante de sites tiers.**
-   - **Ce qui se passe :** une source piégée pourrait essayer d'injecter du texte.
-   - **Parade :** toute donnée passe par `collector/validate.py`, qui refuse `<`, `>` et les caractères de contrôle, impose
-     des listes fermées et limite les longueurs. Les tests contiennent des pièges `<script>`, qui sont rejetés.
-   - **ESPN (ajouté le 17/12/2026)** est une API **non officielle**, sans clé : elle peut changer ou disparaître sans prévenir.
-     Ses réponses passent par la même validation ; en panne, TheSportsDB puis la collecte précédente prennent le relais.
-     Aucune donnée personnelle ni clé n'est envoyée (User-Agent générique).
-   - **FFHB (ajouté le 17/12/2026)** : le site officiel du handball n'est pas une API. On lit seulement les blocs JSON de ses
-     pages (`json.loads`, ou `ast.literal_eval` qui ne lit que des valeurs et n'exécute jamais de code ; testé), avec une taille
-     maximale par page (3 Mo) et par bloc. Si le site change de format, la compétition passe « en panne » et le filet
-     « collecte précédente » reprend. Les noms des arbitres présents dans les pages ne sont ni gardés ni publiés.
-   - **Liens des clubs** (`clubs.yaml`) : vérifiés à la main, https seulement ; un lien Facebook, Instagram, YouTube, HelloAsso
-     ou Score'n'co doit pointer vers ce site-là, sinon le club est rejeté (testé). L'appli ouvre ces liens dans un nouvel
-     onglet (`noopener noreferrer`) et ne charge jamais de page de réseau social (testé).
+2. **Clé inutile donnée au robot — corrigé.** Le secret `APISPORTS_KEY` (API-Sports, abandonné) était encore transmis au robot.
+   Le propriétaire l'a supprimé de GitHub le 18/12, et le robot ne le demande plus (moindre droit). Le code mort « apisports »
+   est retiré.
+3. **Adresse mal formée qui bloquait l'appli — corrigé.** Un lien partagé comme `…/#%E0%A4%A` faisait planter l'affichage
+   (`decodeURIComponent`). Il ramène maintenant à l'Accueil (testé).
+4. **Pas d'en-têtes de sécurité HTTP sur GitHub Pages.** GitHub Pages ne permet pas de les choisir. La politique de sécurité du
+   contenu est dans la page (`default-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, pas de
+   « referrer »). Un autre site pourrait afficher l'appli dans un cadre, mais elle n'a ni compte, ni paiement, ni action sensible.
 
 ### Info
-4. **Dépôt public.** C'est le choix du propriétaire : GitHub Pages n'est gratuit que pour un dépôt public. Le dépôt ne contient
-   aucun secret (gitleaks : aucune fuite, sur tout l'historique) et aucune donnée d'utilisateur.
-5. **Aucun compte, aucun serveur à nous.**
-   - Les préférences restent dans le téléphone. Chaque valeur lue est contrôlée, et les valeurs piégées sont ignorées (testé).
-   - La position GPS est utilisée sur le téléphone seulement. Aucune coordonnée n'est envoyée ni gardée (testé).
-6. **Robot GitHub (Actions).**
-   - **Droits :** lecture seule par défaut. Il ne reçoit le droit de publier que pour l'étape de publication.
-   - **Actions :** épinglées sur une version précise (SHA).
-   - **Dépendances :** figées avec empreintes, et suivies par Dependabot.
-   - **Clés :** les clés éventuelles restent dans les secrets GitHub. Le robot vérifie qu'aucune ne se retrouve dans les fichiers publiés.
-7. **Protections GitHub** (alertes Dependabot, protection des secrets). Elles ont été activées par le propriétaire le 17/12.
+5. **Sources non officielles.** ESPN (API non officielle) et la FFHB (pages web, pas une API) peuvent changer sans prévenir.
+   Leurs données passent par la même validation ; en panne, la collecte précédente prend le relais. Pour la FFHB, seuls les blocs
+   de données des pages sont lus (`json.loads`, ou `ast.literal_eval` qui ne lit que des valeurs et n'exécute jamais de code),
+   avec une taille maximale par page (3 Mo).
+6. **Liens des clubs** (`clubs.yaml`) : vérifiés à la main, https seulement, chaque réseau social vers son propre site (testé).
+   L'appli les ouvre dans un nouvel onglet (`noopener noreferrer`) et ne charge jamais de page de réseau social (testé).
+7. **Dépôt public** (choix du propriétaire, pour GitHub Pages gratuit) : aucun secret (gitleaks, tout l'historique), aucune donnée
+   d'utilisateur.
+8. **Robot GitHub (Actions)** : lecture seule par défaut, droit de publier seulement à l'étape de publication ; actions épinglées
+   sur un SHA ; dépendances figées avec empreintes et suivies par Dependabot ; clés seulement aux étapes qui en ont besoin ;
+   aucune donnée venant d'un événement GitHub n'est insérée dans une commande.
+9. **Collecte** : `yaml.safe_load` partout ; aucun `eval`, `exec`, `pickle`, `subprocess` ; adresses construites seulement depuis la
+   configuration ; les noms de fichiers viennent du registre `sports.yaml`, jamais des sources externes ; délai entre requêtes,
+   User-Agent générique, `robots.txt` respecté.
+10. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+    adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
+    JavaScript extérieure (donc rien à auditer avec `npm audit`).
 
-## Contrôles effectués
+## 3. Contrôles effectués le 18/12/2026
 | Contrôle | Résultat |
 |---|---|
-| gitleaks, tout l'historique et les fichiers | aucune fuite |
-| pip-audit (dépendances Python) | aucune faille connue (requests 2.34.2 et pytest 9.2.0, mis à jour pour corriger des failles) |
-| Recherche de `innerHTML`, `eval`, `new Function` | aucune |
-| Politique de sécurité du contenu | `default-src 'self'`, aucune ressource externe |
-| Fichiers privés accessibles en ligne (`.env`, `.git`, `config.yaml`, `CLAUDE.md`) | aucun (404) |
-| Requêtes vers d'autres sites depuis l'appli | aucune |
-| Liens « Regarder » | https uniquement, `noopener noreferrer` |
-| Appli en ligne (iPhone, Android, ordinateur, hors ligne) | 55 contrôles réussis (`outils/verifier_en_ligne.js`) |
-| Appli locale (`outils/verifier_appli.js`) et tests du collecteur | 83 contrôles et 97 tests réussis |
+| gitleaks, tout l'historique et les fichiers | aucune fuite (la seule alerte est la fausse clé de test connue, notée dans `.gitleaksignore`) |
+| Adresse e-mail personnelle dans l'historique de `main` | aucune |
+| pip-audit (dépendances Python figées) | aucune faille connue |
+| Alertes Dependabot ouvertes | 0 |
+| Dépendances JavaScript | aucune (rien pour `npm audit`) |
+| Recherche de `innerHTML`, `eval`, `new Function`, `document.write`, `javascript:` | aucune |
+| Données publiées : clés, e-mails, noms d'arbitres | aucun |
+| Fichiers privés en ligne (`.git`, `.env`, `collector/config.yaml`, `CLAUDE.md`) | introuvables (404) |
+| http → https | redirection automatique (301) |
+| Accès et saisies (nouveau) : requêtes, adresses piégées, saisie trop longue | 5 contrôles réussis |
+| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis |
+| Tests du collecteur | 132 réussis |
+| Appli en ligne (`outils/verifier_en_ligne.js`) | 55 contrôles réussis (à refaire après la fusion) |
 
 ## Refaire ce contrôle
 ```bash
 gitleaks git . && gitleaks dir .
-pip-audit -r collector/requirements.lock
+pip-audit -r collector/requirements.lock --require-hashes --disable-pip
+python -m pytest collector/tests
+python collector/build.py --offline && node outils/verifier_appli.js
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/
 ```

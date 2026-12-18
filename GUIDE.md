@@ -52,8 +52,7 @@ continue avec les données de TheSportsDB.
 
 ## 3 bis. API-Sports : essayé, pas utilisé
 L'offre gratuite d'API-Sports ne donne que les anciennes saisons (2022 à 2024) : elle ne sert donc pas. Le secret
-`APISPORTS_KEY` peut rester dans GitHub (il ne gêne pas) ou être supprimé (**Settings** → **Secrets and variables** →
-**Actions** → la corbeille à côté de `APISPORTS_KEY`).
+`APISPORTS_KEY` a été supprimé de GitHub par le propriétaire le 18/12/2026, et le robot ne le demande plus.
 
 Autre clé possible plus tard, à ranger de la même façon : `THESPORTSDB_KEY` (clé personnelle TheSportsDB, payante).
 

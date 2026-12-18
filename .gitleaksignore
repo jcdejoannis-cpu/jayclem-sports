@@ -1,3 +1,6 @@
 # Fausses alertes gitleaks déjà vérifiées (une par ligne). Ne jamais y mettre une vraie clé.
-# Valeur de test inventée (commit a2b7ca7, collector/tests/test_football_data.py), remplacée depuis.
+# Valeur de test inventée (« cle-ultra-secrete-0123456789 », collector/tests/test_football_data.py), remplacée depuis.
+# Le même commit a deux empreintes : 3c24253 depuis la réécriture de l'historique du 18/12 (e-mail retiré),
+# a2b7ca7 avant (encore visible dans les anciennes copies, ex. refs/pull/2 chez GitHub).
+3c242535c24a3221bef81f0e68e200359ce52431:collector/tests/test_football_data.py:generic-api-key:55
 a2b7ca7c24e45d00dacd6343880f0b74cbdf9aeb:collector/tests/test_football_data.py:generic-api-key:55

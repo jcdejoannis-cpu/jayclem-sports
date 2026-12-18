@@ -47,15 +47,13 @@ jobs:
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY }}
-          APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
         run: python collector/build.py --precedent precedent
       - name: Vérifier qu'aucune clé ne se retrouve dans les fichiers publiés
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
           THESPORTSDB_KEY: ${{ secrets.THESPORTSDB_KEY }}
-          APISPORTS_KEY: ${{ secrets.APISPORTS_KEY }}
         run: |
-          for cle in "$FOOTBALL_DATA_KEY" "$THESPORTSDB_KEY" "$APISPORTS_KEY"; do
+          for cle in "$FOOTBALL_DATA_KEY" "$THESPORTSDB_KEY"; do
             if [ -n "$cle" ] && grep -rqF -- "$cle" app; then echo "Clé trouvée dans app/ : publication annulée"; exit 1; fi
           done
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
