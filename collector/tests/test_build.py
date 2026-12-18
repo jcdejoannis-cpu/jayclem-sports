@@ -25,7 +25,8 @@ def ecrire(d, dossier):
 def test_build_hors_ligne_produit_des_matchs_valides():
     d = construire()
     assert d["matchs"], "aucun match produit"
-    assert d["rejets"] == 5  # les <script> piégés (football-data, ESPN, FFHB…), le nom trop long, le rallye et le Grand Prix moto piégés
+    assert d["rejets"] == 6  # les <script> piégés (football-data, ESPN, FFHB…), le nom trop long, le rallye, le Grand Prix moto
+    # et la course de cyclocross piégés
     for m in d["evenements"]:
         assert "<" not in json.dumps(m)
 
@@ -132,7 +133,7 @@ def test_un_fichier_par_sport_et_index_coherent(tmp_path):
 def test_epreuves_de_toutes_les_sources():
     d = construire()
     epreuves = [e for e in d["evenements"] if e["type"] == "epreuve"]
-    assert {e["source"] for e in epreuves} == {"jolpica", "ibu", "thesportsdb", "calendrier"}
+    assert {e["source"] for e in epreuves} == {"jolpica", "ibu", "thesportsdb", "calendrier", "uci"}
     sprint = next(e for e in epreuves if e["id"] == "ibu:bt2627swrlcp02swsp")
     assert sprint["resultat"]["podium"][0]["nom"] == "Ingrid Lundberg"
     assert [p["nom"] for p in sprint["resultat"]["francais"]] == ["Camille Roussel", "Léa Boyer"]

@@ -155,10 +155,10 @@ function ficheEdf(ctx, id) {
       titre2(individuel ? 'Prochaines courses' : 'Prochains matchs'),
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => (e.type === 'match'
         ? ligneCompacte(e, `${e.domicile} – ${e.exterieur}`, `${heureOuRien(e)}${e.competition}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`)
-        : ligneCompacte(e, [e.nom, e.ville].filter(Boolean).join(', '), `${heureOuRien(e)}${e.competition}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))))
+        : ligneCompacte(e, nomEtVille(e), `${heureOuRien(e)}${e.competition}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))))
         : vide('Pas encore de date publiée. Le calendrier apparaîtra dès sa publication.'),
       resultatsFr.length ? titre2('Les Français dans les derniers résultats') : null,
-      resultatsFr.length ? h('ul', { class: 'compactes' }, resultatsFr.map((e) => ligneCompacte(e, [e.nom, e.ville].filter(Boolean).join(', '),
+      resultatsFr.length ? h('ul', { class: 'compactes' }, resultatsFr.map((e) => ligneCompacte(e, nomEtVille(e),
         'Français : ' + e.resultat.francais.map((p) => `${rang(p.rang)} ${p.nom}`).join(', '), lienFiche('epreuve', e.id)))) : null,
       derniers.length ? titre2('Derniers résultats') : null,
       derniers.length ? h('ul', { class: 'lignes' }, derniers.map(ligneScore)) : null,
@@ -166,6 +166,9 @@ function ficheEdf(ctx, id) {
     ]),
   };
 }
+
+/** « Paris-Roubaix, Roubaix », sans répéter la ville quand le nom la contient déjà (« Manche 4 – Antwerpen »). */
+const nomEtVille = (e) => (e.ville && !e.nom.includes(e.ville) ? `${e.nom}, ${e.ville}` : e.nom);
 
 // ---------------------------------------------------------------- athlète
 function ficheAthlete(ctx, id) {
@@ -183,21 +186,43 @@ function ficheAthlete(ctx, id) {
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 dernières courses', tuilesPlaces(a.rangs), a.phrase) : null,
       titre2('Prochaines courses'),
-      prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, [e.nom, e.ville].filter(Boolean).join(', '),
+      prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, nomEtVille(e),
         `${heureOuRien(e)}${e.en_france ? 'En France' : e.pays || ''}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))) : vide('Pas de course à venir publiée.'),
       courses.length ? titre2('Derniers résultats') : null,
       courses.length ? h('ul', { class: 'compactes' }, courses.map((e) => {
         const p = personnes(e).find((x) => idEquipe(e.sport, x.nom) === id);
-        return ligneCompacte(e, [e.nom, e.ville].filter(Boolean).join(', '), `${rang(p.rang)}${p.ecart ? ' · ' + p.ecart : ''}`, lienFiche('epreuve', e.id));
+        return ligneCompacte(e, nomEtVille(e), `${rang(p.rang)}${p.ecart ? ' · ' + p.ecart : ''}`, lienFiche('epreuve', e.id));
       })) : null,
-      h('p', { class: 'note-fiche', texte: at.nation === 'FRA' ? 'Ses résultats apparaissent quand une source publie le classement complet de la course (podium et Français).'
-        : 'Pour un athlète étranger, seuls ses podiums sont connus : l’analyse est partielle.' }),
+      h('p', { class: 'note-fiche', texte: at.nation === 'FRA' ? 'Ses résultats apparaissent quand une source publie le classement de la course (30 premiers et tous les Français).'
+        : 'Pour un athlète étranger, seules ses places dans les 30 premiers sont connues (quand la source publie le classement).' }),
       partage('#athlete-' + id),
     ]),
   };
 }
 
 // ---------------------------------------------------------------- épreuve
+/** Les 30 premiers d'une course, puis les Français classés plus loin (s'il y en a). */
+function tableauResultat(r) {
+  const lignes = (r && r.classement) || [];
+  if (lignes.length <= 3) return null;
+  const vus = new Set(lignes.map((l) => `${l.rang}|${l.nom}`));
+  const autresFr = ((r && r.francais) || []).filter((l) => !vus.has(`${l.rang}|${l.nom}`));
+  const ligne = (l) => h('tr', { class: l.nation === 'FRA' ? 'fr' : '' }, [
+    h('td', { class: 'pos', texte: l.rang }),
+    h('td', {}, [h('span', { class: 'tableau-nom', texte: l.nom }), l.nation ? h('span', { class: 'tableau-detail', texte: l.nation }) : null]),
+    h('td', { class: 'temps', texte: l.ecart || '' }),
+  ]);
+  return h('section', { class: 'classement' }, [
+    h('h2', { class: 'titre-3', texte: `Classement (${lignes.length} premiers)` }),
+    h('table', { class: 'tableau' }, [
+      h('thead', {}, h('tr', {}, [h('th', { scope: 'col', texte: 'Pos.' }), h('th', { scope: 'col', texte: 'Nom' }), h('th', { scope: 'col', class: 'temps', texte: 'Temps' })])),
+      h('tbody', {}, lignes.map(ligne)),
+    ]),
+    autresFr.length ? h('h2', { class: 'titre-3', texte: 'Les autres Français' }) : null,
+    autresFr.length ? h('table', { class: 'tableau' }, h('tbody', {}, autresFr.map(ligne))) : null,
+  ]);
+}
+
 function ficheEpreuve(ctx, id) {
   const e = tousLesEvenements().find((x) => x.id === id);
   if (!e) return null;
@@ -215,6 +240,7 @@ function ficheEpreuve(ctx, id) {
     contenu: h('div', {}, [
       e.resultat ? titre2('Résultat') : null,
       e.resultat ? podium(e.resultat) : null,
+      tableauResultat(e.resultat),
       etapes.length ? titre2(motEtapes(e.sport) === 'séances' ? `Les ${etapes.length} séances (heure de Paris)` : `Les ${etapes.length} ${motEtapes(e.sport)}`) : null,
       etapes.length ? h('ul', { class: 'compactes' }, etapes.map((s) => {
         const ds = date(s.date);

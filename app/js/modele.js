@@ -115,11 +115,13 @@ export function genreAthlete(id) {
   return null;
 }
 
-/** Toutes les personnes citées dans le résultat d'une épreuve (podium, Français, leader). */
+/** Toutes les personnes citées dans le résultat d'une épreuve (podium, 30 premiers, Français, leader), sans doublon. */
 export function personnes(e) {
   const r = e.resultat;
   if (!r) return [];
-  return [...(r.podium || []), ...(r.francais || []), ...(r.leader ? [r.leader] : [])];
+  const vus = new Set();
+  return [...(r.podium || []), ...(r.classement || []), ...(r.francais || []), ...(r.leader ? [r.leader] : [])]
+    .filter((p) => { const cle = `${p.rang}|${p.nom}`; if (vus.has(cle)) return false; vus.add(cle); return true; });
 }
 
 /** Les suivis concernés par un événement (pour l'Accueil et le badge « Vous suivez… »). */

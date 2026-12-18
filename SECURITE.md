@@ -78,7 +78,10 @@ par ligne (voir CLAUDE.md).
     contrôle du nom et de la taille décompressée : pas de « bombe zip ») ; l'API de résultats de l'IBU exige une authentification et
     n'est pas contournée (on lit la liste publique du site officiel) ; ProCyclingStats écarté (ses conditions interdisent les robots) ;
     World Aquatics limite le rythme : 4 s entre deux requêtes. Une liste publiée la fois précédente est revalidée avant d'être reprise.
-11. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+11. **Cyclocross (18/12)** : sources officielles de l'UCI, publiques et sans clé (robots.txt de uci.org : tout autorisé). La date
+    de naissance, l'âge, le dossard et l'équipe donnés par DataRide sont jetés dès la lecture (testé : absents des fichiers publiés) ;
+    80 courses au plus par collecte ; le classement gardé est plafonné à 30 lignes par la validation ; un nom piégé fait rejeter la course.
+12. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
     adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
     JavaScript extérieure (donc rien à auditer avec `npm audit`).
 

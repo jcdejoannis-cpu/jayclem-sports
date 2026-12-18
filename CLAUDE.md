@@ -45,12 +45,13 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Premier lancement | 3 écrans qu'on peut passer : mes villes, mes sports, à suivre |
 | Horizon | Matchs à venir **sans limite**, affichés par blocs d'un mois. Résultats sur les **6 derniers mois** (183 jours) |
 | Analyse | Automatique et **sans IA** : forme, buts, tendance et série sur les 3 derniers matchs. Pour les athlètes, places et tendance sur les 3 dernières courses, calculées sur le téléphone |
-| Épreuves | Filtre **En France / À l'étranger** ; résultats **podium + Français** ; suivi des **athlètes favoris** |
+| Épreuves | Filtre **En France / À l'étranger** ; résultats **podium + Français** (**30 premiers + Français** pour le cyclocross, puis tous les sports à l’étape 13) ; suivi des **athlètes favoris** |
 | Genre | `hommes`, `femmes` ou `mixte` (sport automobile). Un événement mixte s'affiche avec tous les filtres |
 | Chaînes TV | **Liste** de chaînes par événement, chacune gratuite ou payante, avec un lien https vers son site s'il existe |
 | Équipes de France | On peut suivre l'**équipe de France** de chaque sport, Hommes et/ou Femmes (« + Une équipe de France » dans Mes suivis, et au premier lancement). Pour un sport individuel, suivre l'équipe de France = suivre **tous les Français engagés**. Leurs matchs apparaissent dans l'Accueil, l'Agenda et les Résultats même si le sport n'est pas dans « mes sports ». Identifiant : `edf-<sport>-<h\|f\|m>` |
 | Moto et motocross (17/12/2026) | Une épreuve **par catégorie et par Grand Prix** (discipline = catégorie). Genre `mixte`, équipe de France « Pilotes français » (`edf-moto-m`, `edf-motocross-m`), comme la F1 et le WRC (`edf: pilotes` dans `sports.yaml`). Pas de Motocross des Nations ni de WMX pour l'instant |
 | Athlètes (18/12/2026) | **Sports individuels seulement** (équipes suivies comme avant). Listes officielles : **tous les Français classés** (niveau national ou mieux) et les **étrangers de niveau international**. Juniors compris, mais **jamais de date de naissance, de club, de photo ni de numéro de licence** ; personne de moins de 16 ans (`athletes.age_min`). Listes relues une fois par jour |
+| Cyclocross (18/12/2026) | Sources officielles de l'UCI : **calendrier** des courses à venir (uci.org) et **résultats** (DataRide). Coupe du monde, Mondiaux, championnats d'Europe et de France ; élites, espoirs et juniors. Chaque résultat garde les **30 premiers et tous les Français** |
 | Résultats « Favoris » (18/12/2026) | Puce **« Favoris »** (étoile) en tête des filtres de l'onglet Résultats : un bloc par suivi (équipe, club, athlète, équipe de France, compétition) avec sa forme, ses 3 prochains rendez-vous, ses 5 derniers résultats et « Tout voir ». Les filtres sport et Hommes / Femmes restent comme avant |
 | Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
 
@@ -92,6 +93,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
   providers/         une source par fichier ; interface commune dans base.py
                      thesportsdb, football_data, espn (secours foot et rugby), ffhb (hand), jolpica_f1 (F1), ibu_biathlon, calendrier,
                      precedent (filet), pays (codes pays) ;
+                     uci_resultats (cyclocross : calendrier uci.org + résultats DataRide) ;
                      athletes_fis, athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
@@ -109,7 +111,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 119 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 126 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -239,6 +241,17 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **Calendriers de référence** (`collector/calendriers/`) : Monuments, Grands Tours, Mondiaux, MotoGP 2027, MXGP 2027 et Élite 2027… saisis à la main, dates à confirmer.
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
+- **Cyclocross, UCI** (18/12/2026, `providers/uci_resultats.py`, gratuit, sans clé, robots.txt de uci.org : tout autorisé) :
+  - **résultats** : DataRide (`dataride.uci.ch/iframe/…`, POST de formulaire) : `GetDisciplineSeasons` (cyclocross = 3) →
+    `Competitions/` (filtre `SeasonId`, classe CDM / CM / CC / CN) → `Races/` (une course par catégorie : Men Elite, Women Junior…)
+    → `Events/` → `Results/`. DataRide ne liste **que les courses déjà commencées**.
+  - **courses à venir** : calendrier du site de l'UCI (`www.uci.org/api/calendar/upcoming?discipline=CRO`, JSON). Une épreuve
+    par compétition, genre « mixte », jusqu'à l'arrivée des résultats (même jour déjà vu dans DataRide = pas de doublon).
+    Les numéros des deux sites sont différents : le lien se fait par la date.
+  - Bloc `uci:` de chaque compétition dans `config.yaml` : discipline, classe UCI, morceau du nom anglais, pays éventuel.
+  - Jetés dès la lecture : date de naissance, âge, dossard, équipe. 80 courses lues au plus par collecte (1 s entre deux requêtes).
+  - 1re lecture réelle : 26 courses (15 avec résultats : manches 1 à 3, championnats d'Europe ; 11 à venir dont Besançon le 29/12,
+    les championnats de France à Quelneuc le 9/01 et les Mondiaux à Ostende le 29/01), 52 s.
 - **Listes d'athlètes** (18/12/2026, sources officielles, gratuites, sans clé ; bloc `athletes:` de `config.yaml`) :
   - **FIS** (ski alpin) : dernière liste de points, zip de CSV (`assets.fis-ski.com/DB/v2/download/fis-list/ALFP….zip`, repéré
     sur la page « FIS points lists »). Tous les Français ayant des points, étrangers dans les 100 premiers d'une discipline.
@@ -296,7 +309,8 @@ Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `va
 - `fin`, `date_confirmee` (faux = « date à confirmer ») ;
 - `ville`, `pays` (code à 3 lettres), `en_france` (calculé) ;
 - `etapes` : jusqu'à 30 `{numero, date, nom, depart, arrivee, parcours}` (séances d'un Grand Prix, étapes d'un Tour) ;
-- `resultat` : `podium` (3 max), `francais` (rang, nom), `leader` — ou null.
+- `resultat` : `podium` (3 max), `classement` (30 premiers : rang, nom, nation, temps ou écart), `francais` (rang, nom ; tous,
+  jusqu'à 30), `leader` — ou null. La fiche épreuve affiche le classement, puis « Les autres Français ».
 
 **Classement** (`validate.classement()`, fichier `competitions/<id>.json`) : `tableaux` de `{titre, lignes: [{rang, nom, nation, equipe, points}]}`.
 
@@ -314,7 +328,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] PLAN.md
 - [x] Étape 3 : renommage en JayClem Sports (CLAUDE.md, User-Agent). Le manifest, le titre de l'appli et le dépôt GitHub suivront à leur création
 - [x] Étape 4 : sports.yaml, modèle Evenement, un fichier par sport, lecteurs F1 / biathlon / TheSportsDB (rugby, cyclisme, ski alpin, WRC) / calendriers, chaînes TV — 84 tests
-  - [ ] reste : calendriers et résultats FIS, UCI (cyclocross), World Aquatics (les listes d'athlètes, elles, sont branchées depuis l'étape 12)
+  - [x] cyclocross UCI branché le 18/12 (calendrier et résultats)
+  - [ ] reste : calendriers et résultats FIS, UCI route et VTT, World Aquatics (les listes d'athlètes, elles, sont branchées depuis l'étape 12)
 - [x] Étape 5 : maquettes de la refonte (canevas « JayClem Sports, maquettes », `mockups/Refonte.dc.html`) — **validées le 16/12/2026**
 - [x] Étape 6 : interface réelle dans `app/` (4 onglets, fiches, premier lancement, équipes de France, thème, hors ligne) — 65 contrôles navigateur + audit d'accessibilité axe sans défaut
   - collecte des équipes de France : compétitions internationales dans `config.yaml` (noms TheSportsDB « à vérifier »), équipe « France » repérée (`edf` sur le match), adversaires en français, `equipes_de_france` dans `index.json`, analyses séparées par sport et genre — 91 tests
@@ -334,6 +349,9 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   fermés, aucune date de naissance) ; `athletes/<sport>.json` chargé à la demande ; « + Un athlète » avec choix du sport, recherche
   à 2 lettres, filtres Français / Juniors (50 résultats au plus) ; fiche athlète (catégorie, niveau, disciplines) ; puce
   « Favoris » des Résultats — 144 tests, 119 contrôles navigateur
+- [x] Correction cyclocross (18/12/2026) — aucune course de cyclocross n'était publiée (source jamais branchée). Lecteur UCI
+  (`uci_resultats.py`), 4 compétitions, résultats « 30 premiers + Français » (champ `classement`), tableau dans la fiche épreuve,
+  cache `jayclem-v7` — 152 tests, 126 contrôles navigateur
   - limite : un athlète n'a de résultats que si une source publie le classement complet de la course (podium + Français)
   - [ ] reste : nordique et freestyle (mêmes fichiers FIS, quand ces disciplines entreront dans `sports.yaml`) ; biathlètes étrangers
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)

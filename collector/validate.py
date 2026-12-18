@@ -31,6 +31,7 @@ GENRES = GENRES_MATCH | {"mixte"}  # mixte : sport automobile, relais mixtes…
 MAX_CHAINES = 6
 MAX_ETAPES = 30
 MAX_FRANCAIS = 30
+MAX_CLASSEMENT = 30
 MAX_RANG = 300
 _PAYS_OK = re.compile(r"^[A-Z]{3}$")
 
@@ -225,12 +226,13 @@ def _personne(brut: dict, champ: str, avec_rang: bool = True) -> dict:
 
 
 def resultat(brut) -> dict | None:
-    """Résultat allégé d'une épreuve : podium (3 max), Français, leader (courses à étapes)."""
+    """Résultat allégé d'une épreuve : podium (3 max), classement (30 premiers), Français, leader (courses à étapes)."""
     if brut is None:
         return None
     if not isinstance(brut, dict):
         raise DonneeInvalide("resultat : objet attendu")
     podium = [_personne(p, "podium") for p in _liste(brut.get("podium"), "podium", 3)]
+    classement = [_personne(p, "classement") for p in _liste(brut.get("classement"), "classement", MAX_CLASSEMENT)]
     francais = [_personne(p, "francais") for p in _liste(brut.get("francais"), "francais", MAX_FRANCAIS)]
     for p in francais:
         if p["nation"] not in (None, "FRA"):
@@ -242,7 +244,7 @@ def resultat(brut) -> dict | None:
         leader = _personne(leader, "leader", avec_rang=False)
     if not podium and not francais and leader is None:
         return None
-    return {"podium": podium, "francais": francais, "leader": leader}
+    return {"podium": podium, "classement": classement, "francais": francais, "leader": leader}
 
 
 def etapes(valeur) -> list[dict]:

@@ -1,0 +1,300 @@
+"""Courses UCI (cyclocross pour l'instant) : calendrier à venir et résultats, sources officielles de l'UCI.
+
+Deux adresses publiques, gratuites et sans clé (robots.txt : tout autorisé) :
+  - résultats (DataRide, dataride.uci.ch, le site de résultats de l'UCI) : seulement les courses déjà commencées
+        GET  /iframe/GetDisciplineSeasons/?disciplineId=3     saisons (cyclocross = 3)
+        POST /iframe/Competitions/                            compétitions d'une saison (filtre SeasonId)
+        POST /iframe/Races/                                   courses d'une compétition (Élite hommes, Juniors femmes…)
+        POST /iframe/Events/                                  classement(s) d'une course
+        POST /iframe/Results/                                 lignes du classement
+  - calendrier (www.uci.org/api/calendar/upcoming?discipline=CRO, le calendrier du site de l'UCI) : courses à venir.
+
+Une compétition de config.yaml dit quoi garder (bloc `uci:`) : la classe UCI (CDM = Coupe du monde, CM = Mondiaux,
+CC = championnats continentaux, CN = championnats nationaux), un morceau du nom et, au besoin, le pays.
+Chaque course terminée devient une épreuve (« Manche 3 – Glasgow · Élite hommes ») avec les 30 premiers et tous
+les Français. Une course à venir est une seule épreuve par compétition, sans genre précis (« mixte »), jusqu'à ce
+que ses résultats arrivent. La date de naissance, l'âge, le dossard et l'équipe que donne la source ne sortent jamais d'ici.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from datetime import datetime, timedelta, timezone
+
+from .athletes_uci import date_net, nom_uci
+from .base import Fournisseur, SourceIndisponible, ecart_court, podium_et_francais
+
+log = logging.getLogger("collecteur")
+
+DATARIDE = "https://dataride.uci.ch/iframe/"
+CALENDRIER = "https://www.uci.org/api/calendar/upcoming"
+CODES_CALENDRIER = {3: ("CRO", "cyclo-cross")}  # discipline DataRide -> (code du calendrier, couleur des entrées)
+MAX_COMPETITIONS = 2000   # par saison (4 pages de 500)
+MAX_COURSES = 80          # courses dont on lit les résultats, par collecte
+MAX_LIGNES = 300          # lignes lues par classement
+CATEGORIES = {  # catégorie UCI -> (genre, libellé)
+    "Men Elite": ("hommes", "Élite hommes"),
+    "Women Elite": ("femmes", "Élite femmes"),
+    "Men Under 23": ("hommes", "Espoirs hommes"),
+    "Women Under 23": ("femmes", "Espoirs femmes"),
+    "Men Junior": ("hommes", "Juniors hommes"),
+    "Women Junior": ("femmes", "Juniors femmes"),
+}
+MOIS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+_DATES = re.compile(r"^(\d{1,2}) ([A-Za-z]{3})(?: (\d{4}))?(?: - (\d{1,2}) ([A-Za-z]{3}) (\d{4}))?$")
+_MANCHE = re.compile(r"World Cup #(\d{1,2}),\s*(.+)$", re.IGNORECASE)
+_ID_CALENDRIER = re.compile(r"/competition-details/\d{4}/[A-Z]{2,4}/(\d{1,9})$")
+
+
+def jour_local(d: datetime | None) -> str | None:
+    """DataRide date les courses à minuit, heure d'Europe (« 22:00 UTC la veille ») : on garde le jour seul."""
+    if d is None:
+        return None
+    return (d + timedelta(hours=12)).strftime("%Y-%m-%dT00:00:00Z")
+
+
+def dates_calendrier(texte) -> tuple[str, str | None] | None:
+    """« 29 Jan - 31 Jan 2027 » -> ("2027-01-29T00:00:00Z", "2027-01-31T00:00:00Z") ; « 19 Dec 2026 » -> (…, None)."""
+    m = _DATES.match(" ".join(str(texte or "").split()))
+    if not m:
+        return None
+    j1, m1, a1, j2, m2, a2 = m.groups()
+    if not (a1 or a2):
+        return None
+    annee_fin = int(a2 or a1)
+    try:
+        if j2:
+            fin = datetime(annee_fin, MOIS[m2.lower()], int(j2))
+            debut = datetime(int(a1) if a1 else annee_fin, MOIS[m1.lower()], int(j1))
+            if debut > fin:  # « 30 Dec - 02 Jan 2027 »
+                debut = debut.replace(year=debut.year - 1)
+            return debut.strftime("%Y-%m-%dT00:00:00Z"), fin.strftime("%Y-%m-%dT00:00:00Z")
+        return datetime(int(a1), MOIS[m1.lower()], int(j1)).strftime("%Y-%m-%dT00:00:00Z"), None
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
+def nom_et_ville(nom_uci_competition: str, nom_competition: str, lieu: str | None) -> tuple[str, str | None]:
+    """« 2026-2027 UCI Cyclo-cross World Cup #4, Antwerpen » -> ("Manche 4 – Antwerpen", "Antwerpen")."""
+    m = _MANCHE.search(nom_uci_competition or "")
+    if m:
+        ville = m.group(2).strip()
+        return f"Manche {int(m.group(1))} – {ville}", ville
+    ville = (lieu or "").split(",")[0].strip() or None
+    return nom_competition, ville
+
+
+class UCIResultats(Fournisseur):
+    nom = "uci"
+    delai = 1.0
+
+    def __init__(self, *args, fixtures: dict | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fixtures = fixtures or {}
+        self._saisons: dict[int, list[int]] = {}
+        self._competitions: dict[tuple[int, int], list[dict]] = {}
+        self._calendriers: dict[int, list[dict]] = {}
+        self._courses_lues = 0
+
+    # ------------------------------------------------------------------ accès aux sources
+    def _fixture(self, cle: str):
+        cle = "uci:" + cle
+        if cle not in self.fixtures:
+            raise SourceIndisponible(f"{self.nom} : pas de fixture pour {cle}")
+        return self.fixtures[cle]
+
+    def _post(self, endpoint: str, donnees: dict, cle: str):
+        if self.hors_ligne:
+            return self._fixture(cle)
+        return self.post_json(DATARIDE + endpoint, donnees)
+
+    def _saisons_utiles(self, discipline: int, jours_resultats: int) -> list[int]:
+        """Les saisons qui touchent la fenêtre [maintenant - jours_resultats, maintenant]."""
+        if discipline in self._saisons:
+            return self._saisons[discipline]
+        if self.hors_ligne:
+            saisons = self._fixture(f"saisons-{discipline}")
+        else:
+            saisons = self.get_json(DATARIDE + "GetDisciplineSeasons/", params={"disciplineId": discipline})
+        if not isinstance(saisons, list):
+            raise SourceIndisponible("uci : liste des saisons inattendue")
+        debut_fenetre = self.maintenant - timedelta(days=jours_resultats)
+        utiles = []
+        for s in saisons:
+            if not isinstance(s, dict) or not str(s.get("Id", "")).isdigit():
+                continue
+            debut, fin = date_net(s.get("StartDate")), date_net(s.get("EndDate"))
+            if debut and fin and debut <= self.maintenant and fin >= debut_fenetre:
+                utiles.append(int(s["Id"]))
+        self._saisons[discipline] = utiles[:2]
+        return self._saisons[discipline]
+
+    def _competitions_saison(self, discipline: int, saison: int) -> list[dict]:
+        cle = (discipline, saison)
+        if cle in self._competitions:
+            return self._competitions[cle]
+        sortie, skip, taille = [], 0, 500
+        while skip < MAX_COMPETITIONS:
+            donnees = {"disciplineId": discipline, "take": taille, "skip": skip, "page": skip // taille + 1,
+                       "pageSize": taille, "sort[0][field]": "StartDate", "sort[0][dir]": "desc"}
+            for i, (champ, valeur) in enumerate({"RaceTypeId": 0, "CategoryId": 0, "SeasonId": saison}.items()):
+                donnees[f"filter[filters][{i}][field]"] = champ
+                donnees[f"filter[filters][{i}][value]"] = valeur
+            page = self._post("Competitions/", donnees, f"competitions-{discipline}-{saison}-{skip}")
+            data = page.get("data") if isinstance(page, dict) else None
+            if not isinstance(data, list):
+                raise SourceIndisponible("uci : liste des compétitions inattendue")
+            sortie += [c for c in data if isinstance(c, dict)]
+            skip += taille
+            try:
+                total = int(page.get("total") or 0)
+            except (TypeError, ValueError):
+                total = 0
+            if not data or skip >= total:
+                break
+        self._competitions[cle] = sortie
+        return sortie
+
+    def _calendrier(self, discipline: int) -> list[dict]:
+        """Entrées du calendrier à venir (une par compétition, les jours multiples regroupés)."""
+        if discipline in self._calendriers:
+            return self._calendriers[discipline]
+        code, couleur = CODES_CALENDRIER[discipline]
+        if self.hors_ligne:
+            brut = self._fixture(f"calendrier-{code}")
+        else:
+            brut = self.get_json(CALENDRIER, params={"discipline": code})
+        entrees, vues = [], set()
+        mois = brut.get("items") if isinstance(brut, dict) else None
+        if not isinstance(mois, list):
+            raise SourceIndisponible("uci : calendrier inattendu")
+        for m in mois:
+            for jour in (m.get("items") if isinstance(m, dict) else None) or []:
+                for c in (jour.get("items") if isinstance(jour, dict) else None) or []:
+                    if not isinstance(c, dict) or c.get("colourCode") != couleur:
+                        continue
+                    lien = (c.get("detailsLink") or {}).get("url") if isinstance(c.get("detailsLink"), dict) else None
+                    ident = _ID_CALENDRIER.search(str(lien or ""))
+                    if not ident or ident.group(1) in vues:
+                        continue
+                    vues.add(ident.group(1))
+                    entrees.append({**c, "_id": ident.group(1)})
+        self._calendriers[discipline] = entrees
+        return entrees
+
+    # ------------------------------------------------------------------ choix et lecture
+    @staticmethod
+    def _retenue(reglage: dict, nom: str, pays: str | None, classe: str | None = None) -> bool:
+        if classe is not None and classe != reglage.get("classe"):
+            return False
+        if str(reglage.get("nom", "")).lower() not in (nom or "").lower():
+            return False
+        return not reglage.get("pays") or reglage["pays"] == pays
+
+    def _classement(self, discipline: int, race_id: int) -> dict | None:
+        if self._courses_lues >= MAX_COURSES:
+            return None
+        self._courses_lues += 1
+        evenements = self._post("Events/", {"disciplineId": discipline, "raceId": race_id}, f"events-{race_id}")
+        if not isinstance(evenements, list) or not evenements:
+            return None
+        individuels = [e for e in evenements if isinstance(e, dict) and not e.get("IsTeamEvent")]
+        if not individuels or not str(individuels[0].get("EventId", "")).isdigit():
+            return None
+        event_id = int(individuels[0]["EventId"])
+        page = self._post("Results/", {"disciplineId": discipline, "eventId": event_id, "take": MAX_LIGNES, "skip": 0,
+                                       "page": 1, "pageSize": MAX_LIGNES}, f"results-{event_id}")
+        data = page.get("data") if isinstance(page, dict) else None
+        lignes = []
+        for r in (data if isinstance(data, list) else [])[:MAX_LIGNES]:
+            if not isinstance(r, dict):
+                continue
+            try:
+                rang = int(str(r.get("Rank")).strip())
+            except ValueError:
+                continue  # abandon, non-partant…
+            nation = str(r.get("NationName") or "").strip()
+            lignes.append({"rang": rang, "nom": nom_uci(r.get("DisplayName")),
+                           "nation": nation if re.fullmatch(r"[A-Z]{3}", nation) else None,
+                           "ecart": ecart_court(r.get("ResultValue"))})
+        return podium_et_francais(lignes)
+
+    def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
+        if competition.get("source") != "uci":
+            return []
+        reglage = competition.get("uci") or {}
+        discipline = int(reglage.get("discipline", 0))
+        if discipline not in CODES_CALENDRIER:
+            return []
+        epreuves, jours_vus, panne = [], set(), []
+        debut_fenetre = self.maintenant - timedelta(days=jours_resultats)
+
+        # 1. Courses commencées (DataRide) : une épreuve par course, avec résultats.
+        try:
+            for saison in self._saisons_utiles(discipline, jours_resultats):
+                for c in self._competitions_saison(discipline, saison):
+                    if not self._retenue(reglage, c.get("CompetitionName"), c.get("CountryIsoCode3"), c.get("ClassCode")):
+                        continue
+                    debut_comp = date_net(c.get("StartDate"))
+                    if debut_comp is None or debut_comp > self.maintenant or debut_comp < debut_fenetre - timedelta(days=3):
+                        continue
+                    jours_vus.add(jour_local(debut_comp)[:10])
+                    epreuves += self._courses(competition, reglage, discipline, c, debut_fenetre)
+        except SourceIndisponible as exc:
+            panne.append(str(exc))
+
+        # 2. Courses à venir (calendrier de l'UCI) : une épreuve par compétition, sans résultat.
+        try:
+            for c in self._calendrier(discipline):
+                if not self._retenue(reglage, c.get("name"), c.get("country")):
+                    continue
+                dates = dates_calendrier(c.get("dates"))
+                if not dates or dates[0][:10] in jours_vus:
+                    continue
+                fin = dates[1] or dates[0]
+                if fin[:10] < self.maintenant.strftime("%Y-%m-%d"):
+                    continue
+                nom, ville = nom_et_ville(c.get("name"), competition["nom"], c.get("venue"))
+                epreuves.append({
+                    "id": f"uci:c{c['_id']}", "type": "epreuve", "sport": competition["sport"], "genre": "mixte",
+                    "competition": competition["nom"], "competition_id": competition["id"], "nom": nom,
+                    "discipline": competition["discipline"], "categorie": competition["categorie"],
+                    "debut": dates[0], "fin": dates[1], "ville": ville, "pays": c.get("country"),
+                    "statut": "a_venir" if dates[0][:10] > self.maintenant.strftime("%Y-%m-%d") else "en_cours",
+                    "etapes": [], "resultat": None, "tv": [], "source": self.nom,
+                })
+        except SourceIndisponible as exc:
+            panne.append(str(exc))
+
+        if len(panne) == 2:
+            raise SourceIndisponible(" ; ".join(panne))
+        return epreuves
+
+    def _courses(self, competition: dict, reglage: dict, discipline: int, c: dict, debut_fenetre: datetime) -> list[dict]:
+        if not str(c.get("CompetitionId", "")).isdigit():
+            return []
+        courses = self._post("Races/", {"disciplineId": discipline, "competitionId": int(c["CompetitionId"]), "take": 40,
+                                        "skip": 0, "page": 1, "pageSize": 40, "sort[0][field]": "Index",
+                                        "sort[0][dir]": "asc"}, f"races-{c['CompetitionId']}")
+        data = courses.get("data") if isinstance(courses, dict) else None
+        sortie = []
+        for r in data if isinstance(data, list) else []:
+            if not isinstance(r, dict) or r.get("CategoryCode") not in CATEGORIES or not str(r.get("Id", "")).isdigit():
+                continue
+            genre, libelle = CATEGORIES[r["CategoryCode"]]
+            jour = date_net(r.get("StartDate"))
+            if jour is None or jour < debut_fenetre:
+                continue
+            debut = jour_local(jour)
+            termine = debut[:10] < self.maintenant.strftime("%Y-%m-%d")
+            resultat = self._classement(discipline, int(r["Id"]))
+            nom, ville = nom_et_ville(c.get("CompetitionName"), competition["nom"], r.get("Venue"))
+            sortie.append({
+                "id": f"uci:r{r['Id']}", "type": "epreuve", "sport": competition["sport"], "genre": genre,
+                "competition": competition["nom"], "competition_id": competition["id"], "nom": f"{nom} · {libelle}",
+                "discipline": competition["discipline"], "categorie": competition["categorie"],
+                "debut": debut, "fin": None, "ville": ville, "pays": c.get("CountryIsoCode3"),
+                "statut": "termine" if (termine or resultat) else "en_cours",
+                "etapes": [], "resultat": resultat, "tv": [], "source": self.nom,
+            })
+        return sortie

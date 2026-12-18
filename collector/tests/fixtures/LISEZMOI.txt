@@ -7,3 +7,8 @@ des sources Jolpica (F1), IBU (biathlon) et TheSportsDB (rugby, WRC). Une épreu
 athletes.json : listes d'athlètes FICTIVES (noms inventés, dates de naissance fausses) au format réel des sources
 FIS (zip en hexadécimal), IBU (biathlonworld), UCI (DataRide) et World Aquatics. Pièges : un nom « <SCRIPT> », un enfant,
 un ancien athlète, un identifiant sans âge.
+
+uci_resultats.json : courses de cyclocross FICTIVES (noms, lieux et temps inventés) au format réel des deux sources de
+l'UCI : DataRide (compétitions, courses, classements) et le calendrier de uci.org. Pièges : un nom « <SCRIPT> » (la course
+est rejetée), des champs interdits (date de naissance, âge, équipe) qui ne doivent jamais sortir, un abandon (« DNF »),
+une manche présente dans les deux sources (gardée une seule fois), une course sur route mélangée au calendrier.
