@@ -1,0 +1,107 @@
+"""Cyclocross : calendrier et résultats des sources officielles de l'UCI (fausses données de fixtures/uci_resultats.json)."""
+from datetime import datetime, timezone
+
+import yaml
+
+import build
+import validate
+from providers.uci_resultats import UCIResultats, dates_calendrier, jour_local, nom_et_ville
+
+MAINTENANT = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
+CONFIG = yaml.safe_load((build.ICI / "config.yaml").read_text(encoding="utf-8"))
+COMPETITIONS = {c["id"]: c for c in CONFIG["competitions"]}
+
+
+def lecteur():
+    f = UCIResultats(hors_ligne=True, fixtures=build.charger_fixtures())
+    f.maintenant = MAINTENANT
+    return f
+
+
+def epreuves(comp_id, f=None):
+    return (f or lecteur()).evenements(COMPETITIONS[comp_id], None, 183)
+
+
+def test_config_cyclocross():
+    for cid in ("cyclocross_cdm", "cyclocross_mondiaux", "cyclocross_europe", "cyclocross_france"):
+        c = COMPETITIONS[cid]
+        assert c["source"] == "uci" and c["discipline"] == "cyclocross" and c["uci"]["discipline"] == 3
+
+
+def test_dates_et_noms():
+    assert dates_calendrier("19 Dec 2026") == ("2026-12-19T00:00:00Z", None)
+    assert dates_calendrier("29 Jan - 31 Jan 2027") == ("2027-01-29T00:00:00Z", "2027-01-31T00:00:00Z")
+    assert dates_calendrier("30 Dec - 02 Jan 2027") == ("2026-12-30T00:00:00Z", "2027-01-02T00:00:00Z")
+    assert dates_calendrier("n'importe quoi") is None and dates_calendrier("31 Feb 2027") is None
+    assert jour_local(datetime(2026, 11, 26, 23, tzinfo=timezone.utc)) == "2026-11-27T00:00:00Z"
+    assert nom_et_ville("2026-2027 UCI Cyclo-cross World Cup #4, Antwerpen", "X", None) == ("Manche 4 – Antwerpen", "Antwerpen")
+    assert nom_et_ville("2027 UCI Cyclo-cross World Championships", "Mondiaux", "Hippodrome, Ville") == ("Mondiaux", "Hippodrome")
+
+
+def test_coupe_du_monde_resultats_et_a_venir():
+    sortie = epreuves("cyclocross_cdm")
+    par_id = {e["id"]: e for e in sortie}
+    # Courses terminées : une épreuve par catégorie connue (le relais mixte est ignoré).
+    assert set(par_id) == {"uci:r700001", "uci:r700002", "uci:c950002"}
+    elite = par_id["uci:r700001"]
+    assert elite["nom"] == "Manche 1 – Villefictive · Élite hommes" and elite["genre"] == "hommes"
+    assert elite["debut"] == "2026-11-27T00:00:00Z" and elite["statut"] == "termine"
+    r = elite["resultat"]
+    assert len(r["classement"]) == 30 and r["classement"][0]["nom"] == "Marc Essai"
+    assert [p["rang"] for p in r["podium"]] == [1, 2, 3]
+    assert [(p["rang"], p["nom"]) for p in r["francais"]] == [(2, "Jules Fictif"), (33, "Léo Invente")]
+    assert par_id["uci:r700002"]["nom"].endswith("Juniors femmes") and par_id["uci:r700002"]["genre"] == "femmes"
+    # La manche 1 est aussi dans le calendrier : gardée une seule fois. La manche 2 est à venir, sans genre précis.
+    a_venir = par_id["uci:c950002"]
+    assert a_venir["statut"] == "a_venir" and a_venir["genre"] == "mixte" and a_venir["resultat"] is None
+    assert a_venir["nom"] == "Manche 2 – Futureville" and a_venir["debut"] == "2027-01-10T00:00:00Z"
+    for e in sortie:
+        validate.evenement(e)
+
+
+def test_aucun_champ_interdit():
+    texte = str(epreuves("cyclocross_cdm"))
+    for interdit in ("BirthDate", "2000", "Age", "EQUIPE FICTIVE", "Bib", "FICTIF\"", "DNF", "Abandon"):
+        assert interdit not in texte
+
+
+def test_mondiaux_france_et_europe():
+    f = lecteur()
+    mondiaux = epreuves("cyclocross_mondiaux", f)
+    assert [(e["debut"], e["fin"], e["ville"]) for e in mondiaux] == [
+        ("2027-01-30T00:00:00Z", "2027-01-31T00:00:00Z", "Hippodrome Fictif")]
+    france = epreuves("cyclocross_france", f)
+    assert len(france) == 1 and france[0]["pays"] == "FRA" and france[0]["categorie"] == "championnat_france"
+    # Europe : seuls les championnats d'Europe (pas les panaméricains) ; le nom piégé fait rejeter la course.
+    europe = epreuves("cyclocross_europe", f)
+    assert [e["id"] for e in europe] == ["uci:r700004"]
+    try:
+        validate.evenement(europe[0])
+        assert False, "le nom « <SCRIPT> » aurait dû être rejeté"
+    except validate.DonneeInvalide:
+        pass
+
+
+def test_resultat_classement_borne():
+    lignes = [{"rang": i, "nom": f"Nom {i}", "nation": "NED"} for i in range(1, 32)]
+    try:
+        validate.resultat({"podium": lignes[:3], "classement": lignes, "francais": []})
+        assert False, "31 lignes : trop"
+    except validate.DonneeInvalide:
+        pass
+    propre = validate.resultat({"podium": lignes[:3], "classement": lignes[:30], "francais": [], "autre": "jeté"})
+    assert set(propre) == {"podium", "classement", "francais", "leader"} and len(propre["classement"]) == 30
+
+
+def test_source_en_panne():
+    f = UCIResultats(hors_ligne=True, fixtures={})
+    f.maintenant = MAINTENANT
+    try:
+        f.evenements(COMPETITIONS["cyclocross_cdm"], None, 183)
+        assert False, "sans aucune source, la panne doit être signalée"
+    except Exception as exc:  # SourceIndisponible
+        assert "uci" in str(exc)
+
+
+def test_autres_competitions_ignorees():
+    assert lecteur().evenements(COMPETITIONS["monuments"], None, 183) == []

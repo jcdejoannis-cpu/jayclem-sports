@@ -291,6 +291,25 @@ const attendre = (p) => p.waitForTimeout(600);
     await vide.context().close();
   }
 
+  console.log('6 sexies. Cyclocross (sources UCI) : courses à venir et classement des 30 premiers');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'cyclisme'] });
+    await p.goto(BASE + '#epreuve-uci%3Ar700001'); await attendre(p);
+    ok(await p.locator('h1').textContent() === 'Manche 1 – Villefictive · Élite hommes', 'fiche d’une manche de Coupe du monde de cyclocross');
+    ok(await p.getByRole('heading', { name: 'Classement (30 premiers)' }).count() === 1
+      && await p.locator('section.classement table').first().locator('tbody tr').count() === 30, 'classement : les 30 premiers');
+    ok(await p.locator('section.classement tr.fr').first().textContent().then((t) => t.includes('Jules Fictif')), 'les Français sont mis en avant dans le classement');
+    ok(await p.getByRole('heading', { name: 'Les autres Français' }).count() === 1
+      && (await p.locator('section.classement table').nth(1).textContent()).includes('Léo Invente'),
+      'les Français classés après la 30e place sont listés à part');
+    await p.goto(BASE + '#competition-cyclocross_cdm'); await attendre(p);
+    ok(await p.getByText('Manche 2 – Futureville').count() > 0, 'la prochaine manche (calendrier de l’UCI) apparaît dans la fiche compétition');
+    const publie = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'cyclisme.json'), 'utf8');
+    ok(!/BirthDate|Age"|EQUIPE FICTIVE|PIRATE|Bib/i.test(publie), 'fichier publié : ni date de naissance, ni âge, ni équipe, ni course piégée');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);

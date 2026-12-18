@@ -154,6 +154,15 @@ Chaque étape comporte sa vérification de sécurité.
     - « + Un athlète » : choix du sport, recherche à 2 lettres, filtres Français / Juniors ; fiche athlète avec catégorie, niveau, disciplines ;
     - onglet Résultats : puce « Favoris » (un bloc par suivi : forme, 3 prochains rendez-vous, 5 derniers résultats, « Tout voir ») ;
     - *Sécurité :* liste fermée de champs (`validate.athlete()`), jamais de date de naissance, de club, de photo ni de numéro de licence, personne de moins de 16 ans ; zip FIS lu en mémoire avec tailles limitées ; aucun contournement d'authentification (API de résultats IBU) ; ProCyclingStats écarté (robots interdits).
+12 bis. ✅ **Correction du cyclocross** (18/12, demande du propriétaire : « vérifie que j'ai bien tous les résultats et courses à venir ») :
+    aucune course de cyclocross n'était publiée (la source n'avait jamais été branchée). Lecteur UCI : calendrier officiel (uci.org)
+    + résultats (DataRide) ; Coupe du monde, Mondiaux, championnats d'Europe et de France ; élites, espoirs, juniors ; résultats
+    « 30 premiers + tous les Français », tableau dans la fiche épreuve.
+    - *Sécurité :* date de naissance, âge, dossard et équipe jetés dès la lecture ; 80 courses au plus par collecte, 1 s entre deux
+      requêtes ; robots.txt de uci.org respecté (tout autorisé) ; classement plafonné à 30 lignes par la validation ; course au nom piégé rejetée (testé).
+13. **Séparer le ski et le cyclisme, résultats complets** (accord du propriétaire le 18/12) : Ski alpin, Ski nordique, Biathlon,
+    Cyclisme sur route, Cyclocross, VTT (XCO / XCC) ; anciens réglages convertis ; résultats FIS, IBU (site officiel public) et UCI,
+    30 premiers + Français ; Coupes du monde, Mondiaux, Jeux.
 
 ## 5. Questions ouvertes
 

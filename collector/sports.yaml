@@ -27,7 +27,7 @@ sports:
     defaut: false
     phase: 1
     disciplines: [route, cyclocross]
-    categories: [worldtour, monument, grand_tour, coupe_du_monde, mondiaux, europe, jo]
+    categories: [worldtour, monument, grand_tour, coupe_du_monde, mondiaux, europe, jo, championnat_france]
 
   - id: ski
     nom: Ski

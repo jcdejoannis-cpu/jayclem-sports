@@ -158,8 +158,11 @@ class Fournisseur:
         return None
 
 
+TAILLE_CLASSEMENT = 30  # lignes du classement gardées (en plus des Français, tous gardés jusqu'à 30)
+
+
 def podium_et_francais(lignes: list[dict]) -> dict | None:
-    """Réduit un classement complet au format de l'appli : les 3 premiers + les Français.
+    """Réduit un classement complet au format de l'appli : les 3 premiers, les 30 premiers et les Français.
 
     lignes : [{"rang", "nom", "nation", "ecart"}, ...] (rang entier, nation code à 3 lettres)."""
     propres = [l for l in lignes if isinstance(l.get("rang"), int) and l.get("nom")]
@@ -168,7 +171,9 @@ def podium_et_francais(lignes: list[dict]) -> dict | None:
         return None
     francais = [{"rang": l["rang"], "nom": l["nom"], "nation": "FRA", "ecart": l.get("ecart")}
                 for l in propres if l.get("nation") == "FRA"][:30]
-    return {"podium": propres[:3], "francais": francais, "leader": None}
+    classement = [{"rang": l["rang"], "nom": l["nom"], "nation": l.get("nation"), "ecart": l.get("ecart")}
+                  for l in propres[:TAILLE_CLASSEMENT]]
+    return {"podium": propres[:3], "classement": classement, "francais": francais, "leader": None}
 
 
 def statut_par_dates(debut: datetime | None, fin: datetime | None, maintenant: datetime) -> str:

@@ -42,6 +42,7 @@ from providers.espn import ESPN  # noqa: E402
 from providers.ffhb import FFHB  # noqa: E402
 from providers.football_data import FootballData  # noqa: E402
 from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
+from providers.uci_resultats import UCIResultats  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
 from providers.thesportsdb import TheSportsDB  # noqa: E402
 
@@ -467,6 +468,7 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
+        UCIResultats(hors_ligne=hors_ligne, fixtures=fixtures),  # cyclocross : calendrier et résultats officiels
         Precedent(precedent),
         Calendrier(),
     ]
