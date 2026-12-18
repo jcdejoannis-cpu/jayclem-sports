@@ -158,6 +158,27 @@ ul, ol { padding: 0; list-style: none; }
 .favori-forme { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 4px; }
 .favori-forme .carte-forme-phrase { margin-top: 0; flex: 1 1 200px; }
 .bloc-favori .sous-titre { margin: 14px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
+/* Résultats : rangée de mes favoris (cliquables) et résumés */
+.rangee-favoris { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 4px; padding: 0 16px 4px; }
+.rangee-favoris::-webkit-scrollbar { display: none; }
+.puce-favori { text-decoration: none; white-space: nowrap; flex: 0 0 auto; }
+.puce-favori.actif { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+.resumes { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.resume-lien { position: relative; display: block; background: var(--panel); padding: 12px 40px 12px 12px; color: var(--ink); text-decoration: none; min-height: 44px; }
+.resume-lien:hover, .resume-lien:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.resume-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.resume-nom { display: inline-flex; align-items: center; gap: 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.1; }
+.resume-ligne { margin-top: 6px; font-size: 14px; color: var(--ink2); }
+.resume-quand { font-weight: 700; color: var(--ink); margin-right: 6px; }
+.resume-prochain .resume-quand { color: var(--accent); }
+.resume-ancien { margin-top: 4px; font-size: 13px; color: var(--muted); font-style: italic; }
+.resume-fleche { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.detail-favori { margin-top: 12px; }
+.detail-favori .sous-titre { margin: 16px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
+.liens-favori { display: flex; flex-direction: column; margin-top: 8px; }
+.bandeau-lien { color: inherit; text-decoration: none; }
+.bandeau-lien:hover { text-decoration: underline; }
+.bloc-competition .etiquette { margin-left: 8px; }
 .lien-tout-voir { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent); }
 .filtres-ligne { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .segment { display: flex; border: 1.5px solid var(--ink); border-radius: 2px; }

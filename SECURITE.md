@@ -81,7 +81,10 @@ par ligne (voir CLAUDE.md).
 11. **Cyclocross (18/12)** : sources officielles de l'UCI, publiques et sans clé (robots.txt de uci.org : tout autorisé). La date
     de naissance, l'âge, le dossard et l'équipe donnés par DataRide sont jetés dès la lecture (testé : absents des fichiers publiés) ;
     80 courses au plus par collecte ; le classement gardé est plafonné à 30 lignes par la validation ; un nom piégé fait rejeter la course.
-12. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+12. **Parcours favoris (18/12)** : la nouvelle adresse `#favori-<id>` passe par le même filtre que les fiches (lettres, chiffres,
+    `:_.-`, 80 caractères) ; un favori inconnu est ignoré. La conversion des anciens suivis féminins (`-f`) n'accepte que des
+    identifiants valides présents dans la liste publiée, puis réenregistre les préférences (toujours sur le téléphone seulement).
+13. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
     adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
     JavaScript extérieure (donc rien à auditer avec `npm audit`).
 

@@ -33,7 +33,10 @@ export const toutesLesAnalyses = () => [...ETAT.parSport.values()].flatMap((d) =
 // ---- Identifiants de suivi ----
 //   équipe : <sport>:<slug>   athlète : <sport>:<slug> (athlete)   équipe de France : edf-<sport>-<h|f|m>
 //   compétition : comp:<id>
-export const idEquipe = (sportId, nom) => `${sportId}:${slug(nom)}`;
+//   Une équipe féminine finit par « -f » (« foot:marseille-f ») : l'OM et l'OM féminin sont deux suivis différents.
+//   Même règle que collector/build.py id_equipe(). Un athlète n'a jamais ce suffixe (idAthlete).
+export const idEquipe = (sportId, nom, genre) => `${sportId}:${slug(nom)}${genre === 'femmes' ? '-f' : ''}`;
+export const idAthlete = (sportId, nom) => `${sportId}:${slug(nom)}`;
 export const estEdf = (id) => /^edf-[a-z]+-[hfm]$/.test(id);
 export function partiesEdf(id) { const [, s, g] = id.split('-'); return { sport: s, g }; }
 
@@ -55,7 +58,7 @@ export function equipeParId(id) {
   for (const ev of tousLesEvenements()) {
     if (ev.type === 'match' && ev.sport === s) {
       for (const [nom, ville] of [[ev.domicile, ev.ville_domicile], [ev.exterieur, ev.ville_exterieur]]) {
-        if (idEquipe(s, nom) === id) return { id, nom, sport: s, ville, genre: ev.genre };
+        if (idEquipe(s, nom, ev.genre) === id) return { id, nom, sport: s, ville, genre: ev.genre };
       }
     }
   }
@@ -110,7 +113,7 @@ export function genreAthlete(id) {
   if (!a) return null;
   if (a.genre === 'hommes' || a.genre === 'femmes') return a.genre;
   for (const e of tousLesEvenements()) {
-    if (e.type === 'epreuve' && e.sport === a.sport && e.genre !== 'mixte' && personnes(e).some((p) => idEquipe(e.sport, p.nom) === id)) return e.genre;
+    if (e.type === 'epreuve' && e.sport === a.sport && e.genre !== 'mixte' && personnes(e).some((p) => idAthlete(e.sport, p.nom) === id)) return e.genre;
   }
   return null;
 }
@@ -143,9 +146,9 @@ export function concerne(id, e) {
   }
   const [s] = id.split(':');
   if (e.sport !== s) return false;
-  if (e.type === 'match') return idEquipe(s, e.domicile) === id || idEquipe(s, e.exterieur) === id;
+  if (e.type === 'match') return idEquipe(s, e.domicile, e.genre) === id || idEquipe(s, e.exterieur, e.genre) === id;
   // athlète : ses résultats, et les prochaines courses de son sport et de son genre
-  if (personnes(e).some((p) => idEquipe(s, p.nom) === id)) return true;
+  if (personnes(e).some((p) => idAthlete(s, p.nom) === id)) return true;
   if (e.statut !== 'a_venir' || !athleteParId(id)) return false;
   const g = genreAthlete(id);
   return !g || e.genre === g || e.genre === 'mixte';
@@ -215,7 +218,7 @@ export function analyseEquipe(sportId, nom, genre) {
 /** Analyse d'un athlète, calculée sur le téléphone à partir de ses 3 dernières courses. */
 export function analyseAthlete(id) {
   const courses = tousLesEvenements().filter((e) => e.type === 'epreuve' && e.statut === 'termine')
-    .map((e) => ({ e, p: personnes(e).find((p) => idEquipe(e.sport, p.nom) === id) }))
+    .map((e) => ({ e, p: personnes(e).find((p) => idAthlete(e.sport, p.nom) === id) }))
     .filter((x) => x.p).slice(-3);
   if (!courses.length) return null;
   const rangs = courses.map((x) => x.p.rang);
@@ -261,5 +264,13 @@ export function estAVenir(e) {
   return fin >= ETAT.maintenant || cleJour(fin) === cleJour(ETAT.maintenant);
 }
 export const estResultat = (e) => e.statut === 'termine';
+
+/** Résultat trop ancien pour parler de « forme » (source qui ne publie plus) : « Dernier résultat connu le 22 septembre. » */
+const F_JOUR_LONG = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long' });
+export const JOURS_ANCIEN = 30;
+export function noteAncienne(e) {
+  if (!e || ETAT.maintenant - date(e.debut) < JOURS_ANCIEN * 864e5) return null;
+  return `Dernier résultat connu le ${F_JOUR_LONG.format(date(e.debut))}.`;
+}
 
 export function cherche(texte, cible) { return sansAccents(cible).includes(sansAccents(texte.trim())); }

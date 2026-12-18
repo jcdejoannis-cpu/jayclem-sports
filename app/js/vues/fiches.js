@@ -3,7 +3,7 @@ import { h, icone, lienExterne, date, heure, sansHeure, jourCourt, plageDates, c
 import { chargerClassement } from '../donnees.js';
 import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
-  equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idEquipe, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
+  equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
 import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonSuivre, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
@@ -112,7 +112,7 @@ function ficheEquipe(ctx, id) {
     tete: tete([nomLongSport(eq.sport), eq.ville].filter(Boolean).join(' · '), eq.nom, [comps, eq.genre === 'femmes' ? 'Femmes' : null].filter(Boolean).join(' · ')),
     action: boutonSuivre(id, ctx.prefs.suivis, ctx.basculerSuivi),
     contenu: h('div', {}, [
-      a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), a.phrase) : null,
+      a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), [a.phrase, noteAncienne(derniers[0])].filter(Boolean).join(' ')) : null,
       titre2('Prochains matchs'),
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, `${e.domicile} – ${e.exterieur}`,
         `${heureOuRien(e)}${e.competition} · ${e.domicile === eq.nom ? 'Domicile' : 'Extérieur'}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`))) : vide('Pas de match à venir publié.'),
@@ -190,7 +190,7 @@ function ficheAthlete(ctx, id) {
         `${heureOuRien(e)}${e.en_france ? 'En France' : e.pays || ''}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))) : vide('Pas de course à venir publiée.'),
       courses.length ? titre2('Derniers résultats') : null,
       courses.length ? h('ul', { class: 'compactes' }, courses.map((e) => {
-        const p = personnes(e).find((x) => idEquipe(e.sport, x.nom) === id);
+        const p = personnes(e).find((x) => idAthlete(e.sport, x.nom) === id);
         return ligneCompacte(e, nomEtVille(e), `${rang(p.rang)}${p.ecart ? ' · ' + p.ecart : ''}`, lienFiche('epreuve', e.id));
       })) : null,
       h('p', { class: 'note-fiche', texte: at.nation === 'FRA' ? 'Ses résultats apparaissent quand une source publie le classement de la course (30 premiers et tous les Français).'

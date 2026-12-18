@@ -36,7 +36,7 @@ export function puceVilles(ctx) {
 }
 
 function ligneClub({ club, proche }) {
-  const equipe = club.equipes.map((n) => equipeParId(idEquipe(club.sport, n))).find(Boolean);
+  const equipe = club.equipes.map((n) => equipeParId(idEquipe(club.sport, n)) || equipeParId(idEquipe(club.sport, n, 'femmes'))).find(Boolean);
   const detail = [nomSport(club.sport), proche.km > 0 ? `${club.ville}, ${texteDistance(proche)}` : club.ville].filter(Boolean).join(' · ');
   const corps = [h('span', { class: 'suivi-nom', texte: club.nom }), h('span', { class: 'suivi-detail', texte: detail })];
   const premier = club.liens[0];

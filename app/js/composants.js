@@ -21,7 +21,7 @@ function lienCompetition(e) {
 
 function nomEquipe(e, nom) {
   const f = e.genre === 'femmes' ? h('abbr', { class: 'mention-f', title: 'Équipe féminine', texte: ' F' }) : null;
-  return h('a', { href: lienFiche('equipe', e.edf && nom === 'France' ? e.edf : idEquipe(e.sport, nom)), class: 'equipe' }, [nom, f]);
+  return h('a', { href: lienFiche('equipe', e.edf && nom === 'France' ? e.edf : idEquipe(e.sport, nom, e.genre)), class: 'equipe' }, [nom, f]);
 }
 
 /** Une ligne d'agenda : un match (heure en case) ou une épreuve (dates en case). */

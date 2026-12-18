@@ -18,7 +18,7 @@ const ONGLETS = [
   { id: 'suivis', label: 'Mes suivis', icone: 'suivis', vue: suivis },
 ];
 const FICHES = ['competition', 'equipe', 'athlete', 'epreuve'];
-const UI = { dernierOnglet: 'accueil', historique: 0 };
+const UI = { dernierOnglet: 'accueil', historique: 0, favoriApplique: null };
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,6 +30,9 @@ function lireRoute() {
   const onglet = ONGLETS.find((o) => o.id === brut);
   if (onglet) return { type: 'onglet', onglet };
   const m = brut.match(/^([a-z]+)-(.{1,80})$/);
+  if (m && m[1] === 'favori' && /^[A-Za-z0-9:_.-]+$/.test(m[2])) {  // Résultats ouverts sur un favori (#favori-<id>)
+    return { type: 'onglet', onglet: ONGLETS.find((o) => o.id === 'resultats'), favori: m[2] };
+  }
   if (m && FICHES.includes(m[1]) && /^[A-Za-z0-9:_.-]+$/.test(m[2])) return { type: 'fiche', genre: m[1], id: m[2] };
   return { type: 'onglet', onglet: ONGLETS[0] };
 }
@@ -151,6 +154,9 @@ export function rendre() {
   } else {
     actif = route.onglet.id;
     UI.dernierOnglet = actif;
+    // #favori-<id> choisit le favori une fois, à l'arrivée sur l'adresse ; ensuite les boutons du haut restent libres.
+    if (route.favori && UI.favoriApplique !== location.hash) resultats.choisirFavori(route.favori);
+    UI.favoriApplique = route.favori ? location.hash : null;
     vue = route.onglet.vue.rendre(ctx());
   }
   rendreNav(actif);
@@ -174,6 +180,19 @@ window.addEventListener('hashchange', () => {
   if (rendu > 1) c.focus({ preventScroll: true });
 });
 
+/** Depuis le 18/12/2026, une équipe féminine a son propre identifiant (« hand:conv-gap-champsaur-n3tf-f »).
+ *  Un suivi enregistré avant, qui ne correspond qu'à une équipe féminine, est converti une fois pour toutes. */
+function convertirSuivisFeminins() {
+  const connues = new Set(ETAT.index.equipes.map((e) => e.id));
+  let change = false;
+  const suivis = ETAT.prefs.suivis.map((id) => {
+    if (connues.has(id) || !/^[a-z]+:[a-z0-9-]+$/.test(id) || !connues.has(id + '-f')) return id;
+    change = true;
+    return id + '-f';
+  });
+  if (change) { ETAT.prefs.suivis = [...new Set(suivis)]; P.ecrire(ETAT.prefs); }
+}
+
 async function demarrer() {
   try {
     ETAT.index = await chargerIndex();
@@ -191,6 +210,7 @@ async function demarrer() {
     sportsParDefaut: ETAT.index.sports.filter((s) => s.defaut).map((s) => s.id),
   };
   ETAT.prefs = P.lire(connus);
+  convertirSuivisFeminins();
   appliquerTheme();
   rendre();
   await Promise.all([chargerUtiles(), chargerPourRoute()]);

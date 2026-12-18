@@ -238,22 +238,43 @@ const attendre = (p) => p.waitForTimeout(600);
     const puces = await p.locator('.puces .puce span').allTextContents();
     ok(puces[0] === 'Favoris' && puces[1] === 'Tous', 'Résultats : la puce « Favoris » est en tête, avant « Tous »');
     ok(!requetes.some((u) => u.includes('/data/athletes/cyclisme.json')), 'la liste des cyclistes n’est pas chargée tant qu’on ne la demande pas');
-    await p.getByRole('button', { name: /Mes favoris/ }).click(); await attendre(p);
-    const blocs = p.locator('.bloc-favori');
-    ok(await blocs.count() === PREFS.suivis.length, `Favoris : un bloc par suivi (${await blocs.count()} sur ${PREFS.suivis.length})`);
-    const rapaces = blocs.filter({ hasText: 'Rapaces' });
-    ok(await rapaces.getByText('À venir', { exact: true }).count() === 1 && await rapaces.getByText('Derniers résultats', { exact: true }).count() === 1,
-      'Favoris : chaque bloc a « À venir » et « Derniers résultats »');
-    const lignesRapaces = await rapaces.locator('.ligne').count();
-    ok(lignesRapaces > 0 && await rapaces.getByRole('link', { name: 'Tout voir' }).getAttribute('href') === '#equipe-hockey%3Arapaces-de-gap',
-      'Favoris : les matchs des Rapaces et un lien « Tout voir » vers leur fiche');
-    ok(await blocs.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Favoris : la forme de l’athlète suivie (places des dernières courses)');
+    ok(await p.getByRole('button', { name: /Mes favoris/ }).getAttribute('aria-pressed') === 'true', 'Résultats : s’ouvre sur mes favoris quand j’en ai');
+    const rangee = p.locator('.rangee-favoris a');
+    ok(await rangee.count() === PREFS.suivis.length + 1 && (await rangee.first().textContent()).includes('Tous mes favoris'),
+      `Favoris : une rangée cliquable « Tous mes favoris » + un bouton par favori (${await rangee.count()})`);
+    const resumes = p.locator('.resumes .resume-favori');
+    ok(await resumes.count() === PREFS.suivis.length, `Favoris : un résumé par favori (${await resumes.count()} sur ${PREFS.suivis.length})`);
+    ok(await resumes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Favoris : la forme de l’athlète suivie (places des dernières courses)');
+    await resumes.filter({ hasText: 'Rapaces' }).locator('a').click(); await attendre(p);
+    ok(decodeURIComponent(new URL(p.url()).hash) === '#favori-hockey:rapaces-de-gap' && await p.locator('a.onglet[aria-current="page"]').first().textContent().then((t) => t.includes('Résultats')),
+      'toucher un favori ouvre son détail dans Résultats (adresse #favori-…, onglet Résultats actif)');
+    const detail = p.locator('.detail-favori');
+    ok(await detail.getByText('À venir', { exact: true }).count() === 1 && (await detail.getByRole('heading', { name: /Derniers résultats/ }).count()) === 1
+      && await detail.locator('.ligne').count() > 0, 'détail d’un favori : « À venir » et tous ses derniers résultats');
+    ok(await detail.getByRole('link', { name: 'Fiche complète' }).getAttribute('href') === '#equipe-hockey%3Arapaces-de-gap', 'détail : lien vers la fiche complète');
+    ok(await p.locator('.rangee-favoris a.actif').textContent().then((t) => t.includes('Rapaces')), 'le favori choisi est mis en avant dans la rangée');
     await p.getByRole('button', { name: 'Femmes', exact: true }).click(); await attendre(p);
-    ok(await p.locator('.bloc-favori').filter({ hasText: 'Rapaces' }).locator('.ligne').count() === 0 && await p.locator('.bloc-favori').count() === PREFS.suivis.length,
-      'Favoris : le filtre Hommes / Femmes s’applique (aucun match des Rapaces côté Femmes)');
+    ok(await p.locator('.detail-favori .ligne').count() === 0, 'détail : le filtre Hommes / Femmes s’applique (aucun match des Rapaces côté Femmes)');
     await p.getByRole('button', { name: 'Hommes et femmes' }).click();
     await p.getByRole('button', { name: 'Tous mes sports' }).click(); await attendre(p);
-    ok(await p.locator('.bloc-favori').count() === 0 && await p.locator('.ligne').count() > 0, 'Résultats : « Tous » garde l’affichage habituel par mois');
+    const comps = p.locator('.bloc-competition');
+    ok(await comps.count() > 0 && await p.locator('.resume-favori').count() === 0 && await comps.first().locator('.lien-suite').count() === 1,
+      `Résultats « Tous » : la dernière journée de chaque compétition (${await comps.count()}), avec un lien pour tout voir`);
+    ok(await p.locator('.bloc-competition .ligne').count() <= (await comps.count()) * 6, 'Résultats « Tous » : 6 lignes au plus par compétition (page courte)');
+    await p.goto(BASE + '#accueil'); await attendre(p);
+    const resumesAccueil = p.locator('.bloc-res .resume-favori');
+    ok(await resumesAccueil.count() === Math.min(6, PREFS.suivis.length) && (await resumesAccueil.first().locator('a').getAttribute('href')).startsWith('#favori-'),
+      'Accueil : « Mes favoris » résume chaque favori et mène à son détail');
+    // Un suivi enregistré avant le 18/12 qui ne désigne qu'une équipe féminine est converti (« -f ») ; l'OM reste l'OM.
+    const ancien = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: ['hand:metz-handball', 'foot:paris-saint-germain'] });
+    await ancien.goto(BASE + '#suivis'); await attendre(ancien);
+    const convertis = await ancien.evaluate((c) => JSON.parse(localStorage.getItem(c)).suivis, CLE);
+    ok(convertis.join(',') === 'hand:metz-handball-f,foot:paris-saint-germain', `anciens suivis convertis une fois (${convertis.join(', ')})`);
+    await ancien.context().close();
+    // Équipes féminines : leur propre identifiant (« -f »), pour ne pas mélanger l'OM et l'OM féminin
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const fem = p.locator('a.equipe:has(abbr.mention-f)').first();
+    ok(await fem.count() === 0 || (await fem.getAttribute('href')).endsWith('-f'), 'une équipe féminine a son propre lien (identifiant en « -f »)');
 
     // Suivre un athlète : choix du sport, recherche à 2 lettres, filtres
     await p.goto(BASE + '#suivis'); await attendre(p);

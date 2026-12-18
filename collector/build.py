@@ -201,6 +201,9 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 evenements.append(e)
 
     evenements.sort(key=lambda e: e["debut"])
+    renommees = numeroter_reserves(evenements, config["competitions"])
+    if renommees:
+        log.info("%d équipes réserves renommées (« … 2 ») pour ne pas les mélanger avec l'équipe 1", renommees)
     matchs = [e for e in evenements if e["type"] == "match"]
     return {
         "genere_le": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -220,6 +223,40 @@ def _ecrire_json(chemin: Path, contenu) -> int:
     return len(texte.encode("utf-8"))
 
 
+def id_equipe(sport: str, nom: str, genre: str | None) -> str:
+    """Identifiant d'une équipe : « foot:marseille » (hommes), « foot:marseille-f » (femmes).
+
+    Les clubs ont souvent le même nom pour leurs équipes masculine et féminine : sans ce suffixe, suivre l'OM
+    montrait aussi les matchs de l'OM féminin. Même règle dans l'appli (app/js/modele.js, idEquipe)."""
+    return f"{sport}:{validate.slug(nom)}" + ("-f" if genre == "femmes" else "")
+
+
+_FINIT_PAR_NUMERO = re.compile(r"\s\d{1,2}$")
+
+
+def numeroter_reserves(evenements: list[dict], competitions: list[dict]) -> int:
+    """Hand amateur (FFHB) : un club qui joue dans deux championnats du même genre y a deux équipes (l'équipe 1 et la
+    réserve), mais la FFHB leur donne le même nom. L'équipe du championnat le plus haut (premier dans config.yaml) garde
+    le nom ; les autres deviennent « Gap Handball 2 », « … 3 ». Renvoie le nombre d'équipes renommées."""
+    ordre = {c["id"]: i for i, c in enumerate(competitions)}
+    niveaux: dict[tuple, set] = {}
+    for e in evenements:
+        if e["type"] == "match" and e["source"] == "ffhb":
+            for nom in (e["domicile"], e["exterieur"]):
+                if not _FINIT_PAR_NUMERO.search(nom):
+                    niveaux.setdefault((e["sport"], e["genre"], nom), set()).add(e["competition_id"])
+    noms = {}
+    for (sport, genre, nom), comps in niveaux.items():
+        for rang, comp in enumerate(sorted(comps, key=lambda c: ordre.get(c, 999))):
+            if rang:
+                noms[(sport, genre, nom, comp)] = f"{nom} {rang + 1}"
+    for e in evenements:
+        if e["type"] == "match" and e["source"] == "ffhb":
+            for cote in ("domicile", "exterieur"):
+                e[cote] = noms.get((e["sport"], e["genre"], e[cote], e["competition_id"]), e[cote])
+    return len(noms)
+
+
 def equipes_connues(evenements: list[dict]) -> list[dict]:
     equipes = {}
     for e in evenements:
@@ -228,7 +265,7 @@ def equipes_connues(evenements: list[dict]) -> list[dict]:
         for nom, ville in ((e["domicile"], e["ville_domicile"]), (e["exterieur"], e["ville_exterieur"])):
             if nom == "France":  # les équipes de France ont leur propre liste (equipes_de_france)
                 continue
-            ident = f"{e['sport']}:{validate.slug(nom)}"
+            ident = id_equipe(e["sport"], nom, e["genre"])
             equipes.setdefault(ident, {"id": ident, "nom": nom, "sport": e["sport"], "ville": ville,
                                        "genre": e["genre"]})
     return sorted(equipes.values(), key=lambda x: (x["sport"], x["nom"]))
