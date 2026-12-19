@@ -28,6 +28,7 @@ TELECHARGEMENTS = "https://assets.fis-ski.com/DB/v2/download/fis-list/"
 TAILLE_MAX_ZIP = 15_000_000        # octets téléchargés
 TAILLE_MAX_CSV = 30_000_000        # octets décompressés par fichier
 TAILLE_MAX_PAGE_LISTES = 8_000_000  # la page des listes fait environ 3,7 Mo (déc. 2026)
+ESSAIS_LISTES = 3                  # listes essayées, de la plus récente à la plus ancienne
 _CODE_LISTE = re.compile(r"fis-list/([A-Z]{2}FP\d{3,5}F)\.zip")
 DISCIPLINES = {"SL": "slalom", "GS": "geant", "SG": "super_g", "DH": "descente", "AC": "combine"}
 GENRES = {"M": "hommes", "W": "femmes", "L": "femmes"}
@@ -58,10 +59,19 @@ class AthletesFIS(SourceAthletes):
         if self.hors_ligne:
             return bytes.fromhex(self._fixture("liste"))
         html, _ = self.get_texte(page, TAILLE_MAX_PAGE_LISTES)
-        m = _CODE_LISTE.search(html)  # la première liste de la page est la plus récente
-        if not m:
+        # Les listes de la page vont de la plus récente à la plus ancienne. La FIS annonce parfois une liste
+        # avant d'avoir mis son fichier en ligne (404, déc. 2026) : on essaie alors la précédente (3 au plus).
+        codes = list(dict.fromkeys(_CODE_LISTE.findall(html)))[:ESSAIS_LISTES]
+        if not codes:
             raise SourceIndisponible("fis : aucune liste de points sur la page")
-        return self.get_octets(TELECHARGEMENTS + m.group(1) + ".zip", TAILLE_MAX_ZIP)
+        for i, code in enumerate(codes):
+            try:
+                return self.get_octets(TELECHARGEMENTS + code + ".zip", TAILLE_MAX_ZIP)
+            except SourceIndisponible:
+                if i == len(codes) - 1:
+                    raise
+                log.info("%s : liste %s pas encore disponible, essai de la précédente", self.nom, code)
+        raise SourceIndisponible("fis : aucune liste de points disponible")  # pas atteint
 
     def athletes(self, reglages: dict) -> list[dict]:
         r = reglages.get(self.cle_config) or {}
