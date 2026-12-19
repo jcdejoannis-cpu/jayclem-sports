@@ -16,7 +16,7 @@ MAINTENANT = datetime(2026, 12, 16, 12, tzinfo=timezone.utc)
 
 def epreuve_valide(**surcharge):
     e = {
-        "id": "cal:paris-roubaix:20270411", "type": "epreuve", "sport": "cyclisme", "genre": "hommes",
+        "id": "cal:paris-roubaix:20270411", "type": "epreuve", "sport": "cyclisme_route", "genre": "hommes",
         "competition": "Monuments du cyclisme", "competition_id": "monuments", "nom": "Paris-Roubaix",
         "discipline": "route", "categorie": "monument", "debut": "2027-04-11", "ville": "Roubaix",
         "pays": "FRA", "statut": "a_venir", "source": "calendrier",

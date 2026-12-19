@@ -6,6 +6,14 @@ const ID = /^[a-z0-9][a-z0-9:_-]{0,79}$/;   // identifiants d'équipes, d'athlè
 const NOM_VILLE = /^[\p{L}0-9' .-]{1,40}$/u;
 export const BLOCS = ['auj', 'rdv', 'res', 'pres'];
 export const RAYONS = [0, 30, 60, 100];   // km autour de mes villes pour « près de chez moi » (0 = ma ville seulement)
+// Étape 13 (19/12/2026) : « ski » et « cyclisme » sont devenus 6 sports. Les anciens réglages sont convertis.
+export const ANCIENS_SPORTS = { ski: ['ski_alpin', 'biathlon'], cyclisme: ['cyclisme_route', 'cyclocross'] };
+export let sportsConvertis = false;  // vrai si lire() a converti d'anciens sports (à enregistrer)
+const convertirSports = (v) => {
+  if (!Array.isArray(v) || !v.some((s) => Object.hasOwn(ANCIENS_SPORTS, s))) return v;
+  sportsConvertis = true;
+  return v.flatMap((s) => (Object.hasOwn(ANCIENS_SPORTS, s) ? ANCIENS_SPORTS[s] : [s]));
+};
 
 export function defaut(sportsParDefaut) {
   return { villes: ['Gap'], rayon: 60, sports: sportsParDefaut.slice(0, 12), suivis: [], theme: 'sombre',
@@ -23,7 +31,7 @@ export function lire(connus) {
   const p = { ...base };
   const villes = liste(brut.villes, (v) => NOM_VILLE.test(v) && connus.villes.has(v), 6);
   if (villes && villes.length) p.villes = villes;
-  const sports = liste(brut.sports, (s) => connus.sports.has(s), 20);
+  const sports = liste(convertirSports(brut.sports), (s) => connus.sports.has(s), 20);
   if (sports) p.sports = sports;
   const suivis = liste(brut.suivis, (s) => ID.test(s), 200);
   if (suivis) p.suivis = suivis;

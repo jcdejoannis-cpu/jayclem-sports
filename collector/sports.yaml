@@ -19,26 +19,67 @@ sports:
   - {id: hockey, nom: Hockey sur glace, icone: crosse-palet, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
   - {id: rugby, nom: Rugby, icone: ballon-ovale, type: equipe, lieu: domicile_exterieur, defaut: false, phase: 1}
 
-  - id: cyclisme
-    nom: Cyclisme
+  # Cyclisme : trois sports (étape 13, choix du propriétaire le 18/12/2026).
+  - id: cyclisme_route
+    nom: Cyclisme sur route
     icone: velo
     type: individuel
     lieu: france_etranger
     defaut: false
     phase: 1
-    disciplines: [route, cyclocross]
+    disciplines: [route]
     categories: [worldtour, monument, grand_tour, coupe_du_monde, mondiaux, europe, jo, championnat_france]
 
-  - id: ski
-    nom: Ski
-    icone: skieur
+  - id: cyclocross
+    nom: Cyclocross
+    icone: cyclocross
     type: individuel
     lieu: france_etranger
     defaut: false
     phase: 1
-    # Phase 1 : ski alpin et biathlon. Phase 2 : nordique et freestyle (à ajouter ici).
-    disciplines: [slalom, geant, super_g, descente, combine, parallele, alpin,
-                  biathlon_sprint, biathlon_poursuite, biathlon_individuel, biathlon_individuel_court,
+    disciplines: [cyclocross]
+    categories: [coupe_du_monde, mondiaux, europe, jo, championnat_france]
+
+  - id: vtt
+    nom: VTT
+    icone: vtt
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    # cross-country seulement : olympique (XCO) et short track (XCC)
+    disciplines: [xco, xcc]
+    categories: [coupe_du_monde, mondiaux, europe, jo, championnat_france]
+
+  # Ski : trois sports (étape 13). Freestyle et snowboard : plus tard.
+  - id: ski_alpin
+    nom: Ski alpin
+    icone: ski_alpin
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [slalom, geant, super_g, descente, combine, parallele, alpin]
+    categories: [coupe_du_monde, mondiaux, jo]
+
+  - id: ski_nordique
+    nom: Ski nordique
+    icone: ski_nordique
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [fond, saut, combine_nordique]
+    categories: [coupe_du_monde, mondiaux, jo]
+
+  - id: biathlon
+    nom: Biathlon
+    icone: biathlon
+    type: individuel
+    lieu: france_etranger
+    defaut: false
+    phase: 1
+    disciplines: [biathlon_sprint, biathlon_poursuite, biathlon_individuel, biathlon_individuel_court,
                   biathlon_mass_start, biathlon_relais, biathlon_relais_mixte, biathlon_simple_mixte, biathlon]
     categories: [coupe_du_monde, mondiaux, jo]
 

@@ -173,9 +173,16 @@ Chaque étape comporte sa vérification de sécurité.
     - Mondial de hand 2027 (Allemagne, 13-31 janvier) : site de l'IHF, heures converties depuis l'heure locale, pays en français ;
     - *Sécurité :* lecture seule de pages publiques, champs gardés limités, tailles et nombres de pages plafonnés, tout revalidé.
     - reste : Mondial de hand féminin (décembre 2027, pas encore publié), Mondial de hockey (mai 2027).
-13. **Séparer le ski et le cyclisme, résultats complets** (accord du propriétaire le 18/12) : Ski alpin, Ski nordique, Biathlon,
-    Cyclisme sur route, Cyclocross, VTT (XCO / XCC) ; anciens réglages convertis ; résultats FIS, IBU (site officiel public) et UCI,
-    30 premiers + Français ; Coupes du monde, Mondiaux, Jeux.
+13. ✅ **Séparer le ski et le cyclisme, résultats complets** (accord du propriétaire le 18/12, fait le 19/12) : Ski alpin,
+    Ski nordique (fond, saut, combiné), Biathlon, Cyclisme sur route, Cyclocross, VTT (XCO / XCC).
+    - ski alpin et nordique : site officiel de la FIS (calendrier, courses, 30 premiers + Français), Coupes du monde et Mondiaux ;
+    - route : site officiel de l'UCI (classement final des Grands Tours, Monuments, Mondiaux), calendrier de référence pour 2027 ;
+    - VTT : UCI (Coupe du monde et Mondiaux, XCO et XCC ; jamais la descente) ;
+    - athlètes : liste FIS du ski de fond, classements UCI du VTT, étrangers du biathlon et du nordique tirés des résultats ;
+    - appli : 6 sports dans les filtres, Mes suivis, le premier lancement ; anciens réglages convertis une fois ; cache `jayclem-v9` ;
+    - *Sécurité :* lecture seule de pages publiques, champs fermés, tailles et nombres de pages plafonnés, courses finies reprises
+      et revalidées, conversion des réglages limitée aux anciennes formes exactes.
+    - reste : freestyle et snowboard, VTT descente, Coupes d'Europe de ski, Jeux olympiques 2030 (pas encore publiés).
 
 ## 5. Questions ouvertes
 

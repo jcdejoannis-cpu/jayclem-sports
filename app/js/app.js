@@ -3,7 +3,7 @@
 import { h, icone, dateMaj } from './outils.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
-import { ETAT, sportsUtiles, assurerAthletes, sportsDesAthletesSuivis } from './modele.js';
+import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis } from './modele.js';
 import * as accueil from './vues/accueil.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
@@ -193,6 +193,29 @@ function convertirSuivisFeminins() {
   if (change) { ETAT.prefs.suivis = [...new Set(suivis)]; P.ecrire(ETAT.prefs); }
 }
 
+/** Étape 13 : anciens suivis « ski » et « cyclisme » (sport coupé en trois) convertis une fois, sans rien perdre.
+ *  Un athlète suivi garde son suivi dans chaque nouveau sport où il figure (liste officielle ou résultats) ;
+ *  introuvable partout, il passe au sport principal (ski alpin, route). Sans réseau, on réessaie au prochain démarrage. */
+const CANDIDATS = { ski: ['biathlon', 'ski_nordique', 'ski_alpin'], cyclisme: ['cyclocross', 'vtt', 'cyclisme_route'] };
+async function convertirAnciensSports() {
+  const anciens = ETAT.prefs.suivis.filter((id) => /^(ski|cyclisme):|^edf-(ski|cyclisme)-[hfm]$/.test(id));
+  if (!anciens.length) return;
+  const sportsCandidats = [...new Set(Object.values(CANDIDATS).flat())].filter((s) => sport(s));
+  await Promise.all(sportsCandidats.map(assurerAthletes));
+  const prets = sportsCandidats.every((s) => ETAT.athletes.has(s) || !sport(s).athletes);
+  const suivis = ETAT.prefs.suivis.flatMap((id) => {
+    const edf = id.match(/^edf-(ski|cyclisme)-([hfm])$/);
+    if (edf) return P.ANCIENS_SPORTS[edf[1]].map((s) => `edf-${s}-${edf[2]}`);
+    const ath = id.match(/^(ski|cyclisme):(.+)$/);
+    if (!ath) return [id];
+    if (!prets) return [id];  // listes pas encore chargées : conversion au prochain démarrage
+    const trouves = CANDIDATS[ath[1]].filter((s) => athletesDuSport(s).some((a) => a.id === `${s}:${ath[2]}`));
+    return (trouves.length ? trouves : [CANDIDATS[ath[1]][2]]).map((s) => `${s}:${ath[2]}`);
+  });
+  ETAT.prefs.suivis = [...new Set(suivis)].filter(P.idValide).slice(0, 200);
+  P.ecrire(ETAT.prefs);
+}
+
 async function demarrer() {
   try {
     ETAT.index = await chargerIndex();
@@ -211,6 +234,8 @@ async function demarrer() {
   };
   ETAT.prefs = P.lire(connus);
   convertirSuivisFeminins();
+  await convertirAnciensSports();
+  if (P.sportsConvertis) P.ecrire(ETAT.prefs);  // anciens sports « ski » / « cyclisme » convertis par P.lire
   appliquerTheme();
   rendre();
   await Promise.all([chargerUtiles(), chargerPourRoute()]);

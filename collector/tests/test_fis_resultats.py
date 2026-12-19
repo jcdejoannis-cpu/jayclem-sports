@@ -1,0 +1,121 @@
+"""Ski alpin et nordique : calendrier et résultats de la FIS (fausses pages de fixtures/fis.json)."""
+import json
+from datetime import datetime, timezone
+
+import yaml
+
+import build
+import validate
+from providers.base import SourceIndisponible
+from providers.fis_resultats import FISResultats, discipline_et_nom, lignes_resultats, saisons
+
+MAINTENANT = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
+CONFIG = yaml.safe_load((build.ICI / "config.yaml").read_text(encoding="utf-8"))
+COMPETITIONS = {c["id"]: c for c in CONFIG["competitions"]}
+
+
+def lecteur(**kw):
+    f = FISResultats(hors_ligne=True, fixtures=build.charger_fixtures(), **kw)
+    f.maintenant = MAINTENANT
+    return f
+
+
+def epreuves(comp_id, f=None):
+    return {e["id"]: e for e in (f or lecteur()).evenements(COMPETITIONS[comp_id], None, 183)}
+
+
+def test_config_ski():
+    sports = {COMPETITIONS[c]["sport"] for c in ("ski_alpin_cdm", "ski_alpin_mondiaux")}
+    assert sports == {"ski_alpin"}
+    assert {COMPETITIONS[c]["sport"] for c in ("fond_cdm", "saut_cdm", "combine_cdm", "nordique_mondiaux")} == {"ski_nordique"}
+    assert {COMPETITIONS[c]["sport"] for c in ("biathlon_cdm", "biathlon_mondiaux")} == {"biathlon"}
+
+
+def test_saisons():
+    assert saisons(MAINTENANT) == [2027]
+    assert saisons(datetime(2026, 5, 1, tzinfo=timezone.utc)) == [2025, 2026]
+    assert saisons(datetime(2026, 9, 1, tzinfo=timezone.utc)) == [2026, 2027]
+
+
+def test_disciplines():
+    assert discipline_et_nom("AL", "Giant Slalom") == ("geant", "Géant")
+    assert discipline_et_nom("AL", "Slalom") == ("slalom", "Slalom")
+    assert discipline_et_nom("AL", "Training") is None
+    assert discipline_et_nom("CC", "10km Mass Start Free") == ("fond", "10 km départ groupé libre")
+    assert discipline_et_nom("NK", "Individual Gundersen Normal Hill/10km") == (
+        "combine_nordique", "Combiné nordique, Gundersen tremplin normal/10 km")
+
+
+def test_coupe_du_monde_alpin():
+    par_id = epreuves("ski_alpin_cdm")
+    # L'entraînement (catégorie TRA) n'est pas une course ; la course annulée reste, sans résultat.
+    assert set(par_id) == {"fis:900101", "fis:900102", "fis:900201", "fis:900202", "fis:900203"}
+    geant = par_id["fis:900101"]
+    assert geant["nom"] == "Géant femmes" and geant["genre"] == "femmes" and geant["discipline"] == "geant"
+    assert geant["sport"] == "ski_alpin" and geant["ville"] == "Soelden" and geant["pays"] == "AUT"
+    assert geant["debut"] == "2026-10-24T08:00:00Z" and geant["statut"] == "termine"
+    r = geant["resultat"]
+    assert r["podium"][0]["nom"] == "Anna Siegerin" and len(r["classement"]) == 30
+    assert [(x["rang"], x["nom"]) for x in r["francais"]] == [(2, "Romane Mirande"), (33, "Lea Fictive")]
+    assert par_id["fis:900102"]["statut"] == "annule" and par_id["fis:900102"]["resultat"] is None
+    assert par_id["fis:900202"]["statut"] == "a_venir" and par_id["fis:900202"]["discipline"] == "descente"
+    assert par_id["fis:900201"]["ville"] == "Val d'Isere"  # « &#39; » décodé
+
+
+def test_jury_et_champs_prives_jamais_lus():
+    texte = str(epreuves("ski_alpin_cdm"))
+    for interdit in ("JURY", "Personne", "1999", "6531", "Abandon", "ABANDON"):
+        assert interdit not in texte
+
+
+def test_nom_piege_rejete():
+    super_g = epreuves("ski_alpin_cdm")["fis:900203"]
+    try:
+        validate.evenement(super_g)
+        assert False, "« <script> » aurait dû être rejeté"
+    except validate.DonneeInvalide:
+        pass
+
+
+def test_nordique_fond_et_saut():
+    fond = epreuves("fond_cdm")["fis:900401"]
+    assert fond["nom"] == "10 km départ individuel classique hommes" and fond["discipline"] == "fond"
+    assert fond["sport"] == "ski_nordique" and fond["resultat"]["francais"][0]["nom"] == "Richard Jouve"
+    saut = epreuves("saut_cdm")["fis:900501"]
+    assert saut["nom"].startswith("Saut, grand tremplin") and saut["resultat"]["podium"][0]["ecart"] == "299.5 pts"
+    assert epreuves("combine_cdm") == {} and epreuves("nordique_mondiaux") == {}
+    validate.evenement(fond)
+    validate.evenement(saut)
+
+
+def test_mondiaux_a_venir():
+    mondiaux = epreuves("ski_alpin_mondiaux")
+    assert list(mondiaux) == ["fis:900301"] and mondiaux["fis:900301"]["statut"] == "a_venir"
+    assert mondiaux["fis:900301"]["categorie"] == "mondiaux"
+
+
+def test_resultats_deja_publies_repris(tmp_path):
+    (tmp_path / "sports").mkdir()
+    ancien = {"podium": [{"rang": 1, "nom": "Déjà Publié", "nation": "FRA"}], "classement": [], "francais": [],
+              "leader": None}
+    (tmp_path / "sports" / "ski.json").write_text(json.dumps({"evenements": [
+        {"id": "fis:900101", "resultat": ancien}, {"id": "autre:1", "resultat": {"x": 1}}]}), encoding="utf-8")
+    f = lecteur(precedent=tmp_path)
+    assert epreuves("ski_alpin_cdm", f)["fis:900101"]["resultat"] == ancien
+    assert f._lus == 2  # seules les deux autres courses finies ont été lues
+
+
+def test_source_en_panne_et_reglage_invalide():
+    f = FISResultats(hors_ligne=True, fixtures={})
+    f.maintenant = MAINTENANT
+    for comp in (COMPETITIONS["ski_alpin_cdm"], {**COMPETITIONS["ski_alpin_cdm"], "fis": {"secteurs": ["XX"], "categorie": "WC"}}):
+        try:
+            f.evenements(comp, None, 183)
+            assert False, "une panne ou un réglage invalide doit être signalé"
+        except SourceIndisponible:
+            pass
+    assert f.evenements(COMPETITIONS["f1"], None, 183) == []
+
+
+def test_lignes_sans_tableau():
+    assert lignes_resultats("<html>aucun tableau</html>") == []

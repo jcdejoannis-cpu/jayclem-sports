@@ -10,8 +10,8 @@
 **Sports couverts :**
 - **Sports d'équipe :** football, handball, hockey sur glace et rugby, au niveau pro et dans les clubs locaux.
 - **Sports individuels, épreuves internationales :**
-  - cyclisme : route (UCI, Tour de France…) et cyclocross UCI ;
-  - ski : alpin et biathlon d'abord, puis nordique et freestyle ;
+  - cyclisme : 3 sports, route (Tour de France, Monuments, Mondiaux…), cyclocross et VTT cross-country (XCO, XCC) ;
+  - ski : 3 sports, ski alpin, ski nordique (fond, saut, combiné) et biathlon ; freestyle plus tard ;
   - natation ;
   - sport automobile : F1 et rallye WRC ;
   - moto : MotoGP, Moto2 et Moto3 (« Moto GP ») ; motocross : Mondial MXGP et MX2, Championnat de France Élite (MX1, MX2).
@@ -35,7 +35,8 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Plateforme | PWA (lien web, puis « Ajouter à l'écran d'accueil »), sans passer par les stores |
 | Hébergement | GitHub Pages (gratuit). La collecte est planifiée par GitHub Actions toutes les 3 h |
 | Comptes | **Aucun** dans la v1. Les préférences sont dans le localStorage du téléphone. Des comptes pourront venir plus tard (voir Sécurité) |
-| Sports | Foot, hand, hockey et rugby (sports d'équipe) ; cyclisme route et cyclocross, ski alpin et biathlon (phase 1), nordique et freestyle (phase 2), natation, F1, WRC, moto (MotoGP, Moto2, Moto3) et motocross (MXGP, MX2, Élite) (épreuves) |
+| Sports | Foot, hand, hockey et rugby (sports d'équipe) ; cyclisme sur route, cyclocross, VTT, ski alpin, ski nordique, biathlon, natation, F1, WRC, moto (MotoGP, Moto2, Moto3) et motocross (MXGP, MX2, Élite) (épreuves) |
+| Ski et cyclisme séparés (19/12/2026, étape 13) | Choix du propriétaire : **3 sports de ski** (`ski_alpin`, `ski_nordique` = fond + saut + combiné, `biathlon`) et **3 de cyclisme** (`cyclisme_route`, `cyclocross`, `vtt` = XCO et XCC seulement). Résultats « 30 premiers + Français » ; Coupes du monde et Mondiaux (+ World Tour, Monuments, Grands Tours pour la route). Les anciens réglages « ski » / « cyclisme » (sports, `edf-ski-f`, `ski:<athlète>`) sont **convertis une fois** sur le téléphone : un athlète suivi garde son suivi dans chaque nouveau sport où il figure |
 | Ville | Ville la plus proche selon le GPS (calcul fait sur le téléphone). **Gap** par défaut. On peut enregistrer jusqu'à 6 villes favorites et choisir la **principale** (bouton « Principale »). **Rayon** « près de chez moi » : Ma ville, 30, **60** (défaut) ou 100 km, réglé dans Mes suivis (Briançon est à 58 km de Gap) |
 | Données | **Gratuites uniquement** (choix du propriétaire, 17/12/2026) : football-data, ESPN, TheSportsDB (clé publique), Jolpica, calendriers. Pas de clé payante pour l'instant |
 | Réseaux sociaux | **Pas de lecture automatique**. Seulement un lien « Voir les actus du club » (`collector/clubs.yaml`) |
@@ -89,7 +90,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
     sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
     analyses/<sport>.json    analyses des 3 derniers matchs (sports d'équipe)
     competitions/<id>.json   classements publiés par les sources (F1 pour l'instant)
-    athletes/<sport>.json    athlètes des listes officielles (ski, cyclisme, natation), chargés seulement à la demande
+    athletes/<sport>.json    athlètes des listes officielles (ski, cyclisme, natation) et, pour le biathlon et le nordique, des 30 premiers des résultats ; chargés seulement à la demande
 collector/           collecte en Python (lancée par GitHub Actions)
   config.yaml        compétitions suivies et choix du fournisseur pro
   sports.yaml        registre des sports (type, filtre de lieu, disciplines et catégories autorisées)
@@ -100,9 +101,10 @@ collector/           collecte en Python (lancée par GitHub Actions)
   providers/         une source par fichier ; interface commune dans base.py
                      thesportsdb, football_data, espn (secours foot et rugby), ffhb (hand), jolpica_f1 (F1), ibu_biathlon, calendrier,
                      precedent (filet), pays (codes pays) ;
-                     uci_resultats (cyclocross : calendrier uci.org + résultats DataRide) ;
+                     uci_resultats (cyclocross, route, VTT : calendrier uci.org + résultats DataRide) ;
+                     fis_resultats (ski alpin et nordique : pages calendrier et résultats de la FIS) ;
                      ffhg (hockey : site de la FFHG) ; ihf (Mondial de hand : site de l'IHF) ;
-                     athletes_fis, athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
+                     athletes_fis (alpin et ski de fond), athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
   analyse.py         analyse des 3 derniers matchs de chaque équipe
   build.py           fusionne, valide, puis écrit app/data/*.json
@@ -119,7 +121,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 139 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 167 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -260,6 +262,21 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - Jetés dès la lecture : date de naissance, âge, dossard, équipe. 80 courses lues au plus par collecte (1 s entre deux requêtes).
   - 1re lecture réelle : 26 courses (15 avec résultats : manches 1 à 3, championnats d'Europe ; 11 à venir dont Besançon le 29/12,
     les championnats de France à Quelneuc le 9/01 et les Mondiaux à Ostende le 29/01), 52 s.
+- **Ski alpin et nordique, FIS** (19/12/2026, `providers/fis_resultats.py`, gratuit, sans clé ; robots.txt : `/DB` autorisé) :
+  ce n'est pas une API. `…/calendar-results.html?sectorcode=AL&seasoncode=2027&categorycode=WC` (étapes de la saison) →
+  `general/event-details.html?eventid=…` (courses : raceid, date ISO, discipline, genre W / M / A, annulée ou non) →
+  `general/results.html?raceid=…` (on ne lit que le tableau `events-info-results` : rang, nom, nation, temps ou points ; jamais le
+  jury, le code FIS ni l'année de naissance). Bloc `fis: {secteurs: [AL | CC | JP | NK], categorie: WC | WSC}` dans `config.yaml`.
+  Saison « 2027 » = 2026-2027 (dès juillet) ; la précédente est relue d'avril à octobre. 2 Mo par page, 60 étapes, 120 pages de
+  résultats au plus par collecte ; les courses finies déjà publiées sont reprises de la publication précédente.
+  Remplace TheSportsDB pour l'alpin (vide). Tests réels du 19/12 : alpin, fond, saut et combiné lus sans rejet.
+- **Route et VTT, UCI** (19/12/2026, même lecteur que le cyclocross, `uci_resultats.py`) : DataRide discipline 10 (route) et 7
+  (VTT). Bloc `uci:` enrichi : `classe` (une ou plusieurs : 1.UWT, 2.UWT, 1.WWT, 2.WWT, CM, CDM), `nom` (morceaux tous présents),
+  `parmi` (l'un des noms), `courses` (« Final Classification » = classement général final d'un Tour), `types` (XCO, XCC),
+  `categories`. Route : Tour de France, Giro, Vuelta (et leurs versions femmes) au classement final, les 5 Monuments, Mondiaux
+  (course en ligne et contre-la-montre) ; courses à venir de la route : calendrier de référence. VTT : Coupe du monde et Mondiaux
+  XCO / XCC (descente, enduro, marathon, éliminateur ignorés), calendrier `uci.org` (`discipline=MTB`). Courses finies déjà
+  publiées reprises au lieu d'être relues ; 120 classements au plus par collecte.
 - **Hockey, FFHG** (18/12/2026, `providers/ffhg.py`, gratuit, sans clé ; robots.txt : tout autorisé sauf les statistiques
   individuelles) : les pages « Calendrier / Résultats » de `www.hockeyfrance.com` lisent leurs données à l'adresse publique
   `/competitions/wp-admin/admin-ajax.php` (JSON) : `get_competition_by_type?id_type=` (1 Magnus, 2 D1, 5 Coupe de France,
@@ -276,7 +293,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   ignorés jusqu'à leur publication. 1re lecture : 52 matchs du Mondial 2027 (France–Koweït le 14/01 à 20 h 30, France–Brésil
   le 16/01 à 18 h, Argentine–France le 18/01 à 20 h 30), 33 s. Le site `handball-wm2027.com` coupe la connexion : pas utilisé.
 - **Listes d'athlètes** (18/12/2026, sources officielles, gratuites, sans clé ; bloc `athletes:` de `config.yaml`) :
-  - **FIS** (ski alpin) : dernière liste de points, zip de CSV (`assets.fis-ski.com/DB/v2/download/fis-list/ALFP….zip`, repéré
+  - **FIS** (ski alpin, et ski de fond depuis le 19/12 : `CCFP….zip`, distance et sprint) : dernière liste de points, zip de CSV (`assets.fis-ski.com/DB/v2/download/fis-list/ALFP….zip`, repéré
     sur la page « FIS points lists »). Tous les Français ayant des points, étrangers dans les 100 premiers d'une discipline.
     Zip lu en mémoire, taille limitée, seuls `…com.csv` et `…pts.csv` ouverts. 998 skieurs à la 1re lecture.
   - **IBU** (biathlon) : liste publique du site officiel (`api.biathlonworld.com/content/v1/athletes?nat=FRA`, 20 par page).
@@ -284,7 +301,9 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
     la date de naissance : il sert à garder les 19-40 ans, puis il est jeté. Français seulement. 255 biathlètes.
   - **UCI DataRide** (cyclisme, `dataride.uci.ch/iframe/…`, JSON du site de l'UCI) : World Ranking route H/F, Nations' Cup
     juniors, classements cyclocross élite et juniors (identifiants dans `config.yaml`). Français classés + étrangers dans les
-    200 premiers. 1 524 cyclistes.
+    200 premiers. 1 524 cyclistes. Depuis le 19/12 : classements VTT cross-country (élite et juniors, H et F).
+  - **Biathlon, saut, combiné** : pas de liste officielle des étrangers ; ceux qui finissent dans les 30 premiers d'une course
+    individuelle de la saison s'ajoutent à `athletes/<sport>.json` (`ajouter_athletes_des_resultats` dans `build.py`).
   - **World Aquatics** (natation, `api.worldaquatics.com/fina/rankings/swimming`) : bassin 50 m, 17 épreuves individuelles
     × 2 genres ; 50 premiers mondiaux + 100 premiers Français. Lent (environ 20 requêtes/min, 4 s entre deux) : 8 min. 532 nageurs.
   - **ProCyclingStats écarté** : ses conditions interdisent les robots.
@@ -355,7 +374,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 3 : renommage en JayClem Sports (CLAUDE.md, User-Agent). Le manifest, le titre de l'appli et le dépôt GitHub suivront à leur création
 - [x] Étape 4 : sports.yaml, modèle Evenement, un fichier par sport, lecteurs F1 / biathlon / TheSportsDB (rugby, cyclisme, ski alpin, WRC) / calendriers, chaînes TV — 84 tests
   - [x] cyclocross UCI branché le 18/12 (calendrier et résultats)
-  - [ ] reste : calendriers et résultats FIS, UCI route et VTT, World Aquatics (les listes d'athlètes, elles, sont branchées depuis l'étape 12)
+  - [x] calendriers et résultats FIS, UCI route et VTT branchés le 19/12 (étape 13) ; [ ] reste : World Aquatics (résultats de natation)
 - [x] Étape 5 : maquettes de la refonte (canevas « JayClem Sports, maquettes », `mockups/Refonte.dc.html`) — **validées le 16/12/2026**
 - [x] Étape 6 : interface réelle dans `app/` (4 onglets, fiches, premier lancement, équipes de France, thème, hors ligne) — 65 contrôles navigateur + audit d'accessibilité axe sans défaut
   - collecte des équipes de France : compétitions internationales dans `config.yaml` (noms TheSportsDB « à vérifier »), équipe « France » repérée (`edf` sur le match), adversaires en français, `equipes_de_france` dans `index.json`, analyses séparées par sport et genre — 91 tests
@@ -388,6 +407,10 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - [x] hockey et Mondial de hand branchés le 18/12 (sites de la FFHG et de l'IHF) — 168 tests, 139 contrôles navigateur
   - [ ] reste (constats de l'audit) : ski alpin Coupe du monde, natation, Six Nations 2027, Pro D2 et Élite 1, calendrier F1 2027, résultats WRC 2026 ;
     5 matchs de Top 14 de septembre-octobre restés « à venir » chez ESPN (invisibles dans l'appli : ni à venir, ni résultat)
+- [x] Étape 13 : ski et cyclisme séparés en 6 sports (19/12/2026) — résultats FIS (alpin, fond, saut, combiné), UCI route
+  (Grands Tours, Monuments, Mondiaux) et VTT (XCO / XCC) ; athlètes du fond, du VTT, étrangers du biathlon et du nordique ;
+  anciens réglages convertis sur le téléphone ; cache `jayclem-v9` — 184 tests, 167 contrôles navigateur
+  - [ ] reste : freestyle, snowboard, VTT descente ; Mondial de hand féminin et Mondial de hockey ; natation, rugby, F1 2027, WRC
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)

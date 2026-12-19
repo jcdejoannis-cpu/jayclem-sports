@@ -90,7 +90,17 @@ par ligne (voir CLAUDE.md).
     scores, salles et points sont gardés (ni logo, ni joueur, ni identifiant interne) ; pages IHF limitées à 1 Mo, 30 jours au
     plus ; texte des pages débarrassé des balises puis revalidé (un `&lt;script&gt;` caché devient `<script>` et le match est
     rejeté) ; adresse IHF et fuseau horaire de `config.yaml` contrôlés. Une requête par seconde.
-14. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+14. **Ski et cyclisme en 6 sports (19/12, étape 13)** : sites officiels, publics et sans clé. FIS (`www.fis-ski.com/DB`,
+    robots.txt : `/DB` autorisé) : pages calendrier, étape et résultats, 2 Mo au plus par page, 60 étapes et 120 pages de
+    résultats au plus par collecte ; seuls le rang, le nom, la nation et le temps (ou les points) sont lus, et seulement dans
+    le tableau des résultats (ni jury, ni code FIS, ni année de naissance, ni marque de skis). UCI DataRide pour la route et le
+    VTT (mêmes protections que le cyclocross ; descente, enduro et marathon ignorés). Courses finies reprises de la
+    publication précédente au lieu d'être relues (moins de requêtes) et **revalidées**. Liste FIS du ski de fond : même lecteur
+    de zip que l'alpin (taille limitée). Athlètes étrangers du biathlon et du nordique tirés des 30 premiers des résultats,
+    passés par `validate.athlete()` (champs fermés, jamais de date de naissance). Dans l'appli, les anciens réglages
+    (« ski », « cyclisme », `edf-ski-f`, `ski:<athlète>`) sont convertis une fois sur le téléphone : seules ces formes
+    exactes sont touchées, le résultat repasse par le contrôle des identifiants.
+15. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
     adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
     JavaScript extérieure (donc rien à auditer avec `npm audit`).
 
@@ -107,8 +117,8 @@ par ligne (voir CLAUDE.md).
 | Fichiers privés en ligne (`.git`, `.env`, `collector/config.yaml`, `CLAUDE.md`) | introuvables (404) |
 | http → https | redirection automatique (301) |
 | Accès et saisies (nouveau) : requêtes, adresses piégées, saisie trop longue | 5 contrôles réussis |
-| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis (119 après l'étape 12, dont 17 sur les athlètes et les favoris ; 139 le 18/12 au soir) |
-| Tests du collecteur | 132 réussis (144 après l'étape 12, 168 après le hockey et le Mondial de hand) |
+| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis (119 après l'étape 12, dont 17 sur les athlètes et les favoris ; 139 le 18/12 au soir ; 167 après l'étape 13) |
+| Tests du collecteur | 132 réussis (144 après l'étape 12, 168 après le hockey et le Mondial de hand, 184 après l’étape 13) |
 | Appli en ligne (`outils/verifier_en_ligne.js`) | 55 contrôles réussis (à refaire après la fusion) |
 
 ## Refaire ce contrôle

@@ -1,7 +1,7 @@
-"""Skieurs alpins : listes de points officielles de la FIS (gratuites, publiques).
+"""Skieurs alpins et fondeurs : listes de points officielles de la FIS (gratuites, publiques).
 
 La page « FIS points lists » d'une discipline donne les fichiers des listes, du plus récent au plus ancien :
-    https://assets.fis-ski.com/DB/v2/download/fis-list/ALFP<numéro><saison>F.zip
+    https://assets.fis-ski.com/DB/v2/download/fis-list/ALFP<numéro><saison>F.zip   (CCFP… pour le ski de fond)
 Le zip contient des CSV séparés par des tabulations ; on ne lit que deux fichiers :
     …com.csv  les skieurs (Competitorid, Lastname, Firstname, Gender, Birthdate, Nationcode, Skiclub…)
     …pts.csv  leurs points et leur rang mondial par discipline (Competitorid, Disciplinecode, Position)
@@ -48,8 +48,11 @@ def lire_csv(z: zipfile.ZipFile, suffixe: str) -> list[dict]:
 
 
 class AthletesFIS(SourceAthletes):
+    """Ski alpin. AthletesFISFond (plus bas) lit la liste du ski de fond avec le même code."""
     nom = "fis"
     cle_config = "fis"
+    sport = "ski_alpin"
+    disciplines = DISCIPLINES
 
     def _liste(self, page: str) -> bytes:
         if self.hors_ligne:
@@ -61,7 +64,7 @@ class AthletesFIS(SourceAthletes):
         return self.get_octets(TELECHARGEMENTS + m.group(1) + ".zip", TAILLE_MAX_ZIP)
 
     def athletes(self, reglages: dict) -> list[dict]:
-        r = reglages.get("fis") or {}
+        r = reglages.get(self.cle_config) or {}
         try:
             z = zipfile.ZipFile(io.BytesIO(self._liste(r["page"])))
         except zipfile.BadZipFile:
@@ -70,7 +73,7 @@ class AthletesFIS(SourceAthletes):
         points = lire_csv(z, "pts.csv")
         rangs: dict[str, dict[str, int]] = {}
         for p in points:
-            disc = DISCIPLINES.get((p.get("Disciplinecode") or "").strip())
+            disc = self.disciplines.get((p.get("Disciplinecode") or "").strip())
             try:
                 position = int(p.get("Position") or 0)
             except ValueError:
@@ -97,10 +100,18 @@ class AthletesFIS(SourceAthletes):
             if not genre or not nom or not mes_rangs:
                 continue  # sans point FIS dans aucune discipline : pas classé
             sortie.append({
-                "sport": "ski", "nom": nom, "nation": nation, "genre": genre,
+                "sport": self.sport, "nom": nom, "nation": nation, "genre": genre,
                 "categorie": "junior" if age is not None and age <= junior_max else "senior",
                 "niveau": "international" if international else "national",
                 "disciplines": sorted(mes_rangs),
             })
-        log.info("fis : %d skieurs gardés sur %d", len(sortie), len(skieurs))
+        log.info("%s : %d skieurs gardés sur %d", self.nom, len(sortie), len(skieurs))
         return sortie
+
+
+class AthletesFISFond(AthletesFIS):
+    """Ski de fond (ski nordique) : distance (DI) et sprint (SP) donnent la même discipline « fond »."""
+    nom = "fis_fond"
+    cle_config = "fis_fond"
+    sport = "ski_nordique"
+    disciplines = {"DI": "fond", "SP": "fond"}

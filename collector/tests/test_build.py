@@ -25,7 +25,7 @@ def ecrire(d, dossier):
 def test_build_hors_ligne_produit_des_matchs_valides():
     d = construire()
     assert d["matchs"], "aucun match produit"
-    assert d["rejets"] == 6  # les <script> piégés (football-data, ESPN, FFHB…), le nom trop long, le rallye, le Grand Prix moto
+    assert d["rejets"] == 8  # les <script> piégés (football-data, ESPN, FFHB, UCI, VTT, FIS…), le rallye, le Grand Prix moto
     # et la course de cyclocross piégés
     for m in d["evenements"]:
         assert "<" not in json.dumps(m)
@@ -115,7 +115,8 @@ def test_un_fichier_par_sport_et_index_coherent(tmp_path):
     index = ecrire(d, tmp_path)
     assert not (tmp_path / "matchs.json").exists()  # ancien gros fichier supprimé
     ids = [s["id"] for s in index["sports"]]
-    assert ids == ["foot", "hand", "hockey", "rugby", "cyclisme", "ski", "natation", "f1", "rallye", "moto", "motocross"]
+    assert ids == ["foot", "hand", "hockey", "rugby", "cyclisme_route", "cyclocross", "vtt", "ski_alpin", "ski_nordique",
+                   "biathlon", "natation", "f1", "rallye", "moto", "motocross"]
     for s in index["sports"]:
         fichier = tmp_path / s["fichier"]
         assert fichier.stat().st_size == s["octets"]
@@ -123,7 +124,7 @@ def test_un_fichier_par_sport_et_index_coherent(tmp_path):
         assert len(contenu["evenements"]) == s["nombre"]
         assert all(e["sport"] == s["id"] for e in contenu["evenements"])
     # l'index reste petit : c'est le seul fichier chargé à l'ouverture
-    assert (tmp_path / "index.json").stat().st_size < 30_000
+    assert (tmp_path / "index.json").stat().st_size < 40_000  # 15 sports depuis l’étape 13
     assert any(e["nom"] == "Rapaces de Gap" and e["ville"] == "Gap" for e in index["equipes"])
     assert any(a["nom"] == "Camille Roussel" and a["nation"] == "FRA" for a in index["athletes"])
     f1 = next(c for c in index["competitions"] if c["id"] == "f1")
@@ -133,7 +134,7 @@ def test_un_fichier_par_sport_et_index_coherent(tmp_path):
 def test_epreuves_de_toutes_les_sources():
     d = construire()
     epreuves = [e for e in d["evenements"] if e["type"] == "epreuve"]
-    assert {e["source"] for e in epreuves} == {"jolpica", "ibu", "thesportsdb", "calendrier", "uci"}
+    assert {e["source"] for e in epreuves} == {"jolpica", "ibu", "thesportsdb", "calendrier", "uci", "fis"}
     sprint = next(e for e in epreuves if e["id"] == "ibu:bt2627swrlcp02swsp")
     assert sprint["resultat"]["podium"][0]["nom"] == "Ingrid Lundberg"
     assert [p["nom"] for p in sprint["resultat"]["francais"]] == ["Camille Roussel", "Léa Boyer"]
@@ -150,7 +151,7 @@ def test_epreuve_ancienne_ecartee_mais_longue_epreuve_gardee_jusqu_a_sa_fin():
         def evenements(self, comp, *a):
             if comp["id"] != "grands_tours":
                 return []
-            base = {"type": "epreuve", "sport": "cyclisme", "genre": "hommes", "competition": "Grands Tours",
+            base = {"type": "epreuve", "sport": "cyclisme_route", "genre": "hommes", "competition": "Grands Tours",
                     "competition_id": "grands_tours", "discipline": "route", "categorie": "grand_tour",
                     "statut": "termine", "source": "calendrier"}
             return [dict(base, id="cal:vieux", nom="Très vieux tour", debut="2026-03-01", fin="2026-03-20"),
@@ -171,3 +172,12 @@ def test_clubs_rattaches_a_leur_ville():
     assert {nom: r.ville(nom) for nom in attendu} == attendu
     noms = [v["nom"] for v in build.charger_yaml("cities.yaml")]
     assert len(noms) == len(set(noms))
+
+
+def test_noms_longs_pas_confondus_par_l_anti_doublon():
+    """« Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes » et « … Espoirs hommes » : deux courses."""
+    base = {"type": "epreuve", "sport": "cyclisme_route", "competition_id": "cyclisme_mondiaux", "genre": "hommes",
+            "discipline": "route", "debut": "2026-09-20T00:00:00Z"}
+    a = build.cles_doublon(dict(base, nom="Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes"))
+    b = build.cles_doublon(dict(base, nom="Mondiaux de cyclisme sur route · contre-la-montre · Espoirs hommes"))
+    assert not set(a) & set(b)

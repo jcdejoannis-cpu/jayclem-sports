@@ -13,12 +13,12 @@ export const ETAT = {
 
 export const GENRE_EDF = { h: 'Hommes', f: 'Femmes', m: 'Pilotes français' };
 const GENRE_CODE = { hommes: 'h', femmes: 'f', mixte: 'm' };
-const NOMS_LONGS = { ski: 'Ski alpin, biathlon', f1: 'Formule 1', rallye: 'Rallye WRC' };
+const NOMS_LONGS = { f1: 'Formule 1', rallye: 'Rallye WRC' };
 
 export const sport = (id) => ETAT.index.sports.find((s) => s.id === id);
 export const nomSport = (id) => (sport(id) || {}).nom || id;
 /** Nom court pour les boutons (« Hockey » plutôt que « Hockey sur glace »). */
-export const nomCourtSport = (id) => ({ hockey: 'Hockey', f1: 'F1', rallye: 'Rallye', moto: 'MotoGP' }[id] || nomSport(id));
+export const nomCourtSport = (id) => ({ hockey: 'Hockey', f1: 'F1', rallye: 'Rallye', moto: 'MotoGP', cyclisme_route: 'Vélo route' }[id] || nomSport(id));
 export const nomLongSport = (id) => NOMS_LONGS[id] || nomSport(id);
 export const estEquipe = (id) => (sport(id) || {}).type === 'equipe';
 export const competition = (id) => ETAT.index.competitions.find((c) => c.id === id);
@@ -37,7 +37,7 @@ export const toutesLesAnalyses = () => [...ETAT.parSport.values()].flatMap((d) =
 //   Même règle que collector/build.py id_equipe(). Un athlète n'a jamais ce suffixe (idAthlete).
 export const idEquipe = (sportId, nom, genre) => `${sportId}:${slug(nom)}${genre === 'femmes' ? '-f' : ''}`;
 export const idAthlete = (sportId, nom) => `${sportId}:${slug(nom)}`;
-export const estEdf = (id) => /^edf-[a-z]+-[hfm]$/.test(id);
+export const estEdf = (id) => /^edf-[a-z_]+-[hfm]$/.test(id);
 export function partiesEdf(id) { const [, s, g] = id.split('-'); return { sport: s, g }; }
 
 export function nomEdf(id) {
@@ -46,7 +46,7 @@ export function nomEdf(id) {
     'foot-f': 'Équipe de France féminine de football', 'f1-m': 'Pilotes français de F1', 'rallye-m': 'Pilotes français en WRC',
     'moto-m': 'Pilotes français en MotoGP', 'motocross-m': 'Pilotes français en motocross' };
   if (special[`${s}-${g}`]) return special[`${s}-${g}`];
-  const nom = s === 'ski' ? 'ski' : nomSport(s).toLowerCase();
+  const nom = nomSport(s).toLowerCase().replace(/^vtt$/, 'VTT');
   return `Équipe de France de ${nom}${g === 'f' ? ' féminine' : g === 'h' ? ' masculine' : ''}`;
 }
 
@@ -248,6 +248,7 @@ const DISCIPLINES = {
   biathlon_simple_mixte: 'Biathlon, relais simple mixte', biathlon: 'Biathlon', bassin: 'Bassin', eau_libre: 'Eau libre',
   grand_prix: 'Grand Prix', rallye: 'Rallye', motogp: 'MotoGP', moto2: 'Moto2', moto3: 'Moto3',
   mxgp: 'MXGP', mx2: 'MX2', elite_mx1: 'Élite MX1', elite_mx2: 'Élite MX2',
+  fond: 'Ski de fond', saut: 'Saut à ski', combine_nordique: 'Combiné nordique', xco: 'Cross-country (XCO)', xcc: 'Short track (XCC)',
 };
 const CATEGORIES = { worldtour: 'WorldTour', monument: 'Monument', grand_tour: 'Grand Tour', coupe_du_monde: 'Coupe du monde',
   mondiaux: 'Mondiaux', europe: "Championnats d'Europe", jo: 'Jeux olympiques', championnat: 'Championnat du monde',

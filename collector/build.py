@@ -31,7 +31,7 @@ import analyse  # noqa: E402
 from providers import pays  # noqa: E402
 import validate  # noqa: E402
 from providers.athletes_commun import fusionner  # noqa: E402
-from providers.athletes_fis import AthletesFIS  # noqa: E402
+from providers.athletes_fis import AthletesFIS, AthletesFISFond  # noqa: E402
 from providers.athletes_ibu import AthletesIBU  # noqa: E402
 from providers.athletes_natation import AthletesNatation  # noqa: E402
 from providers.athletes_uci import AthletesUCI  # noqa: E402
@@ -45,6 +45,7 @@ from providers.ihf import IHF  # noqa: E402
 from providers.football_data import FootballData  # noqa: E402
 from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
 from providers.uci_resultats import UCIResultats  # noqa: E402
+from providers.fis_resultats import FISResultats  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
 from providers.thesportsdb import TheSportsDB  # noqa: E402
 
@@ -111,8 +112,10 @@ def cles_doublon(e: dict) -> list[str]:
     """Clés qui identifient un même événement venu de deux sources différentes."""
     jour = e["debut"][:10]
     if e["type"] == "epreuve":
-        cles = [f"{e['competition_id']}|{e['genre']}|{e['discipline']}|{jour}|{validate.slug(e['nom'])}",
-                f"{e['competition_id']}|{e['genre']}|{validate.slug(e['nom'])}|{jour[:4]}"]
+        # nom complet (pas validate.slug, coupé à 48 lettres : « Mondiaux … · Élite hommes » = « … · Espoirs hommes »)
+        nom = re.sub(r"[^a-z0-9]+", "-", validate.sans_accents(e["nom"])).strip("-")
+        cles = [f"{e['competition_id']}|{e['genre']}|{e['discipline']}|{jour}|{nom}",
+                f"{e['competition_id']}|{e['genre']}|{nom}|{jour[:4]}"]
         if validate.REGISTRE[e["sport"]].get("edf") == "pilotes":
             # Sport mécanique : une seule course par championnat et par semaine, même si deux sources
             # l'appellent différemment (« Grand Prix of France » / « Grand Prix de France »).
@@ -341,7 +344,12 @@ def athletes_connus(evenements: list[dict], classements: dict) -> list[dict]:
     return sorted(athletes.values(), key=lambda x: (x["sport"], x["nom"]))
 
 
-SPORT_DES_SOURCES_ATHLETES = {"fis": "ski", "ibu": "ski", "uci": "cyclisme", "natation": "natation"}
+# Source d'une liste officielle -> sports qu'elle remplit (une source peut en remplir plusieurs).
+SPORTS_DES_SOURCES_ATHLETES = {"fis": ("ski_alpin",), "fis_fond": ("ski_nordique",), "ibu": ("biathlon",),
+                               "uci": ("cyclisme_route", "cyclocross", "vtt"), "natation": ("natation",)}
+# Sports sans liste officielle des étrangers (biathlon : Français seulement ; saut et combiné : aucune liste) :
+# les athlètes classés dans les 30 premiers d'une course de la saison peuvent être suivis.
+SPORTS_ATHLETES_DES_RESULTATS = {"biathlon", "ski_nordique"}
 TAILLE_MAX_PRECEDENT_ATHLETES = 5_000_000
 
 
@@ -375,7 +383,7 @@ def collecter_athletes(sources: list, reglages: dict | None, maintenant: datetim
     # la fois précédente est reprise (et revalidée). Sans fichier précédent, tout est relu.
     relire = timedelta(hours=float(reglages.get("relire_heures", 24)))
     recents = {}
-    for sport in sorted({SPORT_DES_SOURCES_ATHLETES.get(s.nom) for s in sources} - {None}):
+    for sport in sorted({sp for s in sources for sp in SPORTS_DES_SOURCES_ATHLETES.get(s.nom, ())}):
         liste, quand = athletes_precedents(precedent, sport)
         if liste and quand and maintenant - quand < relire:
             recents[sport] = liste
@@ -385,7 +393,8 @@ def collecter_athletes(sources: list, reglages: dict | None, maintenant: datetim
         bruts.append([{**a, "sport": sport} for a in liste])
         etat.append({"source": f"precedent/athletes-{sport}", "ok": True, "nombre": len(liste)})
     for source in sources:
-        if SPORT_DES_SOURCES_ATHLETES.get(source.nom) in recents:
+        sports_source = SPORTS_DES_SOURCES_ATHLETES.get(source.nom, ())
+        if sports_source and all(sp in recents for sp in sports_source):
             continue
         source.maintenant = maintenant
         try:
@@ -394,13 +403,14 @@ def collecter_athletes(sources: list, reglages: dict | None, maintenant: datetim
         except SourceIndisponible as exc:
             log.warning("%s", exc)
             etat.append({"source": f"{source.nom}/athletes", "ok": False})
-            en_panne.add(SPORT_DES_SOURCES_ATHLETES.get(source.nom))
+            en_panne.update(sp for sp in sports_source if sp not in recents)
             continue
-        bruts.append(lignes)
-        sport = SPORT_DES_SOURCES_ATHLETES.get(source.nom)
-        if sport:
-            collecte_le.setdefault(sport, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    for sport in sorted(s for s in en_panne if s):
+        # une liste déjà reprise ne doit pas être doublée par la lecture du jour (même source, autre sport)
+        bruts.append([l for l in lignes if not (isinstance(l, dict) and l.get("sport") in recents)])
+        for sport in sports_source:
+            if sport not in recents:
+                collecte_le.setdefault(sport, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    for sport in sorted(en_panne):
         repris, quand = athletes_precedents(precedent, sport)
         if repris:
             if quand:  # la liste reprise garde sa date : elle sera relue dès que la source répondra
@@ -433,8 +443,38 @@ def collecter_athletes(sources: list, reglages: dict | None, maintenant: datetim
     return {"par_sport": par_sport, "collecte_le": collecte_le, "sources": etat, "rejets": rejets}
 
 
+def ajouter_athletes_des_resultats(par_sport: dict[str, list[dict]], evenements: list[dict]) -> int:
+    """Biathlon, saut, combiné : pas de liste officielle des étrangers. Les athlètes classés dans les 30 premiers d'une
+    course individuelle de la saison rejoignent la liste du sport (fichier athletes/<sport>.json, chargé à la demande).
+    Revalidés comme toute donnée ; un athlète déjà connu (liste officielle) n'est pas doublé."""
+    ajoutes = 0
+    for e in evenements:
+        r = e.get("resultat") if e["type"] == "epreuve" else None
+        nom_course = validate.sans_accents(e.get("nom", "")).lower()
+        if (not r or e["sport"] not in SPORTS_ATHLETES_DES_RESULTATS or e["genre"] not in ("hommes", "femmes")
+                or "relais" in nom_course or "equipes" in nom_course):
+            continue
+        liste = par_sport.setdefault(e["sport"], [])
+        connus = {a["id"] for a in liste}
+        for ligne in r.get("classement") or []:
+            try:
+                a = validate.athlete({"sport": e["sport"], "nom": ligne.get("nom"), "nation": ligne.get("nation"),
+                                      "genre": e["genre"], "categorie": "senior", "niveau": "international",
+                                      "disciplines": [e["discipline"]]})
+            except validate.DonneeInvalide:
+                continue
+            if a["id"] not in connus:
+                connus.add(a["id"])
+                liste.append(a)
+                ajoutes += 1
+    for liste in par_sport.values():
+        liste.sort(key=lambda a: (a["nation"] != "FRA", a["niveau"] != "international", a["nom"]))
+    return ajoutes
+
+
 def sources_athletes_par_defaut(hors_ligne: bool = False, fixtures: dict | None = None) -> list:
-    return [AthletesFIS(hors_ligne=hors_ligne, fixtures=fixtures), AthletesIBU(hors_ligne=hors_ligne, fixtures=fixtures),
+    return [AthletesFIS(hors_ligne=hors_ligne, fixtures=fixtures), AthletesFISFond(hors_ligne=hors_ligne, fixtures=fixtures),
+            AthletesIBU(hors_ligne=hors_ligne, fixtures=fixtures),
             AthletesUCI(hors_ligne=hors_ligne, fixtures=fixtures), AthletesNatation(hors_ligne=hors_ligne, fixtures=fixtures)]
 
 
@@ -454,8 +494,14 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
            clubs: list[dict] | None = None) -> dict:
     """Écrit tous les fichiers de app/data et renvoie le contenu de index.json."""
     genere = donnees["genere_le"]
+    athletes = donnees.setdefault("athletes", {})
+    ajouter_athletes_des_resultats(athletes.setdefault("par_sport", {}), donnees["evenements"])
     for ancien in ("matchs.json", "analyses.json"):  # ancien format (un seul gros fichier)
         (dossier / ancien).unlink(missing_ok=True)
+    for sous_dossier in ("sports", "analyses", "athletes"):  # sports disparus (ex. « ski » et « cyclisme », étape 13)
+        for f in (dossier / sous_dossier).glob("*.json") if (dossier / sous_dossier).is_dir() else []:
+            if f.stem not in validate.REGISTRE:
+                f.unlink()
     sports_index = []
     for sport_id, sport in validate.REGISTRE.items():
         evts = [e for e in donnees["evenements"] if e["sport"] == sport_id]
@@ -509,7 +555,8 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
         TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
-        UCIResultats(hors_ligne=hors_ligne, fixtures=fixtures),  # cyclocross : calendrier et résultats officiels
+        UCIResultats(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),  # cyclisme : site officiel de l'UCI
+        FISResultats(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),  # ski alpin et nordique : FIS
         Precedent(precedent),
         Calendrier(),
     ]
