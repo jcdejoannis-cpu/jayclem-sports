@@ -70,6 +70,40 @@ def test_fis_zip_sans_les_bons_fichiers(reglages):
         _lire(AthletesFIS, {"fis:liste": b"pas un zip".hex()}, reglages)
 
 
+def _fis_en_ligne(monkeypatch, codes_page, absents):
+    """AthletesFIS « en ligne », sans réseau : la page cite codes_page ; les fichiers de absents répondent 404."""
+    s = AthletesFIS(hors_ligne=False)
+    html = " ".join(f'<a href="https://assets.fis-ski.com/DB/v2/download/fis-list/{c}.zip">' for c in codes_page)
+    demandes = []
+    monkeypatch.setattr(s, "get_texte", lambda url, maxi: (html, url))
+
+    def get_octets(url, maxi):
+        demandes.append(url.rsplit("/", 1)[1])
+        if any(c in url for c in absents):
+            raise SourceIndisponible("fis : échec de la requête (HTTPError 404)")
+        return b"zip de " + url.encode()
+    monkeypatch.setattr(s, "get_octets", get_octets)
+    return s, demandes
+
+
+def test_fis_liste_annoncee_pas_encore_en_ligne(monkeypatch):
+    # Constat du 19/12/2026 : la page annonçait ALFP2627F, dont le fichier répondait 404.
+    s, demandes = _fis_en_ligne(monkeypatch, ["ALFP2627F", "ALFP2627F", "ALFP2527F", "ALFP2427F"], {"ALFP2627F"})
+    assert s._liste("page").endswith(b"ALFP2527F.zip")
+    assert demandes == ["ALFP2627F.zip", "ALFP2527F.zip"]   # doublon de la page ignoré, on s'arrête à la 1re trouvée
+
+
+def test_fis_liste_essais_limites(monkeypatch):
+    codes = ["ALFP2627F", "ALFP2527F", "ALFP2427F", "ALFP2327F"]
+    s, demandes = _fis_en_ligne(monkeypatch, codes, set(codes))
+    with pytest.raises(SourceIndisponible):
+        s._liste("page")
+    assert len(demandes) == 3                                 # 3 essais au plus
+    s, _ = _fis_en_ligne(monkeypatch, [], set())
+    with pytest.raises(SourceIndisponible):
+        s._liste("page")
+
+
 def test_ibu_ages_et_categories(fixtures, reglages):
     a = _lire(AthletesIBU, fixtures, reglages)
     assert set(a) == {"Camille Fictive", "Hugo Junior"}  # enfant, ancien et âge inconnu écartés

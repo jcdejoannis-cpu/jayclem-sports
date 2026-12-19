@@ -294,7 +294,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   le 16/01 à 18 h, Argentine–France le 18/01 à 20 h 30), 33 s. Le site `handball-wm2027.com` coupe la connexion : pas utilisé.
 - **Listes d'athlètes** (18/12/2026, sources officielles, gratuites, sans clé ; bloc `athletes:` de `config.yaml`) :
   - **FIS** (ski alpin, et ski de fond depuis le 19/12 : `CCFP….zip`, distance et sprint) : dernière liste de points, zip de CSV (`assets.fis-ski.com/DB/v2/download/fis-list/ALFP….zip`, repéré
-    sur la page « FIS points lists »). Tous les Français ayant des points, étrangers dans les 100 premiers d'une discipline.
+    sur la page « FIS points lists »). Si la liste la plus récente est annoncée mais pas encore en ligne (404, vu le 19/12/2026), la précédente est prise (3 essais au plus). Tous les Français ayant des points, étrangers dans les 100 premiers d'une discipline.
     Zip lu en mémoire, taille limitée, seuls `…com.csv` et `…pts.csv` ouverts. 998 skieurs à la 1re lecture.
   - **IBU** (biathlon) : liste publique du site officiel (`api.biathlonworld.com/content/v1/athletes?nat=FRA`, 20 par page).
     L'API de résultats (biathlonresults.com) exige une authentification : pas de contournement. L'identifiant IBU contient
@@ -410,6 +410,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 13 : ski et cyclisme séparés en 6 sports (19/12/2026) — résultats FIS (alpin, fond, saut, combiné), UCI route
   (Grands Tours, Monuments, Mondiaux) et VTT (XCO / XCC) ; athlètes du fond, du VTT, étrangers du biathlon et du nordique ;
   anciens réglages convertis sur le téléphone ; cache `jayclem-v9` — 184 tests, 167 contrôles navigateur
+  - [x] vérification en ligne (19/12) : 55 contrôles réussis, 0 rejet ; liste FIS du ski alpin introuvable (fichier annoncé pas encore publié) → repli sur la liste précédente — 186 tests
   - [ ] reste : freestyle, snowboard, VTT descente ; Mondial de hand féminin et Mondial de hockey ; natation, rugby, F1 2027, WRC
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
