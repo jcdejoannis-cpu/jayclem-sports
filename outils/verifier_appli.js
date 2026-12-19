@@ -11,8 +11,8 @@ const PORT = 8123;
 const BASE = `http://localhost:${PORT}/`;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 const CLE = 'jayclem.preferences.v1';
-const PREFS = { bienvenueFaite: true, villes: ['Gap', 'Paris'], sports: ['hockey', 'hand', 'foot', 'ski', 'cyclisme', 'f1'],
-  suivis: ['hockey:rapaces-de-gap', 'edf-foot-h', 'edf-rugby-h', 'edf-ski-f', 'ski:camille-roussel', 'comp:f1'] };
+const PREFS = { bienvenueFaite: true, villes: ['Gap', 'Paris'], sports: ['hockey', 'hand', 'foot', 'ski_alpin', 'biathlon', 'cyclocross', 'f1'],
+  suivis: ['hockey:rapaces-de-gap', 'edf-foot-h', 'edf-rugby-h', 'edf-biathlon-f', 'biathlon:camille-roussel', 'comp:f1'] };
 
 let echecs = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ok   ' : '  ÉCHEC ') + msg); if (!cond) echecs += 1; };
@@ -63,7 +63,8 @@ const attendre = (p) => p.waitForTimeout(600);
     console.log(`2. Tous les écrans (${nom})`);
     const p = await page(nav, options, PREFS);
     for (const ecran of ['accueil', 'agenda', 'resultats', 'suivis', 'competition-f1', 'competition-magnus', 'equipe-hockey:rapaces-de-gap',
-      'equipe-edf-ski-f', 'equipe-edf-foot-h', 'athlete-ski:camille-roussel', 'epreuve-f1:2027-7',
+      'equipe-edf-biathlon-f', 'equipe-edf-foot-h', 'athlete-biathlon:camille-roussel', 'epreuve-f1:2027-7',
+      'competition-ski_alpin_cdm', 'competition-vtt_cdm', 'competition-grands_tours', 'epreuve-fis:900101', 'epreuve-uci:r710101',
       'equipe-edf-moto-m', 'equipe-edf-motocross-m', 'epreuve-tsdb:8101', 'epreuve-tsdb:8001', 'competition-mxgp', 'competition-elite_mx1']) {
       await p.goto(BASE + '#' + ecran); await attendre(p);
       const titre = await p.locator('h1').first().textContent();
@@ -237,7 +238,7 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.goto(BASE + '#resultats'); await attendre(p);
     const puces = await p.locator('.puces .puce span').allTextContents();
     ok(puces[0] === 'Favoris' && puces[1] === 'Tous', 'Résultats : la puce « Favoris » est en tête, avant « Tous »');
-    ok(!requetes.some((u) => u.includes('/data/athletes/cyclisme.json')), 'la liste des cyclistes n’est pas chargée tant qu’on ne la demande pas');
+    ok(!requetes.some((u) => u.includes('/data/athletes/cyclisme_route.json')), 'la liste des cyclistes n’est pas chargée tant qu’on ne la demande pas');
     ok(await p.getByRole('button', { name: /Mes favoris/ }).getAttribute('aria-pressed') === 'true', 'Résultats : s’ouvre sur mes favoris quand j’en ai');
     const rangee = p.locator('.rangee-favoris a');
     ok(await rangee.count() === PREFS.suivis.length + 1 && (await rangee.first().textContent()).includes('Tous mes favoris'),
@@ -280,12 +281,13 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.goto(BASE + '#suivis'); await attendre(p);
     await p.getByRole('button', { name: 'Un athlète' }).click(); await attendre(p);
     const feuille = p.locator('.feuille');
-    await feuille.getByRole('button', { name: 'Ski alpin, biathlon' }).click(); await attendre(p);
-    ok(requetes.some((u) => u.endsWith('/data/athletes/ski.json')), 'la liste des skieurs est chargée à la demande');
+    await feuille.getByRole('button', { name: 'Ski alpin', exact: true }).click(); await attendre(p);
+    ok(requetes.some((u) => u.endsWith('/data/athletes/ski_alpin.json')), 'la liste des skieurs alpins est chargée à la demande');
     const champ = feuille.locator('input[type=search]');
     await champ.fill('fic'); await p.waitForTimeout(300);
     const noms = await feuille.locator('.choix-nom').allTextContents();
-    ok(noms.includes('Alexis Fictif') && noms.includes('Camille Fictive') && !noms.includes('Jonas Exemple'), 'recherche « fic » : les athlètes de la liste officielle');
+    ok(noms.includes('Alexis Fictif') && !noms.includes('Camille Fictive') && !noms.includes('Jonas Exemple'),
+      'recherche « fic » : les skieurs alpins de la liste officielle (pas la biathlète)');
     ok(!noms.some((n) => /<|script/i.test(n)), 'aucun nom piégé dans la liste');
     await champ.fill('');
     await feuille.getByRole('button', { name: 'Juniors seulement' }).click(); await p.waitForTimeout(300);
@@ -297,11 +299,11 @@ const attendre = (p) => p.waitForTimeout(600);
     await feuille.getByRole('button', { name: 'Tous', exact: true }).click(); await champ.fill('fictif'); await p.waitForTimeout(300);
     await feuille.getByRole('button', { name: /Alexis Fictif/ }).click(); await attendre(p);
     const prefs = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
-    ok(prefs.suivis.includes('ski:alexis-fictif'), 'l’athlète choisi est suivi (enregistré sur le téléphone)');
-    await p.goto(BASE + '#athlete-ski%3Aalexis-fictif'); await attendre(p);
+    ok(prefs.suivis.includes('ski_alpin:alexis-fictif'), 'l’athlète choisi est suivi (enregistré sur le téléphone)');
+    await p.goto(BASE + '#athlete-ski_alpin%3Aalexis-fictif'); await attendre(p);
     const sous = await p.locator('.fiche-sous').first().textContent();
     ok(await p.locator('h1').textContent() === 'Alexis Fictif' && /Senior · Niveau national · Slalom géant, Slalom/.test(sous), 'fiche athlète : catégorie, niveau et disciplines');
-    const publie = fs.readFileSync(path.join(RACINE, 'data', 'athletes', 'ski.json'), 'utf8');
+    const publie = fs.readFileSync(path.join(RACINE, 'data', 'athletes', 'ski_alpin.json'), 'utf8');
     ok(!/naissance|birth|club|1998|9000001/i.test(publie), 'fichier des athlètes publié : ni date de naissance, ni club, ni numéro de licence');
     await p.context().close();
 
@@ -314,7 +316,7 @@ const attendre = (p) => p.waitForTimeout(600);
 
   console.log('6 sexies. Cyclocross (sources UCI) : courses à venir et classement des 30 premiers');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'cyclisme'] });
+    const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#epreuve-uci%3Ar700001'); await attendre(p);
     ok(await p.locator('h1').textContent() === 'Manche 1 – Villefictive · Élite hommes', 'fiche d’une manche de Coupe du monde de cyclocross');
     ok(await p.getByRole('heading', { name: 'Classement (30 premiers)' }).count() === 1
@@ -325,7 +327,7 @@ const attendre = (p) => p.waitForTimeout(600);
       'les Français classés après la 30e place sont listés à part');
     await p.goto(BASE + '#competition-cyclocross_cdm'); await attendre(p);
     ok(await p.getByText('Manche 2 – Futureville').count() > 0, 'la prochaine manche (calendrier de l’UCI) apparaît dans la fiche compétition');
-    const publie = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'cyclisme.json'), 'utf8');
+    const publie = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'cyclocross.json'), 'utf8');
     ok(!/BirthDate|Age"|EQUIPE FICTIVE|PIRATE|Bib/i.test(publie), 'fichier publié : ni date de naissance, ni âge, ni équipe, ni course piégée');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
@@ -346,6 +348,45 @@ const attendre = (p) => p.waitForTimeout(600);
     ok(await p.locator('.ligne').filter({ hasText: 'Koweït' }).count() === 1, 'Mondial de hand : match de la France (noms de pays en français)');
     const publie = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'hockey.json'), 'utf8');
     ok(!/logo|hockeynet|participant/i.test(publie), 'fichier publié : ni logo ni identifiant interne de la fédération');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
+  console.log('6 octies. Ski et cyclisme séparés en 6 sports (étape 13) : anciens réglages, résultats FIS et UCI');
+  {
+    // Réglages enregistrés avant le 19/12 : « ski » et « cyclisme » convertis une fois, sans perdre de suivi.
+    const ancien = await page(nav, devices['iPhone 13'], { ...PREFS, sports: ['ski', 'cyclisme', 'foot'],
+      suivis: ['edf-ski-f', 'ski:camille-roussel', 'ski:alexis-fictif', 'cyclisme:julien-fictif', 'hockey:rapaces-de-gap'] });
+    await ancien.goto(BASE + '#suivis'); await attendre(ancien);
+    const conv = await ancien.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
+    ok(conv.sports.join(',') === 'ski_alpin,biathlon,cyclisme_route,cyclocross,foot', `anciens sports convertis (${conv.sports.join(', ')})`);
+    ok(conv.suivis.join(',') === 'edf-ski_alpin-f,edf-biathlon-f,biathlon:camille-roussel,ski_alpin:alexis-fictif,cyclisme_route:julien-fictif,hockey:rapaces-de-gap',
+      `anciens suivis convertis vers le bon sport (${conv.suivis.join(', ')})`);
+    ok(await ancien.getByText('Camille Roussel').count() > 0 && await ancien.getByText('Alexis Fictif').count() > 0, 'Mes suivis : les athlètes convertis sont toujours là');
+    ok(ancien.erreurs.length === 0, 'conversion sans erreur' + (ancien.erreurs.length ? ' : ' + ancien.erreurs.join(' | ') : ''));
+    await ancien.context().close();
+
+    const six = ['cyclisme_route', 'cyclocross', 'vtt', 'ski_alpin', 'ski_nordique', 'biathlon'];
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: six });
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const puces = await p.locator('.puces .puce span').allTextContents();
+    ok(['Vélo route', 'Cyclocross', 'VTT', 'Ski alpin', 'Ski nordique', 'Biathlon'].every((n) => puces.includes(n)), `les 6 sports ont leur bouton de filtre (${puces.join(', ')})`);
+    await p.goto(BASE + '#epreuve-fis%3A900101'); await attendre(p);
+    ok(await p.locator('h1').textContent() === 'Géant femmes' && await p.locator('section.classement table').first().locator('tbody tr').count() === 30,
+      'ski alpin (FIS) : fiche d’une course avec les 30 premiers');
+    ok(await p.locator('section.classement tr.fr').first().textContent().then((x) => x.includes('Romane Mirande')), 'ski alpin : la Française est mise en avant');
+    await p.goto(BASE + '#epreuve-uci%3Ar710101'); await attendre(p);
+    ok(await p.locator('h1').textContent() === 'Tour de France' && await p.getByText('Tadej Champion').count() > 0, 'route (UCI) : classement final du Tour de France');
+    await p.goto(BASE + '#epreuve-uci%3Ar720101'); await attendre(p);
+    ok(await p.locator('h1').textContent() === 'Coupe du monde de VTT · XCO · Élite hommes', 'VTT (UCI) : fiche d’une course de cross-country');
+    await p.goto(BASE + '#competition-vtt_cdm'); await attendre(p);
+    ok(await p.getByText(/Downhill|descente/i).count() === 0, 'VTT : aucune course de descente');
+    const vtt = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'vtt.json'), 'utf8');
+    const ski = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'ski_alpin.json'), 'utf8');
+    ok(!/BirthDate|Bib|EQUIPE FICTIVE|DHI|SCRIPT/i.test(vtt) && !/JURY|1999|6531|script/i.test(ski),
+      'fichiers publiés : ni date de naissance, ni dossard, ni jury, ni code FIS, ni course piégée');
+    const biathletes = JSON.parse(fs.readFileSync(path.join(RACINE, 'data', 'athletes', 'biathlon.json'), 'utf8')).athletes;
+    ok(biathletes.some((x) => x.nation !== 'FRA'), 'biathlon : les étrangers classés dans les 30 premiers peuvent être suivis');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }

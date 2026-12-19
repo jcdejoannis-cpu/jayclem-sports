@@ -1,3 +1,4 @@
-# Ski alpin — saison 2026-2027. Le biathlon vient de l'API de l'IBU (pas d'entrée ici).
-epreuves:
-  - {nom: Championnats du monde de ski alpin, competition_id: ski_alpin_mondiaux, genre: mixte, discipline: alpin, debut: "2027-02-02", fin: "2027-02-14", ville: Crans-Montana, pays: SUI, date_a_confirmer: true}
+# Ski — saison 2026-2027. Rien à saisir à la main depuis le 19/12/2026 : le ski alpin et le nordique (Coupes du monde,
+# Mondiaux de Crans-Montana du 1er au 14 février 2027) viennent du site officiel de la FIS, le biathlon de l'IBU.
+# Une entrée ici ferait doublon avec les courses de la FIS.
+epreuves: []

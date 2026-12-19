@@ -5,13 +5,21 @@ des sources Jolpica (F1), IBU (biathlon) et TheSportsDB (rugby, WRC). Une épreu
 (« <script> ») vérifie que la validation la rejette.
 
 athletes.json : listes d'athlètes FICTIVES (noms inventés, dates de naissance fausses) au format réel des sources
-FIS (zip en hexadécimal), IBU (biathlonworld), UCI (DataRide) et World Aquatics. Pièges : un nom « <SCRIPT> », un enfant,
+FIS (zip en hexadécimal, alpin et ski de fond), IBU (biathlonworld), UCI (DataRide) et World Aquatics. Pièges : un nom « <SCRIPT> », un enfant,
 un ancien athlète, un identifiant sans âge.
 
-uci_resultats.json : courses de cyclocross FICTIVES (noms, lieux et temps inventés) au format réel des deux sources de
+uci_resultats.json : courses de cyclocross, de route et de VTT FICTIVES (noms, lieux et temps inventés) au format réel des deux sources de
 l'UCI : DataRide (compétitions, courses, classements) et le calendrier de uci.org. Pièges : un nom « <SCRIPT> » (la course
 est rejetée), des champs interdits (date de naissance, âge, équipe) qui ne doivent jamais sortir, un abandon (« DNF »),
 une manche présente dans les deux sources (gardée une seule fois), une course sur route mélangée au calendrier.
+Route : un Tour (seul le classement final est gardé, pas les étapes), un Tour trop ancien, une classique qui n'est pas un
+Monument, un relais mixte des Mondiaux. VTT : une descente (DHI), une manche « DHI » seule, un marathon et un éliminateur, qui
+doivent être ignorés ; un nom « <SCRIPT> » aux Mondiaux.
+
+fis.json : pages FIS INVENTÉES (structure simplifiée des vraies pages calendrier, étape, résultats) : ski alpin, fond, saut.
+Pièges : un entraînement (pas une course), une course annulée, un tableau du jury placé avant les résultats (jamais lu),
+le code FIS et l'année de naissance dans chaque ligne (jamais gardés), un abandon, un nom « &lt;script&gt; » (course rejetée).
+Fabriqué par un petit script à partir de ces règles, sans aucune vraie donnée.
 
 ffhg.json : matchs de Ligue Magnus INVENTÉS au format réel du site de la FFHG (adresse admin-ajax.php : compétitions par
 saison, phases, rencontres, classement). Une entrée « Non assigné » (tour pas encore tiré) qui doit être ignorée. Les pièges

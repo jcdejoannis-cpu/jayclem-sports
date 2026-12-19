@@ -74,7 +74,7 @@ def test_ibu_ages_et_categories(fixtures, reglages):
     a = _lire(AthletesIBU, fixtures, reglages)
     assert set(a) == {"Camille Fictive", "Hugo Junior"}  # enfant, ancien et âge inconnu écartés
     assert a["Hugo Junior"]["categorie"] == "junior"
-    assert a["Camille Fictive"]["disciplines"] == ["biathlon"] and a["Camille Fictive"]["sport"] == "ski"
+    assert a["Camille Fictive"]["disciplines"] == ["biathlon"] and a["Camille Fictive"]["sport"] == "biathlon"
 
 
 def test_uci_francais_et_elite_mondiale(fixtures, reglages):
@@ -100,10 +100,10 @@ def test_noms():
 
 
 def test_validation_champs_fermes():
-    brut = {"sport": "ski", "nom": "Alexis Fictif", "nation": "FRA", "genre": "hommes", "categorie": "senior",
+    brut = {"sport": "ski_alpin", "nom": "Alexis Fictif", "nation": "FRA", "genre": "hommes", "categorie": "senior",
             "niveau": "national", "disciplines": ["slalom"], "naissance": "1998-01-01", "club": "Club", "photo": "x"}
     a = validate.athlete(brut)
-    assert set(a) == CHAMPS and a["id"] == "ski:alexis-fictif"
+    assert set(a) == CHAMPS and a["id"] == "ski_alpin:alexis-fictif"
     for piege in ({"nom": "<img src=x>"}, {"nation": "France"}, {"genre": "mixte"}, {"sport": "foot"},
                   {"disciplines": ["piscine"]}, {"nom": "x" * 81}, {"categorie": "cadet"}):
         with pytest.raises(validate.DonneeInvalide):
@@ -113,7 +113,7 @@ def test_validation_champs_fermes():
 def test_collecte_complete_sans_donnee_personnelle(fixtures, reglages):
     r = _collecte(fixtures, reglages)
     tous = [a for liste in r["par_sport"].values() for a in liste]
-    assert {a["sport"] for a in tous} == {"ski", "cyclisme", "natation"}
+    assert {a["sport"] for a in tous} == {"ski_alpin", "ski_nordique", "biathlon", "cyclisme_route", "vtt", "natation"}
     assert all(set(a) == CHAMPS for a in tous)
     texte = json.dumps(tous, ensure_ascii=False)
     for interdit in ("1998", "2008", "Birth", "naissance", "CLUB FICTIF", "9000001", "BTFRA", "UciId"):
@@ -124,13 +124,13 @@ def test_collecte_complete_sans_donnee_personnelle(fixtures, reglages):
     nat = [a for a in r["par_sport"]["natation"] if a["nom"] == "Max Fictif"]
     assert len(nat) == 1 and nat[0]["niveau"] == "international"
     # les Français d'abord
-    assert r["par_sport"]["cyclisme"][0]["nation"] == "FRA"
+    assert r["par_sport"]["cyclisme_route"][0]["nation"] == "FRA"
 
 
 def test_fusion_homonymes_de_nations_differentes(reglages):
     r = build.collecter_athletes([], reglages, MAINTENANT)
     assert r["par_sport"] == {}
-    a = {"sport": "ski", "nom": "Jean Martin", "genre": "hommes", "categorie": "senior", "niveau": "national",
+    a = {"sport": "ski_alpin", "nom": "Jean Martin", "genre": "hommes", "categorie": "senior", "niveau": "national",
          "disciplines": ["slalom"]}
     f = fusionner([{**a, "nation": "FRA"}], [{**a, "nation": "SUI", "disciplines": ["geant"]},
                                              {**a, "nation": "FRA", "niveau": "international", "disciplines": ["geant"]}])
@@ -150,32 +150,52 @@ def test_ecriture_puis_filet_et_relecture_quotidienne(fixtures, reglages, tmp_pa
     d["athletes"] = _collecte(fixtures, reglages)
     dossier = tmp_path / "precedent"
     index = build.ecrire(d, build.charger_yaml("cities.yaml"), build.charger_yaml("config.yaml"), dossier)
-    cyclisme = next(s for s in index["sports"] if s["id"] == "cyclisme")
-    assert cyclisme["athletes"] == "athletes/cyclisme.json" and cyclisme["nombre_athletes"] == 4
+    cyclisme = next(s for s in index["sports"] if s["id"] == "cyclisme_route")
+    assert cyclisme["athletes"] == "athletes/cyclisme_route.json" and cyclisme["nombre_athletes"] == 4
     assert not (dossier / "athletes" / "foot.json").exists()
-    publie = json.loads((dossier / "athletes" / "cyclisme.json").read_text())
+    publie = json.loads((dossier / "athletes" / "cyclisme_route.json").read_text())
     assert publie["collecte_le"] == "2026-12-18T12:00:00Z"
 
     # moins de 24 h après : les listes ne sont pas relues, la liste publiée est reprise
     sources = [UCIEnPanne(hors_ligne=True, fixtures=fixtures)]
     r = _collecte(fixtures, reglages, sources, dossier, MAINTENANT + timedelta(hours=3))
-    assert len(r["par_sport"]["cyclisme"]) == 4
-    assert r["sources"][0]["source"] == "precedent/athletes-cyclisme"
+    assert len(r["par_sport"]["cyclisme_route"]) == 4
+    assert r["sources"][0]["source"] == "precedent/athletes-cyclisme_route"
 
     # plus de 24 h après, source en panne : filet, la liste garde sa date d'origine (relue dès que possible)
     r = _collecte(fixtures, reglages, sources, dossier, MAINTENANT + timedelta(hours=30))
-    assert len(r["par_sport"]["cyclisme"]) == 4
-    assert r["collecte_le"]["cyclisme"] == "2026-12-18T12:00:00Z"
+    assert len(r["par_sport"]["cyclisme_route"]) == 4
+    assert r["collecte_le"]["cyclisme_route"] == "2026-12-18T12:00:00Z"
     assert any(s["source"] == "uci/athletes" and not s["ok"] for s in r["sources"])
 
 
 def test_fichier_precedent_piege_revalide(fixtures, reglages, tmp_path):
     (tmp_path / "athletes").mkdir()
-    (tmp_path / "athletes" / "cyclisme.json").write_text(json.dumps({"collecte_le": "2026-12-18T10:00:00Z", "athletes": [
+    (tmp_path / "athletes" / "cyclisme_route.json").write_text(json.dumps({"collecte_le": "2026-12-18T10:00:00Z", "athletes": [
         {"nom": "<script>x</script>", "nation": "FRA", "genre": "hommes", "categorie": "senior", "niveau": "national",
          "disciplines": ["route"]},
         {"nom": "Julien Fictif", "nation": "FRA", "genre": "hommes", "categorie": "senior", "niveau": "national",
          "disciplines": ["route"], "naissance": "1990-01-01"}]}))
     r = _collecte(fixtures, reglages, [UCIEnPanne(hors_ligne=True, fixtures=fixtures)], tmp_path)
-    assert [a["nom"] for a in r["par_sport"]["cyclisme"]] == ["Julien Fictif"]
-    assert "naissance" not in r["par_sport"]["cyclisme"][0]
+    assert [a["nom"] for a in r["par_sport"]["cyclisme_route"]] == ["Julien Fictif"]
+    assert "naissance" not in r["par_sport"]["cyclisme_route"][0]
+
+
+def test_etrangers_tires_des_resultats_biathlon_et_nordique():
+    """Biathlon, saut, combiné : pas de liste officielle des étrangers, les 30 premiers d'une course la complètent."""
+    classement = [{"rang": 1, "nom": "Johannes Fictifsen", "nation": "NOR"},
+                  {"rang": 2, "nom": "Camille Fictive", "nation": "FRA"},
+                  {"rang": 3, "nom": "<script>x</script>", "nation": "GER"}]
+    base = {"type": "epreuve", "genre": "femmes", "discipline": "biathlon_sprint",
+            "resultat": {"podium": classement, "classement": classement, "francais": [], "leader": None}}
+    evenements = [dict(base, sport="biathlon", nom="Sprint femmes"),
+                  dict(base, sport="biathlon", nom="Relais femmes", resultat=dict(base["resultat"], classement=[
+                      {"rang": 1, "nom": "Norvège", "nation": "NOR"}])),
+                  dict(base, sport="ski_alpin", nom="Géant femmes", discipline="geant")]  # alpin : liste officielle
+    officiels = {"biathlon": [validate.athlete({"sport": "biathlon", "nom": "Camille Fictive", "nation": "FRA",
+                                                "genre": "femmes", "categorie": "senior", "niveau": "national",
+                                                "disciplines": ["biathlon"]})]}
+    assert build.ajouter_athletes_des_resultats(officiels, evenements) == 1
+    assert [(a["nom"], a["niveau"]) for a in officiels["biathlon"]] == [("Camille Fictive", "national"),
+                                                                       ("Johannes Fictifsen", "international")]
+    assert "ski_alpin" not in officiels and all(set(a) == CHAMPS for a in officiels["biathlon"])

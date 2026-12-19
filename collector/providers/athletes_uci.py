@@ -1,7 +1,7 @@
 """Cyclistes : classements officiels de l'UCI (DataRide, dataride.uci.ch, gratuit, sans clé).
 
 Ce sont les adresses JSON qu'utilise le site de l'UCI pour afficher ses classements :
-    GET  /iframe/GetDisciplineSeasons/?disciplineId=10        saisons (route = 10, cyclocross = 3)
+    GET  /iframe/GetDisciplineSeasons/?disciplineId=10        saisons (route = 10, cyclocross = 3, VTT = 7)
     POST /iframe/ObjectRankings/                              un classement, page par page (take / skip)
 Les classements lus (World Ranking hommes et femmes, juniors…) sont réglés dans config.yaml (athletes: uci:).
 On garde tous les Français classés et les étrangers jusqu'au rang `rang_international`.
@@ -24,6 +24,7 @@ MAX_PAGES = 20  # 10 000 coureurs au plus par classement
 _DATE_NET = re.compile(r"/Date\((-?\d+)\)/")
 _NOM_UCI = re.compile(r"^(.*?[A-ZÀ-ÖØ-ÞĀ-Ž'’\-]{2,}(?:\s+[A-ZÀ-ÖØ-ÞĀ-Ž'’\-]{2,})*)\s+(\S.*)$")
 GENRES = {"hommes", "femmes"}
+SPORT_DISCIPLINE = {"route": "cyclisme_route", "cyclocross": "cyclocross", "xco": "vtt", "xcc": "vtt"}
 
 
 def date_net(valeur) -> datetime | None:
@@ -93,7 +94,9 @@ class AthletesUCI(SourceAthletes):
         sortie, saisons, echecs = [], {}, 0
         classements = r.get("classements") or []
         for c in classements:
-            if c.get("genre") not in GENRES:
+            disciplines = c.get("disciplines") or [c.get("discipline")]
+            sport = SPORT_DISCIPLINE.get(disciplines[0])
+            if c.get("genre") not in GENRES or not sport:
                 continue
             try:
                 d = int(c["discipline_uci"])
@@ -116,10 +119,10 @@ class AthletesUCI(SourceAthletes):
                 nom = nom_uci(x.get("IndividualFullName") or x.get("DisplayName"))
                 if not nom:
                     continue
-                sortie.append({"sport": "cyclisme", "nom": nom, "nation": nation, "genre": c["genre"],
+                sortie.append({"sport": sport, "nom": nom, "nation": nation, "genre": c["genre"],
                                "categorie": c.get("categorie", "senior"),
                                "niveau": "international" if international else "national",
-                               "disciplines": [c["discipline"]]})
+                               "disciplines": list(disciplines)})
         if classements and echecs == len(classements):
             raise SourceIndisponible("uci : aucun classement disponible")
         log.info("uci : %d lignes de classement gardées", len(sortie))

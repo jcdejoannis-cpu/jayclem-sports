@@ -204,3 +204,29 @@ def ecart_court(valeur) -> str | None:
         return None
     s = str(valeur).strip()
     return s if len(s) <= 20 and "<" not in s and ">" not in s else None
+
+
+TAILLE_MAX_PRECEDENT = 5_000_000
+
+
+def resultats_precedents(dossier, fichiers, prefixe: str) -> dict[str, dict]:
+    """Résultats publiés la fois précédente (dossier `precedent/sports/<fichier>.json`), par identifiant d'épreuve.
+
+    Sert à ne pas relire chaque collecte les courses finies. Ce sont des données externes : build.py les revalide."""
+    from pathlib import Path
+    import json
+    sortie: dict[str, dict] = {}
+    if not dossier:
+        return sortie
+    for nom in fichiers:
+        f = Path(dossier) / "sports" / f"{nom}.json"
+        if not f.is_file() or f.stat().st_size > TAILLE_MAX_PRECEDENT:
+            continue
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            continue
+        for e in (data.get("evenements") or []) if isinstance(data, dict) else []:
+            if isinstance(e, dict) and str(e.get("id", "")).startswith(prefixe) and isinstance(e.get("resultat"), dict):
+                sortie[e["id"]] = e["resultat"]
+    return sortie

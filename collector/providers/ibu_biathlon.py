@@ -175,7 +175,7 @@ class IBUBiathlon(Fournisseur):
             epreuves.append({
                 "id": f"ibu:{course.get('RaceId')}".lower(),
                 "type": "epreuve",
-                "sport": "ski",
+                "sport": competition["sport"],
                 "genre": genre,
                 "competition": competition["nom"],
                 "competition_id": competition["id"],

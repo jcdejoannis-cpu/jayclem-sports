@@ -6,7 +6,7 @@ exige une authentification (401) : on ne la contourne pas.
 
 La liste contient tous les inscrits, des enfants aux anciens : on garde les 19 à 40 ans (réglable), calculés à partir de
 l'identifiant IBU, qui contient la date de naissance. Cet identifiant n'est JAMAIS publié : seuls le nom, la nation et
-le genre sortent d'ici. Les biathlètes sont rattachés au sport « ski » (le biathlon est une discipline du ski).
+le genre sortent d'ici. Les biathlètes sont rattachés au sport « biathlon ».
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ class AthletesIBU(SourceAthletes):
                     genre = GENRES.get(x.get("GenderId"))
                     nom = nom_propre(x.get("FamilyName"), x.get("GivenName"))
                     if genre and nom:
-                        sortie.append({"sport": "ski", "nom": nom, "nation": nation, "genre": genre,
+                        sortie.append({"sport": "biathlon", "nom": nom, "nation": nation, "genre": genre,
                                        "categorie": "junior" if age <= junior_max else "senior",
                                        "niveau": "national", "disciplines": ["biathlon"]})
                 if len(page) < TAILLE_PAGE:

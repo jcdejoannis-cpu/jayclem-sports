@@ -40,7 +40,8 @@ jobs:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
           mkdir -p precedent/sports precedent/athletes
-          for id in $(python -c "import yaml; print(' '.join(s['id'] for s in yaml.safe_load(open('collector/sports.yaml'))['sports']))"); do
+          # « ski » et « cyclisme » : anciens fichiers (avant l'étape 13), relus une fois pour reprendre les résultats déjà publiés
+          for id in $(python -c "import yaml; print(' '.join(s['id'] for s in yaml.safe_load(open('collector/sports.yaml'))['sports']))") ski cyclisme; do
             curl -fsS --max-time 30 --max-filesize 5000000 "$SITE/data/sports/$id.json" -o "precedent/sports/$id.json" || rm -f "precedent/sports/$id.json"
             curl -fsS --max-time 30 --max-filesize 5000000 "$SITE/data/athletes/$id.json" -o "precedent/athletes/$id.json" || rm -f "precedent/athletes/$id.json"
           done

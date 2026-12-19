@@ -67,6 +67,10 @@ cyclisme_mondiaux:
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
 cyclocross_cdm:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+vtt_cdm:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+vtt_mondiaux:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 
 # --- Ski ---
 ski_alpin_cdm:
@@ -80,6 +84,15 @@ biathlon_cdm:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 biathlon_mondiaux:
   - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+
+fond_cdm:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+saut_cdm:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+combine_cdm:
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+nordique_mondiaux:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 
 # --- Natation ---

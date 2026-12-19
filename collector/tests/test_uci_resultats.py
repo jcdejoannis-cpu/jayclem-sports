@@ -1,4 +1,4 @@
-"""Cyclocross : calendrier et résultats des sources officielles de l'UCI (fausses données de fixtures/uci_resultats.json)."""
+"""Cyclocross, route et VTT : calendrier et résultats des sources officielles de l'UCI (fausses données de fixtures/uci_resultats.json)."""
 from datetime import datetime, timezone
 
 import yaml
@@ -104,4 +104,57 @@ def test_source_en_panne():
 
 
 def test_autres_competitions_ignorees():
-    assert lecteur().evenements(COMPETITIONS["monuments"], None, 183) == []
+    assert lecteur().evenements(COMPETITIONS["cyclisme_worldtour"], None, 183) == []  # pas de bloc uci
+
+
+def test_route_grands_tours_classiques_et_mondiaux():
+    f = lecteur()
+    tours = {e["id"]: e for e in epreuves("grands_tours", f)}
+    # Seul le classement final est gardé (pas les étapes) ; le Tour 2025 est hors de la fenêtre de 6 mois.
+    assert set(tours) == {"uci:r710101", "uci:r710201"}
+    tdf = tours["uci:r710101"]
+    assert tdf["nom"] == "Tour de France" and tdf["sport"] == "cyclisme_route" and tdf["genre"] == "hommes"
+    assert (tdf["debut"], tdf["fin"]) == ("2026-07-04T00:00:00Z", "2026-07-26T00:00:00Z")
+    assert tdf["resultat"]["podium"][0]["nom"] == "Tadej Champion" and len(tdf["resultat"]["classement"]) == 30
+    assert [x["nom"] for x in tdf["resultat"]["francais"]] == ["Paul Francais"]  # l'abandon n'est pas classé
+    assert tours["uci:r710201"]["nom"] == "Tour de France Femmes · Élite femmes"
+    # Monuments : Il Lombardia oui, l'Amstel Gold Race (World Tour, pas un Monument) non.
+    assert [(e["id"], e["nom"]) for e in epreuves("monuments", f)] == [("uci:r710301", "Tour de Lombardie")]
+    noms = sorted(e["nom"] for e in epreuves("cyclisme_mondiaux", f))
+    assert noms == ["Mondiaux de cyclisme sur route · contre-la-montre · Juniors hommes",
+                    "Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes",
+                    "Mondiaux de cyclisme sur route · course en ligne · Élite hommes"]  # relais mixte ignoré
+
+
+def test_vtt_cross_country_seulement():
+    f = lecteur()
+    cdm = {e["id"]: e for e in epreuves("vtt_cdm", f)}
+    # XCO et XCC gardés, descente (DHI), manche « DHI » seule et marathon ignorés ; manche de mai 2027 à venir.
+    assert set(cdm) == {"uci:r720101", "uci:r720102", "uci:c960001"}
+    assert cdm["uci:r720101"]["discipline"] == "xco" and cdm["uci:r720102"]["discipline"] == "xcc"
+    assert cdm["uci:r720101"]["nom"] == "Coupe du monde de VTT · XCO · Élite hommes"
+    assert cdm["uci:r720101"]["ville"] == "Les Gets" and cdm["uci:r720101"]["sport"] == "vtt"
+    assert cdm["uci:c960001"]["statut"] == "a_venir" and cdm["uci:c960001"]["ville"] == "Nove Mesto na Morave"
+    mondiaux = {e["id"]: e for e in epreuves("vtt_mondiaux", f)}
+    assert set(mondiaux) == {"uci:r720301", "uci:c960004"}  # éliminateur (XCE) ignoré
+    try:  # nom piégé « <SCRIPT> » : la course entière est rejetée par la validation
+        validate.evenement(mondiaux["uci:r720301"])
+        assert False, "« <SCRIPT> » aurait dû être rejeté"
+    except validate.DonneeInvalide:
+        pass
+    texte = str(cdm)
+    for interdit in ("BirthDate", "Bib", "EQUIPE FICTIVE", "Age"):
+        assert interdit not in texte
+
+
+def test_resultats_deja_publies_repris(tmp_path):
+    import json
+    (tmp_path / "sports").mkdir()
+    ancien = {"podium": [{"rang": 1, "nom": "Déjà Publié", "nation": "FRA"}], "classement": [], "francais": [],
+              "leader": None}
+    (tmp_path / "sports" / "cyclisme.json").write_text(json.dumps({"evenements": [
+        {"id": "uci:r710301", "resultat": ancien}]}), encoding="utf-8")
+    f = UCIResultats(hors_ligne=True, fixtures=build.charger_fixtures(), precedent=tmp_path)
+    f.maintenant = MAINTENANT
+    lombardie = epreuves("monuments", f)[0]
+    assert lombardie["resultat"] == ancien  # course finie : pas relue

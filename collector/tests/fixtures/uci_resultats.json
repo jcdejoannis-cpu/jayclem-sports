@@ -719,5 +719,3988 @@
     ]
    }
   ]
+ },
+ "uci:competitions-10-477-0": {
+  "total": 6,
+  "data": [
+   {
+    "CompetitionId": 910001,
+    "StartDate": "/Date(1783116000000)/",
+    "EndDate": "/Date(1785016800000)/",
+    "CompetitionName": "Tour de France",
+    "CountryIsoCode3": "FRA",
+    "ClassCode": "2.UWT"
+   },
+   {
+    "CompetitionId": 910002,
+    "StartDate": "/Date(1785535200000)/",
+    "EndDate": "/Date(1786226400000)/",
+    "CompetitionName": "Tour de France Femmes avec Zwift",
+    "CountryIsoCode3": "FRA",
+    "ClassCode": "2.WWT"
+   },
+   {
+    "CompetitionId": 910003,
+    "StartDate": "/Date(1791583200000)/",
+    "EndDate": "/Date(1791583200000)/",
+    "CompetitionName": "Il Lombardia",
+    "CountryIsoCode3": "ITA",
+    "ClassCode": "1.UWT"
+   },
+   {
+    "CompetitionId": 910004,
+    "StartDate": "/Date(1791669600000)/",
+    "EndDate": "/Date(1791669600000)/",
+    "CompetitionName": "Amstel Gold Race",
+    "CountryIsoCode3": "NED",
+    "ClassCode": "1.UWT"
+   },
+   {
+    "CompetitionId": 910005,
+    "StartDate": "/Date(1789855200000)/",
+    "EndDate": "/Date(1790460000000)/",
+    "CompetitionName": "2026 UCI Road World Championships",
+    "CountryIsoCode3": "CAN",
+    "ClassCode": "CM"
+   },
+   {
+    "CompetitionId": 910006,
+    "StartDate": "/Date(1751666400000)/",
+    "EndDate": "/Date(1753567200000)/",
+    "CompetitionName": "Tour de France",
+    "CountryIsoCode3": "FRA",
+    "ClassCode": "2.UWT"
+   }
+  ]
+ },
+ "uci:races-910001": {
+  "total": 3,
+  "data": [
+   {
+    "Id": 710101,
+    "StartDate": "/Date(1785016800000)/",
+    "RaceName": "Final Classification",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "IRR",
+    "Venue": null
+   },
+   {
+    "Id": 710102,
+    "StartDate": "/Date(1785016800000)/",
+    "RaceName": "Stage 21",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "IRR",
+    "Venue": null
+   },
+   {
+    "Id": 710103,
+    "StartDate": "/Date(1783116000000)/",
+    "RaceName": "Stage 1",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "TTT",
+    "Venue": null
+   }
+  ]
+ },
+ "uci:races-910002": {
+  "total": 2,
+  "data": [
+   {
+    "Id": 710201,
+    "StartDate": "/Date(1786226400000)/",
+    "RaceName": "Final Classification",
+    "CategoryCode": "Women Elite",
+    "RaceTypeCode": "IRR",
+    "Venue": null
+   },
+   {
+    "Id": 710202,
+    "StartDate": "/Date(1785621600000)/",
+    "RaceName": "Stage 2",
+    "CategoryCode": "Women Elite",
+    "RaceTypeCode": "IRR",
+    "Venue": null
+   }
+  ]
+ },
+ "uci:races-910003": {
+  "total": 1,
+  "data": [
+   {
+    "Id": 710301,
+    "StartDate": "/Date(1791583200000)/",
+    "RaceName": "Final Classification",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "IRR",
+    "Venue": null
+   }
+  ]
+ },
+ "uci:races-910005": {
+  "total": 4,
+  "data": [
+   {
+    "Id": 710501,
+    "StartDate": "/Date(1790460000000)/",
+    "RaceName": "Men Elite Road Race",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "IRR",
+    "Venue": null
+   },
+   {
+    "Id": 710502,
+    "StartDate": "/Date(1789941600000)/",
+    "RaceName": "Men Elite Individual Time Trial",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "ITT",
+    "Venue": null
+   },
+   {
+    "Id": 710503,
+    "StartDate": "/Date(1790200800000)/",
+    "RaceName": "Team Time Trial Mixed Relay",
+    "CategoryCode": "Mixed Elite",
+    "RaceTypeCode": "TTM",
+    "Venue": null
+   },
+   {
+    "Id": 710504,
+    "StartDate": "/Date(1789855200000)/",
+    "RaceName": "Men Junior Individual Time Trial",
+    "CategoryCode": "Men Junior",
+    "RaceTypeCode": "ITT",
+    "Venue": null
+   }
+  ]
+ },
+ "uci:events-710101": [
+  {
+   "EventId": 810101,
+   "IsTeamEvent": false,
+   "EventName": "General Classification"
+  },
+  {
+   "EventId": 810151,
+   "IsTeamEvent": false,
+   "EventName": "Points Classification"
+  }
+ ],
+ "uci:events-710201": [
+  {
+   "EventId": 810201,
+   "IsTeamEvent": false,
+   "EventName": "General Classification"
+  },
+  {
+   "EventId": 810251,
+   "IsTeamEvent": false,
+   "EventName": "Points Classification"
+  }
+ ],
+ "uci:events-710301": [
+  {
+   "EventId": 810301,
+   "IsTeamEvent": false,
+   "EventName": "General Classification"
+  },
+  {
+   "EventId": 810351,
+   "IsTeamEvent": false,
+   "EventName": "Points Classification"
+  }
+ ],
+ "uci:events-710501": [
+  {
+   "EventId": 810501,
+   "IsTeamEvent": false,
+   "EventName": "General Classification"
+  },
+  {
+   "EventId": 810551,
+   "IsTeamEvent": false,
+   "EventName": "Points Classification"
+  }
+ ],
+ "uci:events-710502": [
+  {
+   "EventId": 810502,
+   "IsTeamEvent": false,
+   "EventName": "General Classification"
+  },
+  {
+   "EventId": 810552,
+   "IsTeamEvent": false,
+   "EventName": "Points Classification"
+  }
+ ],
+ "uci:events-710504": [
+  {
+   "EventId": 810504,
+   "IsTeamEvent": false,
+   "EventName": "General Classification"
+  },
+  {
+   "EventId": 810554,
+   "IsTeamEvent": false,
+   "EventName": "Points Classification"
+  }
+ ],
+ "uci:results-810101": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "CHAMPION Tadej",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "COUREURD Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-810201": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "COUREURD Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-810301": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "CHAMPION Tadej",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-810501": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "CHAMPION Tadej",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-810502": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "ROULEUR Remco",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-810504": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "JEUNE Rouleur",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:saisons-7": [
+  {
+   "StartDate": "/Date(1764543600000)/",
+   "EndDate": "/Date(1796079599000)/",
+   "Id": 453,
+   "Name": "2026"
+  }
+ ],
+ "uci:competitions-7-453-0": {
+  "total": 4,
+  "data": [
+   {
+    "CompetitionId": 920001,
+    "StartDate": "/Date(1787868000000)/",
+    "EndDate": "/Date(1788040800000)/",
+    "CompetitionName": "UCI MOUNTAIN BIKE WORLD CUP – XCO/XCC/DHI",
+    "CountryIsoCode3": "FRA",
+    "ClassCode": "CDM"
+   },
+   {
+    "CompetitionId": 920002,
+    "StartDate": "/Date(1789164000000)/",
+    "EndDate": "/Date(1789250400000)/",
+    "CompetitionName": "UCI MOUNTAIN BIKE WORLD CUP – DHI",
+    "CountryIsoCode3": "CAN",
+    "ClassCode": "CDM"
+   },
+   {
+    "CompetitionId": 920003,
+    "StartDate": "/Date(1787608800000)/",
+    "EndDate": "/Date(1788040800000)/",
+    "CompetitionName": "UCI MTB WORLD CHAMPIONSHIPS - XCO/XCR/XCC/E-XC/DHI",
+    "CountryIsoCode3": "ITA",
+    "ClassCode": "CM"
+   },
+   {
+    "CompetitionId": 920004,
+    "StartDate": "/Date(1789768800000)/",
+    "EndDate": "/Date(1789768800000)/",
+    "CompetitionName": "HERO UCI Cross-country Marathon World Cup",
+    "CountryIsoCode3": "ESP",
+    "ClassCode": "CDM"
+   }
+  ]
+ },
+ "uci:races-920001": {
+  "total": 3,
+  "data": [
+   {
+    "Id": 720101,
+    "StartDate": "/Date(1788040800000)/",
+    "RaceName": "Men Elite - Cross-country Olympic",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "XCO",
+    "Venue": "Les Gets, Haute-Savoie"
+   },
+   {
+    "Id": 720102,
+    "StartDate": "/Date(1787868000000)/",
+    "RaceName": "Women Elite - Cross-country short circuit",
+    "CategoryCode": "Women Elite",
+    "RaceTypeCode": "XCC",
+    "Venue": "Les Gets, Haute-Savoie"
+   },
+   {
+    "Id": 720103,
+    "StartDate": "/Date(1787954400000)/",
+    "RaceName": "Men Elite - Downhill",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "DHI",
+    "Venue": "Les Gets, Haute-Savoie"
+   }
+  ]
+ },
+ "uci:races-920003": {
+  "total": 2,
+  "data": [
+   {
+    "Id": 720301,
+    "StartDate": "/Date(1787954400000)/",
+    "RaceName": "Women Elite - Cross-country Olympic",
+    "CategoryCode": "Women Elite",
+    "RaceTypeCode": "XCO",
+    "Venue": "Val di Sole"
+   },
+   {
+    "Id": 720302,
+    "StartDate": "/Date(1787695200000)/",
+    "RaceName": "Men Elite - Cross-country Eliminator",
+    "CategoryCode": "Men Elite",
+    "RaceTypeCode": "XCE",
+    "Venue": "Val di Sole"
+   }
+  ]
+ },
+ "uci:events-720101": [
+  {
+   "EventId": 820101,
+   "IsTeamEvent": false,
+   "EventName": "Results"
+  }
+ ],
+ "uci:events-720102": [
+  {
+   "EventId": 820102,
+   "IsTeamEvent": false,
+   "EventName": "Results"
+  }
+ ],
+ "uci:events-720301": [
+  {
+   "EventId": 820301,
+   "IsTeamEvent": false,
+   "EventName": "Results"
+  }
+ ],
+ "uci:results-820101": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "COUREURD Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-820102": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "PILOTE Pauline",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "COUREURD Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:results-820301": {
+  "total": 36,
+  "data": [
+   {
+    "Rank": "1",
+    "RankNumber": 1,
+    "DisplayName": "<SCRIPT> Piege",
+    "NationName": "BEL       ",
+    "ResultValue": "4:05:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "1",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "2",
+    "RankNumber": 2,
+    "DisplayName": "COUREURB Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+2:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "2",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "3",
+    "RankNumber": 3,
+    "DisplayName": "COUREURC Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+3:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "3",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "4",
+    "RankNumber": 4,
+    "DisplayName": "FRANCAIS Paul",
+    "NationName": "FRA       ",
+    "ResultValue": "+4:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "4",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "5",
+    "RankNumber": 5,
+    "DisplayName": "COUREURE Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+5:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "5",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "6",
+    "RankNumber": 6,
+    "DisplayName": "COUREURF Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+6:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "6",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "7",
+    "RankNumber": 7,
+    "DisplayName": "COUREURG Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+7:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "7",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "8",
+    "RankNumber": 8,
+    "DisplayName": "COUREURH Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+8:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "8",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "9",
+    "RankNumber": 9,
+    "DisplayName": "COUREURI Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+9:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "9",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "10",
+    "RankNumber": 10,
+    "DisplayName": "COUREURJ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+10:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "10",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "11",
+    "RankNumber": 11,
+    "DisplayName": "COUREURK Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+11:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "11",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "12",
+    "RankNumber": 12,
+    "DisplayName": "COUREURL Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+12:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "12",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "13",
+    "RankNumber": 13,
+    "DisplayName": "COUREURM Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+13:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "13",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "14",
+    "RankNumber": 14,
+    "DisplayName": "COUREURN Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+14:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "14",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "15",
+    "RankNumber": 15,
+    "DisplayName": "COUREURO Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+15:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "15",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "16",
+    "RankNumber": 16,
+    "DisplayName": "COUREURP Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+16:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "16",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "17",
+    "RankNumber": 17,
+    "DisplayName": "COUREURQ Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+17:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "17",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "18",
+    "RankNumber": 18,
+    "DisplayName": "COUREURR Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+18:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "18",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "19",
+    "RankNumber": 19,
+    "DisplayName": "COUREURS Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+19:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "19",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "20",
+    "RankNumber": 20,
+    "DisplayName": "COUREURT Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+20:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "20",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "21",
+    "RankNumber": 21,
+    "DisplayName": "COUREURU Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+21:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "21",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "22",
+    "RankNumber": 22,
+    "DisplayName": "COUREURV Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+22:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "22",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "23",
+    "RankNumber": 23,
+    "DisplayName": "COUREURW Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+23:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "23",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "24",
+    "RankNumber": 24,
+    "DisplayName": "COUREURX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+24:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "24",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "25",
+    "RankNumber": 25,
+    "DisplayName": "COUREURY Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+25:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "25",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "26",
+    "RankNumber": 26,
+    "DisplayName": "COUREURZ Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+26:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "26",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "27",
+    "RankNumber": 27,
+    "DisplayName": "COUREURAX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+27:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "27",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "28",
+    "RankNumber": 28,
+    "DisplayName": "COUREURBX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+28:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "28",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "29",
+    "RankNumber": 29,
+    "DisplayName": "COUREURCX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+29:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "29",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "30",
+    "RankNumber": 30,
+    "DisplayName": "COUREURDX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+30:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "30",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "31",
+    "RankNumber": 31,
+    "DisplayName": "COUREUREX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+31:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "31",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "32",
+    "RankNumber": 32,
+    "DisplayName": "COUREURFX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+32:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "32",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "33",
+    "RankNumber": 33,
+    "DisplayName": "COUREURGX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+33:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "33",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "34",
+    "RankNumber": 34,
+    "DisplayName": "COUREURHX Test",
+    "NationName": "ITA       ",
+    "ResultValue": "+34:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "34",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "35",
+    "RankNumber": 35,
+    "DisplayName": "COUREURIX Test",
+    "NationName": "BEL       ",
+    "ResultValue": "+35:00",
+    "BirthDate": "/Date(946684800000)/",
+    "Age": "26",
+    "Bib": "35",
+    "TeamName": "EQUIPE FICTIVE"
+   },
+   {
+    "Rank": "DNF",
+    "DisplayName": "ABANDON Pierre",
+    "NationName": "FRA",
+    "ResultValue": ""
+   }
+  ]
+ },
+ "uci:calendrier-MTB": {
+  "items": [
+   {
+    "month": 5,
+    "year": 2027,
+    "items": [
+     {
+      "day": 15,
+      "items": [
+       {
+        "name": "UCI Mountain Bike World Cup – XCO/XCC",
+        "colourCode": "mountain-bike",
+        "venue": "Nove Mesto na Morave",
+        "country": "CZE",
+        "dates": "14 May - 16 May 2027",
+        "detailsLink": {
+         "title": "UCI Mountain Bike World Cup – XCO/XCC",
+         "url": "/competition-details/2027/MTB/960001",
+         "isExternal": false
+        },
+        "isUciEvent": true
+       },
+       {
+        "name": "UCI Mountain Bike World Cup – DHI",
+        "colourCode": "mountain-bike",
+        "venue": "Lieu",
+        "country": "AUT",
+        "dates": "15 May - 16 May 2027",
+        "detailsLink": {
+         "title": "UCI Mountain Bike World Cup – DHI",
+         "url": "/competition-details/2027/MTB/960002",
+         "isExternal": false
+        },
+        "isUciEvent": true
+       },
+       {
+        "name": "Cyclo-cross hors saison",
+        "colourCode": "cyclo-cross",
+        "venue": "Lieu",
+        "country": "BEL",
+        "dates": "15 May 2027",
+        "detailsLink": {
+         "title": "Cyclo-cross hors saison",
+         "url": "/competition-details/2027/MTB/960003",
+         "isExternal": false
+        },
+        "isUciEvent": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "month": 8,
+    "year": 2027,
+    "items": [
+     {
+      "day": 26,
+      "items": [
+       {
+        "name": "2027 UCI Cycling World Championships - Mountain Bike - XCO/XCC/XCR/DHI/E-MTB",
+        "colourCode": "mountain-bike",
+        "venue": "Haute-Savoie",
+        "country": "FRA",
+        "dates": "26 Aug - 04 Sep 2027",
+        "detailsLink": {
+         "title": "2027 UCI Cycling World Championships - Mountain Bike - XCO/XCC/XCR/DHI/E-MTB",
+         "url": "/competition-details/2027/MTB/960004",
+         "isExternal": false
+        },
+        "isUciEvent": true
+       }
+      ]
+     }
+    ]
+   }
+  ]
  }
 }

@@ -23,6 +23,10 @@ athletes:
     page: https://www.fis-ski.com/DB/alpine-skiing/fis-points-lists.html
     rang_international: 100   # étrangers gardés s'ils sont dans les 100 premiers d'au moins une discipline
     age_junior_max: 20
+  fis_fond:     # ski de fond (ski nordique) : même format, distance et sprint
+    page: https://www.fis-ski.com/DB/cross-country/fis-points-lists.html
+    rang_international: 100
+    age_junior_max: 20
   ibu:          # biathlon : liste publique des athlètes de l'IBU (Français seulement : elle ne donne pas le niveau)
     nations: [FRA]
     age_min: 19   # les juniors IBU ont 19 à 21 ans ; plus jeunes = catégorie jeunes, non gardée
@@ -39,6 +43,11 @@ athletes:
       - {classement: 168, discipline_uci: 3, categorie_uci: 23, discipline: cyclocross, genre: femmes, categorie: senior}
       - {classement: 166, discipline_uci: 3, categorie_uci: 24, discipline: cyclocross, genre: hommes, categorie: junior}
       - {classement: 312, discipline_uci: 3, categorie_uci: 25, discipline: cyclocross, genre: femmes, categorie: junior}
+      # VTT cross-country (discipline 7) : le classement XCO compte aussi les courses XCC
+      - {classement: 148, discipline_uci: 7, categorie_uci: 22, disciplines: [xco, xcc], genre: hommes, categorie: senior}
+      - {classement: 155, discipline_uci: 7, categorie_uci: 23, disciplines: [xco, xcc], genre: femmes, categorie: senior}
+      - {classement: 153, discipline_uci: 7, categorie_uci: 24, disciplines: [xco, xcc], genre: hommes, categorie: junior}
+      - {classement: 160, discipline_uci: 7, categorie_uci: 25, disciplines: [xco, xcc], genre: femmes, categorie: junior}
   natation:     # natation : classements mondiaux World Aquatics, bassin de 50 m, épreuves individuelles
     rang_monde: 50
     rang_france: 100
@@ -166,39 +175,71 @@ competitions:
   - {id: six_nations_f, nom: Six Nations féminin, sport: rugby, genre: femmes,
      thesportsdb_nom: Womens Six Nations Championship, thesportsdb_pays: null}  # à vérifier
 
-  # --- Cyclisme (épreuves) --------------------------------------------------
-  - {id: cyclisme_worldtour, nom: UCI WorldTour, sport: cyclisme, type: epreuve, genre: hommes,
+  # --- Cyclisme sur route (épreuves) -----------------------------------------
+  # Résultats : source officielle de l'UCI (DataRide, providers/uci_resultats.py), courses à venir : calendriers/cyclisme.yaml.
+  # `uci:` = discipline DataRide (10 = route), classe(s) UCI, noms (`parmi` = l'un d'eux), courses gardées
+  # (« Final Classification » = classement général final d'un Tour) et catégories.
+  - {id: cyclisme_worldtour, nom: UCI WorldTour, sport: cyclisme_route, type: epreuve, genre: hommes,
      discipline: route, categorie: worldtour, thesportsdb_nom: UCI World Tour, thesportsdb_id: 4465, thesportsdb_pays: null,
      thesportsdb_saison: annuelle}  # à vérifier
-  - {id: monuments, nom: Monuments du cyclisme, sport: cyclisme, type: epreuve, genre: hommes,
-     discipline: route, categorie: monument}
-  - {id: grands_tours, nom: Grands Tours, sport: cyclisme, type: epreuve, genre: hommes,
-     discipline: route, categorie: grand_tour}
-  - {id: cyclisme_mondiaux, nom: Mondiaux de cyclisme sur route, sport: cyclisme, type: epreuve, genre: mixte,
-     discipline: route, categorie: mondiaux}
-  # Cyclocross : source officielle de l'UCI (providers/uci_resultats.py). `uci:` = discipline DataRide (3), classe UCI
-  # (CDM Coupe du monde, CM Mondiaux, CC continentaux, CN nationaux), morceau du nom anglais et pays éventuel.
-  - {id: cyclocross_cdm, nom: Coupe du monde de cyclocross, sport: cyclisme, type: epreuve, genre: mixte,
+  - {id: monuments, nom: Monuments du cyclisme, sport: cyclisme_route, type: epreuve, genre: hommes,
+     discipline: route, categorie: monument, source: uci,
+     uci: {discipline: 10, classe: [1.UWT, 1.WWT], categories: [Men Elite, Women Elite],
+           parmi: [Milano-Sanremo, Ronde van Vlaanderen, Paris-Roubaix, Liège-Bastogne-Liège, Il Lombardia]}}
+  - {id: grands_tours, nom: Grands Tours, sport: cyclisme_route, type: epreuve, genre: hommes,
+     discipline: route, categorie: grand_tour, source: uci,
+     uci: {discipline: 10, classe: [2.UWT, 2.WWT], categories: [Men Elite, Women Elite], courses: [Final Classification],
+           parmi: [Giro d'Italia, Tour de France, La Vuelta, Vuelta España Femenina]}}
+  - {id: cyclisme_mondiaux, nom: Mondiaux de cyclisme sur route, sport: cyclisme_route, type: epreuve, genre: mixte,
+     discipline: route, categorie: mondiaux, source: uci,
+     uci: {discipline: 10, classe: CM, nom: Road World Championships, courses: [Road Race, Individual Time Trial]}}
+
+  # --- Cyclocross (épreuves) : source officielle de l'UCI ----------------------
+  # `uci:` = discipline DataRide (3), classe UCI (CDM Coupe du monde, CM Mondiaux, CC continentaux, CN nationaux),
+  # morceau du nom anglais et pays éventuel.
+  - {id: cyclocross_cdm, nom: Coupe du monde de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: coupe_du_monde, source: uci,
      uci: {discipline: 3, classe: CDM, nom: Cyclo-cross World Cup}}
-  - {id: cyclocross_mondiaux, nom: Championnats du monde de cyclocross, sport: cyclisme, type: epreuve, genre: mixte,
+  - {id: cyclocross_mondiaux, nom: Championnats du monde de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: mondiaux, source: uci,
      uci: {discipline: 3, classe: CM, nom: Cyclo-cross World Championships}}
-  - {id: cyclocross_europe, nom: Championnats d'Europe de cyclocross, sport: cyclisme, type: epreuve, genre: mixte,
+  - {id: cyclocross_europe, nom: Championnats d'Europe de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: europe, source: uci,
      uci: {discipline: 3, classe: CC, nom: European Championships}}
-  - {id: cyclocross_france, nom: Championnats de France de cyclocross, sport: cyclisme, type: epreuve, genre: mixte,
+  - {id: cyclocross_france, nom: Championnats de France de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: championnat_france, source: uci,
      uci: {discipline: 3, classe: CN, nom: Championnats de France, pays: FRA}}
 
-  # --- Ski (épreuves) : phase 1 = alpin + biathlon --------------------------
-  - {id: ski_alpin_cdm, nom: Coupe du monde de ski alpin, sport: ski, type: epreuve, genre: hommes,
-     discipline: alpin, categorie: coupe_du_monde, thesportsdb_nom: FIS Alpine Ski World Cup, thesportsdb_pays: null}  # à vérifier
-  - {id: ski_alpin_mondiaux, nom: Mondiaux de ski alpin, sport: ski, type: epreuve, genre: mixte,
-     discipline: alpin, categorie: mondiaux}
-  - {id: biathlon_cdm, nom: Coupe du monde de biathlon, sport: ski, type: epreuve, genre: hommes,
+  # --- VTT cross-country (épreuves) : source officielle de l'UCI -------------------
+  # discipline DataRide 7 ; seulement les courses XCO (olympique) et XCC (short track), jamais la descente ni l'enduro.
+  - {id: vtt_cdm, nom: Coupe du monde de VTT, sport: vtt, type: epreuve, genre: mixte,
+     discipline: xco, categorie: coupe_du_monde, source: uci,
+     uci: {discipline: 7, classe: CDM, nom: XCO, parmi: [World Cup], types: [XCO, XCC]}}
+  - {id: vtt_mondiaux, nom: Championnats du monde de VTT, sport: vtt, type: epreuve, genre: mixte,
+     discipline: xco, categorie: mondiaux, source: uci,
+     uci: {discipline: 7, classe: CM, nom: XCO, parmi: [World Championships], types: [XCO, XCC]}}
+
+  # --- Ski alpin (épreuves) : source officielle de la FIS (providers/fis_resultats.py) ------------
+  # `fis:` = secteurs (AL alpin, CC fond, JP saut, NK combiné) et catégorie FIS (WC Coupe du monde, WSC Mondiaux).
+  - {id: ski_alpin_cdm, nom: Coupe du monde de ski alpin, sport: ski_alpin, type: epreuve, genre: mixte,
+     discipline: alpin, categorie: coupe_du_monde, fis: {secteurs: [AL], categorie: WC}}
+  - {id: ski_alpin_mondiaux, nom: Mondiaux de ski alpin, sport: ski_alpin, type: epreuve, genre: mixte,
+     discipline: alpin, categorie: mondiaux, fis: {secteurs: [AL], categorie: WSC}}
+
+  # --- Ski nordique (épreuves) : fond, saut, combiné ; FIS -------------------------
+  - {id: fond_cdm, nom: Coupe du monde de ski de fond, sport: ski_nordique, type: epreuve, genre: mixte,
+     discipline: fond, categorie: coupe_du_monde, fis: {secteurs: [CC], categorie: WC}}
+  - {id: saut_cdm, nom: Coupe du monde de saut à ski, sport: ski_nordique, type: epreuve, genre: mixte,
+     discipline: saut, categorie: coupe_du_monde, fis: {secteurs: [JP], categorie: WC}}
+  - {id: combine_cdm, nom: Coupe du monde de combiné nordique, sport: ski_nordique, type: epreuve, genre: mixte,
+     discipline: combine_nordique, categorie: coupe_du_monde, fis: {secteurs: [NK], categorie: WC}}
+  - {id: nordique_mondiaux, nom: Mondiaux de ski nordique, sport: ski_nordique, type: epreuve, genre: mixte,
+     discipline: fond, categorie: mondiaux, fis: {secteurs: [CC, JP, NK], categorie: WSC}}
+
+  # --- Biathlon (épreuves) : IBU ----------------------------------------------------
+  - {id: biathlon_cdm, nom: Coupe du monde de biathlon, sport: biathlon, type: epreuve, genre: hommes,
      discipline: biathlon, categorie: coupe_du_monde, source: ibu}
-  - {id: biathlon_mondiaux, nom: Mondiaux de biathlon, sport: ski, type: epreuve, genre: mixte,
+  - {id: biathlon_mondiaux, nom: Mondiaux de biathlon, sport: biathlon, type: epreuve, genre: mixte,
      discipline: biathlon, categorie: mondiaux, source: ibu}
 
   # --- Natation (épreuves) ---------------------------------------------------

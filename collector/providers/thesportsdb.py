@@ -14,7 +14,7 @@ from .base import (Fournisseur, SourceIndisponible, ecart_court, lire_date, podi
 
 BASE = "https://www.thesportsdb.com/api/v1/json/{cle}/"
 SPORT_TSDB = {"foot": "Soccer", "hand": "Handball", "hockey": "Ice Hockey", "rugby": "Rugby",
-              "cyclisme": "Cycling", "ski": "Skiing", "rallye": "Motorsport", "f1": "Motorsport",
+              "cyclisme_route": "Cycling", "ski_alpin": "Skiing", "rallye": "Motorsport", "f1": "Motorsport",
               "moto": "Motorsport", "motocross": "Motorsport"}
 MAX_RESULTATS_PAR_COMPETITION = 40  # nombre max de requêtes « résultats » par compétition et par collecte
 
@@ -194,7 +194,7 @@ class TheSportsDB(Fournisseur):
                 requetes_resultats += 1
                 classement = self._resultat(ev.get("idEvent"))
             discipline = competition["discipline"]
-            if competition["sport"] == "ski":
+            if competition["sport"] == "ski_alpin":
                 discipline = discipline_ski(nom, discipline)
             resultat.append({
                 "id": f"tsdb:{ev.get('idEvent')}",
