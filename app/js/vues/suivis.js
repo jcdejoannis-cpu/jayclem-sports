@@ -1,6 +1,6 @@
 // Mes suivis : villes, sports, équipes (dont équipes de France), athlètes et compétitions, thème.
 import { h, icone, lienExterne } from '../outils.js';
-import { ETAT, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, GENRE_EDF,
+import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, GENRE_EDF,
   clubsPresDeMoi, idEquipe, texteDistance, NOM_LIEN_CLUB } from '../modele.js';
 import { titre2, segment, lienFiche } from '../composants.js';
 import { RAYONS } from '../preferences.js';
@@ -14,12 +14,20 @@ function ligneSuivi(ctx, id, nom, detail, fiche) {
 }
 
 export function grilleSports(ctx) {
-  return h('div', { class: 'grille-sports', role: 'group', 'aria-label': 'Mes sports' }, ETAT.index.sports.map((s) => {
+  const tuile = (s) => {
     const on = ctx.prefs.sports.includes(s.id);
     return h('button', { type: 'button', class: 'tuile-sport' + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': nomLongSport(s.id),
       onclick: () => ctx.majPrefs({ sports: on ? ctx.prefs.sports.filter((x) => x !== s.id) : ctx.prefs.sports.concat(s.id) }) },
     [icone(s.id, 26), h('span', { texte: nomCourtSport(s.id) })]);
-  }));
+  };
+  // Les sports sont rangés par famille (Football, Cyclisme, Ski…), comme les filtres de l'Agenda.
+  const groupes = familles().map((fa) => ({ fa, sports: ETAT.index.sports.filter((s) => s.famille === fa.id) })).filter((g) => g.sports.length);
+  const sans = ETAT.index.sports.filter((s) => !groupes.some((g) => g.sports.includes(s)));  // ancien index en cache : sans famille
+  if (sans.length) groupes.push({ fa: { nom: 'Autres sports' }, sports: sans });
+  return h('div', { role: 'group', 'aria-label': 'Mes sports' }, groupes.map((g) => h('div', {}, [
+    groupes.length > 1 ? h('p', { class: 'sous-titre-famille', texte: g.fa.nom }) : null,
+    h('div', { class: 'grille-sports' }, g.sports.map(tuile)),
+  ])));
 }
 
 export function puceVilles(ctx) {

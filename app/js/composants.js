@@ -7,12 +7,14 @@ export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
 // ---- Chaînes TV : nom, pastille Gratuit / Payant écrite en texte, lien « Regarder » ----
 export function chaines(tv) {
   if (!tv || !tv.length) return h('p', { class: 'tv-vide', texte: 'Pas de diffusion TV connue' });
-  return h('ul', { class: 'tv', 'aria-label': 'Où regarder' }, tv.map((c) => h('li', { class: 'tv-ligne' }, [
+  const liste = h('ul', { class: 'tv', 'aria-label': 'Où regarder' }, tv.map((c) => h('li', { class: 'tv-ligne' }, [
     h('span', { class: 'tv-nom', texte: c.chaine }),
     h('span', { class: 'pastille ' + (c.acces === 'gratuit' ? 'gratuit' : c.acces === 'payant' ? 'payant' : 'inconnu'),
       texte: c.acces === 'gratuit' ? 'Gratuit' : c.acces === 'payant' ? 'Payant' : 'Accès ?' }),
     lienExterne(c.url, 'Regarder', 'regarder', `Regarder sur ${c.chaine} (nouvel onglet)`) || h('span', { class: 'regarder-vide' }),
   ])));
+  // Une seule mention par match (et non une pastille par chaîne) tant que les chaînes ne sont pas confirmées.
+  return tv.every((c) => c.confirme === true) ? liste : h('div', {}, [liste, h('p', { class: 'tv-note', texte: 'Programme TV à vérifier auprès de la chaîne' })]);
 }
 
 function lienCompetition(e) {

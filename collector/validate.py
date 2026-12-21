@@ -13,13 +13,22 @@ from pathlib import Path
 import yaml
 
 
-def _charger_registre() -> dict:
-    """Le registre collector/sports.yaml fixe les sports, disciplines et catégories autorisés."""
+def _charger_registre() -> tuple[dict, dict]:
+    """Le registre collector/sports.yaml fixe les sports (disciplines, catégories autorisées) et leurs familles."""
     with open(Path(__file__).resolve().parent / "sports.yaml", encoding="utf-8") as f:
-        return {s["id"]: s for s in yaml.safe_load(f)["sports"]}
+        brut = yaml.safe_load(f)
+    sports = {s["id"]: s for s in brut["sports"]}
+    familles = {fam["id"]: fam for fam in brut["familles"]}
+    for fam in familles.values():  # liste fermée : une erreur de saisie dans le registre arrête la collecte
+        if fam["icone"] not in sports:
+            raise ValueError(f"famille {fam['id']} : icône {fam['icone']} n'est pas un sport")
+    for s in sports.values():
+        if s["famille"] not in familles:
+            raise ValueError(f"sport {s['id']} : famille inconnue {s['famille']}")
+    return sports, familles
 
 
-REGISTRE = _charger_registre()
+REGISTRE, FAMILLES = _charger_registre()
 SPORTS = set(REGISTRE)
 SPORTS_EQUIPE = {i for i, s in REGISTRE.items() if s["type"] == "equipe"}
 SPORTS_INDIVIDUELS = SPORTS - SPORTS_EQUIPE

@@ -4,7 +4,7 @@ import { ETAT, tousLesEvenements, estAVenir } from '../modele.js';
 import { parJours, vide } from '../composants.js';
 import { barreFiltres, garder } from './filtres.js';
 
-const F = { sport: 'tous', genre: 'tous', lieu: 'tous', mois: 1 };
+const F = { sport: 'tous', genre: 'tous', lieu: 'tous', mois: 1, amateurs: false };
 
 export function rendre(ctx) {
   const filtres = barreFiltres(ctx, F, { avecLieu: true });

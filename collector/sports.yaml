@@ -8,16 +8,26 @@
 #   type         equipe (matchs : domicile / extérieur) | individuel (épreuves : classement)
 #   lieu         filtre de lieu affiché : domicile_exterieur | france_etranger
 #   defaut       true = proposé d'office dans « Mes sports »
+#   famille      id d'une famille (voir plus bas) : regroupe les boutons de l'appli
 #   phase        1 = maintenant ; 2 = plus tard (masqué dans l'appli)
 #   disciplines  valeurs autorisées pour le champ « discipline » d'une épreuve
 #   categories   valeurs autorisées pour le champ « categorie » d'une épreuve
 #   edf          pilotes = sport mécanique : l'« équipe de France » est l'ensemble des pilotes français (sans genre)
 
+# Familles : l'appli affiche une puce par famille (et non une par sport). « icone » = icône d'un sport de la famille.
+familles:
+  - {id: football, nom: Football, icone: foot}
+  - {id: equipe, nom: "Hand, hockey, rugby", nom_court: Sports d'équipe, icone: hand}
+  - {id: cyclisme, nom: Cyclisme, icone: cyclisme_route}
+  - {id: ski, nom: Ski et biathlon, nom_court: Ski, icone: ski_alpin}
+  - {id: mecanique, nom: Sport mécanique, nom_court: Auto-moto, icone: f1}
+  - {id: natation, nom: Natation, icone: natation}
+
 sports:
-  - {id: foot, nom: Football, icone: ballon-foot, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
-  - {id: hand, nom: Handball, icone: ballon-hand, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
-  - {id: hockey, nom: Hockey sur glace, icone: crosse-palet, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1}
-  - {id: rugby, nom: Rugby, icone: ballon-ovale, type: equipe, lieu: domicile_exterieur, defaut: false, phase: 1}
+  - {id: foot, nom: Football, icone: ballon-foot, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1, famille: football}
+  - {id: hand, nom: Handball, icone: ballon-hand, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1, famille: equipe}
+  - {id: hockey, nom: Hockey sur glace, icone: crosse-palet, type: equipe, lieu: domicile_exterieur, defaut: true, phase: 1, famille: equipe}
+  - {id: rugby, nom: Rugby, icone: ballon-ovale, type: equipe, lieu: domicile_exterieur, defaut: false, phase: 1, famille: equipe}
 
   # Cyclisme : trois sports (étape 13, choix du propriétaire le 18/12/2026).
   - id: cyclisme_route
@@ -27,6 +37,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: cyclisme
     disciplines: [route]
     categories: [worldtour, monument, grand_tour, coupe_du_monde, mondiaux, europe, jo, championnat_france]
 
@@ -37,6 +48,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: cyclisme
     disciplines: [cyclocross]
     categories: [coupe_du_monde, mondiaux, europe, jo, championnat_france]
 
@@ -47,6 +59,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: cyclisme
     # cross-country seulement : olympique (XCO) et short track (XCC)
     disciplines: [xco, xcc]
     categories: [coupe_du_monde, mondiaux, europe, jo, championnat_france]
@@ -59,6 +72,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: ski
     disciplines: [slalom, geant, super_g, descente, combine, parallele, alpin]
     categories: [coupe_du_monde, mondiaux, jo]
 
@@ -69,6 +83,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: ski
     disciplines: [fond, saut, combine_nordique]
     categories: [coupe_du_monde, mondiaux, jo]
 
@@ -79,6 +94,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: ski
     disciplines: [biathlon_sprint, biathlon_poursuite, biathlon_individuel, biathlon_individuel_court,
                   biathlon_mass_start, biathlon_relais, biathlon_relais_mixte, biathlon_simple_mixte, biathlon]
     categories: [coupe_du_monde, mondiaux, jo]
@@ -90,6 +106,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: natation
     disciplines: [bassin, eau_libre]
     categories: [coupe_du_monde, mondiaux, europe, jo]
 
@@ -100,6 +117,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: mecanique
     disciplines: [grand_prix]
     categories: [championnat]
     edf: pilotes
@@ -111,6 +129,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: mecanique
     disciplines: [rallye]
     categories: [championnat]
     edf: pilotes
@@ -122,6 +141,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: mecanique
     disciplines: [motogp, moto2, moto3]
     categories: [championnat]
     edf: pilotes
@@ -133,6 +153,7 @@ sports:
     lieu: france_etranger
     defaut: false
     phase: 1
+    famille: mecanique
     disciplines: [mxgp, mx2, elite_mx1, elite_mx2]
     categories: [championnat, championnat_france]
     edf: pilotes

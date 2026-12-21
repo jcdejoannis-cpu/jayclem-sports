@@ -6,11 +6,11 @@
 //     avec un lien vers la fiche de la compétition pour tout voir.
 import { h, icone, date, jourCourt } from '../outils.js';
 import { ETAT, tousLesEvenements, estResultat, estAVenir, estEdf, partiesEdf, analyseEquipe, analyseAthlete, athleteParId, equipeParId,
-  nomSuivi, estEquipe, concerne, nomSport, competition, personnes, idAthlete, rang, procheDeMesVilles, noteAncienne } from '../modele.js';
+  nomSuivi, estEquipe, concerne, nomSport, competition, personnes, idAthlete, rang, noteAncienne } from '../modele.js';
 import { ligneScore, ligneEpreuveResultat, ligneEvenement, tuilesForme, tuilesPlaces, titre2, vide, lienFiche } from '../composants.js';
 import { barreFiltres, garder } from './filtres.js';
 
-const F = { sport: null, genre: 'tous', lieu: 'tous', mois: 1, favori: null, nbResultats: 10 };
+const F = { sport: null, genre: 'tous', lieu: 'tous', mois: 1, favori: null, nbResultats: 10, amateurs: false };
 const NB_A_VENIR = 5;
 const NB_PAR_COMPETITION = 6;
 const NB_RESUMES_ACCUEIL = 6;
@@ -159,15 +159,8 @@ function vueFavoris(ctx) {
 }
 
 // ---------------------------------------------------------------- vue « Tous » ou un sport
-/** Match amateur : gardé seulement si un des deux clubs est près de chez moi (ou suivi). */
-function amateurUtile(e) {
-  if (e.type !== 'match' || e.niveau !== 'amateur') return true;
-  if (ETAT.prefs.suivis.some((id) => concerne(id, e))) return true;
-  return Boolean(procheDeMesVilles(e.ville_domicile) || procheDeMesVilles(e.ville_exterieur));
-}
-
 function vueParCompetition() {
-  const res = tousLesEvenements().filter((e) => estResultat(e) && garder(e, F, { avecLieu: false }) && amateurUtile(e)).reverse();
+  const res = tousLesEvenements().filter((e) => estResultat(e) && garder(e, F, { avecLieu: false })).reverse();
   const parComp = new Map();
   for (const e of res) {
     if (!parComp.has(e.competition_id)) parComp.set(e.competition_id, []);
