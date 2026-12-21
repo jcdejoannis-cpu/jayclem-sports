@@ -3,6 +3,7 @@ provider_pro: thesportsdb
 # Champ « espn » d'une compétition : son chemin chez ESPN (secours gratuit, foot et rugby), ex. soccer/fra.2 ou
 # rugby/270559 ; « espn_france_seulement: true » ne garde que les matchs de la France (sélections nationales) ;
 # « selections: true » écrit les noms de pays en français (« Ireland » -> « Irlande »), pour tous les matchs.
+# « seulement_clubs_de_espn: <chemin ESPN> » ne garde que les matchs où joue un club de cette compétition (ex. soccer/fra.1 = Ligue 1).
 # Champ « ffhb » (handball, site officiel de la fédération) : {type: national | regional, nom: début du nom sur
 # ffhandball.fr, ligue: ligue-region-sud-10 pour le régional}. Le nom est cherché dans la saison en cours (pas
 # d'identifiant à changer chaque année). « ffhb_local: true » = ne lire que les poules où joue un club de la zone
@@ -75,18 +76,15 @@ competitions:
     thesportsdb_nom: French Ligue 1
     football_data_code: FL1
     espn: soccer/fra.1
-  - id: ligue2
-    nom: Ligue 2
-    sport: foot
-    genre: hommes
-    thesportsdb_nom: French Ligue 2
-    espn: soccer/fra.2
-  - id: premiere_ligue
-    nom: Arkema Première Ligue
-    sport: foot
-    genre: femmes
-    thesportsdb_nom: French Division 1 Feminine   # à vérifier
-    espn: soccer/fra.w.1
+    classement: true   # classement ESPN (saison en cours) ; football-data ne le fournit pas
+    # Étape 15 : le foot se limite à la première division (Ligue 1) et aux coupes où jouent ses clubs.
+    # Ligue des champions, Europa League et Coupe de France : seulement les matchs d'un club de Ligue 1.
+  - {id: ligue_des_champions, nom: Ligue des champions, sport: foot, genre: hommes, espn: soccer/uefa.champions,
+     seulement_clubs_de_espn: soccer/fra.1}
+  - {id: europa_league, nom: Ligue Europa, sport: foot, genre: hommes, espn: soccer/uefa.europa,
+     seulement_clubs_de_espn: soccer/fra.1}
+  - {id: coupe_de_france, nom: Coupe de France, sport: foot, genre: hommes, espn: soccer/fra.coupe_de_france,
+     seulement_clubs_de_espn: soccer/fra.1}
   - id: starligue
     nom: Liqui Moly Starligue
     sport: hand
@@ -164,11 +162,9 @@ competitions:
   # --- Rugby ---------------------------------------------------------------
   - {id: top14, nom: Top 14, sport: rugby, genre: hommes, thesportsdb_nom: French Top 14,
      espn: rugby/270559}
-  - {id: pro_d2, nom: Pro D2, sport: rugby, genre: hommes, thesportsdb_nom: French Pro D2}  # à vérifier
-  - {id: elite1, nom: Élite 1 féminine, sport: rugby, genre: femmes, thesportsdb_nom: French Elite 1 Feminine}  # à vérifier
   - {id: champions_cup, nom: Champions Cup, sport: rugby, genre: hommes,
      thesportsdb_nom: European Rugby Champions Cup, thesportsdb_pays: null,
-     espn: rugby/271937}
+     espn: rugby/271937, seulement_clubs_de_espn: rugby/270559}  # seulement les matchs d'un club de Top 14
   - {id: six_nations, nom: Tournoi des Six Nations, sport: rugby, genre: hommes,
      thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null,
      espn: rugby/180659, selections: true}

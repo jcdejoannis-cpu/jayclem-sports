@@ -1,324 +1,5 @@
 {
- "_lisezmoi": "Extraits raccourcis de vraies réponses ESPN (17/12/2026), plus un piège <script> et deux matchs amicaux fabriqués.",
- "espn:soccer/fra.2": {
-  "events": [
-   {
-    "id": "401876682",
-    "date": "2026-12-04T19:00Z",
-    "name": "Stade Laval at Annecy",
-    "status": {
-     "type": {
-      "name": "STATUS_FULL_TIME",
-      "state": "post",
-      "completed": true
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Parc des Sports"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Annecy"
-        },
-        "score": "3"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Stade Laval"
-        },
-        "score": "3"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876681",
-    "date": "2026-12-04T19:00Z",
-    "name": "Pau at Boulogne",
-    "status": {
-     "type": {
-      "name": "STATUS_FULL_TIME",
-      "state": "post",
-      "completed": true
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade de la Libération"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Boulogne"
-        },
-        "score": "4"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Pau"
-        },
-        "score": "3"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876680",
-    "date": "2026-12-04T19:00Z",
-    "name": "Metz at Clermont Foot",
-    "status": {
-     "type": {
-      "name": "STATUS_FULL_TIME",
-      "state": "post",
-      "completed": true
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade Gabriel-Montpied"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Clermont Foot"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Metz"
-        },
-        "score": "3"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876679",
-    "date": "2026-12-04T19:00Z",
-    "name": "Sochaux at Dijon FCO",
-    "status": {
-     "type": {
-      "name": "STATUS_FULL_TIME",
-      "state": "post",
-      "completed": true
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade Gaston-Gérard"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Dijon FCO"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Sochaux"
-        },
-        "score": "0"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876663",
-    "date": "2027-01-02T18:00Z",
-    "name": "Pau at Clermont Foot",
-    "status": {
-     "type": {
-      "name": "STATUS_SCHEDULED",
-      "state": "pre",
-      "completed": false
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade Gabriel-Montpied"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Clermont Foot"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Pau"
-        },
-        "score": "0"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876662",
-    "date": "2027-01-02T18:00Z",
-    "name": "Nantes at Dijon FCO",
-    "status": {
-     "type": {
-      "name": "STATUS_SCHEDULED",
-      "state": "pre",
-      "completed": false
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade Gaston-Gérard"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Dijon FCO"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Nantes"
-        },
-        "score": "0"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876661",
-    "date": "2027-01-02T18:00Z",
-    "name": "Boulogne at Dunkerque",
-    "status": {
-     "type": {
-      "name": "STATUS_SCHEDULED",
-      "state": "pre",
-      "completed": false
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade Marcel-Tribut"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Dunkerque"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Boulogne"
-        },
-        "score": "0"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876660",
-    "date": "2027-01-02T18:00Z",
-    "name": "Sochaux at Grenoble",
-    "status": {
-     "type": {
-      "name": "STATUS_SCHEDULED",
-      "state": "pre",
-      "completed": false
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade des Alpes"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Grenoble"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Sochaux"
-        },
-        "score": "0"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "401876658",
-    "date": "2027-01-02T18:00Z",
-    "name": "Guingamp at Montpellier",
-    "status": {
-     "type": {
-      "name": "STATUS_SCHEDULED",
-      "state": "pre",
-      "completed": false
-     }
-    },
-    "competitions": [
-     {
-      "venue": {
-       "fullName": "Stade de la Mosson"
-      },
-      "competitors": [
-       {
-        "homeAway": "home",
-        "team": {
-         "displayName": "Montpellier"
-        },
-        "score": "0"
-       },
-       {
-        "homeAway": "away",
-        "team": {
-         "displayName": "Guingamp"
-        },
-        "score": "0"
-       }
-      ]
-     }
-    ]
-   }
-  ]
- },
+ "_lisezmoi": "Extraits raccourcis de vraies réponses ESPN (17/12/2026), plus un piège <script> et deux matchs amicaux fabriqués. Étape 15 : fra.2 retiré ; Ligue 1 (clubs de référence), coupes et Champions Cup (clubs filtrés) et classement ajoutés, noms et scores inventés.",
  "espn:rugby/270559": {
   "events": [
    {
@@ -744,6 +425,543 @@
       ]
      }
     ]
+   }
+  ]
+ },
+ "espn:soccer/fra.1": {
+  "events": [
+   {
+    "id": "500001",
+    "date": "2026-12-13T20:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "934640",
+         "displayName": "Paris Saint-Germain",
+         "name": "Paris Saint-Germain"
+        },
+        "score": "2"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "412315",
+         "displayName": "Marseille",
+         "name": "Marseille"
+        },
+        "score": "1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "500002",
+    "date": "2026-12-12T20:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "997587",
+         "displayName": "Lyon",
+         "name": "Lyon"
+        },
+        "score": "1"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "619759",
+         "displayName": "AS Monaco",
+         "name": "AS Monaco"
+        },
+        "score": "1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "500003",
+    "date": "2027-01-10T20:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "512856",
+         "displayName": "Lille",
+         "name": "Lille"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "194866",
+         "displayName": "Lens",
+         "name": "Lens"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:soccer/uefa.champions": {
+  "events": [
+   {
+    "id": "510001",
+    "date": "2026-12-09T20:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "934640",
+         "displayName": "Paris Saint-Germain",
+         "name": "Paris Saint-Germain"
+        },
+        "score": "3"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "264136",
+         "displayName": "Real Madrid",
+         "name": "Real Madrid"
+        },
+        "score": "2"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "510002",
+    "date": "2026-12-09T20:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "495975",
+         "displayName": "Bayern Munich",
+         "name": "Bayern Munich"
+        },
+        "score": "1"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "604390",
+         "displayName": "Inter Milan",
+         "name": "Inter Milan"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "510003",
+    "date": "2027-01-20T20:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "544108",
+         "displayName": "Arsenal",
+         "name": "Arsenal"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "619759",
+         "displayName": "AS Monaco",
+         "name": "AS Monaco"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:soccer/fra.coupe_de_france": {
+  "events": [
+   {
+    "id": "520001",
+    "date": "2027-01-09T19:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "997587",
+         "displayName": "Lyon",
+         "name": "Lyon"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "902687",
+         "displayName": "US Concarneau",
+         "name": "US Concarneau"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "520002",
+    "date": "2027-01-09T19:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "724216",
+         "displayName": "FC Exemple Amateur",
+         "name": "FC Exemple Amateur"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "603133",
+         "displayName": "AS Village",
+         "name": "AS Village"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "520003",
+    "date": "2027-01-10T19:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "826734",
+         "displayName": "Olympique Imaginaire",
+         "name": "Olympique Imaginaire"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "412315",
+         "displayName": "Marseille",
+         "name": "Marseille"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:rugby/271937": {
+  "events": [
+   {
+    "id": "530001",
+    "date": "2027-01-10T15:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "840502",
+         "displayName": "Pau",
+         "name": "Pau"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "60745",
+         "displayName": "Leinster",
+         "name": "Leinster"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "530002",
+    "date": "2027-01-10T15:00Z",
+    "name": "Stade Laval at Annecy",
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false
+     }
+    },
+    "competitions": [
+     {
+      "venue": {
+       "fullName": "Parc des Sports"
+      },
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "60745",
+         "displayName": "Leinster",
+         "name": "Leinster"
+        },
+        "score": "0"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "164689",
+         "displayName": "Munster",
+         "name": "Munster"
+        },
+        "score": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:soccer/fra.1:classement": {
+  "children": [
+   {
+    "standings": {
+     "seasonDisplayName": "2026-27 French Ligue 1",
+     "entries": [
+      {
+       "team": {
+        "displayName": "Marseille"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 2
+        },
+        {
+         "name": "points",
+         "value": 27
+        },
+        {
+         "name": "wins",
+         "value": 8
+        },
+        {
+         "name": "ties",
+         "value": 3
+        },
+        {
+         "name": "losses",
+         "value": 3
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Paris Saint-Germain"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 1
+        },
+        {
+         "name": "points",
+         "value": 35
+        },
+        {
+         "name": "wins",
+         "value": 11
+        },
+        {
+         "name": "ties",
+         "value": 2
+        },
+        {
+         "name": "losses",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "AS Monaco"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 3
+        },
+        {
+         "name": "points",
+         "value": 24
+        },
+        {
+         "name": "wins",
+         "value": 7
+        },
+        {
+         "name": "ties",
+         "value": 3
+        },
+        {
+         "name": "losses",
+         "value": 4
+        }
+       ]
+      }
+     ]
+    }
    }
   ]
  }

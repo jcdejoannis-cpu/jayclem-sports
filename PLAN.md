@@ -190,6 +190,10 @@ Chaque étape comporte sa vérification de sécurité.
     - reste (vague 2) : Ligue des champions, Europa League, Coupe de France, Six Nations, Pro D2 complète, natation, F1 2027, classements ;
       (vague 3) : « Ajouter à mon agenda » (.ics), bloc « Ce soir / ce week-end », premier lancement en une question ;
       Mondial de hand féminin (IHF, dès sa publication). Bloqués : Mondiaux de hockey (iihf.com protégé contre les robots) et Euros de hand (eurohandball.com : données interdites aux robots).
+15. ✅ **Foot et rugby : première division seulement** (choix du propriétaire le 21/12) : Ligue 1 (+ son classement), Ligue des champions, Ligue Europa, Coupe de France
+    (matchs des clubs de Ligue 1 seulement) ; Top 14 et Champions Cup (clubs de Top 14 seulement). Retirés : Ligue 2, Arkema, Pro D2, Élite 1.
+    *Sécurité :* même source (ESPN, déjà autorisée), mêmes contrôles ; le filtre ne fait que supprimer des matchs.
+    - reste : Six Nations 2027, natation, F1 2027, classement du Top 14.
 
 ## 5. Questions ouvertes
 

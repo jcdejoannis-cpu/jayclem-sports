@@ -65,6 +65,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Championnats amateurs (21/12/2026) | Même règle dans l'**Agenda** et les **Résultats** : seuls les matchs des clubs près de chez moi ou suivis ; bouton « Championnats amateurs éloignés » pour tout voir (`amateurUtile` dans `modele.js`) |
 | Matchs périmés (21/12/2026) | Un match « à venir » vieux de plus de 3 jours (score jamais publié) est **écarté** par `build.py` (`JOURS_PERIME`), compté dans le journal |
 | Chaînes TV (21/12/2026) | Tant que `confirme` est faux, une ligne « Programme TV à vérifier auprès de la chaîne » est affichée une fois par match |
+| Première division seulement (21/12/2026, étape 15) | Choix du propriétaire pour le **foot et le rugby** : **Ligue 1** et **Top 14**, plus les coupes où jouent leurs clubs (Ligue des champions, Ligue Europa, Coupe de France ; Champions Cup de rugby), **seulement les matchs d'un club de première division** (`seulement_clubs_de_espn` dans `config.yaml`). **Retirés** : Ligue 2, Arkema Première Ligue, Pro D2, Élite 1 féminine. Gardées : les équipes nationales (Ligue des nations H et F, matchs amicaux, Coupe du monde et Six Nations de rugby). Classement de la Ligue 1 (ESPN, saison en cours) ; pas de classement du Top 14 (ESPN ne donne qu'une saison ancienne). Droits TV des coupes non vérifiés (« à vérifier ») |
 | Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
 
 ## Organisation
@@ -125,7 +126,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 177 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 188 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -244,8 +245,8 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **ESPN** (`site.api.espn.com`, gratuit, sans clé, **non officiel**, ajouté le 17/12/2026) : source « complète » du foot et du
   rugby, placée **après football-data et avant TheSportsDB** (qui n'est plus sollicité pour ces compétitions, donc moins de refus 429).
   Une requête par compétition et par année civile (`scoreboard?dates=AAAA&limit=1000` ; une plage de jours répond 400).
-  Champ `espn` dans `config.yaml` : Ligue 1 (secours de football-data), Ligue 2, Première Ligue, Ligue des nations (H et F),
-  matchs amicaux, Top 14, Champions Cup, Six Nations, Coupe du monde de rugby. `espn_france_seulement: true` = seulement les
+  Champ `espn` dans `config.yaml` : Ligue 1 (secours de football-data, et son **classement** : `apis/v2/sports/soccer/fra.1/standings`, vérifié « saison en cours »), Ligue des champions, Ligue Europa, Coupe de France, Ligue des nations (H et F),
+  matchs amicaux, Top 14, Champions Cup, Six Nations, Coupe du monde de rugby. `seulement_clubs_de_espn: <chemin>` (étape 15) : seulement les matchs où joue un club de cette compétition (ses noms viennent de son calendrier ESPN) ; sans ces clubs, la source est en panne et rien n'est publié. `espn_france_seulement: true` = seulement les
   matchs de la France ; `selections: true` = noms de pays en français. Pas de Pro D2, d'Élite 1, de hand ni de hockey chez ESPN.
   Noms d'équipe ramenés à ceux de TheSportsDB par sport (table `NOMS` : « Lyon » = OL au foot, LOU au rugby).
   1re collecte réelle (conteneur, 17/12) : 999 matchs, 0 rejeté, aucune équipe en double. `robots.txt` d'ESPN n'est pas lisible (refus Akamai).
@@ -421,6 +422,11 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - audit du 21/12 : 15 sports, 3 288 événements, natation 0 événement, F1 2027 absente, Six Nations absent, foot sans Coupe d'Europe
   - [ ] reste : vague 2 (Ligue des champions, Coupe de France, Six Nations, Pro D2, natation, F1 2027, classements), vague 3 (« Ajouter à mon agenda », « Ce soir / ce week-end », premier lancement en une question)
   - **bloqués** : Mondiaux de hockey (iihf.com : vérification anti-robot) et Euros de hand (eurohandball.com : `/umbraco/` interdit par robots.txt) ; Mondial de hand féminin : attendre la publication par l'IHF
+- [x] Étape 15 : foot et rugby limités à la première division (21/12/2026) — Ligue 1 + Ligue des champions, Ligue Europa, Coupe de France
+  (clubs de Ligue 1 seulement) ; Top 14 + Champions Cup (clubs de Top 14 seulement) ; classement de la Ligue 1 ; Ligue 2, Arkema, Pro D2
+  et Élite 1 retirées — 192 tests, 188 contrôles navigateur. Lecture réelle ESPN : 39 matchs de Ligue des champions, 36 de Ligue Europa,
+  60 de Coupe de France, 57 de Champions Cup (avant la fenêtre de 6 mois), classement de 18 clubs
+  - [ ] reste (vague 2) : Six Nations 2027 (ESPN le publiera), natation, F1 2027 ; classement du Top 14 (source à trouver)
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)
