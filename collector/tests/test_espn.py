@@ -13,16 +13,49 @@ def _de(d, comp):
     return [m for m in d["matchs"] if m["competition_id"] == comp]
 
 
-def test_ligue2_et_top14_viennent_d_espn(caplog):
+def test_top14_vient_d_espn(caplog):
     with caplog.at_level(logging.INFO, logger="collecteur"):
         d = construire()
-    for comp in ("ligue2", "top14"):
-        matchs = _de(d, comp)
-        assert matchs and {m["source"] for m in matchs} == {"espn"}
-        assert f"/{comp} sauté" in caplog.text  # les sources suivantes (dont TheSportsDB) ne sont plus sollicitées : moins de refus 429
-    joues = [m for m in _de(d, "ligue2") if m["statut"] == "termine"]
+    matchs = _de(d, "top14")
+    assert matchs and {m["source"] for m in matchs} == {"espn"}
+    assert "/top14 sauté" in caplog.text  # les sources suivantes (dont TheSportsDB) ne sont plus sollicitées : moins de refus 429
+    joues = [m for m in matchs if m["statut"] == "termine"]
     assert joues and all(m["score_domicile"] is not None for m in joues)
-    assert all(m["score_domicile"] is None for m in _de(d, "ligue2") if m["statut"] == "a_venir")
+    assert all(m["score_domicile"] is None for m in matchs if m["statut"] == "a_venir")
+
+
+def test_premiere_division_seulement():
+    """Étape 15 : plus de Ligue 2, d'Arkema ni de Pro D2 ; les coupes ne gardent que les matchs d'un club de première division."""
+    d = construire()
+    assert not {m["competition_id"] for m in d["matchs"]} & {"ligue2", "premiere_ligue", "pro_d2", "elite1"}
+    paires = lambda comp: {(m["domicile"], m["exterieur"]) for m in _de(d, comp)}
+    assert paires("ligue_des_champions") == {("Paris Saint-Germain", "Real Madrid"), ("Arsenal", "Monaco")}   # pas Bayern - Inter
+    assert paires("coupe_de_france") == {("Lyon", "US Concarneau"), ("Olympique Imaginaire", "Marseille")}   # pas les deux amateurs
+    assert paires("champions_cup") == {("Section Paloise", "Leinster")}                                    # pas Leinster - Munster
+
+
+def test_clubs_de_reference_introuvables_met_la_source_en_panne():
+    fixtures = {k: v for k, v in build.charger_fixtures().items() if k != "espn:soccer/fra.1"}
+    d = construire([ESPN(hors_ligne=True, fixtures=fixtures)])
+    assert not _de(d, "coupe_de_france") and not _de(d, "ligue_des_champions")   # sans clubs de référence : rien n'est publié
+    assert any(s["source"] == "espn/coupe_de_france" and not s["ok"] for s in d["sources"])
+
+
+def test_classement_ligue1_depuis_espn_meme_si_football_data_fournit_les_matchs():
+    d = construire()
+    tableau = d["classements"]["ligue1"]["tableaux"][0]["lignes"]
+    assert [l["nom"] for l in tableau] == ["Paris Saint-Germain", "Marseille", "Monaco"]      # trié par rang, noms habituels
+    assert tableau[0]["points"] == 35 and tableau[0]["equipe"] == "11 V · 2 N · 1 D"
+    assert d["classements"]["ligue1"]["saison"] == "2026-27"
+
+
+def test_classement_d_une_ancienne_saison_ignore():
+    f = ESPN(hors_ligne=True, fixtures={"espn:soccer/fra.1:classement": {"children": [{"standings": {
+        "seasonDisplayName": "2022-23 French Ligue 1", "entries": [{"team": {"displayName": "Lille"}, "stats": [
+            {"name": "rank", "value": 1}, {"name": "points", "value": 80}]}]}}]}})
+    f.maintenant = MAINTENANT
+    assert f.classements({"id": "ligue1", "sport": "foot", "espn": "soccer/fra.1"}) is None
+    assert f.classements({"id": "top14", "sport": "rugby", "espn": "rugby/270559"}) is None   # rugby : ESPN ne donne qu'une saison ancienne
 
 
 def test_noms_ramenes_aux_noms_habituels():
@@ -63,15 +96,15 @@ def test_piege_rejete_et_amicaux_france_seulement():
     assert not any("Germany" in (m["domicile"], m["exterieur"]) for m in d["matchs"])
 
 
-def test_espn_en_panne_thesportsdb_reprend():
+def test_espn_en_panne_ne_bloque_pas_football_data():
     class EnPanne(ESPN):
         def evenements(self, *a, **k):
             raise SourceIndisponible("espn : panne simulée")
 
     fixtures = build.charger_fixtures()
-    d = construire([FootballData(hors_ligne=True, fixtures=fixtures), EnPanne(hors_ligne=True),
-                    TheSportsDB(hors_ligne=True, fixtures=fixtures)])
-    assert _de(d, "ligue2") and {m["source"] for m in _de(d, "ligue2")} == {"thesportsdb"}
+    d = construire([FootballData(hors_ligne=True, fixtures=fixtures), EnPanne(hors_ligne=True), TheSportsDB(hors_ligne=True, fixtures=fixtures)])
+    assert _de(d, "ligue1") and any(not s["ok"] for s in d["sources"])
+    assert {m["source"] for m in _de(d, "top14")} == {"thesportsdb"}   # le Top 14 est repris par TheSportsDB
 
 
 def test_annees_demandees():

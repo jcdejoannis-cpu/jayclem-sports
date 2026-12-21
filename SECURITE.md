@@ -103,7 +103,10 @@ par ligne (voir CLAUDE.md).
 15. **Familles de sports (étape 14, 21/12/2026)** : la liste des familles est fermée (`collector/sports.yaml`) ; le collecteur refuse
     un sport sans famille connue, et l'appli ignore toute famille mal formée ou inconnue (`donnees.js`, `filtres.js`). Aucun
     nouveau réseau, aucune nouvelle donnée, texte en `textContent`. Les matchs « à venir » périmés sont écartés avant publication.
-16. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
+16. **Première division seulement (étape 15, 21/12/2026)** : aucune nouvelle source (ESPN, déjà autorisée) ; les noms de clubs de référence
+    ne servent qu'à **supprimer** des matchs ; le classement de la Ligue 1 passe par `validate.classement()` et n'est publié que s'il date
+    de la saison en cours. Les suivis d'équipes disparues (Ligue 2, Pro D2) sont ignorés par l'appli sans erreur (testé).
+17. **Appli** : aucun `innerHTML`, `eval`, `new Function`, `document.write` ; tout texte par `textContent` ; identifiants des
     adresses filtrés (lettres, chiffres, `:_.-`) ; le service worker ne met en cache que le même site ; aucune bibliothèque
     JavaScript extérieure (donc rien à auditer avec `npm audit`).
 

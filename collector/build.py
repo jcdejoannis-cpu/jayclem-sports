@@ -134,6 +134,23 @@ def _date(iso: str) -> datetime:
 JOURS_PERIME = timedelta(days=3)  # un match « à venir » plus vieux que cela est écarté
 
 
+def _ajouter_classement(fournisseur, comp: dict, etiquette: str, classements: dict) -> int:
+    """Demande le classement à une source ; renvoie 1 s'il est rejeté par la validation, sinon 0. Une panne ne bloque rien."""
+    try:
+        brut = fournisseur.classements(comp)
+    except SourceIndisponible as exc:
+        log.warning("%s", exc)
+        return 0
+    if not brut:
+        return 0
+    try:
+        classements[comp["id"]] = validate.classement(brut)
+    except validate.DonneeInvalide as exc:
+        log.warning("Classement rejeté (%s) : %s", etiquette, exc)
+        return 1
+    return 0
+
+
 def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs: dict,
                maintenant: datetime | None = None) -> dict:
     maintenant = maintenant or datetime.now(timezone.utc)
@@ -160,6 +177,8 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 if completes[comp["id"]]:  # une seule ligne dans le journal par compétition
                     log.info("%s sauté : compétition déjà fournie en entier par une autre source", etiquette)
                     completes[comp["id"]] = False
+                if comp.get("classement") and comp["id"] not in classements:  # les matchs viennent d'ailleurs, le classement peut venir de cette source
+                    _ajouter_classement(fournisseur, comp, etiquette, classements)
                 continue
             try:
                 bruts = fournisseur.evenements(comp, a_venir, config["jours_resultats"])
@@ -175,13 +194,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 if getattr(fournisseur, "complet", False):
                     completes[comp["id"]] = True
             if comp.get("classement") and comp["id"] not in classements:
-                brut_classement = fournisseur.classements(comp)
-                if brut_classement:
-                    try:
-                        classements[comp["id"]] = validate.classement(brut_classement)
-                    except validate.DonneeInvalide as exc:
-                        rejets += 1
-                        log.warning("Classement rejeté (%s) : %s", etiquette, exc)
+                rejets += _ajouter_classement(fournisseur, comp, etiquette, classements)
             for brut in bruts:
                 try:
                     brut = dict(brut)

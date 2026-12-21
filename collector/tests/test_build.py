@@ -64,8 +64,6 @@ def test_matchs_a_venir_sans_limite_et_resultats_sur_6_mois():
 
 def test_genre_hommes_femmes():
     d = construire()
-    psg = [m for m in d["matchs"] if m["domicile"] == "Paris Saint-Germain" and m["exterieur"] == "Olympique Lyonnais"]
-    assert [m["genre"] for m in psg] == ["femmes"]
     assert any(m["genre"] == "femmes" and m["sport"] == "hand" for m in d["matchs"])
     assert build.genre_equipe("Gap Handball F") == "femmes"
     assert build.genre_equipe("F.C. Nantes") is None

@@ -5,11 +5,15 @@
 ligue1:
   - {chaine: Ligue 1+, acces: payant, url: "https://www.ligue1plus.fr/", confirme: false}
   - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-ligue2:
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-premiere_ligue:
+# Coupes (étape 15). Droits TV 2026-27 non vérifiés : à confirmer par le propriétaire.
+ligue_des_champions:
   - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-  - {chaine: Ligue 1+, acces: payant, url: "https://www.ligue1plus.fr/", confirme: false}
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+europa_league:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+coupe_de_france:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
 starligue:
   - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
   - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: false}
@@ -40,11 +44,6 @@ coupe_monde_rugby:
 # --- Rugby ---
 top14:
   - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-pro_d2:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-elite1:
-  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
 champions_cup:
   - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}

@@ -416,6 +416,29 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('6 decies. Première division seulement (étape 15) : coupes, classement de Ligue 1, suivis d’équipes disparues');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'foot', 'rugby'],
+      suivis: ['foot:dijon', 'comp:ligue2', 'rugby:pro-d2-fantome', 'edf-foot-h'] });
+    await p.goto(BASE + '#competition-ligue1'); await attendre(p);
+    await p.getByText('Classement', { exact: true }).first().click(); await attendre(p);
+    const ligne = p.locator('section.classement tr').filter({ hasText: 'Paris Saint-Germain' });
+    ok(await ligne.count() === 1 && (await ligne.textContent()).includes('35') && (await ligne.textContent()).includes('11 V · 2 N · 1 D'),
+      'Ligue 1 : classement de la saison en cours (points, victoires, nuls, défaites)');
+    await p.goto(BASE + '#competition-ligue_des_champions'); await attendre(p);
+    await p.getByText('Calendrier', { exact: true }).first().click(); await attendre(p);  // l'onglet « Classement » reste choisi d'une fiche à l'autre
+    ok(await p.getByText('Arsenal').count() > 0 && await p.getByText('Bayern Munich').count() === 0, 'Ligue des champions : seulement les matchs d’un club de Ligue 1');
+    await p.goto(BASE + '#competition-coupe_de_france'); await attendre(p);
+    await p.getByText('Calendrier', { exact: true }).first().click(); await attendre(p);
+    ok(await p.getByText('US Concarneau').count() > 0 && await p.getByText('FC Exemple Amateur').count() === 0, 'Coupe de France : les clubs amateurs entre eux sont absents');
+    for (const ecran of ['#accueil', '#agenda', '#resultats', '#suivis', '#equipe-foot%3Adijon', '#competition-ligue2', '#favori-tous']) {
+      await p.goto(BASE + ecran); await attendre(p);
+      ok((await p.locator('main').textContent()).length > 20, `suivi d’une équipe ou compétition disparue (Ligue 2, Pro D2) : ${ecran} s’affiche`);
+    }
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);
