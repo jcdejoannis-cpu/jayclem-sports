@@ -61,6 +61,10 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Équipes masculines et féminines (18/12/2026) | Un club a souvent le même nom pour les deux : l'identifiant d'une équipe **féminine finit par `-f`** (`foot:marseille-f`). Les anciens suivis qui ne désignaient qu'une équipe féminine sont convertis une fois au démarrage |
 | Équipes réserves (18/12/2026) | Hand amateur (FFHB) : un club présent dans deux championnats du même genre a deux équipes ; celle du plus bas niveau devient « Gap Handball 2 » (`numeroter_reserves`, ordre de `config.yaml`) |
 | Données anciennes (18/12/2026) | Quand le dernier résultat a plus de 30 jours : « Dernier résultat connu le 22 septembre. » (forme, résumés, fiche équipe) |
+| Familles de sports (21/12/2026, étape 14) | Les filtres montrent **6 familles** (Football ; Hand, hockey, rugby = « Sports d'équipe » ; Cyclisme ; Ski ; Auto-moto ; Natation) au lieu de 15 boutons ; une famille de plusieurs sports ouvre une 2e rangée. Le registre `sports.yaml` donne la `famille` de chaque sport. Les préférences restent une liste de sports (aucune conversion). Sélection de filtre : `tous`, `favoris`, un sport ou `fam:<id>` |
+| Championnats amateurs (21/12/2026) | Même règle dans l'**Agenda** et les **Résultats** : seuls les matchs des clubs près de chez moi ou suivis ; bouton « Championnats amateurs éloignés » pour tout voir (`amateurUtile` dans `modele.js`) |
+| Matchs périmés (21/12/2026) | Un match « à venir » vieux de plus de 3 jours (score jamais publié) est **écarté** par `build.py` (`JOURS_PERIME`), compté dans le journal |
+| Chaînes TV (21/12/2026) | Tant que `confirme` est faux, une ligne « Programme TV à vérifier auprès de la chaîne » est affichée une fois par match |
 | Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
 
 ## Organisation
@@ -93,7 +97,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
     athletes/<sport>.json    athlètes des listes officielles (ski, cyclisme, natation) et, pour le biathlon et le nordique, des 30 premiers des résultats ; chargés seulement à la demande
 collector/           collecte en Python (lancée par GitHub Actions)
   config.yaml        compétitions suivies et choix du fournisseur pro
-  sports.yaml        registre des sports (type, filtre de lieu, disciplines et catégories autorisées)
+  sports.yaml        registre des sports (type, filtre de lieu, famille, disciplines et catégories autorisées) et liste des familles
   cities.yaml        villes, coordonnées et autres noms
   clubs.yaml         clubs locaux : ville, sport, équipes, liens vérifiés (site, réseaux sociaux, HelloAsso, Score'n'co)
   calendriers/       calendrier de référence des grandes épreuves (YAML, dates « à confirmer »)
@@ -121,7 +125,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright) : 167 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 177 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -412,6 +416,11 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   anciens réglages convertis sur le téléphone ; cache `jayclem-v9` — 184 tests, 167 contrôles navigateur
   - [x] vérification en ligne (19/12) : 55 contrôles réussis, 0 rejet ; liste FIS du ski alpin introuvable (fichier annoncé pas encore publié) → repli sur la liste précédente — 186 tests
   - [ ] reste : freestyle, snowboard, VTT descente ; Mondial de hand féminin et Mondial de hockey ; natation, rugby, F1 2027, WRC
+- [~] Étape 14 : simplifier l'appli (21/12/2026, audit demandé par le propriétaire) — **vague 1 faite** : 6 familles de sports, amateurs
+  éloignés cachés partout, matchs périmés écartés, « Programme TV à vérifier », cache `jayclem-v10` — 188 tests, 177 contrôles navigateur
+  - audit du 21/12 : 15 sports, 3 288 événements, natation 0 événement, F1 2027 absente, Six Nations absent, foot sans Coupe d'Europe
+  - [ ] reste : vague 2 (Ligue des champions, Coupe de France, Six Nations, Pro D2, natation, F1 2027, classements), vague 3 (« Ajouter à mon agenda », « Ce soir / ce week-end », premier lancement en une question)
+  - **bloqués** : Mondiaux de hockey (iihf.com : vérification anti-robot) et Euros de hand (eurohandball.com : `/umbraco/` interdit par robots.txt) ; Mondial de hand féminin : attendre la publication par l'IHF
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)

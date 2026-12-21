@@ -183,6 +183,13 @@ Chaque étape comporte sa vérification de sécurité.
     - *Sécurité :* lecture seule de pages publiques, champs fermés, tailles et nombres de pages plafonnés, courses finies reprises
       et revalidées, conversion des réglages limitée aux anciennes formes exactes.
     - reste : freestyle et snowboard, VTT descente, Coupes d'Europe de ski, Jeux olympiques 2030 (pas encore publiés).
+14. 🔄 **Simplifier l'appli** (audit du 21/12, choix du propriétaire « simplifier d'abord ») — vague 1 faite : 15 sports regroupés en
+    6 familles dans les filtres, l'Agenda comme les Résultats (`famille` dans `sports.yaml`) ; championnats amateurs éloignés cachés
+    partout (bouton pour les voir) ; matchs « à venir » vieux de plus de 3 jours écartés par le robot ; mention « Programme TV à
+    vérifier » ; cache `jayclem-v10`. *Sécurité :* familles = liste fermée validée par le collecteur et par l'appli, texte en `textContent`.
+    - reste (vague 2) : Ligue des champions, Europa League, Coupe de France, Six Nations, Pro D2 complète, natation, F1 2027, classements ;
+      (vague 3) : « Ajouter à mon agenda » (.ics), bloc « Ce soir / ce week-end », premier lancement en une question ;
+      Mondial de hand féminin (IHF, dès sa publication). Bloqués : Mondiaux de hockey (iihf.com protégé contre les robots) et Euros de hand (eurohandball.com : données interdites aux robots).
 
 ## 5. Questions ouvertes
 

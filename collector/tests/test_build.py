@@ -110,6 +110,36 @@ def test_aucune_cle_dans_la_sortie(tmp_path, monkeypatch):
         assert "cle-secrete-de-test" not in f.read_text(encoding="utf-8")
 
 
+def test_match_a_venir_perime_ecarte():
+    """Un match « à venir » dont la date a plus de 3 jours (score jamais publié) n'est plus publié ; un récent reste."""
+    from providers.base import Fournisseur
+
+    def match(ident, jours):
+        debut = (MAINTENANT - __import__("datetime").timedelta(days=jours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return {"type": "match", "id": ident, "sport": "foot", "niveau": "pro", "competition": "Ligue 1", "competition_id": "ligue1",
+                "genre": "hommes", "debut": debut, "domicile": "Equipe Alpha", "exterieur": "Equipe Beta", "statut": "a_venir",
+                "source": "test"}
+
+    class Fausse(Fournisseur):
+        nom = "fausse"
+
+        def evenements(self, competition, *a, **k):
+            return [match("vieux", 10), match("recent", 1), match("futur", -5)] if competition["id"] == "ligue1" else []
+
+    d = construire([Fausse(hors_ligne=True)])
+    assert sorted(e["id"] for e in d["evenements"]) == ["futur", "recent"]
+
+
+def test_familles_de_sports_dans_l_index(tmp_path):
+    index = ecrire(construire(), tmp_path)
+    assert [f["id"] for f in index["familles"]] == ["football", "equipe", "cyclisme", "ski", "mecanique", "natation"]
+    ids_sports = {s["id"] for s in index["sports"]}
+    for f in index["familles"]:
+        assert f["icone"] in ids_sports and f["nom"] and f["nom_court"]
+    assert all(s["famille"] in {f["id"] for f in index["familles"]} for s in index["sports"])
+    assert {s["id"] for s in index["sports"] if s["famille"] == "cyclisme"} == {"cyclisme_route", "cyclocross", "vtt"}
+
+
 def test_un_fichier_par_sport_et_index_coherent(tmp_path):
     d = construire()
     index = ecrire(d, tmp_path)

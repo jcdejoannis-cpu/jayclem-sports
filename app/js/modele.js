@@ -20,7 +20,13 @@ export const nomSport = (id) => (sport(id) || {}).nom || id;
 /** Nom court pour les boutons (« Hockey » plutôt que « Hockey sur glace »). */
 export const nomCourtSport = (id) => ({ hockey: 'Hockey', f1: 'F1', rallye: 'Rallye', moto: 'MotoGP', cyclisme_route: 'Vélo route' }[id] || nomSport(id));
 export const nomLongSport = (id) => NOMS_LONGS[id] || nomSport(id);
-export const estEquipe = (id) => (sport(id) || {}).type === 'equipe';
+/** Familles de sports (une puce chacune dans les filtres). Une sélection de filtre vaut « fam:<id> » pour une famille entière. */
+export const familles = () => (Array.isArray(ETAT.index.familles) ? ETAT.index.familles : []);
+export const familleDe = (idSport) => (sport(idSport) || {}).famille || null;
+/** Sport « représentatif » d'une sélection de filtre : le sport lui-même, ou le premier d'une famille (même type dans toute la famille). */
+export const sportRef = (sel) => (typeof sel === 'string' && sel.startsWith('fam:')
+  ? (ETAT.index.sports.find((s) => s.famille === sel.slice(4)) || {}).id : sel);
+export const estEquipe = (id) => (sport(sportRef(id)) || {}).type === 'equipe';
 export const competition = (id) => ETAT.index.competitions.find((c) => c.id === id);
 
 export function tousLesEvenements() {
@@ -192,6 +198,13 @@ export function clubsPresDeMoi() {
 }
 
 export const NOM_LIEN_CLUB = { site: 'Site du club', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', helloasso: 'Page HelloAsso', scorenco: 'Page Score’n’co' };
+
+/** Match amateur : gardé seulement si un des deux clubs est près de chez moi (ou suivi). */
+export function amateurUtile(e) {
+  if (e.type !== 'match' || e.niveau !== 'amateur') return true;
+  if (ETAT.prefs.suivis.some((id) => concerne(id, e))) return true;
+  return Boolean(procheDeMesVilles(e.ville_domicile) || procheDeMesVilles(e.ville_exterieur));
+}
 
 export function procheDeMesVilles(nomVille) {
   if (!nomVille) return null;

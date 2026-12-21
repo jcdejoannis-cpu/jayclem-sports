@@ -14,6 +14,7 @@ const CLE = 'jayclem.preferences.v1';
 const PREFS = { bienvenueFaite: true, villes: ['Gap', 'Paris'], sports: ['hockey', 'hand', 'foot', 'ski_alpin', 'biathlon', 'cyclocross', 'f1'],
   suivis: ['hockey:rapaces-de-gap', 'edf-foot-h', 'edf-rugby-h', 'edf-biathlon-f', 'biathlon:camille-roussel', 'comp:f1'] };
 
+const DATE_DU_TEST = '2026-12-19T12:00:00Z';
 let echecs = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ok   ' : '  ÉCHEC ') + msg); if (!cond) echecs += 1; };
 
@@ -33,6 +34,7 @@ function serveur() {
 
 async function page(navigateur, options, prefs) {
   const ctx = await navigateur.newContext(options);
+  await ctx.clock.setFixedTime(new Date(DATE_DU_TEST));  // les fausses données sont datées de la semaine du 19/12/2026 : on fige l'horloge
   if (prefs !== undefined) await ctx.addInitScript(([cle, p]) => { if (!sessionStorage.getItem('init')) { localStorage.setItem(cle, typeof p === 'string' ? p : JSON.stringify(p)); sessionStorage.setItem('init', '1'); } }, [CLE, prefs]);
   const p = await ctx.newPage();
   p.erreurs = [];
@@ -370,7 +372,12 @@ const attendre = (p) => p.waitForTimeout(600);
     const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: six });
     await p.goto(BASE + '#agenda'); await attendre(p);
     const puces = await p.locator('.puces .puce span').allTextContents();
-    ok(['Vélo route', 'Cyclocross', 'VTT', 'Ski alpin', 'Ski nordique', 'Biathlon'].every((n) => puces.includes(n)), `les 6 sports ont leur bouton de filtre (${puces.join(', ')})`);
+    ok(puces.includes('Cyclisme') && puces.includes('Ski') && !puces.includes('Cyclocross'), `6 sports = 2 familles dans les filtres, pas 6 boutons (${puces.join(', ')})`);
+    await p.locator('.puces:not(.sous-puces) .puce', { hasText: 'Cyclisme' }).click(); await attendre(p);
+    const sous = await p.locator('.sous-puces .puce span').allTextContents();
+    ok(['Tous', 'Vélo route', 'Cyclocross', 'VTT'].every((n) => sous.includes(n)), `la famille Cyclisme ouvre ses 3 sports (${sous.join(', ')})`);
+    await p.locator('.sous-puces .puce', { hasText: 'Cyclocross' }).click(); await attendre(p);
+    ok(await p.locator('.puce.actif').count() >= 1 && (await p.locator('main').textContent()).length > 50, 'un sport de la famille se choisit');
     await p.goto(BASE + '#epreuve-fis%3A900101'); await attendre(p);
     ok(await p.locator('h1').textContent() === 'Géant femmes' && await p.locator('section.classement table').first().locator('tbody tr').count() === 30,
       'ski alpin (FIS) : fiche d’une course avec les 30 premiers');
@@ -387,6 +394,24 @@ const attendre = (p) => p.waitForTimeout(600);
       'fichiers publiés : ni date de naissance, ni dossard, ni jury, ni code FIS, ni course piégée');
     const biathletes = JSON.parse(fs.readFileSync(path.join(RACINE, 'data', 'athletes', 'biathlon.json'), 'utf8')).athletes;
     ok(biathletes.some((x) => x.nation !== 'FRA'), 'biathlon : les étrangers classés dans les 30 premiers peuvent être suivis');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
+  console.log('6 nonies. Simplification (étape 14) : familles de sports, amateurs éloignés cachés, programme TV à vérifier');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap'], sports: ['hand', 'hockey'] });
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const puces = await p.locator('.puces:not(.sous-puces) .puce span').allTextContents();
+    ok(puces.includes("Sports d'équipe") && !puces.includes('Handball') && !puces.includes('Hockey'), `hand et hockey sont regroupés dans une seule puce (${puces.join(', ')})`);
+    ok(await p.getByText('Frontignan Thau Handball N3').count() === 0, 'Agenda : un match amateur loin de Gap est caché par défaut');
+    ok(await p.getByText('Gap Handball').count() > 0, 'Agenda : le match amateur de Gap reste affiché');
+    ok(await p.locator('.tv-note').count() > 0, 'Agenda : « Programme TV à vérifier » quand les chaînes ne sont pas confirmées');
+    await p.getByRole('button', { name: /amateurs éloignés : masqués/ }).click(); await attendre(p);
+    ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « amateurs éloignés » les affiche');
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    ok(await p.locator('.sous-titre-famille').count() === 6, 'Mes suivis : « Mes sports » rangés en 6 familles');
+    ok(await p.locator('.grille-sports .tuile-sport').count() === 15, 'Mes suivis : les 15 sports restent choisissables');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }

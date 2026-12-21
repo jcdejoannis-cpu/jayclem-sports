@@ -131,6 +131,9 @@ def _date(iso: str) -> datetime:
     return datetime.fromisoformat(iso.replace("Z", "+00:00"))
 
 
+JOURS_PERIME = timedelta(days=3)  # un match « à venir » plus vieux que cela est écarté
+
+
 def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs: dict,
                maintenant: datetime | None = None) -> dict:
     maintenant = maintenant or datetime.now(timezone.utc)
@@ -145,6 +148,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
             fournisseur.ville_de, fournisseur.villes, fournisseur.reglages = resolveur.ville, villes, config
 
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
+    perimes = 0
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
     completes = {}  # compétitions déjà fournies en entier par une source « complète » (ex. football-data)
     for fournisseur in fournisseurs:
@@ -199,12 +203,17 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 # Une épreuve de plusieurs jours compte jusqu'à sa fin.
                 if _date(e.get("fin") or e["debut"]) < debut_fenetre or (fin_fenetre and _date(e["debut"]) > fin_fenetre):
                     continue
+                if e["type"] == "match" and e["statut"] == "a_venir" and _date(e["debut"]) < maintenant - JOURS_PERIME:
+                    perimes += 1  # « à venir » depuis plus de 3 jours : la source n'a jamais publié le score
+                    continue
                 cles = cles_doublon(e)
                 if any(c in vus for c in cles):
                     continue
                 vus.update(cles)
                 evenements.append(e)
 
+    if perimes:
+        log.info("%d matchs « à venir » dont la date est passée depuis plus de 3 jours écartés", perimes)
     evenements.sort(key=lambda e: e["debut"])
     renommees = numeroter_reserves(evenements, config["competitions"])
     if renommees:
@@ -507,7 +516,7 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
         evts = [e for e in donnees["evenements"] if e["sport"] == sport_id]
         octets = _ecrire_json(dossier / "sports" / f"{sport_id}.json",
                               {"genere_le": genere, "sport": sport_id, "evenements": evts})
-        entree = {k: sport[k] for k in ("id", "nom", "icone", "type", "lieu", "defaut", "phase")}
+        entree = {k: sport[k] for k in ("id", "nom", "icone", "type", "lieu", "defaut", "phase", "famille")}
         entree.update({"fichier": f"sports/{sport_id}.json", "nombre": len(evts), "octets": octets})
         athletes = (donnees.get("athletes") or {}).get("par_sport", {}).get(sport_id) or []
         if athletes:
@@ -526,6 +535,8 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
         _ecrire_json(dossier / "competitions" / f"{comp_id}.json", {"genere_le": genere, **classement})
     index = {
         "genere_le": genere,
+        "familles": [{"id": f["id"], "nom": f["nom"], "nom_court": f.get("nom_court", f["nom"]), "icone": f["icone"]}
+                     for f in validate.FAMILLES.values()],
         "sports": sports_index,
         "competitions": [{"id": c["id"], "nom": c["nom"], "sport": c["sport"], "genre": c.get("genre"),
                           "type": c.get("type", "match"),

@@ -146,6 +146,10 @@ ul, ol { padding: 0; list-style: none; }
 }
 .puce.actif { background: var(--ink); color: var(--bg); }
 .puce-plus { border-style: dashed; }
+.sous-puces { margin-top: 6px; }
+.puce.petite { min-height: 36px; padding: 0 10px; font-size: 14px; border-width: 1px; }
+.bascule { margin-top: 8px; min-height: 44px; padding: 0 12px; border: 1px dashed var(--ink); background: transparent; font-size: 14px; font-weight: 600; text-align: left; }
+.bascule[aria-pressed='true'] { border-style: solid; }
 .puce-favoris { border-color: var(--accent); }
 .puce-favoris.actif { background: var(--accent); color: var(--sur-accent); }
 
@@ -308,6 +312,7 @@ a.compacte-titre:hover { text-decoration: underline; }
   background: transparent; font-weight: 600; font-size: 15px; text-decoration: none;
 }
 .ajouts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sous-titre-famille { margin: 14px 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
 .grille-sports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 @media (min-width: 600px) { .grille-sports { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tuile-sport {
@@ -382,3 +387,5 @@ a.compacte-titre:hover { text-decoration: underline; }
 
 /* Titres de rubrique dans les fiches et les blocs */
 .contenu > div > .titre-ligne, .fiche-section { margin-top: 24px; }
+
+.tv-note { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
