@@ -41,6 +41,16 @@ def test_clubs_de_reference_introuvables_met_la_source_en_panne():
     assert any(s["source"] == "espn/coupe_de_france" and not s["ok"] for s in d["sources"])
 
 
+def test_clubs_de_reference_de_la_saison_en_cours_seulement():
+    """L'année civile 2026 contient la fin de 2025-26 : un club relégué (Nantes) n'est plus un club de Ligue 1."""
+    def match(annee, dom, ext):
+        return {"season": {"year": annee}, "competitions": [{"competitors": [
+            {"homeAway": "home", "team": {"displayName": dom}}, {"homeAway": "away", "team": {"displayName": ext}}]}]}
+    f = ESPN(hors_ligne=True, fixtures={"espn:soccer/fra.1": {"events": [
+        match(2025, "Nantes", "Lille"), match(2026, "Lille", "Lens")]}})
+    assert f._clubs("soccer/fra.1", 30) == {"Lille", "Lens"}
+
+
 def test_classement_ligue1_depuis_espn_meme_si_football_data_fournit_les_matchs():
     d = construire()
     tableau = d["classements"]["ligue1"]["tableaux"][0]["lignes"]
