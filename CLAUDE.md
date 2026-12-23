@@ -55,7 +55,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Cyclocross (18/12/2026) | Sources officielles de l'UCI : **calendrier** des courses à venir (uci.org) et **résultats** (DataRide). Coupe du monde, Mondiaux, championnats d'Europe et de France ; élites, espoirs et juniors. Chaque résultat garde les **30 premiers et tous les Français** |
 | Hockey (18/12/2026) | **Site officiel de la FFHG** : Ligue Magnus (et son classement), Coupe de France, Division 1 (amateur), championnat féminin Élite. Noms « Hormadi Anglet » et « Pionniers de Chamonix Mont-Blanc » gardés (suivis inchangés) |
 | Mondial de hand (18/12/2026) | **Site officiel de l'IHF** : tous les matchs dont les deux équipes sont connues, phase dans le nom (« – Tour préliminaire, groupe D »), pays en français |
-| **Tout tourne autour des favoris** (23/12/2026, étape 17) | Demande du propriétaire (« ça devient une usine à gaz »). Un **cœur** à côté de chaque équipe, compétition et athlète classé ; un seul mot, « **Mes favoris** » (plus de « suivis » à l'écran ; `#suivis`, `suivis` et `basculerSuivi` restent les noms du code). Retirer un favori affiche « Annuler ». **Agenda et Résultats ont le même haut** : « Mes favoris » (par défaut dès qu'on en a un) ou « Tout » ; les filtres sont dans une fenêtre « Filtrer », seulement dans « Tout ». Résultats « Mes favoris » = par journée, un mois à la fois. **Ne plus ajouter de sport ni de source** tant que le propriétaire ne le demande pas |
+| **Tout tourne autour des favoris** (23/12/2026, étape 17) | Demande du propriétaire (« ça devient une usine à gaz »). Un **cœur** à côté de chaque équipe, compétition et athlète classé ; un seul mot, « **Mes favoris** » (plus de « suivis » à l'écran ; `#suivis`, `suivis` et `basculerSuivi` restent les noms du code). Retirer un favori affiche « Annuler ». **Agenda et Résultats ont le même haut** : « Mes favoris » (par défaut dès qu'on en a un) ou « Tout » ; les filtres sont dans une fenêtre « Filtrer », seulement dans « Tout ». Résultats « Mes favoris » = par journée, un mois à la fois. **Un seul favori à la fois** (étape 18, demande du propriétaire) : rangée « Tous · Rapaces de Gap · … » sous « Mes favoris », choix commun à l'Agenda et aux Résultats, gardé en mémoire seulement (`favoriChoisi` dans `filtres.js`) ; noms courts `nomCourtSuivi`. **Ne plus ajouter de sport ni de source** tant que le propriétaire ne le demande pas |
 | Accueil (23/12/2026) | Deux rubriques : **« Ce soir et ce week-end »** (aujourd'hui, puis vendredi à dimanche : mes favoris et ce qui se joue près de chez moi ; sinon les 3 prochains) et **« Mes favoris »** (une carte par favori, ceux qui jouent bientôt d'abord, 8 puis « Voir mes N favoris » ; la carte ouvre la fiche). Plus de « Personnaliser l'accueil ». Les anciens liens `#favori-<id>` mènent à la fiche |
 | Résultats « Tous » / un sport (18/12/2026) | **La dernière journée de chaque compétition** (3 lignes au plus depuis le 23/12, lien vers la fiche pour tout voir). Championnats amateurs : seulement les matchs des clubs près de chez moi ou suivis. (Avant : 74 écrans de téléphone) |
 | Équipes masculines et féminines (18/12/2026) | Un club a souvent le même nom pour les deux : l'identifiant d'une équipe **féminine finit par `-f`** (`foot:marseille-f`). Les anciens suivis qui ne désignaient qu'une équipe féminine sont convertis une fois au démarrage |
@@ -127,7 +127,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 213 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 226 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -454,6 +454,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   rubriques, chaînes sur une ligne, cache `jayclem-v11` — 204 tests, 213 contrôles navigateur
   - [x] vérification en ligne (23/12) : 58 contrôles réussis, 0 rejet, cœurs et favoris bons
   - mesuré avec les vraies données (7 favoris, 11 sports) : Agenda de 8 écrans à 1,3 ; Accueil de 5,2 à 2,9
+- [x] Étape 18 : un seul favori à la fois dans l'Agenda et les Résultats (23/12/2026) — cache `jayclem-v12`, 226 contrôles navigateur
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests

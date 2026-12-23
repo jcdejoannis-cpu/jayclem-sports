@@ -1,9 +1,9 @@
-// Haut de l'Agenda et des Résultats : « Mes favoris » ou « Tout ». Les filtres (sport, Hommes / Femmes, lieu, amateurs)
+// Haut de l'Agenda et des Résultats : « Mes favoris » (tous, ou un seul à la fois) ou « Tout ». Les filtres (sport, Hommes / Femmes, lieu, amateurs)
 // ne servent que dans « Tout » : ils sont rangés dans une fenêtre, derrière le bouton « Filtrer ».
 import { h, icone } from '../outils.js';
 import { ETAT, sport, nomCourtSport, nomLongSport, estEquipe, cotesDansMesVilles, concerne, familles, amateurUtile, tousLesEvenements,
-  suivisDe, nomSuivi, estEdf, personnes, idAthlete, rang } from '../modele.js';
-import { segment, ouvrirFeuille, vide } from '../composants.js';
+  suivisDe, nomSuivi, nomCourtSuivi, suiviConnu, sportDuSuivi, estEdf, personnes, idAthlete, rang } from '../modele.js';
+import { segment, ouvrirFeuille, vide, lienFavori } from '../composants.js';
 
 /** Sélection de filtre : « tous », un sport (id) ou une famille entière (« fam:<id> »). */
 const idFamille = (sel) => (typeof sel === 'string' && sel.startsWith('fam:') ? sel.slice(4) : (sport(sel) || {}).famille || null);
@@ -13,11 +13,56 @@ export const nouveauxFiltres = () => ({ vue: null, ...SANS_FILTRE });
 /** Tant qu'on n'a rien choisi : mes favoris si j'en ai, sinon tout. */
 export const vueCourante = (ctx, f) => f.vue || (ctx.prefs.suivis.length ? 'favoris' : 'tout');
 
+// ---- Un seul favori à la fois : le choix est commun à l'Agenda et aux Résultats, et oublié à la fermeture de l'appli ----
+const CHOIX = { id: null, defilement: 0 };
+const NB_LIGNES_FAVORI = 10;
+/** Le favori choisi, ou null (« Tous ») ; un favori retiré entre-temps ne compte plus. */
+export const favoriChoisi = () => (CHOIX.id && ETAT.prefs.suivis.includes(CHOIX.id) && suiviConnu(CHOIX.id) ? CHOIX.id : null);
+
+/** Cet événement est-il dans la vue « Mes favoris » ? */
+export function dansMesFavoris(e) {
+  const seul = favoriChoisi();
+  return seul ? concerne(seul, e) : suivisDe(e).length > 0;
+}
+
+/** Mois à montrer : un à la fois ; pour un seul favori, assez de mois pour remplir l'écran. */
+export function nombreDeMois(evts, mois, moisDe, f) {
+  let n = 1;
+  if (favoriChoisi()) while (n < mois.length && evts.filter((e) => mois.indexOf(moisDe(e)) < n).length < NB_LIGNES_FAVORI) n += 1;
+  return n + f.mois - 1;
+}
+
+function rangeeFavoris(ctx, f) {
+  const connus = ctx.prefs.suivis.filter(suiviConnu);
+  if (connus.length < 2) return null;
+  const choisi = favoriChoisi();
+  const puce = (id, texte, nom) => h('button', { type: 'button', class: 'puce' + (choisi === id ? ' actif' : ''), 'aria-pressed': choisi === id ? 'true' : 'false', 'aria-label': nom,
+    'data-favori': id || 'tous', onclick: () => { CHOIX.id = id; f.mois = 1; window.scrollTo(0, 0); ctx.rendre(); } }, [id ? icone(sportDuSuivi(id), 18) : null, h('span', { texte })]);
+  const rangee = h('div', { class: 'puces rangee-favoris', role: 'group', 'aria-label': 'Choisir un favori', onscroll: () => { CHOIX.defilement = rangee.scrollLeft; } },
+    [puce(null, 'Tous', 'Tous mes favoris'), connus.map((id) => puce(id, nomCourtSuivi(id), nomSuivi(id)))]);
+  requestAnimationFrame(() => {  // garde la position, et montre le favori choisi s'il est hors de l'écran
+    rangee.scrollLeft = CHOIX.defilement;
+    const actif = rangee.querySelector('.actif');
+    if (!actif) return;
+    const r = rangee.getBoundingClientRect();
+    const a = actif.getBoundingClientRect();
+    if (a.left < r.left + 16) rangee.scrollLeft += a.left - r.left - 16;
+    else if (a.right > r.right - 16) rangee.scrollLeft += a.right - r.right + 16;
+  });
+  return rangee;
+}
+
+/** Sous la liste d'un seul favori : sa fiche (forme, classement, page du club). */
+export function lienFicheChoisie() {
+  const id = favoriChoisi();
+  return id ? h('a', { href: lienFavori(id), class: 'lien-suite' }, [`Fiche : ${nomSuivi(id)}`, icone('suite', 16)]) : null;
+}
+
 export function enTeteFavoris(ctx, f, { avecLieu }) {
   const vue = vueCourante(ctx, f);
   const choix = segment('Afficher', [{ id: 'favoris', label: 'Mes favoris', icone: 'coeur' }, { id: 'tout', label: 'Tout', aria: 'Tout, pour mes sports' }], vue,
     (v) => { f.vue = v; f.mois = 1; ctx.rendre(); });
-  if (vue === 'favoris') return h('div', { class: 'filtres filtres-haut' }, choix);
+  if (vue === 'favoris') return h('div', { class: 'filtres' }, [h('div', { class: 'filtres-haut' }, choix), rangeeFavoris(ctx, f)]);
   if (f.sport !== 'tous' && !ctx.prefs.sports.some((s) => s === f.sport || 'fam:' + idFamille(s) === f.sport)) f.sport = 'tous';  // sport retiré de mes sports
   const actifs = filtresActifs(f);
   return h('div', { class: 'filtres' }, [
@@ -54,7 +99,8 @@ export function sansFavori(ctx, f) {
 
 /** Pourquoi cet événement est dans mes favoris, quand les cœurs de la ligne ne le montrent pas déjà. */
 export function pourFavori(e) {
-  const suivis = suivisDe(e);
+  const seul = favoriChoisi();
+  const suivis = suivisDe(e, seul ? [seul] : undefined);
   if (e.type === 'match') {
     if (suivis.some((id) => !id.startsWith('comp:'))) return null;   // une des deux équipes a son cœur plein
   } else if (e.statut === 'termine') {
@@ -62,6 +108,7 @@ export function pourFavori(e) {
       .map((id) => personnes(e).find((p) => idAthlete(e.sport, p.nom) === id)).filter(Boolean).map((p) => `${p.nom} : ${rang(p.rang)}`);
     if (place.length) return place.join(', ');
   }
+  if (seul) return null;  // son nom est déjà en haut de l'écran
   const autres = suivis.filter((id) => !id.startsWith('comp:'));
   return e.type === 'match' ? nomSuivi(suivis[0]) : autres.length ? nomSuivi(autres[0]) + (autres.length > 1 ? ` + ${autres.length - 1}` : '') : null;
 }

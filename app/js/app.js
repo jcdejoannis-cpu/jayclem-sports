@@ -156,11 +156,12 @@ function rendreEntete(vue, enFiche) {
   ]), ...(vue.filtres ? [vue.filtres] : []));
 }
 
-/** Au clavier, le cœur qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
+/** Au clavier, le cœur (ou le favori choisi) qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
 function positionCoeur() {
-  const id = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.coeur : null;
+  const cle = (x) => x.dataset.coeur || x.dataset.favori;
+  const id = document.activeElement && document.activeElement.dataset ? cle(document.activeElement) : null;
   if (!id) return null;
-  const memes = () => [...document.querySelectorAll('[data-coeur]')].filter((x) => x.dataset.coeur === id);
+  const memes = () => [...document.querySelectorAll('[data-coeur], [data-favori]')].filter((x) => cle(x) === id);
   const rangCoeur = memes().indexOf(document.activeElement);
   return () => { const c = memes()[rangCoeur]; if (c) c.focus({ preventScroll: true }); };
 }

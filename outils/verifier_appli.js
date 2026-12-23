@@ -143,7 +143,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#agenda'); await attendre(p);
     const lignesFav = await p.locator('.ligne').count();
     ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).getAttribute('aria-pressed') === 'true' && lignesFav > 0, `Agenda : s’ouvre sur « Mes favoris » (${lignesFav} lignes)`);
-    ok(await p.getByRole('button', { name: 'Filtrer' }).count() === 0 && await p.locator('header .puce').count() === 0, 'Agenda « Mes favoris » : aucun filtre à l’écran');
+    ok(await p.getByRole('button', { name: 'Filtrer' }).count() === 0 && await p.locator('header .puce:not([data-favori])').count() === 0, 'Agenda « Mes favoris » : aucun filtre à l’écran');
     const justifiees = await p.locator('.ligne').evaluateAll((ls) => ls.every((l) => l.querySelector('.coeur.actif') || l.querySelector('.pour')));
     ok(justifiees, 'Agenda « Mes favoris » : chaque ligne a un cœur plein ou dit quel favori est concerné');
     await afficher(p, 'Tout');
@@ -181,6 +181,41 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.evaluate(() => document.activeElement.classList.contains('coeur')), 'au clavier, la sélection reste sur le cœur');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
+  }
+  console.log('5 ter. Un seul favori à la fois (étape 18)');
+  {
+    const p = await page(nav, devices['iPhone 13'], PREFS);
+    const puce = (nom) => p.locator('.rangee-favoris').getByRole('button', { name: nom, exact: true });
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    ok(await p.locator('.rangee-favoris .puce').count() === PREFS.suivis.length + 1 && await puce('Tous mes favoris').getAttribute('aria-pressed') === 'true',
+      `Agenda : « Tous » et un bouton par favori (${await p.locator('.rangee-favoris .puce').count()})`);
+    await puce('Rapaces de Gap').click(); await attendre(p);
+    const lignes = await p.locator('.ligne').allTextContents();
+    ok(lignes.length > 0 && lignes.every((t) => t.includes('Rapaces de Gap')), `Agenda des Rapaces : seulement leurs matchs (${lignes.length})`);
+    ok(await p.getByRole('link', { name: 'Fiche : Rapaces de Gap' }).getAttribute('href') === '#equipe-hockey%3Arapaces-de-gap', 'un lien mène à la fiche du favori choisi');
+    await p.locator('a.onglet', { hasText: 'Résultats' }).click(); await attendre(p);
+    const res = await p.locator('.ligne').allTextContents();
+    ok(await puce('Rapaces de Gap').getAttribute('aria-pressed') === 'true' && res.length > 0 && res.every((t) => t.includes('Rapaces de Gap')), `le choix suit dans les Résultats : seulement les Rapaces (${res.length})`);
+    await puce('Camille Roussel').click(); await attendre(p);
+    ok(await p.locator('.ligne').count() > 0 && await p.locator('.ligne').count() === await p.locator('.pour').filter({ hasText: /^Camille Roussel : \d+(er|e)$/ }).count(),
+      'Résultats d’une athlète : sa place à chaque course');
+    await puce('Championnat du monde de F1').click(); await attendre(p);
+    ok(await p.locator('.ligne').count() > 0 && (await p.locator('.ligne .lien-comp').allTextContents()).every((t) => t.includes('F1')), 'Résultats d’une compétition favorite : rien d’autre');
+    ok(await p.locator('.rangee-favoris .actif').evaluate((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'le favori choisi est visible dans la rangée');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
+    await puce('Rapaces de Gap').click(); await attendre(p);
+    await p.locator('main .coeur.actif').first().click(); await attendre(p);
+    ok(await puce('Tous mes favoris').getAttribute('aria-pressed') === 'true' && await puce('Rapaces de Gap').count() === 0 && await p.locator('.ligne').count() > 0, 'favori retiré pendant qu’il est choisi : retour à « Tous »');
+    await p.getByRole('button', { name: 'Annuler' }).click(); await attendre(p);
+    ok(await puce('Rapaces de Gap').count() === 1, '« Annuler » le remet dans la rangée');
+    await puce('Tous mes favoris').focus(); await p.keyboard.press('Enter'); await attendre(p);
+    ok(await p.evaluate(() => document.activeElement.dataset.favori === 'tous') && await puce('Tous mes favoris').getAttribute('aria-pressed') === 'true', 'au clavier : retour à « Tous », la sélection reste en place');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+    const seul = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: ['hockey:rapaces-de-gap', 'foot:dijon'] });
+    await seul.goto(BASE + '#agenda'); await attendre(seul);
+    ok(await seul.locator('.rangee-favoris').count() === 0 && await seul.locator('.ligne').count() > 0, 'un seul favori connu : pas de rangée inutile');
+    await seul.context().close();
   }
   {
     // Réglages d'avant l'étape 17 (accueil personnalisé) : lus sans erreur, la clé en trop est oubliée.

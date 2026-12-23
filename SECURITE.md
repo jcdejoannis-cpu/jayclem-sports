@@ -117,6 +117,7 @@ par ligne (voir CLAUDE.md).
     Les réglages de l'ancien accueil (`ordre`, `masques`) sont ignorés à la lecture.
 20. **Reprise des données publiées (23/12)** : le robot relit aussi les classements de notre propre site ; taille limitée, revalidés comme toute
     donnée externe, repris seulement si leur source est en panne. Un refus (401, 403) n'est jamais contourné.
+21. **Un seul favori à la fois (23/12)** : affichage seulement ; le choix doit figurer dans les favoris contrôlés, il reste en mémoire et n'est pas envoyé.
 
 ## 3. Contrôles effectués le 18/12/2026
 | Contrôle | Résultat |
