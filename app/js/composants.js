@@ -1,4 +1,5 @@
 // Morceaux d'interface réutilisés par tous les écrans (style A2 « Panneau de score »).
+import { nomPays } from './pays.js';
 import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourCourt, titreJour, cleJour } from './outils.js';
 import { ETAT, nomSport, estEquipe, idEquipe, cotesDansMesVilles, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi } from './modele.js';
 import { idValide } from './preferences.js';
@@ -9,7 +10,7 @@ export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
 export function lienFavori(id) { const f = ficheDuSuivi(id); return lienFiche(f.genre, f.id); }
 
 // ---- Cœur : ajoute aux favoris, ou retire ----
-export const ACTIONS = { basculerSuivi: () => {} };  // rempli par app.js au démarrage
+export const ACTIONS = { basculerSuivi: () => {}, annoncer: () => {} };  // rempli par app.js au démarrage
 export function coeur(id, nom) {
   if (!idValide(id)) return null;
   const on = ETAT.prefs.suivis.includes(id);
@@ -85,7 +86,7 @@ export function ligneEvenement(e, { pour, caseJour, sport } = {}) {
   } else {
     corps.push(h('div', { class: 'equipes' }, [
       h('p', { class: 'nom-coeur' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), coeur('comp:' + e.competition_id, e.competition)]),
-      h('p', { class: 'lieu-epreuve', texte: [e.ville, e.pays].filter(Boolean).join(', ') })]));
+      h('p', { class: 'lieu-epreuve', texte: [e.ville, nomPays(e.pays)].filter(Boolean).join(', ') })]));
     const details = [libelleDiscipline(e.discipline), e.en_france ? 'En France' : e.pays ? 'À l’étranger' : ''].filter(Boolean).join(' · ');
     corps.push(h('p', { class: 'meta' }, [lienCompetition(e), details ? ' · ' + details : '']));
     if (!e.date_confirmee) corps.push(h('p', { class: 'a-confirmer', texte: 'Date à confirmer' }));
@@ -107,7 +108,7 @@ export function parJours(evenements, ligne = (e) => ligneEvenement(e)) {
     const d = jourAffiche(evts[0]);
     const auj = cleJour(d) === cleJour(ETAT.maintenant);
     return h('section', { class: 'jour', 'aria-label': titreJour(d, ETAT.maintenant) }, [
-      h('h3', { class: 'bandeau' }, [titreJour(d, ETAT.maintenant), auj && evts.some((e) => e.statut !== 'termine') ? h('span', { class: 'etiquette', texte: 'Ce soir' }) : null]),
+      h('h3', { class: 'bandeau' }, [titreJour(d, ETAT.maintenant), auj && evts.some((e) => e.statut !== 'termine' && !sansHeure(e.debut) && heure(date(e.debut)) >= '18') ? h('span', { class: 'etiquette', texte: 'Ce soir' }) : null]),
       h('ul', { class: 'lignes' }, evts.map(ligne)),
     ]);
   });
@@ -153,7 +154,7 @@ export function ligneEpreuveResultat(e, { sansJour, pour } = {}) {
     h('div', { class: 'ligne-corps' }, [
       pour ? h('p', { class: 'pour', texte: pour }) : null,
       h('div', { class: 'equipes' }, h('p', { class: 'nom-coeur' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), coeur('comp:' + e.competition_id, e.competition)])),
-      h('p', { class: 'meta' }, [lienCompetition(e), ' · ', [e.ville, e.pays].filter(Boolean).join(', ')]),
+      h('p', { class: 'meta' }, [lienCompetition(e), ' · ', [e.ville, nomPays(e.pays)].filter(Boolean).join(', ')]),
       podium(r),
     ]),
   ]);
@@ -207,7 +208,7 @@ export function ouvrirFeuille(titre, contenu, { onFermer } = {}) {
 export function boutonFavori(id) {
   const on = ETAT.prefs.suivis.includes(id);
   return h('button', { type: 'button', class: 'bouton-favori' + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': `Favori : ${nomSuivi(id)}`,
-    'data-coeur': id, onclick: () => ACTIONS.basculerSuivi(id) }, [icone('coeur', 18), h('span', { texte: on ? 'Favori' : 'Ajouter' })]);
+    'data-coeur': id, onclick: () => ACTIONS.basculerSuivi(id) }, [icone('coeur', 18), h('span', { texte: on ? 'Favori' : 'Mettre en favori' })]);
 }
 
 export const titre2 = (texte, extra) => h('div', { class: 'titre-ligne' }, [h('h2', { class: 'titre-2', texte }), extra || null]);

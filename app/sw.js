@@ -1,9 +1,11 @@
 // Service worker : l'appli s'ouvre même sans réseau.
 // - Fichiers de l'appli : servis depuis le cache (changer VERSION à chaque mise à jour du code).
-// - Données (data/) : la version en cache s'affiche tout de suite, puis est mise à jour en arrière-plan.
+// - Données (data/) : toujours les plus récentes ; la version en cache ne sert que sans réseau, ou s'il est trop lent.
 // Sécurité : seules les requêtes GET vers ce site sont gérées ; rien d'autre n'est mis en cache.
-const VERSION = 'jayclem-v14';
+const VERSION = 'jayclem-v15';
 const DONNEES = 'jayclem-donnees';
+const ATTENTE_RESEAU = 2500;  // millisecondes avant de montrer la version en cache
+let lentJusqua = 0;           // réseau trop lent : pendant 30 s, les autres fichiers viennent du cache sans attendre
 const APPLI = [
     './',
     './index.html',
@@ -20,6 +22,7 @@ const APPLI = [
     './js/icones.js',
     './js/modele.js',
     './js/outils.js',
+    './js/pays.js',
     './js/preferences.js',
     './js/vues/accueil.js',
     './js/vues/agenda.js',
@@ -57,8 +60,15 @@ self.addEventListener('fetch', (ev) => {
     ev.respondWith(caches.open(DONNEES).then(async (cache) => {
       const enCache = await cache.match(req);
       const reseau = fetch(req).then((rep) => { if (rep.ok) cache.put(req, rep.clone()); return rep; });
-      if (enCache) { ev.waitUntil(reseau.catch(() => {})); return enCache; }
-      return reseau;
+      if (!enCache) return reseau;
+      ev.waitUntil(reseau.catch(() => {}));  // même trop tard, la réponse servira à la prochaine ouverture
+      let recu = false;
+      return Promise.race([
+        reseau.then((rep) => { recu = true; return rep.ok ? rep : enCache; }, () => { recu = true; return enCache; }),
+        new Promise((fin) => {
+          setTimeout(() => { if (!recu) lentJusqua = Date.now() + 30000; fin(enCache); }, Date.now() < lentJusqua ? 0 : ATTENTE_RESEAU);
+        }),
+      ]);
     }));
     return;
   }

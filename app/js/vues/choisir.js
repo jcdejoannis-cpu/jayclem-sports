@@ -1,5 +1,6 @@
 // Fenêtres de choix partagées par « Mes favoris », les fiches et le premier lancement :
 // ville (GPS ou recherche), équipe, équipe de France, athlète, compétition.
+import { nomPays } from '../pays.js';
 import { h, icone } from '../outils.js';
 import { ETAT, nomSport, nomLongSport, nomCourtSport, nomEdf, estEquipe, cherche, GENRE_EDF, athletesDuSport, sportsAvecAthletes, assurerAthletes, libelleDiscipline, LIBELLE_CATEGORIE_ATHLETE } from '../modele.js';
 import { ouvrirFeuille, segment } from '../composants.js';
@@ -84,7 +85,7 @@ export function choisirAthlete(ctx) {
       : q.length >= 2 ? `${trouves.length === MAX_ATHLETES ? 'Plus de ' + MAX_ATHLETES : trouves.length} résultat${trouves.length > 1 ? 's' : ''}.`
         : `${tous.length} athlète${tous.length > 1 ? 's' : ''} : tapez 2 lettres du nom pour chercher.`;
     liste.replaceChildren(...trouves.map((a) => h('li', {}, ligneChoix(a.nom,
-      [a.nation === 'FRA' ? 'France' : a.nation, LIBELLE_CATEGORIE_ATHLETE[a.categorie], (a.disciplines || []).map(libelleDiscipline).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean).join(' · '),
+      [nomPays(a.nation), LIBELLE_CATEGORIE_ATHLETE[a.categorie], (a.disciplines || []).map(libelleDiscipline).filter(Boolean).slice(0, 2).join(', ')].filter(Boolean).join(' · '),
       () => { ctx.basculerSuivi(a.id); fermer(); }))));
   };
   const majFiltres = () => {

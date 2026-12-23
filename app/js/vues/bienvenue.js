@@ -1,5 +1,6 @@
 // Premier lancement : un seul écran, une seule question (« Quelles équipes aimez-vous ? »).
 // Une recherche unique (équipe, équipe de France, athlète, compétition) et quelques propositions près de chez soi.
+import { nomPays } from '../pays.js';
 import { h, icone } from '../outils.js';
 import { ETAT, nomSport, nomLongSport, nomEdf, nomSuivi, suiviConnu, sportDuSuivi, estEquipe, cherche, GENRE_EDF, procheDeMesVilles,
   athletesDuSport, sportsAvecAthletes, assurerAthletes } from '../modele.js';
@@ -15,7 +16,7 @@ const detail = (...morceaux) => morceaux.filter(Boolean).join(' · ');
 const ligneEquipe = (e) => ({ id: e.id, nom: e.nom, detail: detail(nomSport(e.sport), e.genre === 'femmes' ? 'Femmes' : null, e.ville) });
 const ligneEdf = (e) => ({ id: e.id, nom: nomEdf(e.id), detail: detail(nomLongSport(e.sport), e.genre === 'm' ? 'Pilotes' : GENRE_EDF[e.genre], estEquipe(e.sport) ? null : 'tous les Français') });
 const ligneCompetition = (c) => ({ id: 'comp:' + c.id, nom: c.nom, detail: detail(nomSport(c.sport), c.genre === 'femmes' ? 'Femmes' : null, 'Compétition') });
-const ligneAthlete = (a) => ({ id: a.id, nom: a.nom, detail: detail(nomSport(a.sport), a.nation === 'FRA' ? 'France' : a.nation) });
+const ligneAthlete = (a) => ({ id: a.id, nom: a.nom, detail: detail(nomSport(a.sport), nomPays(a.nation)) });
 
 function propositions() {
   const proches = ETAT.index.equipes.map((e) => ({ e, p: procheDeMesVilles(e.ville) })).filter((x) => x.p)

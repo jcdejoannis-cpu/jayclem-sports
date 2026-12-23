@@ -83,6 +83,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   manifest.json, sw.js installation et mode hors ligne (VERSION à changer à chaque mise à jour du code)
   js/app.js            routeur (#accueil, #agenda, #resultats, #suivis, #favori-…, #competition-…, #equipe-…, #athlete-…, #epreuve-…, #bienvenue)
   js/outils.js         h() (création d'éléments, textContent seulement), icônes, dates à l'heure de Paris, slug
+  js/pays.js           codes de pays → noms français (« BRN » → « Bahreïn »)
   js/donnees.js        chargement de data/ (index, puis seulement les sports utiles)
   js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
   js/preferences.js    localStorage contrôlé (villes, sports, favoris, thème)
@@ -130,7 +131,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 241 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 244 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -462,6 +463,13 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - [ ] reste : essai sur un vrai iPhone et un vrai Android (impossible depuis le conteneur)
 - [x] Étape 20 : premier lancement en une question (23/12/2026) — recherche tolérante (`cherche` : sans tirets, mots dans le désordre), équipes de
   relais (« Norway ») retirées des athlètes, cache `jayclem-v14` — 213 tests, 241 contrôles navigateur
+- [x] Étape 21 : audit avant partage aux amis (23/12/2026, `SECURITE.md`) : 0 critique, 0 élevée — cache `jayclem-v15`, 213 tests, 244 contrôles navigateur
+  - **données fraîches dès l'ouverture** (`sw.js` : réseau d'abord, copie du téléphone sans réseau ou après 2,5 s) ; nouvelle version appliquée à
+    l'ouverture ; relecture après 30 min en arrière-plan. Avant : l'appli montrait les données de l'ouverture précédente
+  - clarté : « Mettre en favori » (au lieu de « Ajouter », confondu avec l'agenda), « Partager cette fiche », pays en toutes lettres, fiches
+    compétition par 20 lignes (Ligue 1 : 19 écrans → 7), « Ce soir » seulement à partir de 18 h, mode d'emploi dans `GUIDE.md`
+  - [ ] reste (propriétaire) : verrouiller `main` (SECURITE.md, point 24), supprimer les branches fusionnées, support GitHub (point 1)
+  - [ ] reste : chaînes TV jamais confirmées (`confirme: false` partout)
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests

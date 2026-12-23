@@ -211,6 +211,8 @@ Chaque étape comporte sa vérification de sécurité.
     *Sécurité :* textes validés puis échappés (aucun nom ne peut ajouter une ligne au calendrier) ; aucun accès de l'appli au calendrier du téléphone.
 21. ✅ **Premier lancement en une question** (23/12) : « Quelles équipes aimez-vous ? », une recherche unique et des propositions près de chez soi.
     *Sécurité :* la saisie est limitée à 40 caractères et comparée aux listes connues, sur le téléphone ; rien n'est envoyé.
+22. ✅ **Audit avant partage aux amis** (23/12) : données fraîches dès l'ouverture, textes plus clairs, « Partager cette fiche », mode d'emploi.
+    *Sécurité :* rapport refait dans `SECURITE.md` (0 critique, 0 élevée) ; il reste à verrouiller `main`.
 
 ## 5. Questions ouvertes
 

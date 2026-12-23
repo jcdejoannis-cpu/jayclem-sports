@@ -1,4 +1,5 @@
 // Mes favoris : équipes (dont équipes de France), athlètes et compétitions ; puis villes, sports et thème.
+import { nomPays } from '../pays.js';
 import { h, icone, lienExterne } from '../outils.js';
 import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, suiviConnu, sportDuSuivi, GENRE_EDF,
   clubsPresDeMoi, idEquipe, texteDistance, NOM_LIEN_CLUB } from '../modele.js';
@@ -74,7 +75,7 @@ export function rendre(ctx) {
       equipes.push(ligneSuivi(id, e.nom, [nomSport(e.sport), e.ville].filter(Boolean).join(' · '), lienFiche('equipe', id)));
     } else if (athleteParId(id)) {
       const a = athleteParId(id);
-      individuels.push(ligneSuivi(id, a.nom, [nomSport(a.sport), a.nation].filter(Boolean).join(' · '), lienFiche('athlete', id)));
+      individuels.push(ligneSuivi(id, a.nom, [nomSport(a.sport), nomPays(a.nation)].filter(Boolean).join(' · '), lienFiche('athlete', id)));
     }
     if (!suiviConnu(id)) individuels.push(ligneSuivi(id, nomSuivi(id), [nomSport(sportDuSuivi(id)), 'aucune donnée pour l’instant'].filter(Boolean).join(' · '), null));
   }

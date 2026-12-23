@@ -68,6 +68,7 @@ export function basculerSuivi(id, { discret = false } = {}) {
   } : null);
 }
 ACTIONS.basculerSuivi = basculerSuivi;
+ACTIONS.annoncer = (texte) => annoncer(texte);
 
 // ---- Petit message en bas de l'écran (« retiré de mes favoris », avec « Annuler ») ----
 let minuterie = 0;
@@ -284,6 +285,15 @@ async function demarrer() {
 }
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // Nouvelle version de l'appli : appliquée tout de suite à l'ouverture, sauf si on a déjà commencé à s'en servir.
+  let servi = !navigator.serviceWorker.controller;
+  for (const geste of ['pointerdown', 'keydown']) window.addEventListener(geste, () => { servi = true; }, { once: true, passive: true });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!servi) { servi = true; location.reload(); } });
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+// Appli restée ouverte en arrière-plan : après 30 minutes d'absence, on relit les derniers matchs et résultats.
+let cachee = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cachee = Date.now(); else if (cachee && Date.now() - cachee > 30 * 60000) location.reload();
+});
 demarrer();
