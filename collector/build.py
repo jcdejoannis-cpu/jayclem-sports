@@ -19,6 +19,7 @@ import json
 import logging
 import re
 import sys
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -168,12 +169,16 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
     perimes = 0
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
+    principale_en_panne = set()  # la source « complète » a refusé : une source de secours ne donne souvent que quelques matchs
     completes = {}  # compétitions déjà fournies en entier par une source « complète » (ex. football-data)
     for fournisseur in fournisseurs:
         for comp in config["competitions"]:
             etiquette = f"{fournisseur.nom}/{comp['id']}"
             if isinstance(fournisseur, Precedent):
                 fournisseur.a_reprendre = en_panne - fournies
+                fournisseur.en_panne = en_panne
+                # source de secours trop maigre : ses matchs (plus frais) passent d'abord, les autres sont repris de la publication précédente
+                fournisseur.a_completer = {c: n for c, n in Counter(e["competition_id"] for e in evenements).items() if c in principale_en_panne}
             if isinstance(fournisseur, Calendrier):
                 fournisseur.deja = {(e["competition_id"], e["debut"][:4]) for e in evenements}
             if comp["id"] in completes and not isinstance(fournisseur, Calendrier):
@@ -189,6 +194,8 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 log.warning("%s", exc)
                 etat_sources.append({"source": etiquette, "ok": False})
                 en_panne.add(comp["id"])
+                if getattr(fournisseur, "complet", False):
+                    principale_en_panne.add(comp["id"])
                 continue
             if bruts:
                 etat_sources.append({"source": etiquette, "ok": True, "nombre": len(bruts)})

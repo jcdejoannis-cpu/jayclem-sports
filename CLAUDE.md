@@ -342,7 +342,10 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **Filet « collecte précédente »** (`providers/precedent.py`) : avant chaque collecte, le robot télécharge les
   `data/sports/*.json` déjà publiés (dossier `precedent/`, ignoré par git). Si une source est en panne pour une compétition
   et qu'aucune autre ne fournit de matchs, ceux de la publication précédente sont repris (et revalidés comme toute donnée
-  externe). `python collector/build.py --precedent precedent`.
+  externe). `python collector/build.py --precedent precedent`. **Depuis le 23/12** : si la source « complète » refuse et que la source de
+  secours donne moins de matchs que la publication précédente, les deux sont réunis (matchs frais d'abord, sans doublon), et le
+  classement déjà publié est repris (`precedent/competitions/`). Vécu : la FFHG a répondu 403, TheSportsDB a remplacé 264 matchs de
+  Ligue Magnus par 17. Ces refus passagers (401, 403) touchent les adresses du robot : **ne jamais les contourner**, attendre le passage suivant.
 - **Chaînes TV :** `collector/tv/broadcasters.yaml`, où tout est marqué `confirme: false` tant que ce n'est pas vérifié.
 
 ## Format des données
@@ -442,13 +445,16 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - [ ] reste (vague 2) : classement du Top 14 (source à trouver)
 - [x] Étape 16 : contenus 2027 (23/12/2026) — Six Nations 2027 (15 matchs), F1 2027 (24 Grands Prix), natation (Mondiaux 50 m et 25 m,
   Euros, JO) — 204 tests, 194 contrôles navigateur
-  - vérification en ligne (23/12) : Six Nations et F1 bons ; **natation vide en ligne** : World Aquatics a répondu 401 au robot (les 45 courses lues
-    en test ne sont pas publiées). Suite sur la branche `claude/natation-dates` (dates de secours), jamais de contournement
+  - vérification en ligne (23/12) : Six Nations et F1 bons ; natation vide à 10 h 24 UTC (World Aquatics : 401), puis **en ligne** à 11 h 23
+    (48 épreuves, dont 45 courses) : refus passager. Dates de secours de Budapest 2027 et Los Angeles 2028 dans `calendriers/natation.yaml`
+    (`seulement_si_absente: true` : ignorées dès qu'une source donne le championnat)
   - [ ] reste : résultats détaillés des Euros de natation (World Aquatics répond 404), Six Nations féminin 2027 (absent de TheSportsDB),
     résultats WRC
 - [x] Étape 17 : recentrer sur les favoris (23/12/2026) — cœurs, Agenda et Résultats « Mes favoris / Tout », fenêtre « Filtrer », Accueil à deux
   rubriques, chaînes sur une ligne, cache `jayclem-v11` — 204 tests, 213 contrôles navigateur
+  - [x] vérification en ligne (23/12) : 58 contrôles réussis, 0 rejet, cœurs et favoris bons
   - mesuré avec les vraies données (7 favoris, 11 sports) : Agenda de 8 écrans à 1,3 ; Accueil de 5,2 à 2,9
+- [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)

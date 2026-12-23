@@ -39,13 +39,16 @@ jobs:
         env:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
-          mkdir -p precedent/sports precedent/athletes
+          mkdir -p precedent/sports precedent/athletes precedent/competitions
           # « ski » et « cyclisme » : anciens fichiers (avant l'étape 13), relus une fois pour reprendre les résultats déjà publiés
           for id in $(python -c "import yaml; print(' '.join(s['id'] for s in yaml.safe_load(open('collector/sports.yaml'))['sports']))") ski cyclisme; do
             curl -fsS --max-time 30 --max-filesize 5000000 "$SITE/data/sports/$id.json" -o "precedent/sports/$id.json" || rm -f "precedent/sports/$id.json"
             curl -fsS --max-time 30 --max-filesize 5000000 "$SITE/data/athletes/$id.json" -o "precedent/athletes/$id.json" || rm -f "precedent/athletes/$id.json"
           done
-          ls precedent/sports precedent/athletes
+          for id in $(python -c "import yaml; print(' '.join(c['id'] for c in yaml.safe_load(open('collector/config.yaml'))['competitions'] if c.get('classement')))"); do
+            curl -fsS --max-time 30 --max-filesize 5000000 "$SITE/data/competitions/$id.json" -o "precedent/competitions/$id.json" || rm -f "precedent/competitions/$id.json"
+          done
+          ls precedent/sports precedent/athletes precedent/competitions
       - name: Collecter les données
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
