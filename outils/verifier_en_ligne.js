@@ -49,6 +49,12 @@ async function page(nav, options, prefs) {
   ok(!/@[a-z0-9-]+\.[a-z]{2,}/i.test(textes), 'aucune adresse e-mail dans les données');
   ok(!/(api[_-]?key|token|secret)/i.test(textes), 'aucune clé dans les données');
 
+  const ev = (await (await brut.get(BASE + 'data/sports/hockey.json')).json()).evenements.concat((await (await brut.get(BASE + 'data/sports/hand.json')).json()).evenements).find((e) => e.statut === 'a_venir');
+  if (ev) {
+    const cal = await brut.get(`${BASE}data/agenda/${ev.id.replace(/[^a-z0-9_-]/g, '_')}.ics`);
+    ok(cal.status() === 200 && /text\/calendar/.test(cal.headers()['content-type'] || '') && (await cal.text()).startsWith('BEGIN:VCALENDAR'), `« Ajouter à mon agenda » : fichier de calendrier servi comme tel (${cal.headers()['content-type']})`);
+  }
+
   console.log('3. En-têtes et politique de sécurité');
   const accueil = await brut.get(BASE);
   ok(accueil.url().startsWith('https://'), 'servi en https');

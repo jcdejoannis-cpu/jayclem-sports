@@ -9,7 +9,7 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', 'app');
 const PORT = 8123;
 const BASE = `http://localhost:${PORT}/`;
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.ics': 'text/calendar' };
 const CLE = 'jayclem.preferences.v1';
 const PREFS = { bienvenueFaite: true, villes: ['Gap', 'Paris'], sports: ['hockey', 'hand', 'foot', 'ski_alpin', 'biathlon', 'cyclocross', 'f1'],
   suivis: ['hockey:rapaces-de-gap', 'edf-foot-h', 'edf-rugby-h', 'edf-biathlon-f', 'biathlon:camille-roussel', 'comp:f1'] };
@@ -89,7 +89,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#agenda'); await attendre(p);
     await afficher(p, 'Tout');
-    const liens = await p.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel })));
+    const liens = await p.locator('a[target="_blank"]:not(.lien-agenda)').evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel })));
     ok(liens.length > 0, `${liens.length} liens vers les chaînes trouvés`);
     ok(liens.every((l) => l.href.startsWith('https://') && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), 'tous en https, avec noopener noreferrer');
     ok(await p.getByText('Gratuit').count() > 0 && await p.getByText('Payant').count() > 0, 'pastilles Gratuit / Payant écrites en texte');
@@ -222,6 +222,34 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     const p = await page(nav, devices['iPhone 13'], { ...PREFS, ordre: ['pres', 'res', 'rdv', 'auj'], masques: ['res', 'auj'] });
     await p.goto(BASE + '#accueil'); await attendre(p);
     ok(await p.locator('.bloc-res .resume-favori').count() > 0 && p.erreurs.length === 0, 'anciens réglages de l’accueil : favoris gardés, sans erreur');
+    await p.context().close();
+  }
+
+  console.log('5 quater. Ajouter à mon agenda (étape 19)');
+  {
+    const p = await page(nav, devices['iPhone 13'], PREFS);
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tout');
+    const liens = await p.locator('.lien-agenda').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
+    ok(liens.length > 0 && liens.every(([u, t, r]) => u.startsWith(BASE + 'data/agenda/') && t === '_blank' && r.includes('noopener')), `Agenda : un lien « Ajouter » par événement à venir, sur ce site (${liens.length})`);
+    const reponses = await Promise.all(liens.map(([u]) => p.request.get(u)));
+    const textes = await Promise.all(reponses.map((r) => r.text()));
+    ok(reponses.every((r) => r.status() === 200) && textes.every((t) => t.startsWith('BEGIN:VCALENDAR\r\n') && t.endsWith('END:VCALENDAR\r\n')), 'chaque lien mène à un vrai fichier de calendrier');
+    const gap = p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' });
+    ok(await gap.filter({ hasText: /reporté/i }).count() > 0 && await gap.filter({ hasText: /reporté/i }).locator('.lien-agenda').count() === 0, 'match reporté : pas de lien « Ajouter »');
+    const ligne = gap.filter({ has: p.locator('.lien-agenda') }).first();
+    const fichier = await (await p.request.get(await ligne.locator('.lien-agenda').evaluate((a) => a.href))).text();
+    const heureAffichee = await ligne.locator('.case-txt').textContent();
+    const debut = fichier.match(/DTSTART:(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)00Z/);
+    const heureFichier = debut && new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date(Date.UTC(debut[1], debut[2] - 1, debut[3], debut[4], debut[5])));
+    ok(heureFichier === heureAffichee, `le calendrier a la même heure que l’appli (${heureAffichee})`);
+    ok(await p.evaluate(() => [...document.querySelectorAll('.lien-agenda')].every((a) => a.getBoundingClientRect().height >= 44)), 'liens assez grands pour le doigt (44 px)');
+    await p.goto(BASE + '#resultats'); await attendre(p);
+    ok(await p.locator('.lien-agenda').count() === 0, 'Résultats : pas de lien « Ajouter » sur un match passé');
+    await p.goto(BASE + '#epreuve-f1:2027-7'); await attendre(p);
+    ok(await p.getByRole('link', { name: /^Ajouter à mon agenda/ }).count() === 1, 'fiche d’un Grand Prix : bouton « Ajouter à mon agenda »');
+    await p.goto(BASE + '#equipe-hockey:rapaces-de-gap'); await attendre(p);
+    ok(await p.locator('.compacte .lien-agenda').count() > 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fiche équipe : un lien par match à venir, sans débordement');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
 

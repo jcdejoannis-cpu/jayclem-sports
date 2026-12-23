@@ -56,6 +56,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Hockey (18/12/2026) | **Site officiel de la FFHG** : Ligue Magnus (et son classement), Coupe de France, Division 1 (amateur), championnat féminin Élite. Noms « Hormadi Anglet » et « Pionniers de Chamonix Mont-Blanc » gardés (suivis inchangés) |
 | Mondial de hand (18/12/2026) | **Site officiel de l'IHF** : tous les matchs dont les deux équipes sont connues, phase dans le nom (« – Tour préliminaire, groupe D »), pays en français |
 | **Tout tourne autour des favoris** (23/12/2026, étape 17) | Demande du propriétaire (« ça devient une usine à gaz »). Un **cœur** à côté de chaque équipe, compétition et athlète classé ; un seul mot, « **Mes favoris** » (plus de « suivis » à l'écran ; `#suivis`, `suivis` et `basculerSuivi` restent les noms du code). Retirer un favori affiche « Annuler ». **Agenda et Résultats ont le même haut** : « Mes favoris » (par défaut dès qu'on en a un) ou « Tout » ; les filtres sont dans une fenêtre « Filtrer », seulement dans « Tout ». Résultats « Mes favoris » = par journée, un mois à la fois. **Un seul favori à la fois** (étape 18, demande du propriétaire) : rangée « Tous · Rapaces de Gap · … » sous « Mes favoris », choix commun à l'Agenda et aux Résultats, gardé en mémoire seulement (`favoriChoisi` dans `filtres.js`) ; noms courts `nomCourtSuivi`. **Ne plus ajouter de sport ni de source** tant que le propriétaire ne le demande pas |
+| Ajouter à mon agenda (23/12/2026, étape 19) | Lien « Ajouter » sous l'heure de chaque événement à venir, bouton sur la fiche d'une épreuve. Le robot prépare **un petit fichier `.ics` par événement** (`collector/agenda.py` → `data/agenda/<id>.ics`) : heure exacte, chaînes TV, rappel 1 h avant ; sans heure publiée = journée entière. Une fois ajouté, l'événement **ne se met pas à jour** tout seul (écrit dans la description) |
 | Accueil (23/12/2026) | Deux rubriques : **« Ce soir et ce week-end »** (aujourd'hui, puis vendredi à dimanche : mes favoris et ce qui se joue près de chez moi ; sinon les 3 prochains) et **« Mes favoris »** (une carte par favori, ceux qui jouent bientôt d'abord, 8 puis « Voir mes N favoris » ; la carte ouvre la fiche). Plus de « Personnaliser l'accueil ». Les anciens liens `#favori-<id>` mènent à la fiche |
 | Résultats « Tous » / un sport (18/12/2026) | **La dernière journée de chaque compétition** (3 lignes au plus depuis le 23/12, lien vers la fiche pour tout voir). Championnats amateurs : seulement les matchs des clubs près de chez moi ou suivis. (Avant : 74 écrans de téléphone) |
 | Équipes masculines et féminines (18/12/2026) | Un club a souvent le même nom pour les deux : l'identifiant d'une équipe **féminine finit par `-f`** (`foot:marseille-f`). Les anciens suivis qui ne désignaient qu'une équipe féminine sont convertis une fois au démarrage |
@@ -94,6 +95,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
     index.json         sommaire : sports (fichier, nombre, taille), compétitions, équipes et athlètes connus
     sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
     analyses/<sport>.json    analyses des 3 derniers matchs (sports d'équipe)
+    agenda/<id>.ics          un fichier de calendrier par événement à venir
     competitions/<id>.json   classements publiés par les sources (F1 pour l'instant)
     athletes/<sport>.json    athlètes des listes officielles (ski, cyclisme, natation) et, pour le biathlon et le nordique, des 30 premiers des résultats ; chargés seulement à la demande
 collector/           collecte en Python (lancée par GitHub Actions)
@@ -112,6 +114,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
                      ffhg (hockey : site de la FFHG) ; ihf (Mondial de hand : site de l'IHF) ;
                      athletes_fis (alpin et ski de fond), athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
+  agenda.py          fichiers de calendrier « Ajouter à mon agenda » (.ics)
   analyse.py         analyse des 3 derniers matchs de chaque équipe
   build.py           fusionne, valide, puis écrit app/data/*.json
   tests/             pytest (fausses données dans fixtures/)
@@ -127,7 +130,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 226 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 235 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -455,6 +458,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - [x] vérification en ligne (23/12) : 58 contrôles réussis, 0 rejet, cœurs et favoris bons
   - mesuré avec les vraies données (7 favoris, 11 sports) : Agenda de 8 écrans à 1,3 ; Accueil de 5,2 à 2,9
 - [x] Étape 18 : un seul favori à la fois dans l'Agenda et les Résultats (23/12/2026) — cache `jayclem-v12`, 226 contrôles navigateur
+- [x] Étape 19 : « Ajouter à mon agenda » (23/12/2026) — cache `jayclem-v13`, 212 tests, 235 contrôles navigateur
+  - [ ] reste : essai sur un vrai iPhone et un vrai Android (impossible depuis le conteneur)
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests

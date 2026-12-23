@@ -207,6 +207,8 @@ Chaque étape comporte sa vérification de sécurité.
     dates de secours pour la natation. *Sécurité :* tout ce qui est repris repasse par la validation ; aucun refus n'est contourné.
 19. ✅ **Un seul favori à la fois** (23/12, demande du propriétaire) : une rangée de boutons dans l'Agenda et les Résultats ; le choix suit d'un
     onglet à l'autre. *Sécurité :* le choix doit être dans mes favoris (déjà contrôlés) ; il n'est ni enregistré ni envoyé.
+20. ✅ **« Ajouter à mon agenda »** (23/12, demande du propriétaire) : un fichier de calendrier par événement à venir, préparé par le robot.
+    *Sécurité :* textes validés puis échappés (aucun nom ne peut ajouter une ligne au calendrier) ; aucun accès de l'appli au calendrier du téléphone.
 
 ## 5. Questions ouvertes
 

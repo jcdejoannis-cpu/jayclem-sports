@@ -118,6 +118,8 @@ par ligne (voir CLAUDE.md).
 20. **Reprise des données publiées (23/12)** : le robot relit aussi les classements de notre propre site ; taille limitée, revalidés comme toute
     donnée externe, repris seulement si leur source est en panne. Un refus (401, 403) n'est jamais contourné.
 21. **Un seul favori à la fois (23/12)** : affichage seulement ; le choix doit figurer dans les favoris contrôlés, il reste en mémoire et n'est pas envoyé.
+22. **« Ajouter à mon agenda » (23/12)** : l'appli ne lit ni n'écrit le calendrier du téléphone, elle propose un fichier `.ics` public de ce site.
+    Textes validés, puis échappés (norme RFC 5545, testé avec un nom piégé) ; nom de fichier limité à `a-z 0-9 _ -` ; aucune donnée personnelle dedans.
 
 ## 3. Contrôles effectués le 18/12/2026
 | Contrôle | Résultat |

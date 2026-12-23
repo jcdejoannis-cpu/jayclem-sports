@@ -4,6 +4,7 @@
     sports/<sport>.json         matchs ou épreuves d'un sport (chargé seulement si affiché)
     analyses/<sport>.json       analyses des 3 derniers matchs (sports d'équipe)
     competitions/<id>.json      classements publiés par les sources (ex. F1)
+    agenda/<id>.ics             un fichier de calendrier par événement à venir (« Ajouter à mon agenda »)
     athletes/<sport>.json       athlètes des listes officielles (FIS, UCI, IBU, World Aquatics), chargés à la demande
     villes.json                 villes et coordonnées (GPS calculé sur le téléphone)
 
@@ -28,6 +29,7 @@ import yaml
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 
+import agenda  # noqa: E402
 import analyse  # noqa: E402
 from providers import pays  # noqa: E402
 import validate  # noqa: E402
@@ -560,6 +562,7 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
         _ecrire_json(dossier / "competitions" / f"{comp_id}.json", {"genere_le": genere, **classement})
     index = {
         "genere_le": genere,
+        "agenda": agenda.ecrire(donnees["evenements"], genere, dossier / "agenda"),  # « Ajouter à mon agenda » : agenda/<id>.ics
         "familles": [{"id": f["id"], "nom": f["nom"], "nom_court": f.get("nom_court", f["nom"]), "icone": f["icone"]}
                      for f in validate.FAMILLES.values()],
         "sports": sports_index,
