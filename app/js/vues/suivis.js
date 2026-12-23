@@ -1,15 +1,15 @@
-// Mes suivis : villes, sports, équipes (dont équipes de France), athlètes et compétitions, thème.
+// Mes favoris : équipes (dont équipes de France), athlètes et compétitions ; puis villes, sports et thème.
 import { h, icone, lienExterne } from '../outils.js';
-import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, GENRE_EDF,
+import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, suiviConnu, sportDuSuivi, GENRE_EDF,
   clubsPresDeMoi, idEquipe, texteDistance, NOM_LIEN_CLUB } from '../modele.js';
-import { titre2, segment, lienFiche } from '../composants.js';
+import { titre2, segment, lienFiche, coeur } from '../composants.js';
 import { RAYONS } from '../preferences.js';
 import { choisirVille, choisirEquipe, choisirAthlete, choisirCompetition, choisirEquipeDeFrance } from './choisir.js';
 
-function ligneSuivi(ctx, id, nom, detail, fiche) {
+function ligneSuivi(id, nom, detail, fiche) {
   return h('li', { class: 'suivi' }, [
-    h('a', { href: fiche, class: 'suivi-lien' }, [h('span', { class: 'suivi-nom', texte: nom }), detail ? h('span', { class: 'suivi-detail', texte: detail }) : null]),
-    h('button', { type: 'button', class: 'bouton-icone', 'aria-label': `Ne plus suivre ${nom}`, onclick: () => ctx.basculerSuivi(id) }, icone('croix', 18)),
+    h(fiche ? 'a' : 'div', { href: fiche, class: 'suivi-lien' }, [h('span', { class: 'suivi-nom', texte: nom }), detail ? h('span', { class: 'suivi-detail', texte: detail }) : null]),
+    coeur(id, nom),
   ]);
 }
 
@@ -50,6 +50,7 @@ function ligneClub({ club, proche }) {
   const premier = club.liens[0];
   return h('li', { class: 'suivi' }, [
     equipe ? h('a', { href: lienFiche('equipe', equipe.id), class: 'suivi-lien' }, corps) : h('div', { class: 'suivi-lien' }, corps),
+    equipe ? coeur(equipe.id, equipe.nom) : null,
     premier ? lienExterne(premier.url, 'Actus', 'lien-ext', `${NOM_LIEN_CLUB[premier.type] || 'Page du club'} de ${club.nom} (nouvel onglet)`) : null,
   ]);
 }
@@ -63,20 +64,27 @@ export function rendre(ctx) {
   for (const id of p.suivis) {
     if (estEdf(id)) {
       const { sport, g } = partiesEdf(id);
-      const l = ligneSuivi(ctx, id, nomSuivi(id), g === 'm' ? nomSport(sport) : `${nomSport(sport)} · ${GENRE_EDF[g]}`, lienFiche('equipe', id));
+      const l = ligneSuivi(id, nomSuivi(id), g === 'm' ? nomSport(sport) : `${nomSport(sport)} · ${GENRE_EDF[g]}`, lienFiche('equipe', id));
       (estEquipe(sport) ? equipes : individuels).push(l);
     } else if (id.startsWith('comp:')) {
       const c = competition(id.slice(5));
-      if (c) individuels.push(ligneSuivi(ctx, id, c.nom, 'Compétition · ' + nomSport(c.sport), lienFiche('competition', c.id)));
+      if (c) individuels.push(ligneSuivi(id, c.nom, 'Compétition · ' + nomSport(c.sport), lienFiche('competition', c.id)));
     } else if (equipeParId(id)) {
       const e = equipeParId(id);
-      equipes.push(ligneSuivi(ctx, id, e.nom, [nomSport(e.sport), e.ville].filter(Boolean).join(' · '), lienFiche('equipe', id)));
+      equipes.push(ligneSuivi(id, e.nom, [nomSport(e.sport), e.ville].filter(Boolean).join(' · '), lienFiche('equipe', id)));
     } else if (athleteParId(id)) {
       const a = athleteParId(id);
-      individuels.push(ligneSuivi(ctx, id, a.nom, [nomSport(a.sport), a.nation].filter(Boolean).join(' · '), lienFiche('athlete', id)));
+      individuels.push(ligneSuivi(id, a.nom, [nomSport(a.sport), a.nation].filter(Boolean).join(' · '), lienFiche('athlete', id)));
     }
+    if (!suiviConnu(id)) individuels.push(ligneSuivi(id, nomSuivi(id), [nomSport(sportDuSuivi(id)), 'aucune donnée pour l’instant'].filter(Boolean).join(' · '), null));
   }
   const contenu = h('div', { class: 'suivis' }, [
+    h('section', { class: 'bloc' }, [titre2('Mes équipes'),
+      equipes.length ? h('ul', { class: 'liste-suivis' }, equipes) : h('p', { class: 'aide', texte: 'Aucune équipe pour l’instant.' }),
+      h('div', { class: 'ajouts' }, [boutonAjout('Une équipe', () => choisirEquipe(ctx)), boutonAjout('Une équipe de France', () => choisirEquipeDeFrance(ctx), 'france')])]),
+    h('section', { class: 'bloc' }, [titre2('Mes athlètes et compétitions'),
+      individuels.length ? h('ul', { class: 'liste-suivis' }, individuels) : h('p', { class: 'aide', texte: 'Aucun athlète ni compétition pour l’instant.' }),
+      h('div', { class: 'ajouts' }, [boutonAjout('Un athlète', () => choisirAthlete(ctx)), boutonAjout('Une compétition', () => choisirCompetition(ctx))])]),
     h('section', { class: 'bloc' }, [titre2('Mes villes'), puceVilles(ctx),
       h('p', { class: 'aide', texte: '« Près de chez moi » montre aussi les matchs et épreuves autour de vos villes :' }),
       segment('Rayon autour de mes villes', RAYONS.map((r) => ({ id: String(r), label: r ? `${r} km` : 'Ma ville' })),
@@ -86,13 +94,7 @@ export function rendre(ctx) {
       return clubs.length ? [h('ul', { class: 'liste-suivis' }, clubs.map(ligneClub))]
         : [h('p', { class: 'aide', texte: 'Aucun club local connu autour de vos villes pour l’instant.' })];
     })()]),
-    h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Ils apparaissent dans l’Agenda et sur l’Accueil.' }), grilleSports(ctx)]),
-    h('section', { class: 'bloc' }, [titre2('Mes équipes'),
-      equipes.length ? h('ul', { class: 'liste-suivis' }, equipes) : h('p', { class: 'aide', texte: 'Aucune équipe suivie pour l’instant.' }),
-      h('div', { class: 'ajouts' }, [boutonAjout('Une équipe', () => choisirEquipe(ctx)), boutonAjout('Une équipe de France', () => choisirEquipeDeFrance(ctx), 'france')])]),
-    h('section', { class: 'bloc' }, [titre2('Mes athlètes et compétitions'),
-      individuels.length ? h('ul', { class: 'liste-suivis' }, individuels) : h('p', { class: 'aide', texte: 'Aucun athlète ni compétition suivis.' }),
-      h('div', { class: 'ajouts' }, [boutonAjout('Un athlète', () => choisirAthlete(ctx)), boutonAjout('Une compétition', () => choisirCompetition(ctx))])]),
+    h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Ils apparaissent dans « Tout », dans l’Agenda et les Résultats.' }), grilleSports(ctx)]),
     h('section', { class: 'bloc' }, [titre2('Affichage'), segment('Thème', [{ id: 'sombre', label: 'Sombre', icone: 'lune' }, { id: 'clair', label: 'Clair', icone: 'soleil' }],
       p.theme, (t) => ctx.majPrefs({ theme: t }), 'segment-large')]),
     h('section', { class: 'bloc' }, [titre2('Mes données'),
@@ -100,12 +102,12 @@ export function rendre(ctx) {
       h('div', { class: 'ajouts' }, [
         h('a', { href: '#bienvenue-1', class: 'puce-ajout', texte: 'Revoir la présentation' }),
         h('button', { type: 'button', class: 'puce-ajout', onclick: () => {
-          if (window.confirm('Effacer vos villes, sports et suivis de ce téléphone ?')) {
+          if (window.confirm('Effacer vos villes, sports et favoris de ce téléphone ?')) {
             try { localStorage.clear(); } catch { /* rien */ }
             location.hash = '#accueil'; location.reload();
           }
         }, texte: 'Effacer mes choix' }),
       ])]),
   ]);
-  return { titre: 'Mes suivis', contenu };
+  return { titre: 'Mes favoris', contenu };
 }

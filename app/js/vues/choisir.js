@@ -1,4 +1,4 @@
-// Fenêtres de choix partagées par « Mes suivis », les fiches et le premier lancement :
+// Fenêtres de choix partagées par « Mes favoris », les fiches et le premier lancement :
 // ville (GPS ou recherche), équipe, équipe de France, athlète, compétition.
 import { h, icone } from '../outils.js';
 import { ETAT, nomSport, nomLongSport, nomCourtSport, nomEdf, estEquipe, cherche, GENRE_EDF, athletesDuSport, sportsAvecAthletes, assurerAthletes, libelleDiscipline, LIBELLE_CATEGORIE_ATHLETE } from '../modele.js';
@@ -59,14 +59,14 @@ export function choisirEquipe(ctx) {
   const equipes = ETAT.index.equipes.filter((e) => !ctx.prefs.suivis.includes(e.id))
     .sort((a, b) => (villes.has(b.ville) - villes.has(a.ville)) || a.nom.localeCompare(b.nom, 'fr'))
     .map((e) => ({ ...e, texte: `${e.nom} ${e.ville || ''} ${nomSport(e.sport)}` }));
-  fermer = ouvrirFeuille('Suivre une équipe', recherche('Nom ou ville de l’équipe', equipes, (e) => ligneChoix(e.nom,
+  fermer = ouvrirFeuille('Ajouter une équipe', recherche('Nom ou ville de l’équipe', equipes, (e) => ligneChoix(e.nom,
     [nomSport(e.sport), e.genre === 'femmes' ? 'Femmes' : null, e.ville].filter(Boolean).join(' · '), () => { ctx.basculerSuivi(e.id); fermer(); })));
 }
 
 const MAX_ATHLETES = 50;
 const RECHERCHE_ATHLETE = { sport: null, nation: 'tous', categorie: 'tous' };
 
-/** « Suivre un athlète » : on choisit le sport, puis on cherche (2 lettres au moins) dans la liste officielle. */
+/** « Ajouter un athlète » : on choisit le sport, puis on cherche (2 lettres au moins) dans la liste officielle. */
 export function choisirAthlete(ctx) {
   let fermer;
   const f = RECHERCHE_ATHLETE;
@@ -104,7 +104,7 @@ export function choisirAthlete(ctx) {
     if (f.sport && await assurerAthletes(f.sport)) majFiltres();
   };
   champ.addEventListener('input', majListe);
-  fermer = ouvrirFeuille('Suivre un athlète', h('div', {}, [
+  fermer = ouvrirFeuille('Ajouter un athlète', h('div', {}, [
     zone,
     h('div', { class: 'recherche' }, [h('div', { class: 'champ-ligne' }, [icone('loupe', 18), champ]), etat, liste]),
     h('p', { class: 'aide', texte: 'Listes officielles (FIS, IBU, UCI, World Aquatics) : tous les Français classés et les meilleurs étrangers.' }),
@@ -116,11 +116,11 @@ export function choisirCompetition(ctx) {
   let fermer;
   const comps = ETAT.index.competitions.filter((c) => !ctx.prefs.suivis.includes('comp:' + c.id) && ETAT.index.sports.some((s) => s.id === c.sport))
     .map((c) => ({ ...c, texte: `${c.nom} ${nomSport(c.sport)}` }));
-  fermer = ouvrirFeuille('Suivre une compétition', recherche('Nom de la compétition', comps, (c) => ligneChoix(c.nom,
+  fermer = ouvrirFeuille('Ajouter une compétition', recherche('Nom de la compétition', comps, (c) => ligneChoix(c.nom,
     [nomSport(c.sport), c.genre === 'femmes' ? 'Femmes' : null].filter(Boolean).join(' · '), () => { ctx.basculerSuivi('comp:' + c.id); fermer(); })));
 }
 
-/** Liste des équipes de France : un sport par ligne, boutons Hommes / Femmes (ou « Suivre »). */
+/** Liste des équipes de France : un sport par ligne, boutons Hommes / Femmes (ou « Pilotes »). */
 export function lignesEquipesDeFrance(ctx, rafraichir) {
   const parSport = new Map();
   for (const e of ETAT.index.equipesDeFrance) {
@@ -134,7 +134,7 @@ export function lignesEquipesDeFrance(ctx, rafraichir) {
     h('span', { class: 'edf-boutons' }, lst.map((e) => {
       const on = ctx.prefs.suivis.includes(e.id);
       return h('button', { type: 'button', class: 'bascule' + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': nomEdf(e.id),
-        onclick: () => { ctx.basculerSuivi(e.id); rafraichir(); }, texte: e.genre === 'm' ? 'Suivre' : GENRE_EDF[e.genre] });
+        onclick: () => { ctx.basculerSuivi(e.id); rafraichir(); }, texte: e.genre === 'm' ? 'Pilotes' : GENRE_EDF[e.genre] });
     })),
   ])));
 }
@@ -144,7 +144,7 @@ export function choisirEquipeDeFrance(ctx) {
   const maj = () => zone.replaceChildren(lignesEquipesDeFrance(ctx, maj));
   maj();
   ouvrirFeuille('Les équipes de France', h('div', {}, [
-    h('p', { class: 'aide', texte: 'Pour les sports individuels, on suit tous les Français et Françaises engagés.' }), zone]));
+    h('p', { class: 'aide', texte: 'Pour les sports individuels, cela couvre tous les Français et Françaises engagés.' }), zone]));
 }
 
 export { estEquipe };

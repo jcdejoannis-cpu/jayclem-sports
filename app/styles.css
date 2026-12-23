@@ -42,7 +42,7 @@ ul, ol { padding: 0; list-style: none; }
 
 /* ---------- Typo ---------- */
 .titre-1, .titre-2, .titre-3, .bandeau, .case, .equipes, .marque-nom, .logo, .score, .tuile, .carte-forme-nom,
-.suivi-nom, .choix-nom, .compacte-titre, .marche-rang, .marche-nom, .tableau-nom, .pos, .nombre, .edf-nom, .perso-nom {
+.suivi-nom, .choix-nom, .compacte-titre, .marche-rang, .marche-nom, .tableau-nom, .pos, .nombre, .edf-nom {
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 .titre-1 { font-weight: 800; font-size: 32px; line-height: 1.05; }
@@ -128,11 +128,18 @@ ul, ol { padding: 0; list-style: none; }
   min-height: 44px; margin-left: -8px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px;
   background: transparent; border: 0; font-weight: 600; font-size: 15px;
 }
-.bouton-suivre {
-  min-height: 40px; padding: 0 14px; border-radius: 2px; border: 1.5px solid var(--accent);
+.bouton-favori {
+  min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border-radius: 2px; border: 1.5px solid var(--accent);
   background: transparent; color: var(--accent); font-weight: 700; font-size: 15px;
 }
-.bouton-suivre.actif { background: var(--accent); color: var(--sur-accent); }
+.bouton-favori.actif { background: var(--accent); color: var(--sur-accent); }
+.coeur {
+  width: 44px; height: 40px; flex: none; margin: -6px -8px -6px 0; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; color: var(--muted);
+}
+.coeur.actif { color: var(--accent); }
+.coeur.actif .ico, .bouton-favori.actif .ico { fill: currentColor; }
+.suivi .coeur, .cellule-coeur .coeur { margin: 0; }
 .lien-discret { min-height: 44px; padding: 0 10px; background: transparent; border: 0; color: var(--muted); font-weight: 600; font-size: 15px; }
 .lien-suite { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 4px; font-weight: 700; color: var(--accent); text-decoration: none; }
 
@@ -150,23 +157,8 @@ ul, ol { padding: 0; list-style: none; }
 .puce.petite { min-height: 36px; padding: 0 10px; font-size: 14px; border-width: 1px; }
 .bascule { margin-top: 8px; min-height: 44px; padding: 0 12px; border: 1px dashed var(--ink); background: transparent; font-size: 14px; font-weight: 600; text-align: left; }
 .bascule[aria-pressed='true'] { border-style: solid; }
-.puce-favoris { border-color: var(--accent); }
-.puce-favoris.actif { background: var(--accent); color: var(--sur-accent); }
 
-/* ---------- Résultats : vue « Favoris » (un bloc par suivi) ---------- */
-.bloc-favori { margin-top: 22px; padding-top: 12px; border-top: 3px solid var(--ink); }
-.bloc-favori:first-child { margin-top: 12px; }
-.lien-favori { text-decoration: none; }
-.lien-favori:hover, .lien-favori:focus-visible { text-decoration: underline; }
-.favori-sport { font-size: 14px; color: var(--ink2); font-weight: 600; white-space: nowrap; }
-.favori-forme { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 4px; }
-.favori-forme .carte-forme-phrase { margin-top: 0; flex: 1 1 200px; }
-.bloc-favori .sous-titre { margin: 14px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
-/* Résultats : rangée de mes favoris (cliquables) et résumés */
-.rangee-favoris { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 12px -16px 4px; padding: 0 16px 4px; }
-.rangee-favoris::-webkit-scrollbar { display: none; }
-.puce-favori { text-decoration: none; white-space: nowrap; flex: 0 0 auto; }
-.puce-favori.actif { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+/* Accueil : une carte par favori */
 .resumes { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .resume-lien { position: relative; display: block; background: var(--panel); padding: 12px 40px 12px 12px; color: var(--ink); text-decoration: none; min-height: 44px; }
 .resume-lien:hover, .resume-lien:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -177,14 +169,22 @@ ul, ol { padding: 0; list-style: none; }
 .resume-prochain .resume-quand { color: var(--accent); }
 .resume-ancien { margin-top: 4px; font-size: 13px; color: var(--muted); font-style: italic; }
 .resume-fleche { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-.detail-favori { margin-top: 12px; }
-.detail-favori .sous-titre { margin: 16px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
 .liens-favori { display: flex; flex-direction: column; margin-top: 8px; }
 .bandeau-lien { color: inherit; text-decoration: none; }
 .bandeau-lien:hover { text-decoration: underline; }
-.bloc-competition .etiquette { margin-left: 8px; }
-.lien-tout-voir { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent); }
+.bandeau-titre { flex: 1; min-width: 0; font: inherit; }
+.bandeau .coeur { color: inherit; margin: -4px -10px -4px 0; }
 .filtres-ligne { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.filtres-haut { display: flex; gap: 8px; }
+.filtres-haut .segment { flex: 1; }
+.filtres-haut .seg { font-size: 15px; min-height: 44px; }
+.filtres-haut .seg.actif[aria-pressed='true']:first-child { background: var(--accent); color: var(--sur-accent); }
+.filtres-haut .seg.actif:first-child .ico { fill: currentColor; }
+.bouton-filtrer { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-weight: 600; font-size: 15px; }
+.filtres-actifs { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink2); }
+.lien-effacer { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); font-weight: 700; font-size: 14px; }
+.zone-filtres { margin-bottom: 18px; }
+.zone-filtres .puces { flex-wrap: wrap; margin: 0; padding: 0; }
 .segment { display: flex; border: 1.5px solid var(--ink); border-radius: 2px; }
 .seg {
   flex: 1; min-height: 40px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -220,6 +220,7 @@ ul, ol { padding: 0; list-style: none; }
 .direct { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 6px; margin-bottom: 4px; background: var(--accent); color: var(--sur-accent); }
 .equipes { font-weight: 700; font-size: 20px; line-height: 1.15; }
 .equipes > :last-child:not(:first-child) { font-weight: 600; font-size: 19px; color: var(--ink2); }
+.nom-coeur { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; }
 .equipe, .lien-comp { text-decoration: none; }
 .equipe:hover, .lien-comp { text-decoration: underline; text-underline-offset: 2px; }
 .lien-comp { color: var(--muted); }
@@ -243,8 +244,14 @@ ul, ol { padding: 0; list-style: none; }
 }
 .tv-vide { font-size: 13px; color: var(--muted); margin-top: 8px; }
 
+.tv-courte { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; font-size: 14px; }
+.tv-courte li { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; }
+.tv-lien { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; }
+.acces { font-size: 13px; color: var(--muted); }
+.acces-gratuit { padding: 0 5px; font-weight: 700; background: var(--ink); color: var(--bg); }
+
 /* Scores et podiums */
-.score { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 4px 10px; align-items: center; font-weight: 700; font-size: 19px; line-height: 1.15; }
+.score { display: grid; grid-template-columns: minmax(0, 1fr) 40px 36px; gap: 4px 8px; align-items: center; font-weight: 700; font-size: 19px; line-height: 1.15; }
 .score-case { text-align: center; padding: 2px 0; background: var(--panel); font-variant-numeric: tabular-nums; }
 .score-case.gagnant { background: var(--ink); color: var(--bg); }
 .podium-bloc { margin-top: 8px; }
@@ -258,9 +265,7 @@ ul, ol { padding: 0; list-style: none; }
 
 /* Blocs, cartes de forme */
 .bloc { margin-top: 26px; }
-.bloc-auj { margin-top: 22px; }
 .titre-ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.cartes-forme { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .carte-forme { background: var(--panel); padding: 12px 12px 14px; }
 .carte-forme.grande { margin-top: 18px; }
 .carte-forme-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -298,7 +303,7 @@ a.compacte-titre:hover { text-decoration: underline; }
 .tableau tr.fr .tableau-nom, .tableau tr.fr .pos { color: var(--accent); }
 .tableau .temps { text-align: right; font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Mes suivis */
+/* Mes favoris */
 .puces-villes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .puce-ville {
   min-height: 44px; padding: 0 6px 0 12px; display: inline-flex; align-items: center; gap: 2px; border: 1.5px solid var(--ink); border-radius: 2px;
@@ -331,6 +336,14 @@ a.compacte-titre:hover { text-decoration: underline; }
 }
 .bascule.actif { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 
+/* Message après avoir touché un cœur */
+.message {
+  position: fixed; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 10; max-width: 560px; margin: 0 auto; min-height: 48px; padding: 0 6px 0 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 600;
+}
+.message-annuler { min-height: 44px; padding: 0 10px; background: transparent; border: 0; color: inherit; font-weight: 700; text-decoration: underline; }
+@media (min-width: 900px) { .message { bottom: 24px; } }
+
 /* Feuilles (fenêtres du bas) */
 .feuille-fond { position: fixed; inset: 0; z-index: 20; background: var(--voile); display: flex; align-items: flex-end; justify-content: center; }
 .feuille {
@@ -354,10 +367,6 @@ a.compacte-titre:hover { text-decoration: underline; }
 .edf { display: flex; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid var(--rule); }
 .edf-nom { flex: 1; font-weight: 700; font-size: 18px; }
 .edf-boutons { display: flex; gap: 6px; }
-.liste-perso { margin-top: 10px; }
-.perso { display: flex; align-items: center; gap: 6px; min-height: 56px; border-bottom: 1px solid var(--rule); }
-.perso-nom { flex: 1; font-weight: 700; font-size: 18px; }
-.perso-nom.masque { color: var(--muted); text-decoration: line-through; }
 
 /* Premier lancement */
 .bienvenue-haut { display: flex; align-items: center; justify-content: space-between; }

@@ -41,7 +41,7 @@ L'utilisateur ne code pas : tout est expliqué en français simple. Le nom **Jay
 | Matchs à venir sans limite de date ; résultats sur 6 mois (183 jours) | Demande de l'utilisateur. |
 | Chaînes TV sous forme de liste, chacune avec gratuit/payant et un lien https | Un match peut passer sur plusieurs chaînes (demande de l'utilisateur). |
 | Registre `sports.yaml`, un fichier de données par sport et un petit `index.json` | Avec 9 sports, l'appli ne charge que ce qu'on suit et reste légère. |
-| 4 onglets (Accueil, Agenda, Résultats, Mes suivis) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
+| 4 onglets (Accueil, Agenda, Résultats, Mes favoris) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
 | Premier lancement en 3 écrans qu'on peut passer : villes, sports, à suivre | La page d'accueil est personnalisée dès le départ. |
 | Modèle de données `Evenement` avec un type `match` ou `epreuve` | Une épreuve n'a ni domicile ni extérieur : elle a des étapes et un classement. |
 | Épreuves : filtre En France / À l'étranger, résultats « podium + Français », athlètes favoris | Choix de l'utilisateur. |
@@ -198,6 +198,11 @@ Chaque étape comporte sa vérification de sécurité.
     (World Aquatics : Mondiaux, Euros, JO seulement). *Sécurité :* aucun nouveau site ni clé ; tout passe par `validate.py` ; identifiants
     vérifiés avant d'entrer dans une adresse ; nombre de requêtes plafonné ; ni âge, ni photo, ni identifiant de nageur publiés.
     - reste : résultats des Euros de natation, Six Nations féminin, classement du Top 14.
+17. ✅ **Recentrer sur les favoris** (23/12, demande du propriétaire : « ça devient une usine à gaz ») :
+    - un cœur partout, un seul mot (« Mes favoris »), « Annuler » après un retrait ;
+    - Agenda et Résultats : « Mes favoris » par défaut, « Tout » avec les filtres rangés dans une fenêtre ;
+    - Accueil : « Ce soir et ce week-end », puis une carte par favori ; plus de personnalisation ; lignes plus légères ;
+    - *Sécurité :* aucune nouvelle donnée ni requête ; l'identifiant d'un cœur passe par le même contrôle (`idValide`), 200 favoris au plus.
 
 ## 5. Questions ouvertes
 
