@@ -1,11 +1,12 @@
 // Fiches : compétition (calendrier, résultats, classement), équipe, équipe de France, athlète, épreuve.
+import { nomPays } from '../pays.js';
 import { h, icone, lienExterne, date, heure, sansHeure, jourCourt, plageDates, cleJour } from '../outils.js';
 import { chargerClassement } from '../donnees.js';
 import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
-import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { ACTIONS, chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
 const ONGLET = { competition: 'calendrier' };
 const classements = new Map(); // chemin -> données | 'erreur' | 'charge'
@@ -43,11 +44,12 @@ function blocAnalyse(titreTxt, tuiles, phrase) {
   ]);
 }
 
-// Nombre de résultats montrés, par fiche : « Voir plus de résultats » en ajoute 10.
+// Nombre de lignes montrées, par fiche : « Voir plus de résultats » (ou de matchs) en ajoute autant.
 const nbResultats = new Map();
-function plusDeResultats(ctx, id, total) {
-  const n = nbResultats.get(id) || 10;
-  return total > n ? h('button', { type: 'button', class: 'bouton-plus', texte: 'Voir plus de résultats', onclick: () => { nbResultats.set(id, n + 10); ctx.rendre(); } }) : null;
+const PAS_COMPETITION = 20;
+function plusDeResultats(ctx, id, total, pas = 10, texte = 'Voir plus de résultats') {
+  const n = nbResultats.get(id) || pas;
+  return total > n ? h('button', { type: 'button', class: 'bouton-plus', texte, onclick: () => { nbResultats.set(id, n + pas); ctx.rendre(); } }) : null;
 }
 
 /** Liens vers les classements des compétitions où joue cette équipe. */
@@ -57,7 +59,18 @@ function liensClassements(evts) {
     onclick: () => { ONGLET.competition = 'classement'; } }, [`Classement : ${c.nom}`, icone('suite', 16)]))) : null;
 }
 
-const partage = (hash) => h('p', { class: 'note-fiche', texte: 'Lien partageable : ' + hash });
+/** « Partager » : la fenêtre de partage du téléphone, sinon l'adresse est copiée. Seule l'adresse de la fiche est partagée. */
+async function partagerFiche(hash) {
+  const url = location.origin + location.pathname + hash;
+  try {
+    if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
+    await navigator.clipboard.writeText(url);
+    ACTIONS.annoncer('Adresse copiée : vous pouvez la coller dans un message.');
+  } catch (e) {
+    if (e.name !== 'AbortError') ACTIONS.annoncer('Partage impossible sur cet appareil.');
+  }
+}
+const partage = (hash) => h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'bouton-cadre', onclick: () => partagerFiche(hash), texte: 'Partager cette fiche' }));
 
 // ---------------------------------------------------------------- compétition
 function ficheCompetition(ctx, id) {
@@ -69,10 +82,12 @@ function ficheCompetition(ctx, id) {
   let corps;
   if (onglet === 'calendrier') {
     const a = evts.filter(estAVenir);
-    corps = a.length ? h('ul', { class: 'lignes' }, a.slice(0, 60).map((e) => ligneEvenement(e, { caseJour: true }))) : vide('Pas de date à venir publiée.');
+    corps = a.length ? h('div', {}, [h('ul', { class: 'lignes' }, a.slice(0, nbResultats.get('cal:' + id) || PAS_COMPETITION).map((e) => ligneEvenement(e, { caseJour: true }))),
+      plusDeResultats(ctx, 'cal:' + id, a.length, PAS_COMPETITION, 'Voir la suite du calendrier')]) : vide('Pas de date à venir publiée.');
   } else if (onglet === 'resultats') {
     const r = evts.filter(estResultat).reverse();
-    corps = r.length ? h('ul', { class: 'lignes' }, r.slice(0, 60).map((e) => (e.type === 'match' ? ligneScore(e) : ligneEpreuveResultat(e)))) : vide('Pas encore de résultat.');
+    corps = r.length ? h('div', {}, [h('ul', { class: 'lignes' }, r.slice(0, nbResultats.get('res:' + id) || PAS_COMPETITION).map((e) => (e.type === 'match' ? ligneScore(e) : ligneEpreuveResultat(e)))),
+      plusDeResultats(ctx, 'res:' + id, r.length, PAS_COMPETITION)]) : vide('Pas encore de résultat.');
   } else {
     corps = blocClassement(ctx, c);
   }
@@ -199,14 +214,14 @@ function ficheAthlete(ctx, id) {
   const courses = resultats.slice(0, nbResultats.get(id) || 10);
   return {
     titreDoc: at.nom,
-    tete: tete([nomLongSport(at.sport), at.nation === 'FRA' ? 'France' : at.nation].filter(Boolean).join(' · '), at.nom,
+    tete: tete([nomLongSport(at.sport), nomPays(at.nation)].filter(Boolean).join(' · '), at.nom,
       [LIBELLE_CATEGORIE_ATHLETE[at.categorie], LIBELLE_NIVEAU[at.niveau], (at.disciplines || []).map(libelleDiscipline).filter(Boolean).join(', ')].filter(Boolean).join(' · ') || null),
     action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 dernières courses', tuilesPlaces(a.rangs), a.phrase) : null,
       titre2('Prochaines courses'),
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, nomEtVille(e),
-        `${heureOuRien(e)}${e.en_france ? 'En France' : e.pays || ''}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))) : vide('Pas de course à venir publiée.'),
+        `${heureOuRien(e)}${e.en_france ? 'En France' : nomPays(e.pays)}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))) : vide('Pas de course à venir publiée.'),
       courses.length ? titre2('Derniers résultats') : null,
       courses.length ? h('ul', { class: 'compactes' }, courses.map((e) => {
         const p = personnes(e).find((x) => idAthlete(e.sport, x.nom) === id);
@@ -251,7 +266,7 @@ function ficheEpreuve(ctx, id) {
   const dates = e.fin && cleJour(date(e.fin)) !== cleJour(d)
     ? `Du ${new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long' }).format(d)} au ${new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' }).format(date(e.fin))}`
     : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d) + (sansHeure(e.debut) ? '' : ' à ' + heure(d));
-  const lieu = [[e.ville, e.pays].filter(Boolean).join(', '), e.pays ? (e.en_france ? 'En France' : 'À l’étranger') : ''].filter(Boolean).join(' · ');
+  const lieu = [[e.ville, nomPays(e.pays)].filter(Boolean).join(', '), e.pays ? (e.en_france ? 'En France' : 'À l’étranger') : ''].filter(Boolean).join(' · ');
   const etapes = e.etapes || [];
   return {
     titreDoc: e.nom,

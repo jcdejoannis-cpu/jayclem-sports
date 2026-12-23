@@ -205,7 +205,7 @@ ul, ol { padding: 0; list-style: none; }
   font-weight: 700; font-size: 20px; line-height: 1.1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
 .bandeau::first-letter { text-transform: uppercase; }
-.etiquette { font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 700; padding: 2px 8px; background: var(--accent); color: var(--sur-accent); }
+.etiquette { white-space: nowrap; font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 700; padding: 2px 8px; background: var(--accent); color: var(--sur-accent); }
 .ligne {
   display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule);
 }

@@ -18,6 +18,7 @@ const DATE_DU_TEST = '2026-12-19T12:00:00Z';
 let echecs = 0;
 const ok = (cond, msg) => { console.log((cond ? '  ok   ' : '  ÉCHEC ') + msg); if (!cond) echecs += 1; };
 
+const SERVEUR = { genere: null, retard: 0 };  // pour jouer « une semaine plus tard » et « réseau très lent » (partie 7)
 function serveur() {
   return http.createServer((req, res) => {
     const chemin = path.normalize(decodeURIComponent(new URL(req.url, BASE).pathname)).replace(/^([/\\])+/, '');
@@ -27,8 +28,12 @@ function serveur() {
       if (chemin === '' && fs.existsSync(index)) { res.writeHead(200, { 'content-type': 'text/html' }); res.end(fs.readFileSync(index)); return; }
       res.writeHead(404); res.end(); return;
     }
-    res.writeHead(200, { 'content-type': TYPES[path.extname(fichier)] || 'application/octet-stream' });
-    res.end(fs.readFileSync(fichier));
+    let corps = fs.readFileSync(fichier);
+    if (SERVEUR.genere && chemin === 'data/index.json') corps = JSON.stringify({ ...JSON.parse(corps), genere_le: SERVEUR.genere });
+    setTimeout(() => {
+      res.writeHead(200, { 'content-type': TYPES[path.extname(fichier)] || 'application/octet-stream' });
+      res.end(corps);
+    }, chemin.startsWith('data/') ? SERVEUR.retard : 0);
   }).listen(PORT);
 }
 
@@ -140,6 +145,14 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#competition-f1'); await attendre(p);
     await p.getByRole('button', { name: 'Classement' }).click(); await attendre(p);
     ok(await p.locator('table').count() > 0, 'lien partagé #competition-f1 : fiche et classement');
+    const partages = await p.evaluate(async () => {
+      const vus = [];
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async (x) => { vus.push(x); } });
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Partager cette fiche').click();
+      await new Promise((r) => setTimeout(r, 50));
+      return vus;
+    });
+    ok(partages.length === 1 && partages[0].url === BASE + '#competition-f1' && Object.keys(partages[0]).sort().join() === 'title,url', '« Partager cette fiche » : seulement le titre et l’adresse');
     await p.goBack(); await attendre(p);
     ok(await p.locator('h1').first().textContent() === 'Accueil', 'bouton retour du téléphone');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
@@ -597,6 +610,14 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.reload(); await attendre(p);
     ok(await p.locator('.ligne').count() > 0, 'l’agenda s’affiche sans réseau');
     await ctx.setOffline(false);
+    const maj = () => p.locator('.pied').textContent();
+    SERVEUR.genere = '2027-02-03T08:00:00Z';
+    await p.reload(); await attendre(p);
+    ok((await maj()).includes('3 février'), 'de nouvelles données en ligne : visibles dès la première ouverture');
+    SERVEUR.genere = '2027-02-04T08:00:00Z'; SERVEUR.retard = 8000;
+    await p.reload(); await p.waitForTimeout(4500);
+    ok(await p.locator('.ligne').count() > 0 && (await maj()).includes('3 février'), 'réseau très lent : les dernières données connues s’affichent quand même');
+    SERVEUR.genere = null; SERVEUR.retard = 0;
     const manifeste = JSON.parse(fs.readFileSync(path.join(RACINE, 'manifest.json'), 'utf8'));
     ok(manifeste.name === 'JayClem Sports' && manifeste.short_name === 'JayClem' && manifeste.display === 'standalone'
       && manifeste.icons.some((i) => i.sizes === '512x512') && manifeste.icons.some((i) => i.sizes === '192x192'), 'manifest installable (nom, icônes 192 et 512, plein écran)');

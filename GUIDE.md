@@ -5,7 +5,7 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Chaque étape se fait dans l
 ## Comment ça marche
 - Le code de l'appli est rangé dans un **dépôt GitHub** (`jayclem-sports`).
 - Toutes les **3 heures**, un robot de GitHub (« GitHub Actions ») :
-  1. vérifie le code (96 tests) ;
+  1. vérifie le code (plus de 200 tests) ;
   2. va chercher les matchs, épreuves, résultats et chaînes TV sur les sources gratuites ;
   3. publie l'appli à jour sur **GitHub Pages**, à l'adresse `https://<votre-compte>.github.io/jayclem-sports/`.
 - Si une étape échoue, **rien n'est publié** : l'ancienne version reste en ligne.
@@ -20,7 +20,7 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Chaque étape se fait dans l
    - **Dependabot alerts** et **Dependabot security updates** : activés ;
    - **Secret Protection** / **Push protection** : activés (bloque l'envoi d'une clé par erreur).
 5. **Lancer la première collecte** : onglet **Actions** → « Collecter et publier » → **Run workflow**.
-   Au bout de 2 à 5 minutes, une coche verte apparaît, avec l'adresse de l'appli.
+   Au bout d'environ 30 minutes, une coche verte apparaît, avec l'adresse de l'appli.
 
 ## 2. Installer l'appli sur un téléphone
 - **iPhone** : ouvrir l'adresse dans **Safari** → bouton **Partager** → **Sur l'écran d'accueil**.
@@ -28,6 +28,16 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Chaque étape se fait dans l
 - **Ordinateur** : dans Chrome ou Edge, cliquer sur l'icône d'installation à droite de la barre d'adresse.
 
 Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
+
+## 2 bis. S'en servir (à envoyer à la famille et aux amis)
+1. **Au premier lancement**, une seule question : « Quelles équipes aimez-vous ? ». Cocher ou chercher, puis « C'est parti ».
+   Si vous n'habitez pas près de Gap : « Changer de ville ».
+2. **Le cœur** à côté d'une équipe, d'un athlète ou d'une compétition l'ajoute à « Mes favoris ». Le toucher encore l'enlève.
+3. **Agenda** et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul ; « Tout » montre le reste.
+4. **« Ajouter »**, sous l'heure d'un match, le met dans le calendrier du téléphone.
+5. **Chaînes TV** : elles viennent d'un tableau par compétition, pas du programme du jour. À vérifier auprès de la chaîne.
+
+Vos choix restent sur votre téléphone. Il n'y a ni compte, ni publicité, ni suivi. Si vous changez de téléphone, il faut refaire vos choix.
 
 ## 3. Ajouter la clé football-data.org (gratuite) : toute la Ligue 1
 Sans cette clé, l'appli ne montre que quelques matchs de Ligue 1. Avec elle, elle montre la saison complète (heures et résultats).
@@ -44,7 +54,7 @@ Sans cette clé, l'appli ne montre que quelques matchs de Ligue 1. Avec elle, el
    - Cliquer **Add secret**.
 3. **Relancer le robot**
    - Onglet **Actions** → « Collecter et publier » → **Run workflow**.
-   - Au bout d'environ 15 minutes, la Ligue 1 est complète.
+   - Au bout d'environ 30 minutes, la Ligue 1 est complète.
 
 Si la clé est refusée, le journal du robot l'indique (« clé refusée — vérifier le secret FOOTBALL_DATA_KEY »), et l'appli
 continue avec les données de TheSportsDB.

@@ -1,8 +1,8 @@
 # JayClem Sports — rapport de sécurité
 
-**Date :** 18/12/2026, audit complet de l'étape 11 (avant de partager l'appli au-delà de la famille).
+**Date :** 23/12/2026, audit complet avant de partager l'appli aux amis (étape 21).
 **Adresse vérifiée :** https://jcdejoannis-cpu.github.io/jayclem-sports/
-**Précédent rapport :** 17/12/2026 (première mise en ligne).
+**Précédents rapports :** 17/12/2026 (première mise en ligne), 18/12/2026 (étape 11).
 
 Gravités : **critique** (à corriger tout de suite), **élevée**, **moyenne**, **faible**, **info** (rien à corriger).
 
@@ -11,9 +11,9 @@ Gravités : **critique** (à corriger tout de suite), **élevée**, **moyenne**,
 |---|---|---|
 | Critique | 0 | |
 | Élevée | 0 | |
-| Moyenne | 1 | ancien e-mail encore visible dans d'anciennes copies chez GitHub (action du propriétaire) |
-| Faible | 3 | dont 2 **corrigées** pendant cet audit |
-| Info | 6 | |
+| Moyenne | 1 | ancien e-mail encore visible dans d'anciennes copies chez GitHub (point 1, action du propriétaire) |
+| Faible | 2 ouvertes | `main` non verrouillée (point 24, action du propriétaire) ; pas d'en-têtes HTTP sur GitHub Pages (point 4, accepté) |
+| Info | le reste | rien à corriger |
 
 ## 1. Données sensibles et risques propres à l'appli
 | Donnée | Où elle est | Risque principal | Protection | Vérifié |
@@ -122,23 +122,33 @@ par ligne (voir CLAUDE.md).
     Textes validés, puis échappés (norme RFC 5545, testé avec un nom piégé) ; nom de fichier limité à `a-z 0-9 _ -` ; aucune donnée personnelle dedans.
 23. **Premier lancement en une question (23/12)** : saisie limitée à 40 caractères, comparée aux listes connues sur le téléphone, jamais envoyée ;
     essai avec une saisie piégée sans effet. Les choix passent par les mêmes contrôles que les autres favoris.
+24. **Faible — la branche `main` n'est pas verrouillée.** La règle « jamais de push direct » est respectée, mais GitHub ne l'impose pas.
+    À faire par le propriétaire : **Settings → Rules → Rulesets → New branch ruleset**, cible « Default branch », cocher « Restrict deletions »,
+    « Require a pull request before merging » (0 approbation) et « Block force pushes ».
+25. **Fraîcheur des données (23/12) — corrigé.** L'appli montrait à l'ouverture les données de l'ouverture précédente (pas une faille, mais une
+    information fausse). Les données en ligne passent maintenant d'abord ; la copie du téléphone sert sans réseau, ou après 2,5 s d'attente.
+26. **« Partager cette fiche » (23/12)** : la fenêtre de partage du téléphone reçoit seulement le titre et l'adresse de la fiche (testé), jamais
+    les favoris ni la ville.
 
-## 3. Contrôles effectués le 18/12/2026
+## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |
 |---|---|
-| gitleaks, tout l'historique et les fichiers | aucune fuite (la seule alerte est la fausse clé de test connue, notée dans `.gitleaksignore`) |
-| Adresse e-mail personnelle dans l'historique de `main` | aucune |
+| gitleaks, tout l'historique (36 commits) et les fichiers | aucune fuite |
+| Adresses e-mail dans l'historique de `main` | seulement des adresses masquées ou de service |
 | pip-audit (dépendances Python figées) | aucune faille connue |
-| Alertes Dependabot ouvertes | 0 |
 | Dépendances JavaScript | aucune (rien pour `npm audit`) |
-| Recherche de `innerHTML`, `eval`, `new Function`, `document.write`, `javascript:` | aucune |
-| Données publiées : clés, e-mails, noms d'arbitres | aucun |
-| Fichiers privés en ligne (`.git`, `.env`, `collector/config.yaml`, `CLAUDE.md`) | introuvables (404) |
+| Recherche de `innerHTML`, `eval`, `new Function`, `document.write`, `javascript:`, `pickle`, `subprocess`, `yaml.load` | aucune |
+| Données publiées (31 fichiers, 3,1 Mo) : clés, e-mails, balises, liens non https | aucun |
+| Athlètes publiés (5 171, dont 1 757 juniors) | 8 champs permis seulement ; ni date de naissance, ni âge, ni club, ni photo |
+| Fichiers privés en ligne (`.git`, `.env`, `config.yaml`, `CLAUDE.md`, `SECURITE.md`) | introuvables (404) |
 | http → https | redirection automatique (301) |
-| Accès et saisies (nouveau) : requêtes, adresses piégées, saisie trop longue | 5 contrôles réussis |
-| Appli locale (`outils/verifier_appli.js`) | 102 contrôles réussis (119 après l'étape 12, dont 17 sur les athlètes et les favoris ; 139 le 18/12 au soir ; 167 après l'étape 13) |
-| Tests du collecteur | 132 réussis (144 après l'étape 12, 168 après le hockey et le Mondial de hand, 184 après l’étape 13) |
-| Appli en ligne (`outils/verifier_en_ligne.js`) | 55 contrôles réussis (à refaire après la fusion) |
+| Blocage des envois de clés (push protection), recherche de secrets, Dependabot | activés ; aucune demande Dependabot ouverte |
+| Droits d'accès et saisies piégées (`verifier_appli.js`, parties 4, 5 et 6 quater) | réussis |
+| Accessibilité (axe, WCAG AA), 3 parcours, 29 écrans, téléphone de 320 px et ordinateur | aucun défaut |
+| Tests du collecteur / contrôles navigateur | 213 / 244 réussis |
+
+Non vérifiable d'ici : les réglages « Actions » du dépôt et la liste des alertes Dependabot (accès refusé à cet outil) ; à regarder par le
+propriétaire dans l'onglet **Security**.
 
 ## Refaire ce contrôle
 ```bash
