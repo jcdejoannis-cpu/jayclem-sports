@@ -209,6 +209,8 @@ Chaque étape comporte sa vérification de sécurité.
     onglet à l'autre. *Sécurité :* le choix doit être dans mes favoris (déjà contrôlés) ; il n'est ni enregistré ni envoyé.
 20. ✅ **« Ajouter à mon agenda »** (23/12, demande du propriétaire) : un fichier de calendrier par événement à venir, préparé par le robot.
     *Sécurité :* textes validés puis échappés (aucun nom ne peut ajouter une ligne au calendrier) ; aucun accès de l'appli au calendrier du téléphone.
+21. ✅ **Premier lancement en une question** (23/12) : « Quelles équipes aimez-vous ? », une recherche unique et des propositions près de chez soi.
+    *Sécurité :* la saisie est limitée à 40 caractères et comparée aux listes connues, sur le téléphone ; rien n'est envoyé.
 
 ## 5. Questions ouvertes
 

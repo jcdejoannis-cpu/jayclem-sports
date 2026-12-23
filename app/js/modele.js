@@ -323,4 +323,9 @@ export function noteAncienne(e) {
   return `Dernier résultat connu le ${F_JOUR_LONG.format(date(e.debut))}.`;
 }
 
-export function cherche(texte, cible) { return sansAccents(cible).includes(sansAccents(texte.trim())); }
+/** Recherche tolérante : sans accents, tirets ni apostrophes, mots dans n'importe quel ordre (« marchand leon »). */
+export function cherche(texte, cible) {
+  const simple = (s) => sansAccents(s).toLowerCase().replace(/[-'’.]/g, ' ');
+  const c = simple(cible);
+  return simple(texte).split(/\s+/).every((mot) => c.includes(mot));
+}

@@ -100,7 +100,7 @@ export function rendre(ctx) {
     h('section', { class: 'bloc' }, [titre2('Mes données'),
       h('p', { class: 'aide', texte: 'Vos choix restent sur ce téléphone. Aucun compte, aucun envoi : la position GPS sert seulement à trouver la ville la plus proche.' }),
       h('div', { class: 'ajouts' }, [
-        h('a', { href: '#bienvenue-1', class: 'puce-ajout', texte: 'Revoir la présentation' }),
+        h('a', { href: '#bienvenue', class: 'puce-ajout', texte: 'Revoir le premier écran' }),
         h('button', { type: 'button', class: 'puce-ajout', onclick: () => {
           if (window.confirm('Effacer vos villes, sports et favoris de ce téléphone ?')) {
             try { localStorage.clear(); } catch { /* rien */ }

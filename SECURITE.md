@@ -120,6 +120,8 @@ par ligne (voir CLAUDE.md).
 21. **Un seul favori à la fois (23/12)** : affichage seulement ; le choix doit figurer dans les favoris contrôlés, il reste en mémoire et n'est pas envoyé.
 22. **« Ajouter à mon agenda » (23/12)** : l'appli ne lit ni n'écrit le calendrier du téléphone, elle propose un fichier `.ics` public de ce site.
     Textes validés, puis échappés (norme RFC 5545, testé avec un nom piégé) ; nom de fichier limité à `a-z 0-9 _ -` ; aucune donnée personnelle dedans.
+23. **Premier lancement en une question (23/12)** : saisie limitée à 40 caractères, comparée aux listes connues sur le téléphone, jamais envoyée ;
+    essai avec une saisie piégée sans effet. Les choix passent par les mêmes contrôles que les autres favoris.
 
 ## 3. Contrôles effectués le 18/12/2026
 | Contrôle | Résultat |

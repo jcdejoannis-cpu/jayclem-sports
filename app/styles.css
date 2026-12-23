@@ -380,10 +380,8 @@ a.compacte-titre:hover { text-decoration: underline; }
 .edf-boutons { display: flex; gap: 6px; }
 
 /* Premier lancement */
-.bienvenue-haut { display: flex; align-items: center; justify-content: space-between; }
-.barres { display: flex; gap: 4px; margin: 14px 0; }
-.barre { flex: 1; height: 4px; background: var(--rule); }
-.barre.faite { background: var(--accent); }
+.bienvenue-tete .titre-1 { margin-top: 14px; }
+.titre-action { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .bienvenue-corps { padding-top: 18px; }
 .bienvenue-corps .titre-2 { margin-top: 22px; }
 .bienvenue-corps .bloc:first-child { margin-top: 4px; }
