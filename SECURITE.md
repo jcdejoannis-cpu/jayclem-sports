@@ -132,6 +132,9 @@ par ligne (voir CLAUDE.md).
 27. **Agenda sur iPhone (23/12)** : l'appli installée confie à Safari l'adresse d'un fichier de ce site (jamais une adresse venue des données), ou
     le fichier lui-même à la fenêtre de partage. Aucune donnée personnelle dedans.
 28. **Anciennes branches** : les 16 branches fusionnées ont été supprimées par le propriétaire le 23/12 (reste du point 1 : le support GitHub).
+29. **« Suivre dans mon calendrier » (23/12)** : calendriers publics, les mêmes pour tous, avec seulement des matchs ; l'appli n'enregistre ni n'envoie
+    qui suit quoi. **À savoir :** le fournisseur du calendrier (Apple, Google…) connaît l'équipe suivie, comme pour tout abonnement. L'identifiant de l'équipe
+    est contrôlé (`idValide`) et l'adresse mène toujours à ce site. Textes échappés : aucun nom ne peut ajouter une ligne.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

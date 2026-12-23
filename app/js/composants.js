@@ -75,6 +75,42 @@ function agendaIphone(chemin, nom) {
   }).catch(() => {});
 }
 
+// ---- « Suivre dans mon calendrier » : le calendrier d'une équipe, que le téléphone relit tout seul (abonnement) ----
+export function boutonCalendrierEquipe(id, nom) {
+  if (!ETAT.index.agendaEquipes || !idValide(id)) return null;
+  return h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'bouton-cadre', onclick: () => suivreCalendrier(id, nom) },
+    [icone('agenda', 20), h('span', { texte: 'Suivre dans mon calendrier' })]));
+}
+
+function suivreCalendrier(id, nom) {
+  // Même règle de nom que le robot (collector/agenda.py, nom_fichier) : l'adresse mène toujours à ce site.
+  const url = new URL(`data/agenda/equipes/${id.replace(/[^a-z0-9_-]/g, '_')}.ics`, location.href).href;
+  const apple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  const android = /Android/.test(navigator.userAgent);
+  const copier = (texte) => h('button', { type: 'button', class: 'bouton-cadre large', texte, onclick: async () => {
+    try { await navigator.clipboard.writeText(url); ACTIONS.annoncer('Adresse du calendrier copiée.'); } catch { ACTIONS.annoncer('Copie impossible sur cet appareil.'); }
+  } });
+  const aide = (texte) => h('p', { class: 'aide', texte });
+  let corps;
+  if (apple) {
+    corps = [h('a', { href: url.replace(/^https?:/, 'webcal:'), class: 'bouton-plein large' }, [icone('agenda', 20), h('span', { texte: 'S’abonner' })]),
+      aide('Votre calendrier s’ouvre et vous demande de confirmer.'),
+      copier('Autre calendrier : copier l’adresse')];
+  } else if (android) {
+    corps = [aide('Google Agenda accepte cet abonnement seulement depuis un ordinateur. À faire une seule fois : ouvrez cette fiche sur un ordinateur, puis touchez ce même bouton. Les matchs arriveront ensuite sur votre téléphone.'),
+      copier('Copier l’adresse du calendrier')];
+  } else {
+    corps = [copier('1. Copier l’adresse du calendrier'),
+      lienExterne('https://calendar.google.com/calendar/r/settings/addbyurl', '2. Ouvrir Google Agenda', 'bouton-cadre large', '2. Ouvrir Google Agenda (nouvel onglet)'),
+      aide('3. Dans Google Agenda, collez l’adresse dans « URL de l’agenda », puis validez. Outlook accepte aussi cette adresse.')];
+  }
+  ouvrirFeuille('Suivre dans mon calendrier', h('div', { class: 'feuille-agenda' }, [
+    h('p', { class: 'choix-nom', texte: nom }),
+    aide('Tous les matchs de l’équipe, avec les changements d’horaire et les scores. La mise à jour peut prendre quelques heures, parfois une journée.'),
+    ...corps,
+  ]));
+}
+
 function lienCompetition(e) {
   return h('a', { href: lienFiche('competition', e.competition_id), class: 'lien-comp', texte: e.competition });
 }

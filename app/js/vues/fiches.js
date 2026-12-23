@@ -6,7 +6,7 @@ import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
-import { ACTIONS, chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { ACTIONS, chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, boutonCalendrierEquipe, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
 const ONGLET = { competition: 'calendrier' };
 const classements = new Map(); // chemin -> données | 'erreur' | 'charge'
@@ -143,6 +143,7 @@ function ficheEquipe(ctx, id) {
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), [a.phrase, noteAncienne(derniers[0])].filter(Boolean).join(' ')) : null,
       titre2('Prochains matchs'),
+      prochains.length ? boutonCalendrierEquipe(id, eq.nom + (eq.genre === 'femmes' ? ' (femmes)' : '')) : null,
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, `${e.domicile} – ${e.exterieur}`,
         `${heureOuRien(e)}${e.competition} · ${e.domicile === eq.nom ? 'Domicile' : 'Extérieur'}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`))) : vide('Pas de match à venir publié.'),
       derniers.length ? titre2('Derniers résultats') : null,
@@ -185,6 +186,7 @@ function ficheEdf(ctx, id) {
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), a.phrase) : null,
       titre2(individuel ? 'Prochaines courses' : 'Prochains matchs'),
+      !individuel && prochains.length ? boutonCalendrierEquipe(id, nomEdf(id)) : null,
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => (e.type === 'match'
         ? ligneCompacte(e, `${e.domicile} – ${e.exterieur}`, `${heureOuRien(e)}${e.competition}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`)
         : ligneCompacte(e, nomEtVille(e), `${heureOuRien(e)}${e.competition}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))))

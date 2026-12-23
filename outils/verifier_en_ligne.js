@@ -55,6 +55,11 @@ async function page(nav, options, prefs) {
     ok(cal.status() === 200 && /text\/calendar/.test(cal.headers()['content-type'] || '') && (await cal.text()).startsWith('BEGIN:VCALENDAR'), `« Ajouter à mon agenda » : fichier de calendrier servi comme tel (${cal.headers()['content-type']})`);
   }
 
+  const eq = await brut.get(BASE + 'data/agenda/equipes/hockey_rapaces-de-gap.ics');
+  const texteEq = await eq.text();
+  ok(eq.status() === 200 && /text\/calendar/.test(eq.headers()['content-type'] || '') && texteEq.includes('X-WR-CALNAME:Rapaces de Gap') && texteEq.split('BEGIN:VEVENT').length > 10,
+    `« Suivre dans mon calendrier » : calendrier des Rapaces servi (${texteEq.split('BEGIN:VEVENT').length - 1} matchs)`);
+
   console.log('3. En-têtes et politique de sécurité');
   const accueil = await brut.get(BASE);
   ok(accueil.url().startsWith('https://'), 'servi en https');

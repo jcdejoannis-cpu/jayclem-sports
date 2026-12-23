@@ -2,6 +2,7 @@
 import re
 
 import agenda
+import build
 from test_build import construire, ecrire
 
 GENERE = "2026-12-23T12:00:00Z"
@@ -61,4 +62,48 @@ def test_un_fichier_par_evenement_a_venir(tmp_path):
     d = construire()
     index = ecrire(d, tmp_path)
     attendus = {agenda.nom_fichier(e["id"]) for e in d["evenements"] if e["statut"] == "a_venir"}
-    assert {f.name for f in (tmp_path / "agenda").iterdir()} == attendus and index["agenda"] == len(attendus) > 0
+    assert {f.name for f in (tmp_path / "agenda").glob("*.ics")} == attendus and index["agenda"] == len(attendus) > 0
+
+
+# --- « Suivre dans mon calendrier » : un calendrier par équipe
+def blocs(texte):
+    return [lire(b) for b in texte.split("BEGIN:VEVENT\r\n")[1:]]
+
+
+def test_calendrier_equipe_score_report_annulation():
+    joue = {**MATCH, "id": "ffhg:1", "statut": "termine", "debut": "2026-12-01T19:00:00Z", "score_domicile": 0, "score_exterieur": 3}
+    reporte = {**MATCH, "id": "ffhg:2", "statut": "reporte", "debut": "2026-12-20T23:30:00Z"}
+    annule = {**MATCH, "id": "ffhg:3", "statut": "annule", "debut": "2026-12-21T19:00:00Z"}
+    t = agenda.ics_equipe("Rapaces; de Gap\r\nATTENDEE:x", [MATCH, annule, reporte, joue], GENERE)
+    assert "\r\nX-WR-CALNAME:Rapaces\\; de Gap \\nATTENDEE:x\r\n" in t and "REFRESH-INTERVAL;VALUE=DURATION:PT3H" in t
+    assert t.count("BEGIN:VCALENDAR") == t.count("END:VCALENDAR") == 1
+    assert all(len(l.encode()) <= 75 for l in t.split("\r\n"))
+    un, deux, trois, quatre = blocs(t)  # du plus ancien au plus lointain
+    assert un["SUMMARY"] == "Dragons de Rouen 0–3 Rapaces de Gap" and "TRIGGER" not in un
+    assert deux["SUMMARY"] == "Reporté : Dragons de Rouen – Rapaces de Gap" and "TRIGGER" not in deux
+    assert deux["DTSTART;VALUE=DATE"] == "20261221" and deux["DTEND;VALUE=DATE"] == "20261222"  # le jour de Paris
+    assert trois["STATUS"] == "CANCELLED" and trois["SUMMARY"].startswith("Annulé : ") and "TRIGGER" not in trois
+    assert quatre["SUMMARY"] == "Dragons de Rouen – Rapaces de Gap" and quatre["TRIGGER"] == "-PT1H" and "STATUS" not in quatre
+
+
+def test_un_calendrier_par_equipe(tmp_path):
+    dossier = tmp_path / "agenda" / "equipes"
+    dossier.mkdir(parents=True)
+    (dossier / "ancien.ics").write_text("x")
+    d = construire()
+    index = ecrire(d, tmp_path)
+    matchs = [e for e in d["evenements"] if e["type"] == "match"]
+    attendus = {agenda.nom_fichier(q["id"]) for q in index["equipes"]} | {agenda.nom_fichier(e["edf"]) for e in matchs if e.get("edf")}
+    assert {f.name for f in dossier.iterdir()} == attendus and index["agenda_equipes"] == len(attendus) > 0
+    for q in index["equipes"]:  # tous les matchs de l'équipe, et aucun autre (hommes et femmes séparés)
+        siens = {f"{e['id']}@jayclem-sports" for e in matchs
+                 if e["sport"] == q["sport"] and q["nom"] in (e["domicile"], e["exterieur"]) and (e["genre"] == "femmes") == (q["genre"] == "femmes")}
+        lus = [b["UID"] for b in blocs((dossier / agenda.nom_fichier(q["id"])).read_bytes().decode())]
+        assert len(lus) == len(set(lus)) and set(lus) == siens
+
+
+def test_equipes_masculine_et_feminine_separees():
+    femmes = {**MATCH, "id": "x:1", "genre": "femmes"}
+    r = build.matchs_par_equipe([{**MATCH, "genre": "hommes"}, femmes])
+    assert r["hockey:rapaces-de-gap"][1][0]["id"] == "ffhg:77871" and r["hockey:rapaces-de-gap-f"][1] == [femmes]
+    assert r["hockey:rapaces-de-gap-f"][0] == "Rapaces de Gap (femmes)"

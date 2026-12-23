@@ -1,4 +1,5 @@
-"""« Ajouter à mon agenda » : un petit fichier de calendrier (.ics, norme RFC 5545) par événement à venir.
+"""« Ajouter à mon agenda » : un petit fichier de calendrier (.ics, norme RFC 5545) par événement à venir ;
+« Suivre dans mon calendrier » : un calendrier par équipe, que le téléphone relit tout seul (abonnement « webcal »).
 
 Pourquoi un vrai fichier sur le site, et pas un fichier fabriqué par le téléphone : une appli installée sur l'écran d'accueil d'un
 iPhone gère mal les fichiers fabriqués sur place ; un lien https vers un .ics est la façon la plus sûre de proposer « Ajouter au calendrier ».
@@ -15,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 DUREE = timedelta(hours=2)
 RAPPEL = "-PT1H"
+RELECTURE = "PT3H"  # le robot passe toutes les 3 h ; simple conseil, le téléphone relit quand il veut
 PARIS = ZoneInfo("Europe/Paris")
 
 
@@ -69,26 +71,51 @@ def _description(e: dict) -> str:
     return "\n".join(lignes)
 
 
-def ics(e: dict, genere: str) -> str:
-    """Le contenu du fichier .ics d'un événement validé."""
+def _evenement(e: dict, genere: str) -> list[str]:
+    """Les lignes VEVENT d'un événement validé. Match joué : le score, sans rappel ; reporté : la journée entière."""
     debut, fin, journee = _horaire(e)
+    if e["statut"] == "reporte" and not journee:
+        jour = debut.astimezone(PARIS)
+        debut, fin, journee = jour, jour + timedelta(days=1), True
     titre = f"{e['domicile']} – {e['exterieur']}" if e["type"] == "match" else e["nom"]
     if e["type"] == "epreuve" and not e.get("date_confirmee", True):
         titre += " (date à confirmer)"
-    elif e["type"] == "match" and journee:
+    elif e["statut"] == "termine" and e.get("score_domicile") is not None and e.get("score_exterieur") is not None:
+        titre = f"{e['domicile']} {e['score_domicile']}–{e['score_exterieur']} {e['exterieur']}"
+    elif e["statut"] in ("reporte", "annule"):
+        titre = ("Reporté : " if e["statut"] == "reporte" else "Annulé : ") + titre
+    elif e["type"] == "match" and journee and e["statut"] == "a_venir":
         titre += " (heure à confirmer)"
     lieu = ", ".join(x for x in ((e.get("lieu"), e.get("ville_domicile")) if e["type"] == "match" else (e.get("ville"), e.get("pays"))) if x)
     if journee:
         dates = [f"DTSTART;VALUE=DATE:{debut:%Y%m%d}", f"DTEND;VALUE=DATE:{fin:%Y%m%d}", "TRANSP:TRANSPARENT"]
     else:
         dates = [f"DTSTART:{debut:%Y%m%dT%H%M%SZ}", f"DTEND:{fin:%Y%m%dT%H%M%SZ}"]
-    lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JayClem Sports//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    lignes = ["BEGIN:VEVENT",
               f"UID:{_texte(e['id'])}@jayclem-sports", f"DTSTAMP:{_date(genere).astimezone(timezone.utc):%Y%m%dT%H%M%SZ}", *dates,
-              f"SUMMARY:{_texte(titre)}", *([f"LOCATION:{_texte(lieu)}"] if lieu else []), f"DESCRIPTION:{_texte(_description(e))}"]
-    if not journee:
+              f"SUMMARY:{_texte(titre)}", *([f"LOCATION:{_texte(lieu)}"] if lieu else []), f"DESCRIPTION:{_texte(_description(e))}",
+              *(["STATUS:CANCELLED"] if e["statut"] == "annule" else [])]
+    if not journee and e["statut"] == "a_venir":
         lignes += ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{_texte(titre)}", f"TRIGGER:{RAPPEL}", "END:VALARM"]
-    lignes += ["END:VEVENT", "END:VCALENDAR"]
-    return "\r\n".join(_plier(l) for l in lignes) + "\r\n"
+    return [*lignes, "END:VEVENT"]
+
+
+def _calendrier(entete: list[str], evenements: list[dict], genere: str) -> str:
+    lignes = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JayClem Sports//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", *entete]
+    for e in evenements:
+        lignes += _evenement(e, genere)
+    return "\r\n".join(_plier(l) for l in [*lignes, "END:VCALENDAR"]) + "\r\n"
+
+
+def ics(e: dict, genere: str) -> str:
+    """Le contenu du fichier .ics d'un événement validé."""
+    return _calendrier([], [e], genere)
+
+
+def ics_equipe(nom: str, matchs: list[dict], genere: str) -> str:
+    """Le calendrier d'une équipe : ses matchs à venir et ses résultats, du plus ancien au plus lointain."""
+    entete = [f"X-WR-CALNAME:{_texte(nom)}", f"REFRESH-INTERVAL;VALUE=DURATION:{RELECTURE}", f"X-PUBLISHED-TTL:{RELECTURE}"]
+    return _calendrier(entete, sorted(matchs, key=lambda e: (e["debut"], e["id"])), genere)
 
 
 def ecrire(evenements: list[dict], genere: str, dossier: Path) -> int:
@@ -100,3 +127,13 @@ def ecrire(evenements: list[dict], genere: str, dossier: Path) -> int:
     for e in a_venir:
         (dossier / nom_fichier(e["id"])).write_bytes(ics(e, genere).encode("utf-8"))
     return len(a_venir)
+
+
+def ecrire_equipes(equipes: dict[str, tuple[str, list[dict]]], genere: str, dossier: Path) -> int:
+    """Écrit un calendrier par équipe ({identifiant: (nom, matchs)}) et retire les anciens. Renvoie le nombre de fichiers."""
+    dossier.mkdir(parents=True, exist_ok=True)
+    for ancien in dossier.glob("*.ics"):
+        ancien.unlink()
+    for ident, (nom, matchs) in equipes.items():
+        (dossier / nom_fichier(ident)).write_bytes(ics_equipe(nom, matchs, genere).encode("utf-8"))
+    return len(equipes)

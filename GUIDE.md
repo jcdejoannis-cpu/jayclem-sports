@@ -36,6 +36,12 @@ Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
 3. **Agenda** et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul ; « Tout » montre le reste.
 4. **« Ajouter »**, sous l'heure d'un match, le met dans le calendrier du téléphone.
    Sur iPhone, une petite fenêtre s'ouvre d'abord : touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».
+   **« Suivre dans mon calendrier »**, sur la fiche d'une équipe, y met **tous ses matchs** d'un coup ; les horaires et les scores se mettent à jour
+   tout seuls (en quelques heures, parfois une journée).
+   - iPhone, iPad, Mac : touchez **« S'abonner »**, puis confirmez. Pour arrêter : dans Calendrier → **Calendriers** → **ⓘ** à côté de l'équipe →
+     **Se désabonner** (ou Supprimer le calendrier).
+   - Android : l'abonnement se fait une seule fois **depuis un ordinateur**, dans Google Agenda ; les matchs arrivent ensuite sur le téléphone.
+     Pour arrêter : Google Agenda sur ordinateur → paramètres de cet agenda → **Se désabonner**.
 5. **Chaînes TV** : elles viennent d'un tableau par compétition, pas du programme du jour. À vérifier auprès de la chaîne.
 
 Vos choix restent sur votre téléphone. Il n'y a ni compte, ni publicité, ni suivi. Si vous changez de téléphone, il faut refaire vos choix.

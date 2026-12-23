@@ -2,7 +2,7 @@
 // - Fichiers de l'appli : servis depuis le cache (changer VERSION à chaque mise à jour du code).
 // - Données (data/) : toujours les plus récentes ; la version en cache ne sert que sans réseau, ou s'il est trop lent.
 // Sécurité : seules les requêtes GET vers ce site sont gérées ; rien d'autre n'est mis en cache.
-const VERSION = 'jayclem-v16';
+const VERSION = 'jayclem-v17';
 const DONNEES = 'jayclem-donnees';
 const ATTENTE_RESEAU = 2500;  // millisecondes avant de montrer la version en cache
 let lentJusqua = 0;           // réseau trop lent : pendant 30 s, les autres fichiers viennent du cache sans attendre

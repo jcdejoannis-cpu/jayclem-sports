@@ -57,7 +57,8 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Mondial de hand (18/12/2026) | **Site officiel de l'IHF** : tous les matchs dont les deux équipes sont connues, phase dans le nom (« – Tour préliminaire, groupe D »), pays en français |
 | **Tout tourne autour des favoris** (23/12/2026, étape 17) | Demande du propriétaire (« ça devient une usine à gaz »). Un **cœur** à côté de chaque équipe, compétition et athlète classé ; un seul mot, « **Mes favoris** » (plus de « suivis » à l'écran ; `#suivis`, `suivis` et `basculerSuivi` restent les noms du code). Retirer un favori affiche « Annuler ». **Agenda et Résultats ont le même haut** : « Mes favoris » (par défaut dès qu'on en a un) ou « Tout » ; les filtres sont dans une fenêtre « Filtrer », seulement dans « Tout ». Résultats « Mes favoris » = par journée, un mois à la fois. **Un seul favori à la fois** (étape 18, demande du propriétaire) : rangée « Tous · Rapaces de Gap · … » sous « Mes favoris », choix commun à l'Agenda et aux Résultats, gardé en mémoire seulement (`favoriChoisi` dans `filtres.js`) ; noms courts `nomCourtSuivi`. **Ne plus ajouter de sport ni de source** tant que le propriétaire ne le demande pas |
 | Ajouter à mon agenda (23/12/2026, étape 19) | Lien « Ajouter » sous l'heure de chaque événement à venir, bouton sur la fiche d'une épreuve. Le robot prépare **un petit fichier `.ics` par événement** (`collector/agenda.py` → `data/agenda/<id>.ics`) : heure exacte, chaînes TV, rappel 1 h avant ; sans heure publiée = journée entière. Une fois ajouté, l'événement **ne se met pas à jour** tout seul (écrit dans la description). **iPhone, appli installée** : la fenêtre interne affiche une page blanche (vu par le propriétaire le 23/12) → `agendaIphone()` ouvre le fichier dans Safari (`x-safari-https:`, non documenté par Apple) ou le partage |
-| Accueil (23/12/2026) | Deux rubriques : **« Ce soir et ce week-end »** (aujourd'hui, puis vendredi à dimanche : mes favoris et ce qui se joue près de chez moi ; sinon les 3 prochains) et **« Mes favoris »** (une carte par favori, ceux qui jouent bientôt d'abord, 8 puis « Voir mes N favoris » ; la carte ouvre la fiche). Plus de « Personnaliser l'accueil ». Les anciens liens `#favori-<id>` mènent à la fiche |
+| Suivre dans mon calendrier (23/12/2026, étape 23) | Choix du propriétaire. Sur la fiche d'une **équipe** (clubs, sélections, équipes de France des sports collectifs) : abonnement à un calendrier `data/agenda/equipes/<id>.ics` (`ecrire_equipes`, `matchs_par_equipe`), relu par le téléphone : matchs à venir, scores, « Reporté : ». Apple : lien `webcal://` ; Google : **seulement depuis un ordinateur** (adresse à copier). Pas de bouton sans match à venir, ni pour les athlètes et les compétitions |
+| Accueil (23/12/2026) | Deux rubriques : **« Ce soir et ce week-end »** (aujourd'hui, puis vendredi à dimanche : mes favoris et ce qui se joue près de chez moi ; sinon les 3 prochains) et **« Mes favoris »** (une carte par favori, ceux qui jouent bientôt d'abord, 20 puis « Voir mes N favoris » ; la carte ouvre la fiche). Plus de « Personnaliser l'accueil ». Les anciens liens `#favori-<id>` mènent à la fiche |
 | Résultats « Tous » / un sport (18/12/2026) | **La dernière journée de chaque compétition** (3 lignes au plus depuis le 23/12, lien vers la fiche pour tout voir). Championnats amateurs : seulement les matchs des clubs près de chez moi ou suivis. (Avant : 74 écrans de téléphone) |
 | Équipes masculines et féminines (18/12/2026) | Un club a souvent le même nom pour les deux : l'identifiant d'une équipe **féminine finit par `-f`** (`foot:marseille-f`). Les anciens suivis qui ne désignaient qu'une équipe féminine sont convertis une fois au démarrage |
 | Équipes réserves (18/12/2026) | Hand amateur (FFHB) : un club présent dans deux championnats du même genre a deux équipes ; celle du plus bas niveau devient « Gap Handball 2 » (`numeroter_reserves`, ordre de `config.yaml`) |
@@ -97,6 +98,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
     sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
     analyses/<sport>.json    analyses des 3 derniers matchs (sports d'équipe)
     agenda/<id>.ics          un fichier de calendrier par événement à venir
+    agenda/equipes/<id>.ics  un calendrier par équipe, relu par le téléphone (abonnement)
     competitions/<id>.json   classements publiés par les sources (F1 pour l'instant)
     athletes/<sport>.json    athlètes des listes officielles (ski, cyclisme, natation) et, pour le biathlon et le nordique, des 30 premiers des résultats ; chargés seulement à la demande
 collector/           collecte en Python (lancée par GitHub Actions)
@@ -115,7 +117,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
                      ffhg (hockey : site de la FFHG) ; ihf (Mondial de hand : site de l'IHF) ;
                      athletes_fis (alpin et ski de fond), athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
-  agenda.py          fichiers de calendrier « Ajouter à mon agenda » (.ics)
+  agenda.py          fichiers de calendrier (.ics) : « Ajouter à mon agenda » et « Suivre dans mon calendrier »
   analyse.py         analyse des 3 derniers matchs de chaque équipe
   build.py           fusionne, valide, puis écrit app/data/*.json
   tests/             pytest (fausses données dans fixtures/)
@@ -128,10 +130,10 @@ mockups/             maquettes (A, B, A1, A2 ; A2 retenue) + Refonte.dc.html (pr
 ```bash
 pip install --require-hashes -r collector/requirements.lock   # versions figées avec empreintes
 python collector/build.py            # collecte -> app/data/*.json
-python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
+python collector/build.py --offline  # utilise les fausses données de test (sans Internet), datées du 22/12/2026 (DATE_HORS_LIGNE)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 252 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 262 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -460,15 +462,18 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - mesuré avec les vraies données (7 favoris, 11 sports) : Agenda de 8 écrans à 1,3 ; Accueil de 5,2 à 2,9
 - [x] Étape 18 : un seul favori à la fois dans l'Agenda et les Résultats (23/12/2026) — cache `jayclem-v12`, 226 contrôles navigateur
 - [x] Étape 19 : « Ajouter à mon agenda » (23/12/2026) — cache `jayclem-v13`, 212 tests, 235 contrôles navigateur
-  - [x] essai du propriétaire sur iPhone (23/12) : page blanche → corrigé (cache `jayclem-v16`, 252 contrôles) ; [ ] reste : nouvel essai iPhone, essai Android
+  - [x] essai du propriétaire sur iPhone (23/12) : page blanche → corrigé (cache `jayclem-v16`, 252 contrôles) ; [x] nouvel essai iPhone réussi ; [ ] reste : essai Android
 - [x] Étape 20 : premier lancement en une question (23/12/2026) — recherche tolérante (`cherche` : sans tirets, mots dans le désordre), équipes de
   relais (« Norway ») retirées des athlètes, cache `jayclem-v14` — 213 tests, 241 contrôles navigateur
+- [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
+  - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
+  - [ ] reste : essai de l'abonnement sur l'iPhone du propriétaire (si rien ne s'ouvre : passer par Safari, comme `agendaIphone()`)
 - [x] Étape 22 : retours du propriétaire sur son iPhone (23/12/2026) — cache `jayclem-v16`, 213 tests, 252 contrôles navigateur
   - [x] « Ajouter » ouvrait une page blanche dans l'appli installée → `agendaIphone()` (Safari ou partage)
   - [x] « les nouveaux favoris n'apparaissent pas » : la vue « Tous » s'arrêtait au premier mois et l'accueil à 8 cartes. Règle : **un favori n'est
         jamais absent**. Au moins 10 lignes, puis `autresFavoris()` (`filtres.js`) montre le prochain rendez-vous (ou le dernier résultat) des autres,
         ou les nomme si rien n'est publié ; ajouter un favori ramène à « Tous » (`oublierChoix()`) ; accueil : 20 cartes
-  - [ ] reste : nouvel essai sur l'iPhone du propriétaire
+  - [x] « Ajouter » validé par le propriétaire sur son iPhone (23/12)
 - [x] Étape 21 : audit avant partage aux amis (23/12/2026, `SECURITE.md`) : 0 critique, 0 élevée — cache `jayclem-v15`, 213 tests, 244 contrôles navigateur
   - **données fraîches dès l'ouverture** (`sw.js` : réseau d'abord, copie du téléphone sans réseau ou après 2,5 s) ; nouvelle version appliquée à
     l'ouverture ; relecture après 30 min en arrière-plan. Avant : l'appli montrait les données de l'ouverture précédente
