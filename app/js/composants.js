@@ -42,6 +42,15 @@ export function chainesCourtes(tv) {
   ])));
 }
 
+// ---- « Ajouter à mon agenda » : le fichier de calendrier préparé par le robot (collector/agenda.py) ----
+export function lienAgenda(e, { court = true } = {}) {
+  if (!ETAT.index.agenda || e.statut !== 'a_venir' || !/^[a-z0-9_.:-]{1,80}$/.test(e.id)) return null;
+  const nom = e.type === 'match' ? `${e.domicile} – ${e.exterieur}` : e.nom;
+  return h('a', { href: `data/agenda/${e.id.replace(/[^a-z0-9_-]/g, '_')}.ics`, target: '_blank', rel: 'noopener', type: 'text/calendar',
+    class: court ? 'lien-agenda' : 'puce-ajout', 'aria-label': `Ajouter à mon agenda : ${nom}` },
+  [icone('agenda', court ? 16 : 18), h('span', { texte: court ? 'Ajouter' : 'Ajouter à mon agenda' })]);
+}
+
 function lienCompetition(e) {
   return h('a', { href: lienFiche('competition', e.competition_id), class: 'lien-comp', texte: e.competition });
 }
@@ -83,7 +92,7 @@ export function ligneEvenement(e, { pour, caseJour, sport } = {}) {
     if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
   }
   corps.push(chainesCourtes(e.tv));
-  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [caseEl, h('div', { class: 'ligne-corps' }, corps)]);
+  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEl, lienAgenda(e)]), h('div', { class: 'ligne-corps' }, corps)]);
 }
 
 /** Liste groupée par journée, avec un bandeau par jour. `ligne` dessine un événement. */

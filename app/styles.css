@@ -283,6 +283,14 @@ ul, ol { padding: 0; list-style: none; }
 .tuile-D { background: transparent; color: var(--ink); }
 .tuile-N { background: var(--ink); color: var(--bg); }
 
+.ligne-gauche { width: 64px; flex: none; align-self: start; display: flex; flex-direction: column; }
+.ligne-gauche .case { align-self: stretch; }
+.lien-agenda {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600;
+  color: var(--ink2); text-decoration: none;
+}
+.lien-agenda:hover { text-decoration: underline; }
+
 /* Listes compactes (fiches) */
 .compactes { margin-top: 6px; }
 .compacte { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--rule); }

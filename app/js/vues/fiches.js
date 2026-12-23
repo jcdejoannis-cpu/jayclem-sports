@@ -5,7 +5,7 @@ import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
-import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, coeur, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
 const ONGLET = { competition: 'calendrier' };
 const classements = new Map(); // chemin -> données | 'erreur' | 'charge'
@@ -25,7 +25,7 @@ function ligneCompacte(e, texte, detail, lien) {
   const boite = e.type === 'epreuve' && e.fin ? plageDates(e.debut, e.fin, ETAT.maintenant) : jourCourt(d, ETAT.maintenant);
   const auj = cleJour(d) === cleJour(ETAT.maintenant);
   return h('li', { class: 'compacte' }, [
-    h('span', { class: 'case case-petite' + (auj ? ' case-auj' : ''), texte: boite }),
+    h('div', { class: 'ligne-gauche' }, [h('span', { class: 'case case-petite' + (auj ? ' case-auj' : ''), texte: boite }), lienAgenda(e)]),
     h('span', { class: 'compacte-corps' }, [
       lien ? h('a', { href: lien, class: 'compacte-titre', texte }) : h('span', { class: 'compacte-titre', texte }),
       h('span', { class: 'compacte-detail', texte: detail }),
@@ -259,6 +259,7 @@ function ficheEpreuve(ctx, id) {
       [dates, lieu].filter(Boolean).join(' · ') + (e.date_confirmee ? '' : ' · date à confirmer')),
     action: boutonFavori('comp:' + e.competition_id),
     contenu: h('div', {}, [
+      lienAgenda(e, { court: false }) ? h('div', { class: 'ajouts' }, lienAgenda(e, { court: false })) : null,
       e.resultat ? titre2('Résultat') : null,
       e.resultat ? podium(e.resultat) : null,
       tableauResultat(e.resultat, e.sport),
