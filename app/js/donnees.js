@@ -20,6 +20,7 @@ export async function chargerIndex() {
   return {
     genereLe: typeof index.genere_le === 'string' ? index.genere_le : null,
     agenda: Number.isInteger(index.agenda),  // fichiers « Ajouter à mon agenda » publiés (absent d'anciennes données en cache)
+    agendaEquipes: Number.isInteger(index.agenda_equipes),  // calendriers « Suivre dans mon calendrier » publiés
     sports: tableau(index.sports).filter((s) => s && s.phase === 1 && typeof s.id === 'string'),
     familles: tableau(index.familles).filter((f) => f && typeof f.id === 'string' && typeof f.nom === 'string' && typeof f.icone === 'string'),
     competitions: tableau(index.competitions),

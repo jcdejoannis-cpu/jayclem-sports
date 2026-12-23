@@ -5,6 +5,7 @@
     analyses/<sport>.json       analyses des 3 derniers matchs (sports d'équipe)
     competitions/<id>.json      classements publiés par les sources (ex. F1)
     agenda/<id>.ics             un fichier de calendrier par événement à venir (« Ajouter à mon agenda »)
+    agenda/equipes/<id>.ics     un calendrier par équipe, relu par le téléphone (« Suivre dans mon calendrier »)
     athletes/<sport>.json       athlètes des listes officielles (FIS, UCI, IBU, World Aquatics), chargés à la demande
     villes.json                 villes et coordonnées (GPS calculé sur le téléphone)
 
@@ -312,6 +313,23 @@ def equipes_connues(evenements: list[dict]) -> list[dict]:
     return sorted(equipes.values(), key=lambda x: (x["sport"], x["nom"]))
 
 
+def matchs_par_equipe(evenements: list[dict]) -> dict[str, tuple[str, list[dict]]]:
+    """{identifiant: (nom du calendrier, matchs)} : clubs, sélections et équipes de France, avec les mêmes identifiants que
+    les favoris de l'appli. Sert à « Suivre dans mon calendrier »."""
+    equipes: dict[str, tuple[str, list[dict]]] = {}
+    for e in evenements:
+        if e["type"] != "match":
+            continue
+        for nom in {e["domicile"], e["exterieur"]}:
+            if nom == "France":
+                ident, titre = e.get("edf"), f"France, {validate.REGISTRE[e['sport']]['nom'].lower()}"
+            else:
+                ident, titre = id_equipe(e["sport"], nom, e["genre"]), nom
+            if ident:
+                equipes.setdefault(ident, (titre + (" (femmes)" if e["genre"] == "femmes" else ""), []))[1].append(e)
+    return equipes
+
+
 # --- Équipes de France ------------------------------------------------------
 # Noms sous lesquels les sources publient l'équipe de France (hommes ou femmes).
 NOMS_FRANCE = {"france", "equipe de france", "france xv", "xv de france", "france women", "france femmes",
@@ -563,6 +581,8 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
     index = {
         "genere_le": genere,
         "agenda": agenda.ecrire(donnees["evenements"], genere, dossier / "agenda"),  # « Ajouter à mon agenda » : agenda/<id>.ics
+        "agenda_equipes": agenda.ecrire_equipes(matchs_par_equipe(donnees["evenements"]), genere,  # « Suivre dans mon calendrier »
+                                                dossier / "agenda" / "equipes"),
         "familles": [{"id": f["id"], "nom": f["nom"], "nom_court": f.get("nom_court", f["nom"]), "icone": f["icone"]}
                      for f in validate.FAMILLES.values()],
         "sports": sports_index,
@@ -602,6 +622,10 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
     ]
 
 
+# Les fausses données sont datées de la semaine du 19/12/2026 : sans date fixe, elles vieillissent et sortent de la fenêtre.
+DATE_HORS_LIGNE = "2026-12-22T12:00:00Z"  # un match du 19/12 sans score y est « reporté », comme l'attend outils/verifier_appli.js
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--offline", action="store_true", help="utiliser les réponses enregistrées (sans Internet)")
@@ -616,9 +640,10 @@ def main(argv=None) -> int:
     fixtures = charger_fixtures() if args.offline else None
 
     fournisseurs = fournisseurs_par_defaut(args.offline, fixtures, args.precedent)
+    reference = args.maintenant or (DATE_HORS_LIGNE if args.offline else None)
     maintenant = None
-    if args.maintenant:
-        maintenant = datetime.fromisoformat(validate.date_utc(args.maintenant).replace("Z", "+00:00"))
+    if reference:
+        maintenant = datetime.fromisoformat(validate.date_utc(reference).replace("Z", "+00:00"))
     donnees = construire(fournisseurs, config, villes, diffuseurs, maintenant)
     donnees["athletes"] = collecter_athletes(sources_athletes_par_defaut(args.offline, fixtures), config.get("athletes"),
                                              maintenant, args.precedent)

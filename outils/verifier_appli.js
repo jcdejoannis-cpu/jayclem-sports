@@ -330,6 +330,50 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await c.close();
   }
 
+  console.log('5 quinquies. Suivre une équipe dans son calendrier (étape 23)');
+  {
+    const ouvrir = async (options, id) => {
+      const p = await page(nav, options, PREFS);
+      await p.goto(BASE + '#equipe-' + id); await attendre(p);
+      const bouton = p.getByRole('button', { name: 'Suivre dans mon calendrier' });
+      if (await bouton.count()) { await bouton.focus(); await p.keyboard.press('Enter'); await attendre(p); }
+      return [p, p.getByRole('dialog', { name: 'Suivre dans mon calendrier' })];
+    };
+    const [p, feuille] = await ouvrir(devices['iPhone 13'], 'hockey:rapaces-de-gap');
+    const adresse = BASE + 'data/agenda/equipes/hockey_rapaces-de-gap.ics';
+    ok(await feuille.getByRole('link', { name: 'S’abonner' }).getAttribute('href') === adresse.replace(/^http:/, 'webcal:') && (await feuille.textContent()).includes('Rapaces de Gap'), 'iPhone : « S’abonner » ouvre le calendrier de l’équipe (webcal, ce site), aussi au clavier');
+    ok(await feuille.locator('a, button').evaluateAll((l) => l.every((x) => x.getBoundingClientRect().height >= 44)) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'boutons assez grands, aucun débordement');
+    const fichier = await (await p.request.get(adresse)).text();
+    const debuts = [...fichier.matchAll(/DTSTART(?:;VALUE=DATE)?:(\d{8})/g)].length;
+    await p.getByRole('button', { name: 'Fermer' }).click(); await attendre(p);
+    const fiche = await p.locator('.compacte').evaluateAll((l) => l.map((x) => x.querySelector('.compacte-titre').textContent));
+    const titres = [...fichier.replace(/\r\n /g, '').matchAll(/^SUMMARY:(.*)\r$/gm)].map((m) => m[1].replace(/\\/g, ''));
+    ok(fiche.length > 0 && fiche.every((t) => titres.some((x) => x.includes(t))) && titres.every((t) => t.includes('Rapaces de Gap')) && debuts === titres.length, `le calendrier a tous les matchs de la fiche et seulement ceux de l’équipe (${titres.length})`);
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+    for (const [nom, options] of [['Android', devices['Pixel 7']], ['ordinateur', { viewport: { width: 1280, height: 800 }, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130' }]]) {
+      const [a, f] = await ouvrir({ ...options, permissions: ['clipboard-read', 'clipboard-write'] }, 'hockey:rapaces-de-gap');
+      await f.getByRole('button', { name: /Copier l’adresse/ }).click(); await attendre(a);
+      const google = f.getByRole('link', { name: /Google Agenda/ });
+      ok(await a.evaluate(() => navigator.clipboard.readText()) === adresse && await f.getByRole('link', { name: 'S’abonner' }).count() === 0
+        && (nom === 'Android' ? (await f.textContent()).includes('depuis un ordinateur') : (await google.getAttribute('href')).startsWith('https://calendar.google.com/') && (await google.getAttribute('rel')).includes('noopener')), `${nom} : l’adresse est copiée, avec la marche à suivre`);
+      ok(a.erreurs.length === 0, 'sans erreur' + (a.erreurs.length ? ' : ' + a.erreurs.join(' | ') : ''));
+      await a.context().close();
+    }
+    const q = await page(nav, devices['iPhone 13'], PREFS);
+    const nb = async (hash) => { await q.goto(BASE + hash); await attendre(q); return [await q.getByRole('button', { name: 'Suivre dans mon calendrier' }).count(), await q.locator('.compacte .lien-agenda').count()]; };
+    const [edf] = await nb('#equipe-edf-foot-h');
+    const [ski] = await nb('#equipe-edf-biathlon-f');
+    ok(edf === 1 && ski === 0, 'équipe de France de foot : bouton présent ; sport individuel : pas de bouton');
+    const sansMatch = await q.evaluate(async () => {
+      const m = await import('./js/modele.js');
+      const avenir = m.tousLesEvenements().filter(m.estAVenir);
+      return (m.ETAT.index.equipes.find((x) => m.ETAT.parSport.has(x.sport) && !avenir.some((e) => m.concerne(x.id, e))) || {}).id;
+    });
+    ok(sansMatch && (await nb('#equipe-' + sansMatch))[0] === 0, `équipe sans match à venir : pas de bouton (${sansMatch})`);
+    await q.context().close();
+  }
+
   console.log('6. GPS : la position ne quitte pas le téléphone');
   for (const [ville, coords] of [['Paris', { latitude: 48.86, longitude: 2.35 }], ['Gap', { latitude: 44.56, longitude: 6.08 }]]) {
     const p = await page(nav, { ...devices['iPhone 13'], geolocation: coords, permissions: ['geolocation'] }, { ...PREFS, villes: ['Lyon'] });
