@@ -117,12 +117,22 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   {
     const p = await page(nav, devices['Pixel 7']);
     await p.goto(BASE); await attendre(p);
-    ok(await p.getByText('Étape 1 sur 3').count() === 1, 'premier lancement : écran « Mes villes »');
-    await p.getByRole('link', { name: 'Suivant' }).click(); await attendre(p);
-    await p.getByRole('button', { name: 'Rugby' }).click(); await attendre(p);
-    await p.getByRole('link', { name: 'Suivant' }).click(); await attendre(p);
-    await p.getByRole('checkbox', { name: /^XV de France Rugby/ }).click(); await attendre(p);
-    await p.getByRole('button', { name: 'C’est parti' }).click(); await attendre(p);
+    ok(await p.locator('h1').textContent() === 'Quelles équipes aimez-vous ?' && await p.getByRole('button', { name: 'Passer pour l’instant' }).count() === 1, 'premier lancement : une seule question, qu’on peut passer');
+    const coche = (nom) => p.getByRole('checkbox', { name: nom });
+    const champ = p.getByRole('searchbox');
+    ok(await coche(/^Rapaces de Gap/).count() === 1 && await p.getByRole('heading', { name: 'Près de Gap' }).count() === 1, 'il propose les équipes près de chez moi');
+    await coche(/^XV de France Rugby/).click(); await attendre(p);
+    ok(await coche(/^XV de France Rugby/).getAttribute('aria-checked') === 'true' && await p.getByRole('button', { name: 'C’est parti (1 favori)' }).count() === 1, 'une coche, et le compte de favoris sur le bouton');
+    await champ.pressSequentially('roussel camille', { delay: 20 }); await attendre(p);
+    ok(await champ.inputValue() === 'roussel camille' && await champ.evaluate((x) => x === document.activeElement) && await coche(/^Camille Roussel/).count() === 1, 'recherche unique : un athlète, mots dans le désordre, saisie jamais coupée');
+    await champ.fill('<img src=x onerror=alert(1)>'); await attendre(p);
+    ok(await p.getByText('Aucun résultat.').count() === 1 && await p.locator('main img').count() === 0, 'saisie piégée : aucun résultat, rien d’exécuté');
+    await champ.fill(''); await attendre(p);
+    await p.getByRole('button', { name: 'Changer de ville' }).click(); await attendre(p);
+    await p.getByRole('dialog').getByRole('button', { name: /^Paris/ }).click(); await attendre(p);
+    ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE)).villes.join() === 'Paris' && await p.getByRole('heading', { name: 'Près de Paris' }).count() === 1, 'changer de ville : Paris remplace Gap, les propositions suivent');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
+    await p.getByRole('button', { name: /^C’est parti/ }).click(); await attendre(p);
     ok(await p.locator('h1').first().textContent() === 'Accueil', 'puis l’Accueil');
     await p.reload(); await attendre(p);
     const prefs = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);

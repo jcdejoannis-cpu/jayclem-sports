@@ -27,7 +27,7 @@ const $ = (id) => document.getElementById(id);
 function lireRoute() {
   let brut = '';
   try { brut = decodeURIComponent(location.hash.slice(1) || ''); } catch { /* adresse mal formée (« %E0 ») : retour à l'accueil */ }
-  if (/^bienvenue-[123]$/.test(brut)) return { type: 'bienvenue', etape: Number(brut.slice(-1)) };
+  if (/^bienvenue(-[123])?$/.test(brut)) return { type: 'bienvenue' };  // -1 à -3 : anciens écrans, un seul depuis l'étape 20
   const onglet = ONGLETS.find((o) => o.id === brut);
   if (onglet) return { type: 'onglet', onglet };
   const m = brut.match(/^([a-z]+)-(.{1,80})$/);
@@ -51,12 +51,14 @@ export function majPrefs(patch) {
   rendre();
 }
 
-export function basculerSuivi(id) {
+/** `discret` : sans message, quand l'écran montre déjà la coche (premier lancement). */
+export function basculerSuivi(id, { discret = false } = {}) {
   if (!P.idValide(id)) return;
   const avant = ETAT.prefs.suivis;
   const retire = avant.includes(id);
   if (!retire && avant.length >= 200) { annoncer('200 favoris au plus : retirez-en un d’abord.'); return; }
   majPrefs({ suivis: retire ? avant.filter((x) => x !== id) : avant.concat(id) });
+  if (discret) return;
   annoncer(`${nomSuivi(id)} : ${retire ? 'retiré de' : 'ajouté à'} mes favoris`, retire ? () => {
     if (!ETAT.prefs.suivis.includes(id)) {  // remis à sa place d'origine
       const s = ETAT.prefs.suivis.slice();
@@ -174,10 +176,15 @@ export function rendre() {
   const appli = $('appli');
   if (route.type === 'bienvenue' || (!ETAT.prefs.bienvenueFaite && route.type === 'onglet' && route.onglet.id === 'accueil')) {
     appli.classList.add('mode-bienvenue');
-    const v = bienvenue.rendre(ctx(), route.etape || 1);
-    $('entete').replaceChildren(v.tete);
-    $('contenu').replaceChildren(v.contenu);
-    $('nav').replaceChildren();
+    const choixActif = positionCoeur();
+    const v = bienvenue.rendre(ctx());
+    if ($('contenu').firstChild !== v.contenu) {  // déjà à l'écran : on n'y touche pas, une saisie est peut-être en cours
+      $('entete').replaceChildren(v.tete);
+      $('contenu').replaceChildren(v.contenu);
+      $('nav').replaceChildren();
+      document.title = 'JayClem Sports';
+    }
+    if (choixActif) choixActif();
     return;
   }
   appli.classList.remove('mode-bienvenue');

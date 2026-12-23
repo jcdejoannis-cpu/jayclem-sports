@@ -209,3 +209,9 @@ def test_noms_longs_pas_confondus_par_l_anti_doublon():
     a = build.cles_doublon(dict(base, nom="Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes"))
     b = build.cles_doublon(dict(base, nom="Mondiaux de cyclisme sur route · contre-la-montre · Espoirs hommes"))
     assert not set(a) & set(b)
+
+
+def test_un_pays_de_relais_n_est_pas_un_athlete():
+    relais = {"type": "epreuve", "sport": "biathlon", "resultat": {"leader": None, "francais": [{"nom": "Camille Roussel", "nation": "FRA"}],
+              "podium": [{"nom": "Norway", "nation": "NOR"}, {"nom": "France", "nation": "FRA"}]}}
+    assert [a["nom"] for a in build.athletes_connus([relais], {})] == ["Camille Roussel"]

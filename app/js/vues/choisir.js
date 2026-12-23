@@ -28,12 +28,11 @@ function ligneChoix(texte, detail, action, iconeNom = 'plus') {
   ]);
 }
 
-export function choisirVille(ctx, { apres } = {}) {
+export function choisirVille(ctx, { titre = 'Ajouter une ville', choisir } = {}) {
   let fermer;
   const ajouter = (nom) => {
-    if (!ctx.prefs.villes.includes(nom)) ctx.majPrefs({ villes: ctx.prefs.villes.concat(nom).slice(0, 6) });
+    if (choisir) choisir(nom); else if (!ctx.prefs.villes.includes(nom)) ctx.majPrefs({ villes: ctx.prefs.villes.concat(nom).slice(0, 6) });
     fermer();
-    if (apres) apres(nom);
   };
   const etat = h('p', { class: 'aide', 'aria-live': 'polite' });
   const gps = h('button', { type: 'button', class: 'bouton-plein large', onclick: async () => {
@@ -46,7 +45,7 @@ export function choisirVille(ctx, { apres } = {}) {
     }
   } }, [icone('cible', 20), h('span', { texte: 'Me localiser' })]);
   const villes = ETAT.index.villes.filter((v) => !ctx.prefs.villes.includes(v.nom)).map((v) => ({ texte: v.nom }));
-  fermer = ouvrirFeuille('Ajouter une ville', h('div', {}, [
+  fermer = ouvrirFeuille(titre, h('div', {}, [
     gps, etat,
     h('p', { class: 'aide', texte: 'Votre position reste sur le téléphone : seul le nom de la ville est gardé.' }),
     recherche('Chercher une ville', villes, (v) => ligneChoix(v.texte, null, () => ajouter(v.texte)), { vide: 'Ville pas encore disponible.' }),

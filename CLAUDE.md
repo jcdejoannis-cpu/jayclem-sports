@@ -43,7 +43,7 @@ L'utilisateur a une **page d'accueil personnelle** : ses villes, ses sports, ses
 | Clubs locaux (17/12/2026) | Hand : **automatique** via le site officiel de la FFHB, pour les clubs de la **zone locale** (`ffhb_zone` dans `config.yaml` : 100 km autour de Gap ; les favoris restent sur le téléphone, le robot ne les connaît pas). Équipes seniors seulement. Foot : la FFF refuse les robots (403) → lien seulement. Hockey : site officiel de la FFHG (Magnus, Coupe de France, D1, Élite féminine). Rugby : liens seulement pour l’instant. Liens des clubs vérifiés à la main dans `clubs.yaml` |
 | Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, bandeau plein pour chaque journée, accent rouge brique |
 | Navigation (refonte) | 4 onglets : **Accueil** (page personnelle), **Agenda**, **Résultats**, **Mes favoris** (« Mes suivis » avant le 23/12). Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
-| Premier lancement | 3 écrans qu'on peut passer : mes villes, mes sports, à suivre |
+| Premier lancement (23/12/2026, étape 20) | **Un seul écran, une question** : « Quelles équipes aimez-vous ? » (avant : 3 écrans). Une recherche unique (équipe, équipe de France, athlète, compétition), des propositions près de chez soi, « Changer de ville », un bouton « Passer pour l'instant » / « C'est parti (N favoris) ». Les sports des favoris choisis rejoignent « mes sports » |
 | Horizon | Matchs à venir **sans limite**, affichés par blocs d'un mois. Résultats sur les **6 derniers mois** (183 jours) |
 | Analyse | Automatique et **sans IA** : forme, buts, tendance et série sur les 3 derniers matchs. Pour les athlètes, places et tendance sur les 3 dernières courses, calculées sur le téléphone |
 | Épreuves | Filtre **En France / À l'étranger** ; résultats **podium + Français** (**30 premiers + Français** pour le cyclocross, puis tous les sports à l’étape 13) ; suivi des **athlètes favoris** |
@@ -81,7 +81,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   index.html           coquille + politique de sécurité du contenu (CSP)
   styles.css           style A2 (thèmes sombre / clair, mobile puis ordinateur ≥ 900 px)
   manifest.json, sw.js installation et mode hors ligne (VERSION à changer à chaque mise à jour du code)
-  js/app.js            routeur (#accueil, #agenda, #resultats, #suivis, #favori-…, #competition-…, #equipe-…, #athlete-…, #epreuve-…, #bienvenue-1..3)
+  js/app.js            routeur (#accueil, #agenda, #resultats, #suivis, #favori-…, #competition-…, #equipe-…, #athlete-…, #epreuve-…, #bienvenue)
   js/outils.js         h() (création d'éléments, textContent seulement), icônes, dates à l'heure de Paris, slug
   js/donnees.js        chargement de data/ (index, puis seulement les sports utiles)
   js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
@@ -130,7 +130,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 235 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 241 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -460,6 +460,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 18 : un seul favori à la fois dans l'Agenda et les Résultats (23/12/2026) — cache `jayclem-v12`, 226 contrôles navigateur
 - [x] Étape 19 : « Ajouter à mon agenda » (23/12/2026) — cache `jayclem-v13`, 212 tests, 235 contrôles navigateur
   - [ ] reste : essai sur un vrai iPhone et un vrai Android (impossible depuis le conteneur)
+- [x] Étape 20 : premier lancement en une question (23/12/2026) — recherche tolérante (`cherche` : sans tirets, mots dans le désordre), équipes de
+  relais (« Norway ») retirées des athlètes, cache `jayclem-v14` — 213 tests, 241 contrôles navigateur
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests

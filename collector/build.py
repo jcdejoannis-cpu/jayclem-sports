@@ -363,7 +363,7 @@ def athletes_connus(evenements: list[dict], classements: dict) -> list[dict]:
     athletes = {}
 
     def ajouter(sport, p):
-        if p and p.get("nom"):
+        if p and p.get("nom") and not pays.code(p["nom"]):  # « France » dans un relais est une équipe, pas un athlète
             ident = f"{sport}:{validate.slug(p['nom'])}"
             athletes.setdefault(ident, {"id": ident, "nom": p["nom"], "sport": sport, "nation": p.get("nation")})
 
