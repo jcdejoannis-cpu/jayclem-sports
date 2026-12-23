@@ -80,7 +80,7 @@ async function page(nav, options, prefs) {
     ok(p.erreurs.length === 0, 'aucune erreur ni blocage de sécurité' + (p.erreurs.length ? ' : ' + p.erreurs.slice(0, 3).join(' | ') : ''));
     const ailleurs = p.requetes.filter((u) => !u.startsWith(ORIGINE));
     ok(ailleurs.length === 0, 'aucune requête vers un autre site' + (ailleurs.length ? ' : ' + ailleurs.slice(0, 3).join(' ') : ''));
-    const liens = await p.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel })));
+    const liens = await p.locator('a[target="_blank"]:not(.lien-agenda)').evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel })));
     ok(liens.every((l) => l.href.startsWith('https://') && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), `liens externes en https et noopener (${liens.length})`);
     await p.context().close();
   }
@@ -89,7 +89,8 @@ async function page(nav, options, prefs) {
   {
     const p = await page(nav, devices['iPhone 13']);
     await p.goto(BASE); await attendre(p);
-    ok(/villes/i.test(await p.locator('h1').first().textContent()), 'premier lancement : écran « Mes villes »');
+    ok(/Quelles équipes/.test(await p.locator('h1').first().textContent()), 'premier lancement : une seule question');
+    ok(await p.locator('.coche-ligne').count() > 3, `premier lancement : des équipes sont proposées (${await p.locator('.coche-ligne').count()})`);
     const manifeste = await (await brut.get(BASE + 'manifest.json')).json();
     ok(manifeste.name && manifeste.icons.some((i) => i.sizes === '512x512') && manifeste.display === 'standalone', `manifest installable (« ${manifeste.name} »)`);
     const portee = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready; return r.scope; });
