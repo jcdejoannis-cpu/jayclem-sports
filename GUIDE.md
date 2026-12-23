@@ -35,6 +35,7 @@ Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
 2. **Le cœur** à côté d'une équipe, d'un athlète ou d'une compétition l'ajoute à « Mes favoris ». Le toucher encore l'enlève.
 3. **Agenda** et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul ; « Tout » montre le reste.
 4. **« Ajouter »**, sous l'heure d'un match, le met dans le calendrier du téléphone.
+   Sur iPhone, une petite fenêtre s'ouvre d'abord : touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».
 5. **Chaînes TV** : elles viennent d'un tableau par compétition, pas du programme du jour. À vérifier auprès de la chaîne.
 
 Vos choix restent sur votre téléphone. Il n'y a ni compte, ni publicité, ni suivi. Si vous changez de téléphone, il faut refaire vos choix.

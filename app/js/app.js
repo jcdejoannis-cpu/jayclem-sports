@@ -5,6 +5,7 @@ import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
 import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
 import { ACTIONS } from './composants.js';
+import { oublierChoix } from './vues/filtres.js';
 import * as accueil from './vues/accueil.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
@@ -57,6 +58,7 @@ export function basculerSuivi(id, { discret = false } = {}) {
   const avant = ETAT.prefs.suivis;
   const retire = avant.includes(id);
   if (!retire && avant.length >= 200) { annoncer('200 favoris au plus : retirez-en un d’abord.'); return; }
+  if (!retire) oublierChoix();
   majPrefs({ suivis: retire ? avant.filter((x) => x !== id) : avant.concat(id) });
   if (discret) return;
   annoncer(`${nomSuivi(id)} : ${retire ? 'retiré de' : 'ajouté à'} mes favoris`, retire ? () => {
