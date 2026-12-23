@@ -28,3 +28,6 @@ saison, phases, rencontres, classement). Une entrée « Non assigné » (tour pa
 ihf.json : pages INVENTÉES au format réel du site de l'IHF (page de la compétition, pages des jours de match). Un match dont
 une équipe n'est pas encore connue (« A3 ») et une finale sans équipes ni heure, qui doivent être ignorés ; un lien vers une
 autre compétition, qui ne doit pas être suivi. Les pièges (« &lt;script&gt; » caché, score illisible) sont dans test_ihf.py.
+
+natation.json : championnats FICTIFS (nageurs inventés) au format réel de World Aquatics. Pièges : un nom « <SCRIPT> », deux identifiants
+qui ne sont pas des identifiants, une Coupe du monde et des Mondiaux juniors (à ne pas prendre), des Euros sans détail publié.

@@ -166,7 +166,7 @@ competitions:
      thesportsdb_nom: European Rugby Champions Cup, thesportsdb_pays: null,
      espn: rugby/271937, seulement_clubs_de_espn: rugby/270559}  # seulement les matchs d'un club de Top 14
   - {id: six_nations, nom: Tournoi des Six Nations, sport: rugby, genre: hommes,
-     thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null,
+     thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      espn: rugby/180659, selections: true}
   - {id: six_nations_f, nom: Six Nations féminin, sport: rugby, genre: femmes,
      thesportsdb_nom: Womens Six Nations Championship, thesportsdb_pays: null}  # à vérifier
@@ -239,8 +239,15 @@ competitions:
      discipline: biathlon, categorie: mondiaux, source: ibu}
 
   # --- Natation (épreuves) ---------------------------------------------------
+  # Source officielle World Aquatics (providers/world_aquatics.py) ; `world_aquatics:` = nom exact du type de compétition.
   - {id: natation_mondiaux, nom: Mondiaux de natation, sport: natation, type: epreuve, genre: mixte,
-     discipline: bassin, categorie: mondiaux}  # source World Aquatics à brancher (réseau)
+     discipline: bassin, categorie: mondiaux, world_aquatics: World Championships}
+  - {id: natation_mondiaux_25, nom: Mondiaux de natation en petit bassin, sport: natation, type: epreuve, genre: mixte,
+     discipline: bassin, categorie: mondiaux, world_aquatics: World Swimming Championships (25m)}
+  - {id: natation_europe, nom: Championnats d'Europe de natation, sport: natation, type: epreuve, genre: mixte,
+     discipline: bassin, categorie: europe, world_aquatics: European Championships}
+  - {id: natation_jo, nom: Natation aux Jeux olympiques, sport: natation, type: epreuve, genre: mixte,
+     discipline: bassin, categorie: jo, world_aquatics: Olympic Games}
 
   # --- Sport automobile (épreuves) -------------------------------------------
   - {id: f1, nom: Championnat du monde de F1, sport: f1, type: epreuve, genre: mixte,

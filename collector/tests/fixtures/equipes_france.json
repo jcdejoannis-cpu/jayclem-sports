@@ -64,12 +64,12 @@
    }
   ]
  },
- "eventsseason.php?id=4714&s=2026-2027": {
+ "eventsseason.php?id=4714&s=2027": {
   "events": [
    {
     "idEvent": "9111",
-    "strHomeTeam": "France",
-    "strAwayTeam": "Ireland",
+    "strHomeTeam": "France Rugby",
+    "strAwayTeam": "Ireland Rugby",
     "strTimestamp": "2027-02-06T20:10:00",
     "intHomeScore": null,
     "intAwayScore": null,

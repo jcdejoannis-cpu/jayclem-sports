@@ -97,6 +97,10 @@ nordique_mondiaux:
 # --- Natation ---
 natation_mondiaux:
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+natation_europe:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+natation_jo:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
 
 # --- Sport automobile ---
 f1:

@@ -439,6 +439,24 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('6 undecies. Contenus 2027 (étape 16) : Six Nations, natation');
+  {
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'rugby', 'natation'] });
+    await p.goto(BASE + '#competition-six_nations'); await attendre(p);
+    await p.getByText('Calendrier', { exact: true }).first().click(); await attendre(p);
+    ok(await p.getByText('Irlande').count() > 0 && await p.getByText('Ireland').count() === 0, 'Six Nations : France – Irlande à venir, noms en français');
+    await p.goto(BASE + '#competition-natation_mondiaux'); await attendre(p);
+    ok(await p.getByText(/Mondiaux de natation \(dates de tous les sports aquatiques\)/).count() > 0, 'natation : les Mondiaux de Budapest sont annoncés');
+    await p.goto(BASE + '#resultats'); await attendre(p);
+    await p.locator('.puces .puce').filter({ hasText: 'Natation' }).first().click(); await attendre(p);
+    ok(await p.getByText('200 m papillon hommes').count() > 0 && await p.getByText('Hugo Martel').count() > 0, 'Résultats : course de natation avec le podium');
+    ok(await p.getByText(/juniors|Junior|World Cup/).count() === 0, 'natation : ni juniors ni Coupe du monde');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
+    if (process.env.CAPTURE) await p.screenshot({ path: process.env.CAPTURE });
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('7. Mode hors ligne et installation');
   {
     const ctx = await nav.newContext(devices['iPhone 13']);

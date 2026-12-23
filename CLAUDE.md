@@ -108,6 +108,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
                      precedent (filet), pays (codes pays) ;
                      uci_resultats (cyclocross, route, VTT : calendrier uci.org + résultats DataRide) ;
                      fis_resultats (ski alpin et nordique : pages calendrier et résultats de la FIS) ;
+                     world_aquatics (natation : grands championnats et résultats) ;
                      ffhg (hockey : site de la FFHG) ; ihf (Mondial de hand : site de l'IHF) ;
                      athletes_fis (alpin et ski de fond), athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
   validate.py        validation et nettoyage de toutes les données entrantes
@@ -314,6 +315,14 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - **ProCyclingStats écarté** : ses conditions interdisent les robots.
   - Les listes sont **relues une fois par jour** (`relire_heures: 24`) ; entre deux, et si une source est en panne, la liste
     publiée la fois précédente est reprise (le robot télécharge `data/athletes/*.json` dans `precedent/athletes/`) et revalidée.
+- **World Aquatics, compétitions** (23/12/2026, `providers/world_aquatics.py`, `api.worldaquatics.com/fina/competitions` et `/events/<uuid>`) :
+  choix du propriétaire = **Mondiaux, Euros et JO seulement** (ni Coupe du monde, ni juniors). `world_aquatics:` dans `config.yaml` = nom exact du
+  type de compétition. À venir : une épreuve par championnat ; fini : une épreuve par course (finale, puis éliminés des demi-finales et des séries).
+  4 s entre deux requêtes, 60 courses au plus par collecte, courses déjà publiées reprises sans être relues. Euros : dates seulement (résultats en 404).
+  Tant que les dates propres à la natation ne sont pas publiées, l'appli dit « dates de tous les sports aquatiques » (FFN : bassin du 11 au 18/07/2027).
+- **F1, calendrier de l'an prochain** (23/12/2026) : tant que Jolpica ne l'a pas, `jolpica_f1.py` le lit chez ESPN (`racing/f1`), sans résultat, nom sans sponsor.
+- **Source « complète » hors fenêtre** (23/12/2026) : si une source « complète » ne donne que des événements trop anciens (Six Nations chez ESPN),
+  `build.py` continue avec les sources suivantes. Six Nations 2027 : TheSportsDB, saison « 2027 » (`thesportsdb_saison: annuelle`).
 - **À brancher** (bloqué : sites non autorisés par le réseau de ce conteneur) : API MotoGP (`api.motogp.pulselive.com`), mxgp.com et FFM (Élite). Pas de lecture de pages écrite « à l'aveugle ».
 - **FFHB** (`www.ffhandball.fr`, site officiel, gratuit, sans clé, robots.txt autorise tout ; ajouté le 17/12/2026) : source
   « complète » du **hand** (Starligue, Proligue, LBE, D2F en entier ; N1 à N3 et championnats de la Ligue Région Sud seulement
@@ -428,7 +437,11 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   60 de Coupe de France, 57 de Champions Cup (avant la fenêtre de 6 mois), classement de 18 clubs
   - [x] vérification en ligne (23/12) : 0 rejet, compétitions retirées absentes ; 4 matchs de Coupe de France de clubs relégués (Metz, Nantes)
     affichés à tort → clubs de référence limités à la saison la plus récente — 193 tests
-  - [ ] reste (vague 2) : Six Nations 2027 (ESPN le publiera), natation, F1 2027 ; classement du Top 14 (source à trouver)
+  - [ ] reste (vague 2) : classement du Top 14 (source à trouver)
+- [x] Étape 16 : contenus 2027 (23/12/2026) — Six Nations 2027 (15 matchs), F1 2027 (24 Grands Prix), natation (Mondiaux 50 m et 25 m,
+  Euros, JO ; 45 courses des Mondiaux de Pékin avec résultats) — 204 tests, 194 contrôles navigateur
+  - [ ] reste : résultats détaillés des Euros de natation (World Aquatics répond 404), Six Nations féminin 2027 (absent de TheSportsDB),
+    résultats WRC
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
   - [x] clé ajoutée en secret GitHub `FOOTBALL_DATA_KEY` le 17/12 : Ligue 1 complète en ligne (306 matchs)

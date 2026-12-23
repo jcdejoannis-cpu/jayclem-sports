@@ -4,11 +4,16 @@ Elle reprend le format de l'ancienne API Ergast : calendrier avec l'horaire de c
 résultats et classements pilotes / constructeurs.
 Chaque Grand Prix devient une épreuve ; ses séances (essais, sprint, qualifications, course)
 deviennent ses « étapes ».
+Calendrier de l'an prochain pas encore chez Jolpica : il est lu chez ESPN (sans résultat), jusqu'à ce que Jolpica le publie.
 """
 from __future__ import annotations
 
+import logging
+
 from . import pays
 from .base import Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais, statut_par_dates
+
+log = logging.getLogger("collecteur")
 
 BASE = "https://api.jolpi.ca/ergast/f1/"
 PAGE = 100  # taille de page maximale acceptée par l'API
@@ -22,6 +27,12 @@ SEANCES = [  # (clé Jolpica, nom affiché), dans l'ordre du week-end
     ("Sprint", "Sprint"),
     ("Qualifying", "Qualifications"),
 ]
+
+
+ESPN = "https://site.api.espn.com/apis/site/v2/sports/racing/f1/scoreboard"
+SEANCES_ESPN = {"FP1": "Essais libres 1", "FP2": "Essais libres 2", "FP3": "Essais libres 3", "SS": "Qualifications sprint",
+                "SR": "Sprint", "Qual": "Qualifications", "Race": "Course"}
+VILLES_ESPN = {"Florida": "Miami", "Nevada": "Las Vegas"}  # ESPN donne l'État au lieu de la ville
 
 
 def _horaire(bloc: dict | None) -> str | None:
@@ -55,6 +66,15 @@ def nom_grand_prix(nom):
         return nom
     fr = _GP_FR.get(nom[: -len(" Grand Prix")].strip().lower())
     return f"Grand Prix {fr}" if fr else nom
+
+
+def sans_sponsor(nom):
+    """« MSC Cruises Portuguese Grand Prix » -> « Portuguese Grand Prix ». Grand Prix inconnu : inchangé."""
+    if not isinstance(nom, str) or not nom.endswith(" Grand Prix"):
+        return nom
+    debut = " " + nom[: -len(" Grand Prix")].lower()
+    trouve = max((g for g in _GP_FR if debut.endswith(" " + g)), key=len, default=None)
+    return f"{trouve} Grand Prix" if trouve else nom
 
 
 class JolpicaF1(Fournisseur):
@@ -104,14 +124,17 @@ class JolpicaF1(Fournisseur):
     def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
         if competition.get("source") != "jolpica":
             return []
-        epreuves, echecs, annees = [], 0, self._saisons(jours_resultats)
+        epreuves, echecs, annees, manquantes = [], 0, self._saisons(jours_resultats), []
         for annee in annees:
             try:
                 calendrier = self._get(f"{annee}.json")
             except SourceIndisponible:
                 echecs += 1  # ex. calendrier de l'an prochain pas encore publié
+                manquantes.append(annee)
                 continue
             courses = ((calendrier.get("MRData") or {}).get("RaceTable") or {}).get("Races") or []
+            if not courses:
+                manquantes.append(annee)
             resultats = {}
             if any(lire_date(_horaire(c)) and lire_date(_horaire(c)) < self.maintenant
                    for c in courses if isinstance(c, dict)):
@@ -124,6 +147,46 @@ class JolpicaF1(Fournisseur):
                     epreuves.append(self._epreuve(competition, c, resultats.get(str(c.get("round")), [])))
         if echecs == len(annees):
             raise SourceIndisponible(f"{self.nom} : aucun calendrier disponible")
+        for annee in manquantes:  # Jolpica répond, mais n'a pas cette année
+            epreuves += self._calendrier_espn(competition, annee)
+        return epreuves
+
+    def _calendrier_espn(self, competition: dict, annee: int) -> list[dict]:
+        if annee < self.maintenant.year:
+            return []
+        try:
+            if self.hors_ligne:
+                data = self.fixtures.get(f"espn:racing/f1:{annee}")
+            else:
+                data = self.get_json(ESPN, params={"dates": str(annee), "limit": "100"})
+        except SourceIndisponible as exc:
+            log.info("%s", exc)
+            return []
+        epreuves = []
+        for ev in (data.get("events") or []) if isinstance(data, dict) else []:
+            if not isinstance(ev, dict):
+                continue
+            seances = [(c.get("date"), SEANCES_ESPN.get((c.get("type") or {}).get("abbreviation")))
+                       for c in ev.get("competitions") or [] if isinstance(c, dict) and isinstance(c.get("type"), dict)]
+            seances = sorted((s for s in seances if s[1] and lire_date(s[0])), key=lambda s: lire_date(s[0]))
+            course = next((d for d, n in seances if n == "Course"), None)
+            if not course:
+                continue
+            adresse = (ev.get("circuit") or {}).get("address") if isinstance(ev.get("circuit"), dict) else None
+            adresse = adresse if isinstance(adresse, dict) else {}
+            debut, fin = lire_date(seances[0][0]), lire_date(course)
+            etat = ((ev.get("status") or {}).get("type") or {}) if isinstance(ev.get("status"), dict) else {}
+            annule = isinstance(etat, dict) and str(etat.get("name")).startswith("STATUS_CANCEL")
+            epreuves.append({
+                "id": f"f1:espn-{ev.get('id')}", "type": "epreuve", "sport": "f1", "genre": "mixte",
+                "competition": competition["nom"], "competition_id": competition["id"],
+                "nom": nom_grand_prix(sans_sponsor(ev.get("name"))), "discipline": "grand_prix", "categorie": "championnat",
+                "debut": seances[0][0], "fin": course,
+                "ville": VILLES_ESPN.get(str(adresse.get("city")), adresse.get("city")), "pays": pays.code(adresse.get("country")),
+                "statut": "annule" if annule else statut_par_dates(debut, fin.replace(hour=23, minute=59), self.maintenant),
+                "etapes": [{"numero": i, "date": d, "nom": n} for i, (d, n) in enumerate(seances, 1)],
+                "resultat": None, "tv": [], "source": "espn",
+            })
         return epreuves
 
     def _epreuve(self, competition: dict, c: dict, resultats: list[dict]) -> dict:

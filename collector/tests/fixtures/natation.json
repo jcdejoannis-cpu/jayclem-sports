@@ -1,0 +1,430 @@
+{
+ "worldaquatics:competitions?page=0": {
+  "pageInfo": {
+   "numPages": 2
+  },
+  "content": [
+   {
+    "id": 1,
+    "name": "World Aquatics Swimming Championships (25m) 2026",
+    "venueDateFrom": "2026-12-01T00:00:00Z",
+    "venueDateTo": "2026-12-06T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "CHN",
+     "city": "Beijing"
+    },
+    "competitionType": {
+     "name": "World Swimming Championships (25m)"
+    },
+    "disciplines": [
+     "SW"
+    ]
+   },
+   {
+    "id": 2,
+    "name": "World Aquatics Championships - Budapest 2027",
+    "venueDateFrom": "2027-06-26T00:00:00Z",
+    "venueDateTo": "2027-07-18T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "HUN",
+     "city": "Budapest"
+    },
+    "competitionType": {
+     "name": "World Championships"
+    },
+    "disciplines": [
+     "DV",
+     "SW"
+    ]
+   },
+   {
+    "id": 3,
+    "name": "World Aquatics Swimming World Cup 2026",
+    "venueDateFrom": "2026-10-01T00:00:00Z",
+    "venueDateTo": "2026-10-03T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "AZE",
+     "city": "Baku"
+    },
+    "competitionType": {
+     "name": "Swimming World Cup"
+    },
+    "disciplines": [
+     "SW"
+    ]
+   },
+   {
+    "id": 4,
+    "name": "World Aquatics Junior Swimming Championships 2027",
+    "venueDateFrom": "2027-08-16T00:00:00Z",
+    "venueDateTo": "2027-08-21T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "USA",
+     "city": "Ville Fictive"
+    },
+    "competitionType": {
+     "name": "World Junior Swimming Championships"
+    },
+    "disciplines": [
+     "SW"
+    ]
+   }
+  ]
+ },
+ "worldaquatics:competitions?page=1": {
+  "pageInfo": {
+   "numPages": 2
+  },
+  "content": [
+   {
+    "id": 5,
+    "name": "2026 European Aquatics Championships (50m)",
+    "venueDateFrom": "2026-07-31T00:00:00Z",
+    "venueDateTo": "2026-08-16T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "FRA",
+     "city": "Paris"
+    },
+    "competitionType": {
+     "name": "European Championships"
+    },
+    "disciplines": [
+     "DV",
+     "SW"
+    ]
+   },
+   {
+    "id": "6/../../x",
+    "name": "Piège",
+    "venueDateFrom": "2027-01-01T00:00:00Z",
+    "venueDateTo": "2027-01-02T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "FRA",
+     "city": "X"
+    },
+    "competitionType": {
+     "name": "World Championships"
+    },
+    "disciplines": [
+     "SW"
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Old",
+    "venueDateFrom": "2025-07-01T00:00:00Z",
+    "venueDateTo": "2025-07-20T00:00:00Z",
+    "dateTbc": false,
+    "location": {
+     "countryCode": "SGP",
+     "city": "Singapore"
+    },
+    "competitionType": {
+     "name": "World Championships"
+    },
+    "disciplines": [
+     "SW"
+    ]
+   }
+  ]
+ },
+ "worldaquatics:competitions/1/events": {
+  "Sports": [
+   {
+    "Code": "DV",
+    "DisciplineList": []
+   },
+   {
+    "Code": "SW",
+    "SportStartDate": "2026-12-01T09:00:00",
+    "SportEndDate": "2026-12-06T18:00:00",
+    "DisciplineList": [
+     {
+      "Id": "00000001-1111-4222-8333-444444444444",
+      "DisciplineName": "Men's 200m Butterfly",
+      "Gender": "Men",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     },
+     {
+      "Id": "00000002-1111-4222-8333-444444444444",
+      "DisciplineName": "Women's 800m Freestyle",
+      "Gender": "Women",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     },
+     {
+      "Id": "00000003-1111-4222-8333-444444444444",
+      "DisciplineName": "Mixed 4x50m Medley Relay",
+      "Gender": "Mixed",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     },
+     {
+      "Id": "00000004-1111-4222-8333-444444444444",
+      "DisciplineName": "Men's 50m Freestyle",
+      "Gender": "Men",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     },
+     {
+      "Id": "../../secret",
+      "DisciplineName": "Men's 100m Freestyle",
+      "Gender": "Men",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     },
+     {
+      "Id": "00000005-1111-4222-8333-444444444444",
+      "DisciplineName": "Men's 27m High Diving",
+      "Gender": "Men",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "worldaquatics:competitions/5/events": {
+  "Sports": [
+   {
+    "Code": "DV",
+    "DisciplineList": []
+   },
+   {
+    "Code": "SW",
+    "SportStartDate": "2026-08-10T09:31:00",
+    "SportEndDate": "2026-08-16T21:32:00",
+    "DisciplineList": [
+     {
+      "Id": "00000006-1111-4222-8333-444444444444",
+      "DisciplineName": null,
+      "Gender": "Men",
+      "HeatList": [
+       {
+        "Phase": "Finals",
+        "Name": "Final",
+        "ResultStatus": "OFFICIAL"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "worldaquatics:events/00000001-1111-4222-8333-444444444444": {
+  "EventResultUtcDateTime": "2026-12-03T11:49:00",
+  "Heats": [
+   {
+    "PhaseName": "Summary",
+    "Name": "Heats Summary",
+    "Results": [
+     {
+      "Rank": 1,
+      "LastName": "KOVAC",
+      "FirstName": "Ivan",
+      "NAT": "CRO",
+      "Time": "1:50.00",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     },
+     {
+      "Rank": 3,
+      "LastName": "MARTEL",
+      "FirstName": "Hugo",
+      "NAT": "FRA",
+      "Time": "1:51.10",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     },
+     {
+      "Rank": 9,
+      "LastName": "PETIT",
+      "FirstName": "Léo",
+      "NAT": "FRA",
+      "Time": "1:53.40",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     }
+    ]
+   },
+   {
+    "PhaseName": "Finals",
+    "Name": "Final",
+    "Results": [
+     {
+      "Rank": 2,
+      "LastName": "KOVAC",
+      "FirstName": "Ivan",
+      "NAT": "CRO",
+      "Time": "1:48.00",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     },
+     {
+      "Rank": 1,
+      "LastName": "MARTEL",
+      "FirstName": "Hugo",
+      "NAT": "FRA",
+      "Time": "1:46.30",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     },
+     {
+      "Rank": null,
+      "LastName": "DISQ",
+      "FirstName": "Jean",
+      "NAT": "FRA",
+      "Time": null,
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     }
+    ]
+   },
+   {
+    "PhaseName": "Heats",
+    "Name": "Heat 1",
+    "Results": [
+     {
+      "Rank": 1,
+      "LastName": "JAMAIS",
+      "FirstName": "Lu",
+      "NAT": "USA",
+      "Time": "1:50.00",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     }
+    ]
+   }
+  ]
+ },
+ "worldaquatics:events/00000002-1111-4222-8333-444444444444": {
+  "EventResultUtcDateTime": "2026-12-02T12:24:00",
+  "Heats": [
+   {
+    "PhaseName": "Finals",
+    "Name": "Timed Final 1",
+    "Results": [
+     {
+      "Rank": 3,
+      "LastName": "SILVA",
+      "FirstName": "Ana",
+      "NAT": "BRA",
+      "Time": "8:20.00",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     }
+    ]
+   },
+   {
+    "PhaseName": "Finals",
+    "Name": "Timed Final 2",
+    "Results": [
+     {
+      "Rank": 1,
+      "LastName": "NOVAK",
+      "FirstName": "Eva",
+      "NAT": "CZE",
+      "Time": "8:01.00",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     },
+     {
+      "Rank": 2,
+      "LastName": "DURAND",
+      "FirstName": "Zoé",
+      "NAT": "FRA",
+      "Time": "8:05.00",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     }
+    ]
+   }
+  ]
+ },
+ "worldaquatics:events/00000003-1111-4222-8333-444444444444": {
+  "EventResultUtcDateTime": "2026-12-02T12:39:00",
+  "Heats": [
+   {
+    "PhaseName": "Finals",
+    "Name": "Final",
+    "Results": [
+     {
+      "Rank": 1,
+      "NAT": "USA",
+      "NATName": "United States of America",
+      "Time": "1:33.20"
+     },
+     {
+      "Rank": 2,
+      "NAT": "CHN",
+      "NATName": "People's Republic of China",
+      "Time": "1:35.00"
+     },
+     {
+      "Rank": 3,
+      "NAT": "FRA",
+      "NATName": "France",
+      "Time": "1:35.50"
+     }
+    ]
+   }
+  ]
+ },
+ "worldaquatics:events/00000004-1111-4222-8333-444444444444": {
+  "EventResultUtcDateTime": "2026-12-06T10:13:00",
+  "Heats": [
+   {
+    "PhaseName": "Finals",
+    "Name": "Final",
+    "Results": [
+     {
+      "Rank": 1,
+      "LastName": "<SCRIPT>",
+      "FirstName": "alert",
+      "NAT": "USA",
+      "Time": "20.10",
+      "AthleteResultAge": 22,
+      "ScoreboardPhoto": "photo-secrete"
+     }
+    ]
+   }
+  ]
+ }
+}

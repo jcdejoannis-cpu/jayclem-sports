@@ -35,7 +35,7 @@ from providers.athletes_fis import AthletesFIS, AthletesFISFond  # noqa: E402
 from providers.athletes_ibu import AthletesIBU  # noqa: E402
 from providers.athletes_natation import AthletesNatation  # noqa: E402
 from providers.athletes_uci import AthletesUCI  # noqa: E402
-from providers.base import SourceIndisponible  # noqa: E402
+from providers.base import SourceIndisponible, lire_date  # noqa: E402
 from providers.calendrier import Calendrier  # noqa: E402
 from providers.precedent import Precedent  # noqa: E402
 from providers.espn import ESPN  # noqa: E402
@@ -47,6 +47,7 @@ from providers.ibu_biathlon import IBUBiathlon  # noqa: E402
 from providers.uci_resultats import UCIResultats  # noqa: E402
 from providers.fis_resultats import FISResultats  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
+from providers.world_aquatics import WorldAquatics  # noqa: E402
 from providers.thesportsdb import TheSportsDB  # noqa: E402
 
 SORTIE = ICI.parent / "app" / "data"
@@ -189,9 +190,11 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 continue
             if bruts:
                 etat_sources.append({"source": etiquette, "ok": True, "nombre": len(bruts)})
-                if not isinstance(fournisseur, (Calendrier, Precedent)):
+                # une source qui n'a que la saison passée (hors fenêtre) n'a rien fourni : les suivantes restent consultées
+                utile = any(d and d >= debut_fenetre for d in (lire_date(b.get("fin") or b.get("debut")) for b in bruts))
+                if utile and not isinstance(fournisseur, (Calendrier, Precedent)):
                     fournies.add(comp["id"])
-                if getattr(fournisseur, "complet", False):
+                if utile and getattr(fournisseur, "complet", False):
                     completes[comp["id"]] = True
             if comp.get("classement") and comp["id"] not in classements:
                 rejets += _ajouter_classement(fournisseur, comp, etiquette, classements)
@@ -581,6 +584,7 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
         UCIResultats(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),  # cyclisme : site officiel de l'UCI
         FISResultats(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),  # ski alpin et nordique : FIS
+        WorldAquatics(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),  # natation : grands championnats
         Precedent(precedent),
         Calendrier(),
     ]
