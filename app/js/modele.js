@@ -114,6 +114,18 @@ export function nomSuivi(id) {
   return (equipeParId(id) || athleteParId(id) || {}).nom || id.split(':')[1] || id;
 }
 
+/** Nom court d'un favori, pour les boutons où l'icône du sport est à côté : « France féminine », « Rapaces de Gap », « F1 ». */
+export function nomCourtSuivi(id) {
+  if (estEdf(id)) {
+    const { sport: s, g } = partiesEdf(id);
+    const nom = s === 'rugby' ? 'XV de France' : 'France';
+    return g === 'm' ? 'Pilotes français' : nom + (g !== 'f' ? '' : s === 'rugby' ? ' féminin' : ' féminine');
+  }
+  if (id.startsWith('comp:')) return nomSuivi(id).replace(/^(Championnat du monde|Coupe du monde) (de |d’|d')/, (m) => (m.startsWith('Coupe') ? 'CM ' : ''));
+  const eq = equipeParId(id);
+  return nomSuivi(id) + (eq && eq.genre === 'femmes' ? ' F' : '');
+}
+
 /** Un favori que les données actuelles connaissent (une équipe descendue de Ligue 1, par exemple, ne l'est plus). */
 export function suiviConnu(id) {
   if (estEdf(id)) return Boolean(sport(partiesEdf(id).sport));

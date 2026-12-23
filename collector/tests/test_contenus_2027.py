@@ -55,7 +55,7 @@ def test_sponsor_retire():
 
 # --- Natation ------------------------------------------------------------------------
 def _natation(**k):
-    return {e["id"]: e for e in construire(**k)["evenements"] if e["sport"] == "natation"}
+    return {e["id"]: e for e in construire(**k)["evenements"] if e["source"] == "worldaquatics"}
 
 
 def _wa(fixtures, precedent=None):
@@ -116,3 +116,23 @@ def test_noms_de_courses():
     assert nom_course("Women's 4x100m Freestyle Relay", "femmes") == "Relais 4 × 100 m nage libre femmes"
     assert nom_course("Men's 1500m Freestyle", "hommes") == "1500 m nage libre hommes"
     assert nom_course(None, "hommes") is None and nom_course("Men's 4x100m Freestyle", "hommes") is None
+
+
+def _natation_a_venir(fixtures, precedent=None):
+    ev = construire(build.fournisseurs_par_defaut(True, fixtures, precedent))["evenements"]
+    return [(e["nom"], e["source"], e["date_confirmee"]) for e in ev if e["sport"] == "natation" and e["statut"] == "a_venir"]
+
+
+def test_natation_dates_de_secours_si_world_aquatics_refuse(tmp_path):
+    toutes = build.charger_fixtures()
+    sans = {k: v for k, v in toutes.items() if not k.startswith("worldaquatics:")}
+    assert _natation_a_venir(sans) == [("Mondiaux de natation", "calendrier", False), ("Natation aux Jeux olympiques", "calendrier", False)]
+    # source en ligne : pas de doublon pour Budapest ; l'autre championnat, absent de la source, reste donné par le calendrier
+    budapest = "Mondiaux de natation (dates de tous les sports aquatiques)"
+    attendu = [(budapest, "worldaquatics", True), ("Natation aux Jeux olympiques", "calendrier", False)]
+    assert _natation_a_venir(toutes) == attendu
+    # source en panne mais collecte précédente reprise : pas de doublon non plus
+    (tmp_path / "sports").mkdir()
+    publies = [e for e in construire()["evenements"] if e["sport"] == "natation" and e["source"] == "worldaquatics"]
+    (tmp_path / "sports" / "natation.json").write_text(json.dumps({"evenements": publies}), encoding="utf-8")
+    assert _natation_a_venir(sans, str(tmp_path)) == attendu

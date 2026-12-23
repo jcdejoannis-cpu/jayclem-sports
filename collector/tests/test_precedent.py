@@ -65,3 +65,40 @@ def test_fichier_precedent_piege_ou_absent(tmp_path):
     assert not any("<" in json.dumps(m) for m in d["matchs"])  # repassé par la validation : rejeté
     vide = construire(_sources(build.charger_fixtures(), tmp_path / "absent"))  # premier jour : aucun fichier
     assert not any(m["competition_id"] == "magnus" for m in vide["matchs"])
+
+
+class PrincipaleEnPanne(ESPN):
+    """La source « complète » de la Ligue Magnus (la fédération) refuse le robot."""
+    def evenements(self, competition, *a, **k):
+        if competition["id"] == "magnus":
+            raise SourceIndisponible("ffhg : échec de la requête (HTTPError 403)")
+        return super().evenements(competition, *a, **k)
+
+
+def test_source_de_secours_trop_maigre_completee(tmp_path):
+    """23/12/2026 : la fédération refuse, TheSportsDB ne donne que quelques matchs ; ceux déjà publiés ne doivent pas disparaître."""
+    fixtures = build.charger_fixtures()
+    dossier = _publier_avant(tmp_path)
+    fichier = dossier / "sports" / "hockey.json"
+    data = json.loads(fichier.read_text())
+    modele = next(e for e in data["evenements"] if e["competition_id"] == "magnus" and e["statut"] == "a_venir")
+    anciens = [{**modele, "id": f"ffhg:{i}", "source": "ffhg", "debut": f"2027-01-{i:02d}T19:00:00Z"} for i in range(1, 21)]
+    data["evenements"] += anciens
+    fichier.write_text(json.dumps(data))
+    classement = {"competition_id": "magnus", "saison": "2026-2027", "source": "ffhg",
+                  "tableaux": [{"titre": "Ligue Magnus", "lignes": [{"rang": 1, "nom": "Dragons de Rouen", "points": 60}]}]}
+    (dossier / "competitions").mkdir(exist_ok=True)
+    (dossier / "competitions" / "magnus.json").write_text(json.dumps(classement))
+    d = construire([PrincipaleEnPanne(hors_ligne=True, fixtures=fixtures), TheSportsDB(hors_ligne=True, fixtures=fixtures), Precedent(dossier), Calendrier()])
+    magnus = [m for m in d["matchs"] if m["competition_id"] == "magnus"]
+    assert {e["id"] for e in anciens} <= {m["id"] for m in magnus}              # rien n'est perdu
+    assert any(m["source"] == "thesportsdb" for m in magnus)                     # les matchs frais du secours sont gardés
+    assert len({(m["debut"][:10], m["domicile"]) for m in magnus}) == len(magnus)  # sans doublon
+    assert d["classements"]["magnus"]["tableaux"][0]["lignes"][0]["nom"] == "Dragons de Rouen"
+
+
+def test_source_de_secours_suffisante_rien_n_est_repris(tmp_path):
+    fixtures = build.charger_fixtures()
+    dossier = _publier_avant(tmp_path)
+    d = construire([PrincipaleEnPanne(hors_ligne=True, fixtures=fixtures), TheSportsDB(hors_ligne=True, fixtures=fixtures), Precedent(dossier), Calendrier()])
+    assert not any(s["source"] == "precedent/magnus" for s in d["sources"])

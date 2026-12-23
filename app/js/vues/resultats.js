@@ -2,9 +2,9 @@
 //   « Mes favoris » (par défaut) : tous les résultats de mes favoris, par journée, un mois à la fois ;
 //   « Tout » : la dernière journée de chaque compétition, avec un lien vers sa fiche pour tout voir.
 import { h, icone, date, jourCourt, cleMois, nomMois } from '../outils.js';
-import { ETAT, tousLesEvenements, estResultat, competition, suivisDe } from '../modele.js';
+import { ETAT, tousLesEvenements, estResultat, competition, nomSuivi } from '../modele.js';
 import { ligneScore, ligneEpreuveResultat, parJours, coeur, vide, lienFiche } from '../composants.js';
-import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, sansFavori } from './filtres.js';
+import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, sansFavori, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie } from './filtres.js';
 
 const F = nouveauxFiltres();
 const NB_PAR_COMPETITION = 3;
@@ -12,17 +12,20 @@ const NB_PAR_COMPETITION = 3;
 const ligneResultat = (e, options) => (e.type === 'match' ? ligneScore(e, options) : ligneEpreuveResultat(e, options));
 
 function mesResultats(ctx) {
-  const evts = tousLesEvenements().filter((e) => estResultat(e) && suivisDe(e).length).reverse();
-  if (!evts.length) return vide(ETAT.parSport.size ? 'Pas de résultat de vos favoris sur les 6 derniers mois.' : 'Chargement des résultats…');
+  const evts = tousLesEvenements().filter((e) => estResultat(e) && dansMesFavoris(e)).reverse();
+  const seul = favoriChoisi();
+  if (!evts.length) return vide(!ETAT.parSport.size ? 'Chargement des résultats…' : `Pas de résultat sur les 6 derniers mois : ${seul ? nomSuivi(seul) : 'vos favoris'}.`, lienFicheChoisie());
   const moisDe = (e) => cleMois(date(e.debut));
   const mois = [...new Set(evts.map(moisDe))];
-  const visibles = new Set(mois.slice(0, F.mois));
-  const suivant = evts.find((e) => moisDe(e) === mois[F.mois]);
+  const nbMois = nombreDeMois(evts, mois, moisDe, F);
+  const visibles = new Set(mois.slice(0, nbMois));
+  const suivant = evts.find((e) => moisDe(e) === mois[nbMois]);
   const libelle = suivant ? nomMois(date(suivant.debut)) : '';
   return h('div', {}, [
     ...parJours(evts.filter((e) => visibles.has(moisDe(e))), (e) => ligneResultat(e, { sansJour: true, pour: pourFavori(e) })),
     suivant ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois += 1; ctx.rendre(); },
       texte: 'Voir les résultats ' + (/^[aeiou]/.test(libelle) ? 'd’' : 'de ') + libelle }) : null,
+    lienFicheChoisie(),
   ]);
 }
 

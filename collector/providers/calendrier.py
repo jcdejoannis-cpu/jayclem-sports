@@ -6,6 +6,7 @@ si une source en ligne a déjà donné la même épreuve, la version en ligne es
 Une date non encore officielle est marquée « date_a_confirmer: true » ; l'appli l'affiche.
 Une entrée peut viser une compétition (competition_id) ou plusieurs (competitions: [motogp, moto2, moto3]) :
 elle donne alors une épreuve par compétition (chaque catégorie a sa course et son podium).
+« seulement_si_absente: true » : entrée ignorée si une autre source a déjà donné cette compétition pour la même année.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ class Calendrier(Fournisseur):
 
     def __init__(self, *args, dossier: Path = DOSSIER, **kwargs):
         super().__init__(*args, **kwargs)
+        self.deja: set[tuple[str, str]] = set()  # rempli par build.py : (compétition, année) déjà fournies
         self.entrees: list[dict] = []
         for fichier in sorted(dossier.glob("*.yaml")):
             with open(fichier, encoding="utf-8") as f:
@@ -44,6 +46,8 @@ class Calendrier(Fournisseur):
             if e.get("competition_id") != competition["id"] and not plusieurs:
                 continue
             debut, fin = str(e.get("debut") or ""), str(e.get("fin") or "") or None
+            if e.get("seulement_si_absente") and (competition["id"], debut[:4]) in self.deja:
+                continue
             d_debut = lire_date(debut)
             d_fin = lire_date(fin) if fin else None
             statut = statut_par_dates(d_debut, d_fin and d_fin.replace(hour=23, minute=59), self.maintenant)

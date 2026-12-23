@@ -203,6 +203,10 @@ Chaque étape comporte sa vérification de sécurité.
     - Agenda et Résultats : « Mes favoris » par défaut, « Tout » avec les filtres rangés dans une fenêtre ;
     - Accueil : « Ce soir et ce week-end », puis une carte par favori ; plus de personnalisation ; lignes plus légères ;
     - *Sécurité :* aucune nouvelle donnée ni requête ; l'identifiant d'un cœur passe par le même contrôle (`idValide`), 200 favoris au plus.
+18. ✅ **Filet de sécurité renforcé** (23/12) : quand un site officiel refuse le robot, les matchs et le classement déjà publiés sont gardés ;
+    dates de secours pour la natation. *Sécurité :* tout ce qui est repris repasse par la validation ; aucun refus n'est contourné.
+19. ✅ **Un seul favori à la fois** (23/12, demande du propriétaire) : une rangée de boutons dans l'Agenda et les Résultats ; le choix suit d'un
+    onglet à l'autre. *Sécurité :* le choix doit être dans mes favoris (déjà contrôlés) ; il n'est ni enregistré ni envoyé.
 
 ## 5. Questions ouvertes
 

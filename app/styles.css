@@ -181,6 +181,9 @@ ul, ol { padding: 0; list-style: none; }
 .filtres-haut .seg.actif[aria-pressed='true']:first-child { background: var(--accent); color: var(--sur-accent); }
 .filtres-haut .seg.actif:first-child .ico { fill: currentColor; }
 .bouton-filtrer { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-weight: 600; font-size: 15px; }
+.rangee-favoris { margin-top: 8px; }
+.rangee-favoris .puce { min-height: 44px; }
+.rangee-favoris .puce span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .filtres-actifs { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink2); }
 .lien-effacer { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); font-weight: 700; font-size: 14px; }
 .zone-filtres { margin-bottom: 18px; }
