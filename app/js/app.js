@@ -3,7 +3,8 @@
 import { h, icone, dateMaj } from './outils.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
-import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis } from './modele.js';
+import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
+import { ACTIONS } from './composants.js';
 import * as accueil from './vues/accueil.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
@@ -15,10 +16,10 @@ const ONGLETS = [
   { id: 'accueil', label: 'Accueil', icone: 'accueil', vue: accueil },
   { id: 'agenda', label: 'Agenda', icone: 'agenda', vue: agenda },
   { id: 'resultats', label: 'Résultats', icone: 'resultats', vue: resultats },
-  { id: 'suivis', label: 'Mes suivis', icone: 'suivis', vue: suivis },
+  { id: 'suivis', label: 'Mes favoris', icone: 'coeur', vue: suivis },
 ];
 const FICHES = ['competition', 'equipe', 'athlete', 'epreuve'];
-const UI = { dernierOnglet: 'accueil', historique: 0, favoriApplique: null };
+const UI = { dernierOnglet: 'accueil', historique: 0 };
 
 const $ = (id) => document.getElementById(id);
 
@@ -30,8 +31,8 @@ function lireRoute() {
   const onglet = ONGLETS.find((o) => o.id === brut);
   if (onglet) return { type: 'onglet', onglet };
   const m = brut.match(/^([a-z]+)-(.{1,80})$/);
-  if (m && m[1] === 'favori' && /^[A-Za-z0-9:_.-]+$/.test(m[2])) {  // Résultats ouverts sur un favori (#favori-<id>)
-    return { type: 'onglet', onglet: ONGLETS.find((o) => o.id === 'resultats'), favori: m[2] };
+  if (m && m[1] === 'favori' && /^[A-Za-z0-9:_.-]+$/.test(m[2])) {  // anciens liens partagés #favori-<id> : la fiche du favori
+    return m[2] === 'tous' ? { type: 'onglet', onglet: ONGLETS.find((o) => o.id === 'suivis') } : { type: 'fiche', ...ficheDuSuivi(m[2]) };
   }
   if (m && FICHES.includes(m[1]) && /^[A-Za-z0-9:_.-]+$/.test(m[2])) return { type: 'fiche', genre: m[1], id: m[2] };
   return { type: 'onglet', onglet: ONGLETS[0] };
@@ -52,8 +53,30 @@ export function majPrefs(patch) {
 
 export function basculerSuivi(id) {
   if (!P.idValide(id)) return;
-  const s = ETAT.prefs.suivis;
-  majPrefs({ suivis: s.includes(id) ? s.filter((x) => x !== id) : s.concat(id) });
+  const avant = ETAT.prefs.suivis;
+  const retire = avant.includes(id);
+  if (!retire && avant.length >= 200) { annoncer('200 favoris au plus : retirez-en un d’abord.'); return; }
+  majPrefs({ suivis: retire ? avant.filter((x) => x !== id) : avant.concat(id) });
+  annoncer(`${nomSuivi(id)} : ${retire ? 'retiré de' : 'ajouté à'} mes favoris`, retire ? () => {
+    if (!ETAT.prefs.suivis.includes(id)) {  // remis à sa place d'origine
+      const s = ETAT.prefs.suivis.slice();
+      s.splice(avant.indexOf(id), 0, id);
+      majPrefs({ suivis: s });
+    }
+  } : null);
+}
+ACTIONS.basculerSuivi = basculerSuivi;
+
+// ---- Petit message en bas de l'écran (« retiré de mes favoris », avec « Annuler ») ----
+let minuterie = 0;
+function annoncer(texte, annuler) {
+  const zone = $('message');
+  const cacher = () => { zone.hidden = true; $('message-texte').textContent = ''; $('message-action').replaceChildren(); };
+  clearTimeout(minuterie);
+  $('message-texte').textContent = texte;
+  $('message-action').replaceChildren(...(annuler ? [h('button', { type: 'button', class: 'message-annuler', onclick: () => { cacher(); annuler(); }, texte: 'Annuler' })] : []));
+  zone.hidden = false;
+  minuterie = setTimeout(cacher, annuler ? 6000 : 2500);
 }
 
 function appliquerTheme() {
@@ -88,6 +111,7 @@ function sportsDeLaRoute(route) {
 }
 
 async function chargerPourRoute() {
+  if (!ETAT.index) return;
   const route = lireRoute();
   const manquants = sportsDeLaRoute(route).filter((id) => !ETAT.parSport.has(id) && ETAT.index.sports.some((s) => s.id === id));
   const athletes = route.type === 'fiche' && route.genre === 'athlete' ? await assurerAthletes(route.id.split(':')[0]) : false;
@@ -132,6 +156,15 @@ function rendreEntete(vue, enFiche) {
   ]), ...(vue.filtres ? [vue.filtres] : []));
 }
 
+/** Au clavier, le cœur qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
+function positionCoeur() {
+  const id = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.coeur : null;
+  if (!id) return null;
+  const memes = () => [...document.querySelectorAll('[data-coeur]')].filter((x) => x.dataset.coeur === id);
+  const rangCoeur = memes().indexOf(document.activeElement);
+  return () => { const c = memes()[rangCoeur]; if (c) c.focus({ preventScroll: true }); };
+}
+
 let rendu = 0;
 export function rendre() {
   if (!ETAT.index) return;
@@ -154,18 +187,18 @@ export function rendre() {
   } else {
     actif = route.onglet.id;
     UI.dernierOnglet = actif;
-    // #favori-<id> choisit le favori une fois, à l'arrivée sur l'adresse ; ensuite les boutons du haut restent libres.
-    if (route.favori && UI.favoriApplique !== location.hash) resultats.choisirFavori(route.favori);
-    UI.favoriApplique = route.favori ? location.hash : null;
     vue = route.onglet.vue.rendre(ctx());
   }
+  const coeurActif = positionCoeur();
   rendreNav(actif);
   rendreEntete(vue, route.type === 'fiche');
   const pied = h('footer', { class: 'pied' }, [
+    vue.contenu.querySelector('.a-verifier') ? h('p', { class: 'tv-note', texte: 'Programme TV à vérifier auprès de la chaîne.' }) : null,
     ETAT.index.genereLe ? h('p', { texte: `Données mises à jour le ${dateMaj(ETAT.index.genereLe)}.` }) : null,
     ETAT.enErreur.size ? h('p', { class: 'alerte', texte: 'Certaines données n’ont pas pu être chargées. Vérifiez votre connexion.' }) : null,
   ]);
   $('contenu').replaceChildren(vue.contenu, pied);
+  if (coeurActif) coeurActif();
   document.title = (vue.titreDoc || vue.titre) + ' · JayClem Sports';
   rendu += 1;
 }

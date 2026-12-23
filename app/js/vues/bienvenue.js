@@ -1,4 +1,4 @@
-// Premier lancement : 3 écrans qu'on peut passer (mes villes, mes sports, à suivre).
+// Premier lancement : 3 écrans qu'on peut passer (mes villes, mes sports, mes favoris).
 import { h, icone } from '../outils.js';
 import { ETAT, nomSport, nomEdf, estEquipe, GENRE_EDF, athletesDuSport, assurerAthletes } from '../modele.js';
 import { puceVilles, grilleSports } from './suivis.js';
@@ -6,8 +6,8 @@ import { choisirVille } from './choisir.js';
 
 const ETAPES = {
   1: { titre: 'Mes villes', texte: 'Pour voir les matchs à domicile et à l’extérieur près de chez vous.' },
-  2: { titre: 'Mes sports', texte: 'Touchez ceux que vous voulez suivre. Vous pourrez changer à tout moment.' },
-  3: { titre: 'À suivre', texte: 'Des équipes et des athlètes choisis selon vos villes et vos sports.' },
+  2: { titre: 'Mes sports', texte: 'Touchez ceux qui vous intéressent. Vous pourrez changer à tout moment.' },
+  3: { titre: 'Mes favoris', texte: 'L’Accueil et l’Agenda montreront d’abord ceux que vous choisissez ici. Un cœur suffit pour en ajouter plus tard.' },
 };
 
 const MAX_SUGGESTIONS_ATHLETES = 12;
@@ -51,7 +51,7 @@ export function rendre(ctx, etape) {
       puceVilles(ctx),
     ]);
   } else if (e === 2) {
-    corps = h('div', {}, [grilleSports(ctx), h('p', { class: 'aide', texte: 'Ski : alpin et biathlon pour l’instant, le nordique et le freestyle arrivent plus tard.' })]);
+    corps = grilleSports(ctx);
   } else {
     // listes officielles des sports choisis, chargées une fois (sans réseau : athlètes des résultats seulement)
     Promise.all(ctx.prefs.sports.map(assurerAthletes)).then((r) => { if (r.some(Boolean)) ctx.rendre(); });
@@ -65,7 +65,7 @@ export function rendre(ctx, etape) {
           h('span', { class: 'choix-txt' }, [h('span', { class: 'choix-nom', texte: nom }), h('span', { class: 'choix-detail', texte: detail })]),
         ]));
       })),
-    ]))) : h('p', { class: 'aide', texte: 'Pas encore de suggestion pour vos villes et sports. Vous pourrez en ajouter dans « Mes suivis ».' });
+    ]))) : h('p', { class: 'aide', texte: 'Pas encore de suggestion pour vos villes et sports. Vous pourrez en ajouter dans « Mes favoris ».' });
   }
   const pied = h('div', { class: 'bienvenue-pied' }, [
     e > 1 ? h('a', { href: `#bienvenue-${e - 1}`, class: 'bouton-cadre', texte: 'Retour' }) : null,

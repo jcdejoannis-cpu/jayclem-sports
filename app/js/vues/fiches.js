@@ -5,11 +5,11 @@ import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
-import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonSuivre, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, coeur, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 
 const ONGLET = { competition: 'calendrier' };
 const classements = new Map(); // chemin -> données | 'erreur' | 'charge'
-const NOM_ONGLET = { accueil: 'Accueil', agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes suivis' };
+const NOM_ONGLET = { accueil: 'Accueil', agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes favoris' };
 
 function tete(surTitre, titre, sous, extra) {
   return h('div', { class: 'fiche-tete' }, [
@@ -43,6 +43,20 @@ function blocAnalyse(titreTxt, tuiles, phrase) {
   ]);
 }
 
+// Nombre de résultats montrés, par fiche : « Voir plus de résultats » en ajoute 10.
+const nbResultats = new Map();
+function plusDeResultats(ctx, id, total) {
+  const n = nbResultats.get(id) || 10;
+  return total > n ? h('button', { type: 'button', class: 'bouton-plus', texte: 'Voir plus de résultats', onclick: () => { nbResultats.set(id, n + 10); ctx.rendre(); } }) : null;
+}
+
+/** Liens vers les classements des compétitions où joue cette équipe. */
+function liensClassements(evts) {
+  const comps = [...new Set(evts.map((e) => e.competition_id))].map(competition).filter((c) => c && c.classement);
+  return comps.length ? h('div', { class: 'liens-favori' }, comps.map((c) => h('a', { href: lienFiche('competition', c.id), class: 'lien-suite',
+    onclick: () => { ONGLET.competition = 'classement'; } }, [`Classement : ${c.nom}`, icone('suite', 16)]))) : null;
+}
+
 const partage = (hash) => h('p', { class: 'note-fiche', texte: 'Lien partageable : ' + hash });
 
 // ---------------------------------------------------------------- compétition
@@ -67,7 +81,7 @@ function ficheCompetition(ctx, id) {
     titreDoc: c.nom,
     tete: tete([nomLongSport(c.sport), genre].filter(Boolean).join(' · '), c.nom, null,
       segment('Rubrique de la fiche', [{ id: 'calendrier', label: 'Calendrier' }, { id: 'resultats', label: 'Résultats' }, { id: 'classement', label: 'Classement' }], onglet, choisir, 'segment-large')),
-    action: boutonSuivre('comp:' + id, ctx.prefs.suivis, ctx.basculerSuivi),
+    action: boutonFavori('comp:' + id),
     contenu: h('div', {}, [corps, partage('#competition-' + id)]),
   };
 }
@@ -104,21 +118,22 @@ function ficheEquipe(ctx, id) {
   const evts = tousLesEvenements().filter((e) => concerne(id, e));
   const a = analyseEquipe(eq.sport, eq.nom, eq.genre);
   const prochains = evts.filter(estAVenir).slice(0, 12);
-  const derniers = evts.filter(estResultat).reverse().slice(0, 10);
+  const resultats = evts.filter(estResultat).reverse();
+  const derniers = resultats.slice(0, nbResultats.get(id) || 10);
   const comps = [...new Set(evts.map((e) => e.competition))].join(', ');
-  const vers = (e) => (e.domicile === eq.nom ? e.exterieur : e.domicile);
   return {
     titreDoc: eq.nom,
     tete: tete([nomLongSport(eq.sport), eq.ville].filter(Boolean).join(' · '), eq.nom, [comps, eq.genre === 'femmes' ? 'Femmes' : null].filter(Boolean).join(' · ')),
-    action: boutonSuivre(id, ctx.prefs.suivis, ctx.basculerSuivi),
+    action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), [a.phrase, noteAncienne(derniers[0])].filter(Boolean).join(' ')) : null,
       titre2('Prochains matchs'),
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, `${e.domicile} – ${e.exterieur}`,
         `${heureOuRien(e)}${e.competition} · ${e.domicile === eq.nom ? 'Domicile' : 'Extérieur'}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`))) : vide('Pas de match à venir publié.'),
       derniers.length ? titre2('Derniers résultats') : null,
-      derniers.length ? h('ul', { class: 'lignes' }, derniers.map(ligneScore)) : null,
-      h('p', { class: 'note-fiche', texte: `Adversaires récents : ${[...new Set(derniers.slice(0, 3).map(vers))].join(', ') || '—'}` }),
+      derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e))) : null,
+      plusDeResultats(ctx, id, resultats.length),
+      liensClassements(evts),
       blocClub(clubDeEquipe(eq.sport, eq.nom)),
       partage('#equipe-' + id),
     ]),
@@ -144,12 +159,14 @@ function ficheEdf(ctx, id) {
   const individuel = !estEquipe(sport);
   const a = individuel ? null : analyseEquipe(sport, 'France', g === 'f' ? 'femmes' : 'hommes');
   const prochains = evts.filter(estAVenir).slice(0, 12);
-  const resultatsFr = individuel ? evts.filter((e) => estResultat(e) && e.resultat && e.resultat.francais && e.resultat.francais.length).reverse().slice(0, 10) : [];
-  const derniers = individuel ? [] : evts.filter(estResultat).reverse().slice(0, 8);
+  const resultats = evts.filter((e) => estResultat(e) && (!individuel || (e.resultat && e.resultat.francais && e.resultat.francais.length))).reverse();
+  const montres = resultats.slice(0, nbResultats.get(id) || 10);
+  const resultatsFr = individuel ? montres : [];
+  const derniers = individuel ? [] : montres;
   return {
     titreDoc: nomEdf(id),
     tete: tete(nomLongSport(sport) + ' · Équipe de France', nomEdf(id), g === 'm' ? 'Tous les pilotes français engagés' : GENRE_EDF[g] + (individuel ? ' · tous les Français engagés' : '')),
-    action: boutonSuivre(id, ctx.prefs.suivis, ctx.basculerSuivi),
+    action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), a.phrase) : null,
       titre2(individuel ? 'Prochaines courses' : 'Prochains matchs'),
@@ -161,7 +178,8 @@ function ficheEdf(ctx, id) {
       resultatsFr.length ? h('ul', { class: 'compactes' }, resultatsFr.map((e) => ligneCompacte(e, nomEtVille(e),
         'Français : ' + e.resultat.francais.map((p) => `${rang(p.rang)} ${p.nom}`).join(', '), lienFiche('epreuve', e.id)))) : null,
       derniers.length ? titre2('Derniers résultats') : null,
-      derniers.length ? h('ul', { class: 'lignes' }, derniers.map(ligneScore)) : null,
+      derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e))) : null,
+      plusDeResultats(ctx, id, resultats.length),
       partage('#equipe-' + id),
     ]),
   };
@@ -177,12 +195,13 @@ function ficheAthlete(ctx, id) {
   const a = analyseAthlete(id);
   const evts = tousLesEvenements().filter((e) => concerne(id, e));
   const prochains = evts.filter(estAVenir).slice(0, 10);
-  const courses = evts.filter(estResultat).reverse().slice(0, 10);
+  const resultats = evts.filter(estResultat).reverse();
+  const courses = resultats.slice(0, nbResultats.get(id) || 10);
   return {
     titreDoc: at.nom,
     tete: tete([nomLongSport(at.sport), at.nation === 'FRA' ? 'France' : at.nation].filter(Boolean).join(' · '), at.nom,
       [LIBELLE_CATEGORIE_ATHLETE[at.categorie], LIBELLE_NIVEAU[at.niveau], (at.disciplines || []).map(libelleDiscipline).filter(Boolean).join(', ')].filter(Boolean).join(' · ') || null),
-    action: boutonSuivre(id, ctx.prefs.suivis, ctx.basculerSuivi),
+    action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 dernières courses', tuilesPlaces(a.rangs), a.phrase) : null,
       titre2('Prochaines courses'),
@@ -193,6 +212,7 @@ function ficheAthlete(ctx, id) {
         const p = personnes(e).find((x) => idAthlete(e.sport, x.nom) === id);
         return ligneCompacte(e, nomEtVille(e), `${rang(p.rang)}${p.ecart ? ' · ' + p.ecart : ''}`, lienFiche('epreuve', e.id));
       })) : null,
+      plusDeResultats(ctx, id, resultats.length),
       h('p', { class: 'note-fiche', texte: at.nation === 'FRA' ? 'Ses résultats apparaissent quand une source publie le classement de la course (30 premiers et tous les Français).'
         : 'Pour un athlète étranger, seules ses places dans les 30 premiers sont connues (quand la source publie le classement).' }),
       partage('#athlete-' + id),
@@ -202,7 +222,7 @@ function ficheAthlete(ctx, id) {
 
 // ---------------------------------------------------------------- épreuve
 /** Les 30 premiers d'une course, puis les Français classés plus loin (s'il y en a). */
-function tableauResultat(r) {
+function tableauResultat(r, sport) {
   const lignes = (r && r.classement) || [];
   if (lignes.length <= 3) return null;
   const vus = new Set(lignes.map((l) => `${l.rang}|${l.nom}`));
@@ -211,11 +231,12 @@ function tableauResultat(r) {
     h('td', { class: 'pos', texte: l.rang }),
     h('td', {}, [h('span', { class: 'tableau-nom', texte: l.nom }), l.nation ? h('span', { class: 'tableau-detail', texte: l.nation }) : null]),
     h('td', { class: 'temps', texte: l.ecart || '' }),
+    h('td', { class: 'cellule-coeur' }, athleteParId(idAthlete(sport, l.nom)) ? coeur(idAthlete(sport, l.nom), l.nom) : null),
   ]);
   return h('section', { class: 'classement' }, [
     h('h2', { class: 'titre-3', texte: `Classement (${lignes.length} premiers)` }),
     h('table', { class: 'tableau' }, [
-      h('thead', {}, h('tr', {}, [h('th', { scope: 'col', texte: 'Pos.' }), h('th', { scope: 'col', texte: 'Nom' }), h('th', { scope: 'col', class: 'temps', texte: 'Temps' })])),
+      h('thead', {}, h('tr', {}, [h('th', { scope: 'col', texte: 'Pos.' }), h('th', { scope: 'col', texte: 'Nom' }), h('th', { scope: 'col', class: 'temps', texte: 'Temps' }), h('td', {})])),
       h('tbody', {}, lignes.map(ligne)),
     ]),
     autresFr.length ? h('h2', { class: 'titre-3', texte: 'Les autres Français' }) : null,
@@ -236,11 +257,11 @@ function ficheEpreuve(ctx, id) {
     titreDoc: e.nom,
     tete: tete([nomLongSport(e.sport), ['moto', 'motocross'].includes(e.sport) ? libelleDiscipline(e.discipline) : null, libelleCategorie(e.categorie) || libelleDiscipline(e.discipline)].filter(Boolean).join(' · '), e.nom,
       [dates, lieu].filter(Boolean).join(' · ') + (e.date_confirmee ? '' : ' · date à confirmer')),
-    action: boutonSuivre('comp:' + e.competition_id, ctx.prefs.suivis, ctx.basculerSuivi),
+    action: boutonFavori('comp:' + e.competition_id),
     contenu: h('div', {}, [
       e.resultat ? titre2('Résultat') : null,
       e.resultat ? podium(e.resultat) : null,
-      tableauResultat(e.resultat),
+      tableauResultat(e.resultat, e.sport),
       etapes.length ? titre2(motEtapes(e.sport) === 'séances' ? `Les ${etapes.length} séances (heure de Paris)` : `Les ${etapes.length} ${motEtapes(e.sport)}`) : null,
       etapes.length ? h('ul', { class: 'compactes' }, etapes.map((s) => {
         const ds = date(s.date);

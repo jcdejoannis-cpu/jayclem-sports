@@ -114,6 +114,25 @@ export function nomSuivi(id) {
   return (equipeParId(id) || athleteParId(id) || {}).nom || id.split(':')[1] || id;
 }
 
+/** Un favori que les données actuelles connaissent (une équipe descendue de Ligue 1, par exemple, ne l'est plus). */
+export function suiviConnu(id) {
+  if (estEdf(id)) return Boolean(sport(partiesEdf(id).sport));
+  if (id.startsWith('comp:')) return Boolean(competition(id.slice(5)));
+  return Boolean(equipeParId(id) || athleteParId(id));
+}
+/** Sport d'un favori. */
+export function sportDuSuivi(id) {
+  if (estEdf(id)) return partiesEdf(id).sport;
+  if (id.startsWith('comp:')) return (competition(id.slice(5)) || {}).sport;
+  return id.split(':')[0];
+}
+/** Fiche d'un favori : { genre: competition | equipe | athlete, id }. */
+export function ficheDuSuivi(id) {
+  if (id.startsWith('comp:')) return { genre: 'competition', id: id.slice(5) };
+  if (estEdf(id)) return { genre: 'equipe', id };
+  return { genre: (sport(sportDuSuivi(id)) || {}).type === 'individuel' ? 'athlete' : 'equipe', id };
+}
+
 export function genreAthlete(id) {
   const a = athleteParId(id);
   if (!a) return null;
@@ -276,6 +295,11 @@ export function estAVenir(e) {
   if (e.statut === 'termine' || e.statut === 'annule') return false;
   const fin = date(e.fin || e.debut);
   return fin >= ETAT.maintenant || cleJour(fin) === cleJour(ETAT.maintenant);
+}
+/** Jour où montrer un événement : une épreuve déjà commencée (Tour de France en cours) est montrée aujourd'hui. */
+export function jourAffiche(e) {
+  const d = date(e.debut);
+  return d < ETAT.maintenant && estAVenir(e) ? ETAT.maintenant : d;
 }
 export const estResultat = (e) => e.statut === 'termine';
 
