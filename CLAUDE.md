@@ -246,7 +246,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   rugby, placée **après football-data et avant TheSportsDB** (qui n'est plus sollicité pour ces compétitions, donc moins de refus 429).
   Une requête par compétition et par année civile (`scoreboard?dates=AAAA&limit=1000` ; une plage de jours répond 400).
   Champ `espn` dans `config.yaml` : Ligue 1 (secours de football-data, et son **classement** : `apis/v2/sports/soccer/fra.1/standings`, vérifié « saison en cours »), Ligue des champions, Ligue Europa, Coupe de France, Ligue des nations (H et F),
-  matchs amicaux, Top 14, Champions Cup, Six Nations, Coupe du monde de rugby. `seulement_clubs_de_espn: <chemin>` (étape 15) : seulement les matchs où joue un club de cette compétition (ses noms viennent de son calendrier ESPN) ; sans ces clubs, la source est en panne et rien n'est publié. `espn_france_seulement: true` = seulement les
+  matchs amicaux, Top 14, Champions Cup, Six Nations, Coupe du monde de rugby. `seulement_clubs_de_espn: <chemin>` (étape 15) : seulement les matchs où joue un club de cette compétition (ses noms viennent de son calendrier ESPN, saison la plus récente seulement : une année civile en mélange deux) ; sans ces clubs, la source est en panne et rien n'est publié. `espn_france_seulement: true` = seulement les
   matchs de la France ; `selections: true` = noms de pays en français. Pas de Pro D2, d'Élite 1, de hand ni de hockey chez ESPN.
   Noms d'équipe ramenés à ceux de TheSportsDB par sport (table `NOMS` : « Lyon » = OL au foot, LOU au rugby).
   1re collecte réelle (conteneur, 17/12) : 999 matchs, 0 rejeté, aucune équipe en double. `robots.txt` d'ESPN n'est pas lisible (refus Akamai).
@@ -426,6 +426,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   (clubs de Ligue 1 seulement) ; Top 14 + Champions Cup (clubs de Top 14 seulement) ; classement de la Ligue 1 ; Ligue 2, Arkema, Pro D2
   et Élite 1 retirées — 192 tests, 188 contrôles navigateur. Lecture réelle ESPN : 39 matchs de Ligue des champions, 36 de Ligue Europa,
   60 de Coupe de France, 57 de Champions Cup (avant la fenêtre de 6 mois), classement de 18 clubs
+  - [x] vérification en ligne (23/12) : 0 rejet, compétitions retirées absentes ; 4 matchs de Coupe de France de clubs relégués (Metz, Nantes)
+    affichés à tort → clubs de référence limités à la saison la plus récente — 193 tests
   - [ ] reste (vague 2) : Six Nations 2027 (ESPN le publiera), natation, F1 2027 ; classement du Top 14 (source à trouver)
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests

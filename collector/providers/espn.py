@@ -58,6 +58,12 @@ def statut_depuis(ev: dict) -> str:
     return "a_venir"
 
 
+def _annee_saison(ev: dict) -> int | None:
+    saison = ev.get("season")
+    annee = saison.get("year") if isinstance(saison, dict) else None
+    return annee if isinstance(annee, int) else None
+
+
 def nom_equipe(sport: str, equipe) -> str | None:
     if not isinstance(equipe, dict):
         return None
@@ -106,7 +112,12 @@ class ESPN(Fournisseur):
         """Noms ESPN des équipes d'une compétition de référence (ex. Ligue 1), tirés de ses matchs de la saison."""
         if chemin not in self._clubs_cache:
             noms = set()
-            for ev in self._bruts(chemin, jours_resultats):
+            # une année civile mélange deux saisons : on garde la plus récente, sinon les clubs relégués resteraient
+            bruts = self._bruts(chemin, jours_resultats)
+            derniere = max((a for a in map(_annee_saison, bruts) if a), default=None)
+            for ev in bruts:
+                if _annee_saison(ev) != derniere:
+                    continue
                 comp = (ev.get("competitions") or [{}])[0]
                 for c in (comp.get("competitors") or []) if isinstance(comp, dict) else []:
                     equipe = c.get("team") if isinstance(c, dict) else None
