@@ -174,6 +174,8 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
             etiquette = f"{fournisseur.nom}/{comp['id']}"
             if isinstance(fournisseur, Precedent):
                 fournisseur.a_reprendre = en_panne - fournies
+            if isinstance(fournisseur, Calendrier):
+                fournisseur.deja = {(e["competition_id"], e["debut"][:4]) for e in evenements}
             if comp["id"] in completes and not isinstance(fournisseur, Calendrier):
                 if completes[comp["id"]]:  # une seule ligne dans le journal par compétition
                     log.info("%s sauté : compétition déjà fournie en entier par une autre source", etiquette)

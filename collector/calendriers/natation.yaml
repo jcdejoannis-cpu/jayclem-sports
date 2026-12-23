@@ -1,0 +1,7 @@
+# Natation : filet de sécurité si World Aquatics ne répond pas au robot (refus 401 le 23/12/2026).
+# « seulement_si_absente » : l'entrée disparaît dès qu'une source en ligne donne ce championnat (même compétition, même année).
+# Budapest : dates du bassin selon la fédération française (11 au 18/07) ; une autre source dit 10/07, donc « à confirmer ».
+# Los Angeles : programme annoncé par LA28 (22 au 30/07/2028), encore modifiable.
+epreuves:
+  - {nom: "Mondiaux de natation", competition_id: natation_mondiaux, debut: "2027-07-11", fin: "2027-07-18", ville: "Budapest", pays: HUN, date_a_confirmer: true, seulement_si_absente: true}
+  - {nom: "Natation aux Jeux olympiques", competition_id: natation_jo, debut: "2028-07-22", fin: "2028-07-30", ville: "Los Angeles", pays: USA, date_a_confirmer: true, seulement_si_absente: true}

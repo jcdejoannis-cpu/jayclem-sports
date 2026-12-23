@@ -12,4 +12,5 @@ Règles :
 
 Toutes les entrées actuelles ont été saisies le 16/12/2026 à partir du rythme habituel des
 saisons ; elles sont donc **à confirmer** avec les calendriers officiels (UCI, FIS, World Aquatics).
-Cyclocross et natation : aucune entrée, les dates viennent des sites officiels (UCI, World Aquatics).
+Cyclocross : aucune entrée, les dates viennent de l'UCI.
+Natation : entrées de secours `seulement_si_absente: true`, ignorées dès que World Aquatics donne le championnat.
