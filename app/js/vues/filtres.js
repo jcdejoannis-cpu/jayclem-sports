@@ -1,35 +1,91 @@
-// Filtres communs à l'Agenda et aux Résultats : sport (+ ajouter), Hommes / Femmes, lieu.
+// Haut de l'Agenda et des Résultats : « Mes favoris » ou « Tout ». Les filtres (sport, Hommes / Femmes, lieu, amateurs)
+// ne servent que dans « Tout » : ils sont rangés dans une fenêtre, derrière le bouton « Filtrer ».
 import { h, icone } from '../outils.js';
-import { ETAT, sport, nomCourtSport, nomLongSport, estEquipe, cotesDansMesVilles, concerne, familles, amateurUtile, tousLesEvenements } from '../modele.js';
-import { segment, ouvrirFeuille } from '../composants.js';
+import { ETAT, sport, nomCourtSport, nomLongSport, estEquipe, cotesDansMesVilles, concerne, familles, amateurUtile, tousLesEvenements,
+  suivisDe, nomSuivi, estEdf, personnes, idAthlete, rang } from '../modele.js';
+import { segment, ouvrirFeuille, vide } from '../composants.js';
 
-const LIBELLES_PUCE = { favoris: ['Favoris', 'Mes favoris : équipes, clubs et athlètes suivis'], tous: ['Tous', 'Tous mes sports'] };
-
-/** Sélection de filtre : « tous », « favoris », un sport (id) ou une famille entière (« fam:<id> »). */
+/** Sélection de filtre : « tous », un sport (id) ou une famille entière (« fam:<id> »). */
 const idFamille = (sel) => (typeof sel === 'string' && sel.startsWith('fam:') ? sel.slice(4) : (sport(sel) || {}).famille || null);
 
-export function barreFiltres(ctx, f, { avecLieu, avecFavoris = false }) {
+const SANS_FILTRE = { sport: 'tous', genre: 'tous', lieu: 'tous', mois: 1, amateurs: false };
+export const nouveauxFiltres = () => ({ vue: null, ...SANS_FILTRE });
+/** Tant qu'on n'a rien choisi : mes favoris si j'en ai, sinon tout. */
+export const vueCourante = (ctx, f) => f.vue || (ctx.prefs.suivis.length ? 'favoris' : 'tout');
+
+export function enTeteFavoris(ctx, f, { avecLieu }) {
+  const vue = vueCourante(ctx, f);
+  const choix = segment('Afficher', [{ id: 'favoris', label: 'Mes favoris', icone: 'coeur' }, { id: 'tout', label: 'Tout', aria: 'Tout, pour mes sports' }], vue,
+    (v) => { f.vue = v; f.mois = 1; ctx.rendre(); });
+  if (vue === 'favoris') return h('div', { class: 'filtres filtres-haut' }, choix);
+  if (f.sport !== 'tous' && !ctx.prefs.sports.some((s) => s === f.sport || 'fam:' + idFamille(s) === f.sport)) f.sport = 'tous';  // sport retiré de mes sports
+  const actifs = filtresActifs(f);
+  return h('div', { class: 'filtres' }, [
+    h('div', { class: 'filtres-haut' }, [choix,
+      h('button', { type: 'button', class: 'bouton-filtrer', 'aria-haspopup': 'dialog', onclick: () => ouvrirFiltres(ctx, f, { avecLieu }) }, [icone('filtre', 18), h('span', { texte: 'Filtrer' })])]),
+    actifs.length ? h('p', { class: 'filtres-actifs' }, [h('span', { texte: actifs.join(' · ') }),
+      h('button', { type: 'button', class: 'lien-effacer', onclick: () => { Object.assign(f, SANS_FILTRE); ctx.rendre(); }, texte: 'Effacer' })]) : null,
+  ]);
+}
+
+const LIEUX = { dom: 'À domicile', ext: 'À l’extérieur', fr: 'En France', etr: 'À l’étranger' };
+function filtresActifs(f) {
+  const famille = f.sport.startsWith('fam:') ? familles().find((x) => x.id === f.sport.slice(4)) : null;
+  return [f.sport === 'tous' ? null : famille ? famille.nom : nomLongSport(f.sport),
+    f.genre === 'tous' ? null : f.genre === 'femmes' ? 'Femmes' : 'Hommes', LIEUX[f.lieu] || null, f.amateurs ? 'Amateurs éloignés' : null].filter(Boolean);
+}
+
+function ouvrirFiltres(ctx, f, options) {
+  let fermer;
+  const zone = h('div', { class: 'zone-filtres' });
+  const ctxFeuille = { ...ctx, rendre: () => { ctx.rendre(); dessiner(); } };
+  const dessiner = () => zone.replaceChildren(barreFiltres(ctxFeuille, f, options));
+  dessiner();
+  fermer = ouvrirFeuille('Filtrer', h('div', {}, [zone, h('button', { type: 'button', class: 'bouton-plein large', onclick: () => fermer(), texte: 'Voir la liste' })]),
+    { onFermer: () => { const b = document.querySelector('.bouton-filtrer'); if (b) b.focus({ preventScroll: true }); } });
+}
+
+/** Écran « Mes favoris » vide : comment en ajouter. */
+export function sansFavori(ctx, f) {
+  return vide('Vous n’avez pas encore de favori. Touchez un cœur à côté d’une équipe, d’un athlète ou d’une compétition : ses matchs apparaîtront ici.',
+    h('div', { class: 'ajouts' }, [h('a', { href: '#suivis', class: 'bouton-plein', texte: 'Choisir mes favoris' }),
+      h('button', { type: 'button', class: 'bouton-cadre', onclick: () => { f.vue = 'tout'; ctx.rendre(); }, texte: 'Voir tout' })]));
+}
+
+/** Pourquoi cet événement est dans mes favoris, quand les cœurs de la ligne ne le montrent pas déjà. */
+export function pourFavori(e) {
+  const suivis = suivisDe(e);
+  if (e.type === 'match') {
+    if (suivis.some((id) => !id.startsWith('comp:'))) return null;   // une des deux équipes a son cœur plein
+  } else if (e.statut === 'termine') {
+    const place = suivis.filter((id) => !id.startsWith('comp:') && !estEdf(id))
+      .map((id) => personnes(e).find((p) => idAthlete(e.sport, p.nom) === id)).filter(Boolean).map((p) => `${p.nom} : ${rang(p.rang)}`);
+    if (place.length) return place.join(', ');
+  }
+  const autres = suivis.filter((id) => !id.startsWith('comp:'));
+  return e.type === 'match' ? nomSuivi(suivis[0]) : autres.length ? nomSuivi(autres[0]) + (autres.length > 1 ? ` + ${autres.length - 1}` : '') : null;
+}
+
+function barreFiltres(ctx, f, { avecLieu }) {
   const mesSports = ctx.prefs.sports.filter((s) => sport(s));
   // Une puce par famille ; une famille dont je ne suis qu'un sport garde le nom de ce sport (pas de 2e rangée inutile).
   const groupes = familles().map((fa) => ({ fa, sports: mesSports.filter((s) => (sport(s) || {}).famille === fa.id) })).filter((g) => g.sports.length);
   // Sport sans famille connue (ancien index en cache) : il garde sa propre puce.
   mesSports.filter((s) => !groupes.some((g) => g.sports.includes(s))).forEach((s) => groupes.push({ fa: { id: '?' + s, nom: nomLongSport(s) }, sports: [s] }));
-  const speciales = avecFavoris ? ['favoris', 'tous'] : ['tous'];
-  const valides = new Set([...speciales, ...mesSports, ...groupes.filter((g) => g.sports.length > 1).map((g) => 'fam:' + g.fa.id)]);
+  const valides = new Set(['tous', ...mesSports, ...groupes.filter((g) => g.sports.length > 1).map((g) => 'fam:' + g.fa.id)]);
   if (!valides.has(f.sport)) f.sport = 'tous';
   const courante = idFamille(f.sport);
   const puce = (id, libelle, aria, icn, actif) => h('button', {
-    type: 'button', class: 'puce' + (actif ? ' actif' : '') + (id === 'favoris' ? ' puce-favoris' : ''), 'aria-pressed': actif ? 'true' : 'false', 'aria-label': aria,
+    type: 'button', class: 'puce' + (actif ? ' actif' : ''), 'aria-pressed': actif ? 'true' : 'false', 'aria-label': aria,
     onclick: () => { f.sport = id; f.lieu = 'tous'; f.mois = 1; ctx.rendre(); },
   }, [icn ? icone(icn, 18) : null, h('span', { texte: libelle })]);
   const puces = h('div', { class: 'puces', role: 'group', 'aria-label': 'Sport' }, [
-    speciales.map((id) => puce(id, LIBELLES_PUCE[id][0], LIBELLES_PUCE[id][1], null, f.sport === id)),
+    puce('tous', 'Tous', 'Tous mes sports', null, f.sport === 'tous'),
     groupes.map((g) => (g.sports.length === 1
       ? puce(g.sports[0], nomCourtSport(g.sports[0]), nomLongSport(g.sports[0]), g.sports[0], f.sport === g.sports[0])
       : puce('fam:' + g.fa.id, g.fa.nom_court || g.fa.nom, g.fa.nom, g.fa.icone, courante === g.fa.id))),
     h('button', { type: 'button', class: 'puce puce-plus', 'aria-label': 'Ajouter un sport', onclick: () => ajouterSport(ctx, f) }, [icone('plus', 18), h('span', { texte: 'Sport' })]),
   ]);
-  requestAnimationFrame(() => { const actif = puces.querySelector('.puce.actif'); if (actif && actif.scrollIntoView) actif.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
   const groupe = groupes.find((g) => g.fa.id === courante && g.sports.length > 1);
   const sousPuces = groupe ? h('div', { class: 'puces sous-puces', role: 'group', 'aria-label': 'Sport de la famille ' + groupe.fa.nom }, [
     h('button', { type: 'button', class: 'puce petite' + (f.sport === 'fam:' + groupe.fa.id ? ' actif' : ''), 'aria-pressed': f.sport === 'fam:' + groupe.fa.id ? 'true' : 'false',
@@ -51,7 +107,7 @@ export function barreFiltres(ctx, f, { avecLieu, avecFavoris = false }) {
   }
   // Championnats amateurs éloignés : cachés par défaut (seuls les clubs près de chez moi ou suivis restent), sauf si on les demande.
   const dansSelection = (e) => (f.sport === 'tous' ? mesSports.includes(e.sport) : f.sport.startsWith('fam:') ? idFamille(e.sport) === courante : e.sport === f.sport);
-  const amateurs = f.sport !== 'favoris' && tousLesEvenements().some((e) => e.niveau === 'amateur' && dansSelection(e) && !amateurUtile(e))
+  const amateurs = tousLesEvenements().some((e) => e.niveau === 'amateur' && dansSelection(e) && !amateurUtile(e))
     ? h('button', { type: 'button', class: 'bascule', 'aria-pressed': f.amateurs ? 'true' : 'false', onclick: () => { f.amateurs = !f.amateurs; ctx.rendre(); },
       texte: f.amateurs ? 'Championnats amateurs éloignés : affichés' : 'Championnats amateurs éloignés : masqués' }) : null;
   return h('div', { class: 'filtres' }, [puces, sousPuces, h('div', { class: 'filtres-ligne' }, [genres, lieux]), amateurs]);
@@ -65,7 +121,7 @@ function ajouterSport(ctx, f) {
       fermer(); f.sport = s.id; f.lieu = 'tous'; ctx.majPrefs({ sports: ctx.prefs.sports.concat(s.id) });
     } }, [icone(s.id, 22), h('span', { texte: nomLongSport(s.id) }), icone('plus', 18)]))))
     : h('p', { texte: 'Tous les sports sont déjà dans votre liste.' });
-  fermer = ouvrirFeuille('Ajouter un sport', h('div', {}, [h('p', { class: 'aide', texte: 'Il apparaîtra dans l’Agenda, les Résultats et l’Accueil.' }), contenu]));
+  fermer = ouvrirFeuille('Ajouter un sport', h('div', {}, [h('p', { class: 'aide', texte: 'Il apparaîtra dans « Tout », dans l’Agenda et les Résultats.' }), contenu]));
 }
 
 /** Garde un événement selon les filtres (et « Tous » = mes sports + mes suivis). */

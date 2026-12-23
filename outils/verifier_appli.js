@@ -46,6 +46,13 @@ async function page(navigateur, options, prefs) {
 }
 
 const attendre = (p) => p.waitForTimeout(600);
+const afficher = async (p, nom) => { await p.getByRole('group', { name: 'Afficher' }).getByRole('button', { name: nom === 'Tout' ? /^Tout/ : nom }).click(); await attendre(p); };
+const filtrer = async (p, ...noms) => {  // ouvre la fenêtre « Filtrer », touche les boutons demandés, puis la ferme
+  await p.getByRole('button', { name: 'Filtrer', exact: true }).click(); await attendre(p);
+  for (const nom of noms) { await p.locator('.zone-filtres').getByRole('button', { name: nom, exact: typeof nom === 'string' }).first().click(); await attendre(p); }
+  await p.getByRole('button', { name: 'Voir la liste' }).click(); await attendre(p);
+};
+const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
 
 (async () => {
   const srv = serveur();
@@ -81,8 +88,9 @@ const attendre = (p) => p.waitForTimeout(600);
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#agenda'); await attendre(p);
+    await afficher(p, 'Tout');
     const liens = await p.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel })));
-    ok(liens.length > 0, `${liens.length} liens « Regarder » trouvés`);
+    ok(liens.length > 0, `${liens.length} liens vers les chaînes trouvés`);
     ok(liens.every((l) => l.href.startsWith('https://') && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), 'tous en https, avec noopener noreferrer');
     ok(await p.getByText('Gratuit').count() > 0 && await p.getByText('Payant').count() > 0, 'pastilles Gratuit / Payant écrites en texte');
     await p.getByRole('button', { name: 'Voir l’agenda', exact: false }).first().click().catch(() => {});
@@ -128,6 +136,60 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
+  console.log('5 bis. Recentrage sur les favoris (étape 17) : cœurs, Agenda, Résultats et Accueil');
+  {
+    const p = await page(nav, devices['iPhone 13'], PREFS);
+    // Agenda : mes favoris d'abord, sans aucun filtre à l'écran
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const lignesFav = await p.locator('.ligne').count();
+    ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).getAttribute('aria-pressed') === 'true' && lignesFav > 0, `Agenda : s’ouvre sur « Mes favoris » (${lignesFav} lignes)`);
+    ok(await p.getByRole('button', { name: 'Filtrer' }).count() === 0 && await p.locator('header .puce').count() === 0, 'Agenda « Mes favoris » : aucun filtre à l’écran');
+    const justifiees = await p.locator('.ligne').evaluateAll((ls) => ls.every((l) => l.querySelector('.coeur.actif') || l.querySelector('.pour')));
+    ok(justifiees, 'Agenda « Mes favoris » : chaque ligne a un cœur plein ou dit quel favori est concerné');
+    await afficher(p, 'Tout');
+    ok(await p.locator('.ligne').count() > lignesFav, `Agenda « Tout » : le reste est toujours accessible (${await p.locator('.ligne').count()} lignes)`);
+    // Un cœur touché : favori enregistré, message ; retouché : retiré, « Annuler » le remet à sa place
+    const vide = p.locator('main .coeur[aria-pressed="false"][data-coeur^="hand:"]').first();
+    const id = await vide.getAttribute('data-coeur');
+    await vide.click(); await attendre(p);
+    ok((await lirePrefs(p)).suivis.includes(id) && await p.locator(`main .coeur.actif[data-coeur="${id}"]`).count() > 0, `cœur touché : ${id} est dans mes favoris`);
+    ok(await p.getByText(/ajouté à mes favoris/).count() === 1, 'un message confirme l’ajout');
+    await afficher(p, 'Mes favoris');
+    ok(await p.locator(`main .coeur.actif[data-coeur="${id}"]`).count() > 0, 'ses matchs arrivent aussitôt dans l’Agenda « Mes favoris »');
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    await p.getByRole('button', { name: 'Favori : Rapaces de Gap' }).first().click(); await attendre(p);
+    ok(!(await lirePrefs(p)).suivis.includes('hockey:rapaces-de-gap'), 'Mes favoris : un cœur retouché retire le favori');
+    await p.getByRole('button', { name: 'Annuler' }).click(); await attendre(p);
+    ok((await lirePrefs(p)).suivis[0] === 'hockey:rapaces-de-gap', '« Annuler » le remet, à la même place');
+    // Filtres rangés dans une fenêtre, rappelés sous les boutons
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    await afficher(p, 'Tout'); await filtrer(p, 'Femmes');
+    ok(await p.locator('.filtres-actifs').getByText('Femmes').count() === 1, 'le filtre choisi est rappelé en haut de la liste');
+    await p.getByRole('button', { name: 'Effacer' }).click(); await attendre(p);
+    ok(await p.locator('.filtres-actifs').count() === 0, '« Effacer » retire les filtres');
+    ok(await p.locator('.tv-note').count() === 1, '« Programme TV à vérifier » une seule fois par page');
+    // Accueil : deux blocs, plus de personnalisation
+    await p.goto(BASE + '#accueil'); await attendre(p);
+    const titres = await p.locator('main h2').allTextContents();
+    ok(titres.join('|') === 'Ce soir et ce week-end|Mes favoris', `Accueil : deux rubriques (${titres.join(', ')})`);
+    ok(await p.getByText('Personnaliser').count() === 0, 'Accueil : plus de bouton « Personnaliser »');
+    ok(await p.locator('.bloc-weekend .ligne').count() > 0, 'Accueil : les rendez-vous du week-end de mes favoris et près de chez moi');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
+    // Le cœur garde la sélection au clavier
+    await p.goto(BASE + '#competition-magnus'); await attendre(p);
+    await p.locator('main .coeur').first().focus(); await p.keyboard.press('Enter'); await attendre(p);
+    ok(await p.evaluate(() => document.activeElement.classList.contains('coeur')), 'au clavier, la sélection reste sur le cœur');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+  {
+    // Réglages d'avant l'étape 17 (accueil personnalisé) : lus sans erreur, la clé en trop est oubliée.
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, ordre: ['pres', 'res', 'rdv', 'auj'], masques: ['res', 'auj'] });
+    await p.goto(BASE + '#accueil'); await attendre(p);
+    ok(await p.locator('.bloc-res .resume-favori').count() > 0 && p.erreurs.length === 0, 'anciens réglages de l’accueil : favoris gardés, sans erreur');
+    await p.context().close();
+  }
+
   console.log('6. GPS : la position ne quitte pas le téléphone');
   for (const [ville, coords] of [['Paris', { latitude: 48.86, longitude: 2.35 }], ['Gap', { latitude: 44.56, longitude: 6.08 }]]) {
     const p = await page(nav, { ...devices['iPhone 13'], geolocation: coords, permissions: ['geolocation'] }, { ...PREFS, villes: ['Lyon'] });
@@ -155,13 +217,13 @@ const attendre = (p) => p.waitForTimeout(600);
     // Avec Embrun seule : un match de Gap (33 km) ou de Briançon (30 km) « près de chez moi » vient forcément du rayon.
     const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Embrun'], suivis: [] });
     await p.goto(BASE + '#accueil'); await attendre(p);
-    const pres = p.locator('section.bloc-pres');
+    const pres = p.locator('section.bloc-weekend');
     ok(await pres.getByText(/^À (Gap|Briançon) · à \d+ km d’Embrun$/).count() > 0, 'rayon par défaut 60 km : les matchs de Gap ou Briançon apparaissent près d’Embrun');
     await p.goto(BASE + '#suivis'); await attendre(p);
     await p.getByRole('group', { name: 'Rayon autour de mes villes' }).getByRole('button', { name: 'Ma ville' }).click(); await attendre(p);
     ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).rayon, CLE)) === 0, 'rayon « Ma ville » enregistré');
     await p.goto(BASE + '#accueil'); await attendre(p);
-    ok(await p.locator('section.bloc-pres').getByText(/km d’Embrun/).count() === 0, 'rayon « Ma ville » : plus de match des villes voisines');
+    ok(await p.locator('section.bloc-weekend').getByText(/km d’Embrun/).count() === 0, 'rayon « Ma ville » : plus de match des villes voisines');
     await p.context().close();
   }
   {
@@ -191,7 +253,7 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.goto(BASE + '#suivis'); await attendre(p);
     const pres = p.locator('section.bloc', { has: p.getByRole('heading', { name: 'Clubs près de chez moi' }) });
     ok(await pres.getByText('Gap Handball', { exact: true }).count() === 1 && await pres.getByText('Handball Club Embrun').count() === 1,
-      'Mes suivis : Gap Handball et le club d’Embrun (à 35 km) sont dans « Clubs près de chez moi »');
+      'Mes favoris : Gap Handball et le club d’Embrun (à 35 km) sont dans « Clubs près de chez moi »');
     await pres.getByText('Gap Handball', { exact: true }).click(); await attendre(p);
     ok(p.url().endsWith('#equipe-hand%3Agap-handball'), 'un club local mène à la fiche de son équipe');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
@@ -231,43 +293,32 @@ const attendre = (p) => p.waitForTimeout(600);
     await p.context().close();
   }
 
-  console.log('6 quinquies. Athlètes des listes officielles et vue « Favoris » des Résultats');
+  console.log('6 quinquies. Athlètes des listes officielles et résultats de mes favoris');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
     const requetes = [];
     p.on('request', (r) => requetes.push(r.url()));
-    // Résultats : la puce « Favoris » est en tête, avant « Tous »
     await p.goto(BASE + '#resultats'); await attendre(p);
-    const puces = await p.locator('.puces .puce span').allTextContents();
-    ok(puces[0] === 'Favoris' && puces[1] === 'Tous', 'Résultats : la puce « Favoris » est en tête, avant « Tous »');
     ok(!requetes.some((u) => u.includes('/data/athletes/cyclisme_route.json')), 'la liste des cyclistes n’est pas chargée tant qu’on ne la demande pas');
-    ok(await p.getByRole('button', { name: /Mes favoris/ }).getAttribute('aria-pressed') === 'true', 'Résultats : s’ouvre sur mes favoris quand j’en ai');
-    const rangee = p.locator('.rangee-favoris a');
-    ok(await rangee.count() === PREFS.suivis.length + 1 && (await rangee.first().textContent()).includes('Tous mes favoris'),
-      `Favoris : une rangée cliquable « Tous mes favoris » + un bouton par favori (${await rangee.count()})`);
-    const resumes = p.locator('.resumes .resume-favori');
-    ok(await resumes.count() === PREFS.suivis.length, `Favoris : un résumé par favori (${await resumes.count()} sur ${PREFS.suivis.length})`);
-    ok(await resumes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Favoris : la forme de l’athlète suivie (places des dernières courses)');
-    await resumes.filter({ hasText: 'Rapaces' }).locator('a').click(); await attendre(p);
-    ok(decodeURIComponent(new URL(p.url()).hash) === '#favori-hockey:rapaces-de-gap' && await p.locator('a.onglet[aria-current="page"]').first().textContent().then((t) => t.includes('Résultats')),
-      'toucher un favori ouvre son détail dans Résultats (adresse #favori-…, onglet Résultats actif)');
-    const detail = p.locator('.detail-favori');
-    ok(await detail.getByText('À venir', { exact: true }).count() === 1 && (await detail.getByRole('heading', { name: /Derniers résultats/ }).count()) === 1
-      && await detail.locator('.ligne').count() > 0, 'détail d’un favori : « À venir » et tous ses derniers résultats');
-    ok(await detail.getByRole('link', { name: 'Fiche complète' }).getAttribute('href') === '#equipe-hockey%3Arapaces-de-gap', 'détail : lien vers la fiche complète');
-    ok(await p.locator('.rangee-favoris a.actif').textContent().then((t) => t.includes('Rapaces')), 'le favori choisi est mis en avant dans la rangée');
-    await p.getByRole('button', { name: 'Femmes', exact: true }).click(); await attendre(p);
-    ok(await p.locator('.detail-favori .ligne').count() === 0, 'détail : le filtre Hommes / Femmes s’applique (aucun match des Rapaces côté Femmes)');
-    await p.getByRole('button', { name: 'Hommes et femmes' }).click();
-    await p.getByRole('button', { name: 'Tous mes sports' }).click(); await attendre(p);
+    ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).getAttribute('aria-pressed') === 'true', 'Résultats : s’ouvre sur mes favoris quand j’en ai');
+    ok(await p.locator('.jour .ligne').count() > 0 && await p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' }).locator('.score-case').count() > 0, 'Résultats « Mes favoris » : par journée, comme l’Agenda, avec les scores');
+    ok(await p.locator('.pour').filter({ hasText: /^Camille Roussel : \d+(er|e)$/ }).count() > 0, 'Résultats : la place de l’athlète favorite est écrite au-dessus de la course');
+    await afficher(p, 'Tout');
     const comps = p.locator('.bloc-competition');
-    ok(await comps.count() > 0 && await p.locator('.resume-favori').count() === 0 && await comps.first().locator('.lien-suite').count() === 1,
-      `Résultats « Tous » : la dernière journée de chaque compétition (${await comps.count()}), avec un lien pour tout voir`);
-    ok(await p.locator('.bloc-competition .ligne').count() <= (await comps.count()) * 6, 'Résultats « Tous » : 6 lignes au plus par compétition (page courte)');
+    ok(await comps.count() > 0 && await comps.first().locator('.lien-suite').count() === 1 && await comps.first().locator('.bandeau .coeur').count() === 1,
+      `Résultats « Tout » : la dernière journée de chaque compétition (${await comps.count()}), avec un cœur et un lien pour tout voir`);
+    ok(await p.locator('.bloc-competition .ligne').count() <= (await comps.count()) * 3, 'Résultats « Tout » : 3 lignes au plus par compétition (page courte)');
     await p.goto(BASE + '#accueil'); await attendre(p);
-    const resumesAccueil = p.locator('.bloc-res .resume-favori');
-    ok(await resumesAccueil.count() === Math.min(6, PREFS.suivis.length) && (await resumesAccueil.first().locator('a').getAttribute('href')).startsWith('#favori-'),
-      'Accueil : « Mes favoris » résume chaque favori et mène à son détail');
+    const cartes = p.locator('.bloc-res .resume-favori');
+    ok(await cartes.count() === PREFS.suivis.length, `Accueil : une carte par favori (${await cartes.count()} sur ${PREFS.suivis.length})`);
+    ok(await cartes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Accueil : la forme de l’athlète favorite (places des dernières courses)');
+    await cartes.filter({ hasText: 'Rapaces' }).locator('a').click(); await attendre(p);
+    ok(decodeURIComponent(new URL(p.url()).hash) === '#equipe-hockey:rapaces-de-gap' && await p.locator('h1').textContent() === 'Rapaces de Gap', 'toucher une carte ouvre la fiche du favori');
+    ok(await p.getByRole('link', { name: /^Classement : / }).count() > 0, 'fiche équipe : lien vers le classement de sa compétition');
+    for (const [lien, titre] of [['favori-hockey:rapaces-de-gap', 'Rapaces de Gap'], ['favori-biathlon:camille-roussel', 'Camille Roussel'], ['favori-tous', 'Mes favoris']]) {
+      await p.goto(BASE + '#' + lien); await attendre(p);
+      ok(await p.locator('h1').textContent() === titre, `ancien lien partagé #${lien} : mène à « ${titre} »`);
+    }
     // Un suivi enregistré avant le 18/12 qui ne désigne qu'une équipe féminine est converti (« -f ») ; l'OM reste l'OM.
     const ancien = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: ['hand:metz-handball', 'foot:paris-saint-germain'] });
     await ancien.goto(BASE + '#suivis'); await attendre(ancien);
@@ -275,7 +326,7 @@ const attendre = (p) => p.waitForTimeout(600);
     ok(convertis.join(',') === 'hand:metz-handball-f,foot:paris-saint-germain', `anciens suivis convertis une fois (${convertis.join(', ')})`);
     await ancien.context().close();
     // Équipes féminines : leur propre identifiant (« -f »), pour ne pas mélanger l'OM et l'OM féminin
-    await p.goto(BASE + '#agenda'); await attendre(p);
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tout');
     const fem = p.locator('a.equipe:has(abbr.mention-f)').first();
     ok(await fem.count() === 0 || (await fem.getAttribute('href')).endsWith('-f'), 'une équipe féminine a son propre lien (identifiant en « -f »)');
 
@@ -311,8 +362,9 @@ const attendre = (p) => p.waitForTimeout(600);
 
     const vide = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [] });
     await vide.goto(BASE + '#resultats'); await attendre(vide);
-    await vide.getByRole('button', { name: /Mes favoris/ }).click(); await attendre(vide);
-    ok(await vide.getByRole('link', { name: 'Aller dans Mes suivis' }).count() === 1, 'Favoris sans suivi : un message et un lien vers Mes suivis');
+    ok(await vide.locator('.bloc-competition').count() > 0, 'sans favori : Résultats s’ouvre sur « Tout », pas sur une page vide');
+    await afficher(vide, 'Mes favoris');
+    ok(await vide.getByRole('link', { name: 'Choisir mes favoris' }).count() === 1, 'sans favori : un message et un lien pour en choisir');
     await vide.context().close();
   }
 
@@ -364,20 +416,22 @@ const attendre = (p) => p.waitForTimeout(600);
     ok(conv.sports.join(',') === 'ski_alpin,biathlon,cyclisme_route,cyclocross,foot', `anciens sports convertis (${conv.sports.join(', ')})`);
     ok(conv.suivis.join(',') === 'edf-ski_alpin-f,edf-biathlon-f,biathlon:camille-roussel,ski_alpin:alexis-fictif,cyclisme_route:julien-fictif,hockey:rapaces-de-gap',
       `anciens suivis convertis vers le bon sport (${conv.suivis.join(', ')})`);
-    ok(await ancien.getByText('Camille Roussel').count() > 0 && await ancien.getByText('Alexis Fictif').count() > 0, 'Mes suivis : les athlètes convertis sont toujours là');
+    ok(await ancien.getByText('Camille Roussel').count() > 0 && await ancien.getByText('Alexis Fictif').count() > 0, 'Mes favoris : les athlètes convertis sont toujours là');
     ok(ancien.erreurs.length === 0, 'conversion sans erreur' + (ancien.erreurs.length ? ' : ' + ancien.erreurs.join(' | ') : ''));
     await ancien.context().close();
 
     const six = ['cyclisme_route', 'cyclocross', 'vtt', 'ski_alpin', 'ski_nordique', 'biathlon'];
     const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: six });
-    await p.goto(BASE + '#agenda'); await attendre(p);
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tout');
+    await p.getByRole('button', { name: 'Filtrer' }).click(); await attendre(p);
     const puces = await p.locator('.puces .puce span').allTextContents();
     ok(puces.includes('Cyclisme') && puces.includes('Ski') && !puces.includes('Cyclocross'), `6 sports = 2 familles dans les filtres, pas 6 boutons (${puces.join(', ')})`);
     await p.locator('.puces:not(.sous-puces) .puce', { hasText: 'Cyclisme' }).click(); await attendre(p);
     const sous = await p.locator('.sous-puces .puce span').allTextContents();
     ok(['Tous', 'Vélo route', 'Cyclocross', 'VTT'].every((n) => sous.includes(n)), `la famille Cyclisme ouvre ses 3 sports (${sous.join(', ')})`);
     await p.locator('.sous-puces .puce', { hasText: 'Cyclocross' }).click(); await attendre(p);
-    ok(await p.locator('.puce.actif').count() >= 1 && (await p.locator('main').textContent()).length > 50, 'un sport de la famille se choisit');
+    await p.getByRole('button', { name: 'Voir la liste' }).click(); await attendre(p);
+    ok(await p.locator('.filtres-actifs').getByText('Cyclocross').count() === 1 && (await p.locator('main').textContent()).length > 50, 'un sport de la famille se choisit');
     await p.goto(BASE + '#epreuve-fis%3A900101'); await attendre(p);
     ok(await p.locator('h1').textContent() === 'Géant femmes' && await p.locator('section.classement table').first().locator('tbody tr').count() === 30,
       'ski alpin (FIS) : fiche d’une course avec les 30 premiers');
@@ -401,17 +455,19 @@ const attendre = (p) => p.waitForTimeout(600);
   console.log('6 nonies. Simplification (étape 14) : familles de sports, amateurs éloignés cachés, programme TV à vérifier');
   {
     const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap'], sports: ['hand', 'hockey'] });
-    await p.goto(BASE + '#agenda'); await attendre(p);
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tout');
+    await p.getByRole('button', { name: 'Filtrer' }).click(); await attendre(p);
     const puces = await p.locator('.puces:not(.sous-puces) .puce span').allTextContents();
+    await p.getByRole('button', { name: 'Voir la liste' }).click(); await attendre(p);
     ok(puces.includes("Sports d'équipe") && !puces.includes('Handball') && !puces.includes('Hockey'), `hand et hockey sont regroupés dans une seule puce (${puces.join(', ')})`);
     ok(await p.getByText('Frontignan Thau Handball N3').count() === 0, 'Agenda : un match amateur loin de Gap est caché par défaut');
     ok(await p.getByText('Gap Handball').count() > 0, 'Agenda : le match amateur de Gap reste affiché');
     ok(await p.locator('.tv-note').count() > 0, 'Agenda : « Programme TV à vérifier » quand les chaînes ne sont pas confirmées');
-    await p.getByRole('button', { name: /amateurs éloignés : masqués/ }).click(); await attendre(p);
+    await filtrer(p, /amateurs éloignés : masqués/);
     ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « amateurs éloignés » les affiche');
     await p.goto(BASE + '#suivis'); await attendre(p);
-    ok(await p.locator('.sous-titre-famille').count() === 6, 'Mes suivis : « Mes sports » rangés en 6 familles');
-    ok(await p.locator('.grille-sports .tuile-sport').count() === 15, 'Mes suivis : les 15 sports restent choisissables');
+    ok(await p.locator('.sous-titre-famille').count() === 6, 'Mes favoris : « Mes sports » rangés en 6 familles');
+    ok(await p.locator('.grille-sports .tuile-sport').count() === 15, 'Mes favoris : les 15 sports restent choisissables');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
@@ -447,8 +503,7 @@ const attendre = (p) => p.waitForTimeout(600);
     ok(await p.getByText('Irlande').count() > 0 && await p.getByText('Ireland').count() === 0, 'Six Nations : France – Irlande à venir, noms en français');
     await p.goto(BASE + '#competition-natation_mondiaux'); await attendre(p);
     ok(await p.getByText(/Mondiaux de natation \(dates de tous les sports aquatiques\)/).count() > 0, 'natation : les Mondiaux de Budapest sont annoncés');
-    await p.goto(BASE + '#resultats'); await attendre(p);
-    await p.locator('.puces .puce').filter({ hasText: 'Natation' }).first().click(); await attendre(p);
+    await p.goto(BASE + '#resultats'); await attendre(p); await afficher(p, 'Tout'); await filtrer(p, 'Natation');
     ok(await p.getByText('200 m papillon hommes').count() > 0 && await p.getByText('Hugo Martel').count() > 0, 'Résultats : course de natation avec le podium');
     ok(await p.getByText(/juniors|Junior|World Cup/).count() === 0, 'natation : ni juniors ni Coupe du monde');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
