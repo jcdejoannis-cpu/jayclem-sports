@@ -18,7 +18,7 @@ _PAYS = {
     "ITA": ["italy", "italie", "italian", "italien"],
     "ESP": ["spain", "espagne", "spanish", "espagnol"],
     "POR": ["portugal", "portuguese", "portugais", "prt"],
-    "GBR": ["great britain", "united kingdom", "uk", "royaume-uni", "british", "britannique",
+    "GBR": ["great britain", "britain", "united kingdom", "uk", "royaume-uni", "british", "britannique",
             "england", "angleterre", "english", "scotland", "ecosse", "scottish", "wales", "pays de galles", "welsh"],
     "IRL": ["ireland", "irlande", "irish", "irlandais"],
     "NOR": ["norway", "norvege", "norwegian", "norvegien"],
@@ -113,6 +113,7 @@ _SELECTIONS_FR = {
     "kosovo": "Kosovo", "uzbekistan": "Ouzbékistan", "libya": "Libye", "jordan": "Jordanie",
     "united arab emirates": "Émirats arabes unis", "bahamas": "Bahamas", "greenland": "Groenland",
     "puerto rico": "Porto Rico", "venezuela": "Venezuela", "peru": "Pérou", "chinese taipei": "Taïwan",
+    "great britain": "Grande-Bretagne", "people's republic of china": "Chine",  # relais de natation
     "korea": "Corée du Sud", "kenya": "Kenya", "cameroun": "Cameroun", "belarus": "Biélorussie",
 }
 _SUFFIXE_FEMININ = re.compile(r"\s+(women|w|ladies|femmes)$")

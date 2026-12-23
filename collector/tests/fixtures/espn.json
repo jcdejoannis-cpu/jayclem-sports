@@ -964,5 +964,163 @@
     }
    }
   ]
+ },
+ "espn:rugby/180659": {
+  "events": [
+   {
+    "id": "180001",
+    "date": "2026-02-05T20:10Z",
+    "name": "France vs Ireland",
+    "status": {
+     "type": {
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true
+     }
+    },
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "displayName": "France"
+        },
+        "score": "36"
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "displayName": "Ireland"
+        },
+        "score": "14"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:racing/f1:2027": {
+  "events": [
+   {
+    "id": "700001",
+    "name": "MSC Cruises Portuguese Grand Prix",
+    "circuit": {
+     "address": {
+      "city": "Portimao",
+      "country": "Portugal"
+     }
+    },
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED"
+     }
+    },
+    "competitions": [
+     {
+      "date": "2027-06-18T12:30Z",
+      "type": {
+       "abbreviation": "FP1"
+      }
+     },
+     {
+      "date": "2027-06-18T16:00Z",
+      "type": {
+       "abbreviation": "FP2"
+      }
+     },
+     {
+      "date": "2027-06-19T11:30Z",
+      "type": {
+       "abbreviation": "FP3"
+      }
+     },
+     {
+      "date": "2027-06-19T15:00Z",
+      "type": {
+       "abbreviation": "Qual"
+      }
+     },
+     {
+      "date": "2027-06-20T14:00Z",
+      "type": {
+       "abbreviation": "Race"
+      }
+     }
+    ]
+   },
+   {
+    "id": "700002",
+    "name": "Heineken Las Vegas Grand Prix",
+    "circuit": {
+     "address": {
+      "city": "Nevada",
+      "country": "USA"
+     }
+    },
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED"
+     }
+    },
+    "competitions": [
+     {
+      "date": "2027-11-21T04:00Z",
+      "type": {
+       "abbreviation": "Race"
+      }
+     },
+     {
+      "date": "2027-11-19T00:30Z",
+      "type": {
+       "abbreviation": "FP1"
+      }
+     },
+     {
+      "date": "2027-11-20T00:30Z",
+      "type": {
+       "abbreviation": "SR"
+      }
+     },
+     {
+      "date": "2027-11-19T04:00Z",
+      "type": {
+       "abbreviation": "SS"
+      }
+     },
+     {
+      "date": "2027-11-20T04:00Z",
+      "type": {
+       "abbreviation": "Qual"
+      }
+     }
+    ]
+   },
+   {
+    "id": "700003",
+    "name": "Grand Prix sans course",
+    "circuit": {
+     "address": {
+      "city": "Nulle part",
+      "country": "USA"
+     }
+    },
+    "status": {
+     "type": {
+      "name": "STATUS_SCHEDULED"
+     }
+    },
+    "competitions": [
+     {
+      "date": "2027-08-01T10:00Z",
+      "type": {
+       "abbreviation": "FP1"
+      }
+     }
+    ]
+   },
+   "n'importe quoi"
+  ]
  }
 }

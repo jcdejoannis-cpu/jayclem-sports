@@ -238,6 +238,11 @@ class TheSportsDB(Fournisseur):
         return podium_et_francais(lignes)
 
     def _matchs(self, competition: dict, evenements: list[dict]) -> list[dict]:
+        def equipe(nom):
+            if competition.get("selections") and isinstance(nom, str):  # « Wales Rugby » -> « Pays de Galles »
+                return pays.nom_selection(nom.removesuffix(" Rugby"))
+            return nom
+
         resultat = []
         for ev in evenements:
             resultat.append({
@@ -249,8 +254,8 @@ class TheSportsDB(Fournisseur):
                 "competition": competition["nom"],
                 "competition_id": competition["id"],
                 "debut": debut_depuis(ev),
-                "domicile": ev.get("strHomeTeam"),
-                "exterieur": ev.get("strAwayTeam"),
+                "domicile": equipe(ev.get("strHomeTeam")),
+                "exterieur": equipe(ev.get("strAwayTeam")),
                 "ville_domicile": None,
                 "ville_exterieur": None,
                 "lieu": ev.get("strVenue"),

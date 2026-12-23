@@ -193,7 +193,11 @@ Chaque étape comporte sa vérification de sécurité.
 15. ✅ **Foot et rugby : première division seulement** (choix du propriétaire le 21/12) : Ligue 1 (+ son classement), Ligue des champions, Ligue Europa, Coupe de France
     (matchs des clubs de Ligue 1 seulement) ; Top 14 et Champions Cup (clubs de Top 14 seulement). Retirés : Ligue 2, Arkema, Pro D2, Élite 1.
     *Sécurité :* même source (ESPN, déjà autorisée), mêmes contrôles ; le filtre ne fait que supprimer des matchs.
-    - reste : Six Nations 2027, natation, F1 2027, classement du Top 14.
+    - reste : classement du Top 14.
+16. ✅ **Contenus 2027** (choix du propriétaire le 23/12) : Six Nations 2027 (TheSportsDB), calendrier F1 2027 (ESPN, en attendant Jolpica), natation
+    (World Aquatics : Mondiaux, Euros, JO seulement). *Sécurité :* aucun nouveau site ni clé ; tout passe par `validate.py` ; identifiants
+    vérifiés avant d'entrer dans une adresse ; nombre de requêtes plafonné ; ni âge, ni photo, ni identifiant de nageur publiés.
+    - reste : résultats des Euros de natation, Six Nations féminin, classement du Top 14.
 
 ## 5. Questions ouvertes
 
