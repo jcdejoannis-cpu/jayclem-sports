@@ -129,6 +129,9 @@ par ligne (voir CLAUDE.md).
     information fausse). Les données en ligne passent maintenant d'abord ; la copie du téléphone sert sans réseau, ou après 2,5 s d'attente.
 26. **« Partager cette fiche » (23/12)** : la fenêtre de partage du téléphone reçoit seulement le titre et l'adresse de la fiche (testé), jamais
     les favoris ni la ville.
+27. **Agenda sur iPhone (23/12)** : l'appli installée confie à Safari l'adresse d'un fichier de ce site (jamais une adresse venue des données), ou
+    le fichier lui-même à la fenêtre de partage. Aucune donnée personnelle dedans.
+28. **Anciennes branches** : les 16 branches fusionnées ont été supprimées par le propriétaire le 23/12 (reste du point 1 : le support GitHub).
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

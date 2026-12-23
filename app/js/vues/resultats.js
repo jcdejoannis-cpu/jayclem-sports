@@ -4,7 +4,7 @@
 import { h, icone, date, jourCourt, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estResultat, competition, nomSuivi } from '../modele.js';
 import { ligneScore, ligneEpreuveResultat, parJours, coeur, vide, lienFiche } from '../composants.js';
-import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, sansFavori, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie } from './filtres.js';
+import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, sansFavori, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
 const F = nouveauxFiltres();
 const NB_PAR_COMPETITION = 3;
@@ -21,8 +21,11 @@ function mesResultats(ctx) {
   const visibles = new Set(mois.slice(0, nbMois));
   const suivant = evts.find((e) => moisDe(e) === mois[nbMois]);
   const libelle = suivant ? nomMois(date(suivant.debut)) : '';
+  const montres = evts.filter((e) => visibles.has(moisDe(e)));
   return h('div', {}, [
-    ...parJours(evts.filter((e) => visibles.has(moisDe(e))), (e) => ligneResultat(e, { sansJour: true, pour: pourFavori(e) })),
+    ...parJours(montres, (e) => ligneResultat(e, { sansJour: true, pour: pourFavori(e) })),
+    autresFavoris(ctx, evts, montres, (e) => ligneResultat(e, { pour: pourFavori(e) }),
+      { titre: 'Avant, pour vos autres favoris', sans: 'Pas de résultat publié sur les 6 derniers mois' }),
     suivant ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois += 1; ctx.rendre(); },
       texte: 'Voir les résultats ' + (/^[aeiou]/.test(libelle) ? 'd’' : 'de ') + libelle }) : null,
     lienFicheChoisie(),

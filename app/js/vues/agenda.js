@@ -2,7 +2,7 @@
 import { h, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estAVenir, nomSuivi, jourAffiche } from '../modele.js';
 import { parJours, ligneEvenement, vide } from '../composants.js';
-import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, sansFavori, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie } from './filtres.js';
+import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, sansFavori, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
 const F = nouveauxFiltres();
 
@@ -24,8 +24,11 @@ export function rendre(ctx) {
   } else {
     const prochain = suivant ? evts.find((e) => moisDe(e) === suivant) : null;
     const libelle = prochain ? nomMois(jourAffiche(prochain)) : '';
+    const montres = evts.filter((e) => visibles.has(moisDe(e)));
     contenu = h('div', {}, [
-      ...parJours(evts.filter((e) => visibles.has(moisDe(e))), (e) => ligneEvenement(e, favoris ? { pour: pourFavori(e), sport: true } : {})),
+      ...parJours(montres, (e) => ligneEvenement(e, favoris ? { pour: pourFavori(e), sport: true } : {})),
+      favoris ? autresFavoris(ctx, evts, montres, (e) => ligneEvenement(e, { pour: pourFavori(e), sport: true, caseJour: true }),
+        { titre: 'Plus tard, pour vos autres favoris', sans: 'Pas encore de date publiée' }) : null,
       prochain ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois += 1; ctx.rendre(); },
         texte: 'Voir l’agenda ' + (/^[aeiou]/.test(libelle) ? 'd’' : 'de ') + libelle }) : null,
       seul ? lienFicheChoisie() : null,

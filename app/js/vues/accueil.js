@@ -5,7 +5,7 @@ import { ETAT, tousLesEvenements, estAVenir, estResultat, estEquipe, estEdf, par
 import { ligneEvenement, parJours, titre2, vide, lienFavori, tuilesForme, tuilesPlaces } from '../composants.js';
 import { pourFavori } from './filtres.js';
 
-const NB_CARTES = 8;
+const NB_CARTES = 20;  // 8 jusqu'au 23/12/2026 : un favori ajouté pouvait rester caché
 let toutesLesCartes = false;
 
 /** Match joué dans mes villes ou dans le rayon choisi, épreuve en France tout près : « À Briançon · à 60 km de Gap ». */

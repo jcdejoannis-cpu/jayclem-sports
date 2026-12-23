@@ -47,9 +47,32 @@ export function chainesCourtes(tv) {
 export function lienAgenda(e, { court = true } = {}) {
   if (!ETAT.index.agenda || e.statut !== 'a_venir' || !/^[a-z0-9_.:-]{1,80}$/.test(e.id)) return null;
   const nom = e.type === 'match' ? `${e.domicile} – ${e.exterieur}` : e.nom;
-  return h('a', { href: `data/agenda/${e.id.replace(/[^a-z0-9_-]/g, '_')}.ics`, target: '_blank', rel: 'noopener', type: 'text/calendar',
-    class: court ? 'lien-agenda' : 'puce-ajout', 'aria-label': `Ajouter à mon agenda : ${nom}` },
+  const chemin = `data/agenda/${e.id.replace(/[^a-z0-9_-]/g, '_')}.ics`;
+  const iphone = 'standalone' in navigator;   // iPhone et iPad seulement
+  const installee = navigator.standalone === true;
+  return h('a', { href: chemin, target: iphone ? null : '_blank', rel: 'noopener', type: 'text/calendar',
+    onclick: installee ? (ev) => { ev.preventDefault(); agendaIphone(chemin, nom); } : null, class: court ? 'lien-agenda' : 'puce-ajout', 'aria-label': `Ajouter à mon agenda : ${nom}` },
   [icone('agenda', court ? 16 : 18), h('span', { texte: court ? 'Ajouter' : 'Ajouter à mon agenda' })]);
+}
+
+/** iPhone, appli installée : sa fenêtre interne ne sait pas lire un calendrier (page blanche, constaté le 23/12/2026).
+ *  On ouvre donc le fichier dans Safari ; sinon on le confie à la fenêtre de partage du téléphone. */
+function agendaIphone(chemin, nom) {
+  const url = new URL(chemin, location.href).href;
+  const envoyer = h('button', { type: 'button', class: 'bouton-cadre large', hidden: true, texte: 'Autre façon : partager le fichier' });
+  ouvrirFeuille('Ajouter à mon agenda', h('div', { class: 'feuille-agenda' }, [
+    h('p', { class: 'choix-nom', texte: nom }),
+    h('a', { href: url.replace(/^https?:/, 'x-safari-https:'), class: 'bouton-plein large' }, [icone('agenda', 20), h('span', { texte: 'Ouvrir le calendrier' })]),
+    h('p', { class: 'aide', texte: 'Safari s’ouvre et propose d’ajouter l’événement. Revenez ensuite dans JayClem.' }),
+    envoyer,
+  ]));
+  // Le fichier est lu d'avance : l'iPhone n'autorise le partage que dans l'instant qui suit le toucher.
+  fetch(chemin, { credentials: 'omit' }).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+    const fichier = b && new File([b], 'evenement.ics', { type: 'text/calendar' });
+    if (!fichier || !navigator.canShare || !navigator.canShare({ files: [fichier] })) return;
+    envoyer.hidden = false;
+    envoyer.addEventListener('click', () => navigator.share({ files: [fichier] }).catch((e) => { if (e.name !== 'AbortError') ACTIONS.annoncer('Partage impossible sur cet appareil.'); }));
+  }).catch(() => {});
 }
 
 function lienCompetition(e) {

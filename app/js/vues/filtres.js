@@ -15,9 +15,28 @@ export const vueCourante = (ctx, f) => f.vue || (ctx.prefs.suivis.length ? 'favo
 
 // ---- Un seul favori à la fois : le choix est commun à l'Agenda et aux Résultats, et oublié à la fermeture de l'appli ----
 const CHOIX = { id: null, defilement: 0 };
-const NB_LIGNES_FAVORI = 10;
+const NB_LIGNES_MIN = 10;
 /** Le favori choisi, ou null (« Tous ») ; un favori retiré entre-temps ne compte plus. */
 export const favoriChoisi = () => (CHOIX.id && ETAT.prefs.suivis.includes(CHOIX.id) && suiviConnu(CHOIX.id) ? CHOIX.id : null);
+
+/** Un favori vient d'être ajouté : retour à « Tous », pour qu'on le voie. */
+export const oublierChoix = () => { CHOIX.id = null; };
+
+/** Vue « Tous » : chaque favori apparaît toujours. Ceux qui ne sont pas dans les mois montrés ont ici leur prochain rendez-vous
+ *  (ou leur dernier résultat) ; ceux dont aucune date n'est publiée sont nommés. `evts` va du plus proche au plus lointain. */
+export function autresFavoris(ctx, evts, montres, ligne, { titre, sans }) {
+  if (favoriChoisi()) return null;
+  const absents = ctx.prefs.suivis.filter((id) => suiviConnu(id) && !montres.some((e) => concerne(id, e)));
+  const premiers = new Map(absents.map((id) => [id, evts.find((e) => concerne(id, e))]));
+  const lignes = evts.filter((e) => [...premiers.values()].includes(e));
+  const muets = absents.filter((id) => !premiers.get(id)).map(nomSuivi);
+  if (!absents.length) return null;
+  return h('section', { class: 'jour autres-favoris' }, [
+    lignes.length ? h('h3', { class: 'bandeau', texte: titre }) : null,
+    lignes.length ? h('ul', { class: 'lignes' }, lignes.map(ligne)) : null,
+    muets.length ? h('p', { class: 'aide marge', texte: `${sans} : ${muets.join(', ')}.` }) : null,
+  ]);
+}
 
 /** Cet événement est-il dans la vue « Mes favoris » ? */
 export function dansMesFavoris(e) {
@@ -25,10 +44,10 @@ export function dansMesFavoris(e) {
   return seul ? concerne(seul, e) : suivisDe(e).length > 0;
 }
 
-/** Mois à montrer : un à la fois ; pour un seul favori, assez de mois pour remplir l'écran. */
+/** Mois à montrer : assez pour au moins 10 lignes, puis un de plus à chaque « Voir l'agenda de … ». */
 export function nombreDeMois(evts, mois, moisDe, f) {
   let n = 1;
-  if (favoriChoisi()) while (n < mois.length && evts.filter((e) => mois.indexOf(moisDe(e)) < n).length < NB_LIGNES_FAVORI) n += 1;
+  while (n < mois.length && evts.filter((e) => mois.indexOf(moisDe(e)) < n).length < NB_LIGNES_MIN) n += 1;
   return n + f.mois - 1;
 }
 

@@ -170,7 +170,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     const justifiees = await p.locator('.ligne').evaluateAll((ls) => ls.every((l) => l.querySelector('.coeur.actif') || l.querySelector('.pour')));
     ok(justifiees, 'Agenda « Mes favoris » : chaque ligne a un cœur plein ou dit quel favori est concerné');
     await afficher(p, 'Tout');
-    ok(await p.locator('.ligne').count() > lignesFav, `Agenda « Tout » : le reste est toujours accessible (${await p.locator('.ligne').count()} lignes)`);
+    ok(await p.locator('.ligne').evaluateAll((ls) => ls.some((l) => !l.querySelector('.coeur.actif') && !l.querySelector('.pour'))), `Agenda « Tout » : le reste est toujours accessible (${await p.locator('.ligne').count()} lignes)`);
     // Un cœur touché : favori enregistré, message ; retouché : retiré, « Annuler » le remet à sa place
     const vide = p.locator('main .coeur[aria-pressed="false"][data-coeur^="hand:"]').first();
     const id = await vide.getAttribute('data-coeur');
@@ -239,6 +239,37 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await seul.goto(BASE + '#agenda'); await attendre(seul);
     ok(await seul.locator('.rangee-favoris').count() === 0 && await seul.locator('.ligne').count() > 0, 'un seul favori connu : pas de rangée inutile');
     await seul.context().close();
+    // Un favori ne doit jamais sembler absent (signalé par le propriétaire le 23/12) : dans « Tous », chacun a au moins une ligne ou son nom.
+    const q = await page(nav, devices['iPhone 13'], PREFS);
+    for (const [route, onglet] of [['#agenda', 'Agenda'], ['#resultats', 'Résultats']]) {
+      await q.goto(BASE + route); await attendre(q);
+      await q.locator('.rangee-favoris [data-favori="tous"]').click(); await attendre(q);
+      const corps = () => q.locator('.ligne-corps').evaluateAll((l) => l.map((x) => { const c = x.cloneNode(true); c.querySelectorAll('.pour').forEach((y) => y.remove()); return c.textContent; }));
+      const tous = await corps();
+      const nommes = (await q.locator('.autres-favoris p.aide').allTextContents()).join(' ');
+      const manquants = [];
+      for (const id of PREFS.suivis) {
+        const b = q.locator(`.rangee-favoris [data-favori="${id}"]`);
+        const nom = await b.getAttribute('aria-label');
+        await b.click(); await attendre(q);
+        const [premiere] = await corps();
+        if (premiere ? !tous.includes(premiere) : !nommes.includes(nom)) manquants.push(nom);
+      }
+      ok(manquants.length === 0, `${onglet}, « Tous » : chaque favori est visible` + (manquants.length ? ' ; absents : ' + manquants.join(', ') : ''));
+    }
+    // Un favori est encore choisi dans la rangée : en ajouter un autre ramène à « Tous ».
+    await afficher(q, 'Tout');
+    await q.locator('main .coeur:not(.actif)').first().click(); await attendre(q);
+    await afficher(q, 'Mes favoris');
+    ok((await lirePrefs(q)).suivis.length === PREFS.suivis.length + 1 && await q.locator('.rangee-favoris [data-favori="tous"]').getAttribute('aria-pressed') === 'true', 'favori ajouté : la liste revient sur « Tous »');
+    const n = (await lirePrefs(q)).suivis.length;
+    ok(q.erreurs.length === 0 && await q.locator('.rangee-favoris .puce').count() === n + 1, 'et il a aussitôt son bouton dans la rangée');
+    await q.context().close();
+    const douze = ['hockey', 'hand', 'foot', 'rugby'].flatMap((x) => [`edf-${x}-h`, `edf-${x}-f`]).concat('hockey:rapaces-de-gap', 'comp:f1', 'biathlon:camille-roussel', 'edf-biathlon-f');
+    const d = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: douze });
+    await d.goto(BASE + '#accueil'); await attendre(d);
+    ok(await d.locator('.resume-favori').count() === 12, `Accueil : une carte pour chacun des 12 favoris (${await d.locator('.resume-favori').count()})`);
+    await d.context().close();
   }
   {
     // Réglages d'avant l'étape 17 (accueil personnalisé) : lus sans erreur, la clé en trop est oubliée.
@@ -274,6 +305,29 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.locator('.compacte .lien-agenda').count() > 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fiche équipe : un lien par match à venir, sans débordement');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
+  }
+
+  {
+    const c = await nav.newContext(devices['iPhone 13']);
+    await c.clock.setFixedTime(new Date(DATE_DU_TEST));
+    await c.addInitScript(([cle, prefs]) => {
+      localStorage.setItem(cle, JSON.stringify(prefs));
+      Object.defineProperty(navigator, 'standalone', { value: true });
+      navigator.canShare = () => true;
+      navigator.share = async (x) => { window.partage = [x.files.length, x.files[0].name, x.files[0].type, await x.files[0].text()]; };
+    }, [CLE, PREFS]);
+    const p = await c.newPage(); const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const fichier = await p.locator('.lien-agenda').first().evaluate((a) => a.href);
+    await p.locator('.lien-agenda').first().click(); await attendre(p);
+    const feuille = p.getByRole('dialog', { name: 'Ajouter à mon agenda' });
+    const versSafari = await feuille.getByRole('link', { name: 'Ouvrir le calendrier' }).getAttribute('href');
+    ok(c.pages().length === 1 && p.url() === BASE + '#agenda' && versSafari === fichier.replace(/^http:/, 'x-safari-https:'), 'iPhone, appli installée : pas de page blanche, le même fichier s’ouvre dans Safari');
+    await feuille.getByRole('button', { name: /^Autre façon/ }).click(); await attendre(p);
+    const partage = await p.evaluate(() => window.partage);
+    ok(partage && partage[0] === 1 && partage[1] === 'evenement.ics' && partage[2] === 'text/calendar' && partage[3].startsWith('BEGIN:VCALENDAR'), 'iPhone : ou le fichier de calendrier est confié à la fenêtre de partage');
+    ok(erreurs.length === 0, 'sans erreur' + (erreurs.length ? ' : ' + erreurs.join(' | ') : ''));
+    await c.close();
   }
 
   console.log('6. GPS : la position ne quitte pas le téléphone');
