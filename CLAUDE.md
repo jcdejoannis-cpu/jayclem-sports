@@ -484,6 +484,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 29 : logo « Élan », couleurs « Nuit et citron » (24/12/2026) — cache `jayclem-v24`, 259 tests, 348 contrôles navigateur
   - le logo remplace le carré « JC » et la ligne « JayClem Sports » en haut de l'écran ; anciens fichiers `icone-*.png` supprimés
   - iPhone : l'icône est figée à l'installation → supprimer puis réinstaller l'appli (les favoris du téléphone sont alors perdus)
+  - [x] contrôlée en ligne (24/12, 12 h 15, avec l'étape 28) : icônes et fichiers identiques au dépôt, premier lancement iPhone et Android simulés, favoris gardés, 61 contrôles, 415 courses, 0 rejet, robot 27 min
 - [x] Étape 28 : partage avec les amis (24/12/2026) — cache `jayclem-v23`, 259 tests, 334 contrôles navigateur ; `vues/partage.js`
   - « Mes favoris » : « Installer l'appli » (iPhone : étapes Safari, en tête au premier lancement ; Android et ordinateur : bouton dès que Chrome envoie
     `beforeinstallprompt`, sinon le menu ⋮ ; caché si déjà installée), « Partager l'appli », « À propos ». Balises `og:` dans `index.html`
