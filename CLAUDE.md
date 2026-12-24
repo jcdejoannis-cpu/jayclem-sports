@@ -498,7 +498,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - MotoGP : les « Sprint Race » de TheSportsDB sont écartées (celle d'Italie prenait la place du Grand Prix)
   - **leçon : vérifier aussi ce qui manque**, pas seulement que ce qui est affiché est juste. Le journal du robot écrit le nombre d'événements écartés par source
   - vérifié course par course sur les vrais sites (FIS, IBU, UCI) : 0 absente, 0 en double ; autres sports : seuls les matchs d'avant les 6 mois manquent, sauf 5 matchs du Top 14 dont ESPN n'a jamais donné le score
-  - [ ] recompter en ligne après la publication
+  - [x] recompté en ligne (24/12, 11 h 50) : 415 courses attendues (ski, biathlon, VTT), 415 publiées, 0 en double ; 1 643 fichiers d'agenda, 353 calendriers justes, 0 rejet
+  - [ ] reste : 5 courses par équipes (fond, saut, combiné) terminées sans classement affiché
 - [x] Étape 26 : « Mes favoris » simplifié (24/12/2026) — sans choix des sports, premier écran fusionné ; cache `jayclem-v20`, 232 tests, 306 contrôles navigateur
   - perdu volontairement : les boutons « Français » et « Juniors » de l'ancien choix d'athlète ; on tape « ski alpin france » ou « junior » avec le nom
 - [x] Étape 25 : classements (24/12/2026) — 1re proposition : affichage, sports d'équipe et bouton « + » en haut ; cache `jayclem-v19`, 232 tests, 303 contrôles navigateur
