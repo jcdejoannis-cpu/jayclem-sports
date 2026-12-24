@@ -1,10 +1,9 @@
 // Fenêtres de choix partagées par « Mes favoris », les fiches et le premier lancement :
-// ville (GPS ou recherche), équipe, équipe de France, athlète, compétition.
+// équipe, équipe de France, athlète, compétition.
 import { nomPays } from '../pays.js';
-import { h, icone } from '../outils.js';
-import { ETAT, nomSport, nomLongSport, nomCourtSport, nomEdf, estEquipe, cherche, GENRE_EDF, athletesDuSport, sportsAvecAthletes, assurerAthletes, libelleDiscipline, LIBELLE_CATEGORIE_ATHLETE } from '../modele.js';
+import { h, icone, lienExterne } from '../outils.js';
+import { ETAT, nomSport, nomLongSport, nomCourtSport, nomEdf, estEquipe, cherche, GENRE_EDF, athletesDuSport, sportsAvecAthletes, assurerAthletes, libelleDiscipline, LIBELLE_CATEGORIE_ATHLETE, NOM_LIEN_CLUB, clubsSansCalendrier } from '../modele.js';
 import { ouvrirFeuille, segment } from '../composants.js';
-import { villeLaPlusProche } from '../geo.js';
 
 const MAX_SAISIE = 40;
 
@@ -29,38 +28,17 @@ function ligneChoix(texte, detail, action, iconeNom = 'plus') {
   ]);
 }
 
-export function choisirVille(ctx, { titre = 'Ajouter une ville', choisir } = {}) {
-  let fermer;
-  const ajouter = (nom) => {
-    if (choisir) choisir(nom); else if (!ctx.prefs.villes.includes(nom)) ctx.majPrefs({ villes: ctx.prefs.villes.concat(nom).slice(0, 6) });
-    fermer();
-  };
-  const etat = h('p', { class: 'aide', 'aria-live': 'polite' });
-  const gps = h('button', { type: 'button', class: 'bouton-plein large', onclick: async () => {
-    etat.textContent = 'Recherche de votre position…';
-    try {
-      const nom = await villeLaPlusProche(ETAT.index.villes);
-      if (nom) ajouter(nom); else etat.textContent = 'Aucune ville trouvée.';
-    } catch {
-      etat.textContent = 'Position non disponible ou refusée. Choisissez une ville dans la liste.';
-    }
-  } }, [icone('cible', 20), h('span', { texte: 'Me localiser' })]);
-  const villes = ETAT.index.villes.filter((v) => !ctx.prefs.villes.includes(v.nom)).map((v) => ({ texte: v.nom }));
-  fermer = ouvrirFeuille(titre, h('div', {}, [
-    gps, etat,
-    h('p', { class: 'aide', texte: 'Votre position reste sur le téléphone : seul le nom de la ville est gardé.' }),
-    recherche('Chercher une ville', villes, (v) => ligneChoix(v.texte, null, () => ajouter(v.texte)), { vide: 'Ville pas encore disponible.' }),
-  ]));
-}
-
 export function choisirEquipe(ctx) {
   let fermer;
-  const villes = new Set(ctx.prefs.villes);
   const equipes = ETAT.index.equipes.filter((e) => !ctx.prefs.suivis.includes(e.id))
-    .sort((a, b) => (villes.has(b.ville) - villes.has(a.ville)) || a.nom.localeCompare(b.nom, 'fr'))
-    .map((e) => ({ ...e, texte: `${e.nom} ${e.ville || ''} ${nomSport(e.sport)}` }));
-  fermer = ouvrirFeuille('Ajouter une équipe', recherche('Nom ou ville de l’équipe', equipes, (e) => ligneChoix(e.nom,
-    [nomSport(e.sport), e.genre === 'femmes' ? 'Femmes' : null, e.ville].filter(Boolean).join(' · '), () => { ctx.basculerSuivi(e.id); fermer(); })));
+    .map((e) => ({ ...e, texte: `${e.nom} ${e.ville || ''} ${nomSport(e.sport)}` }))
+    // Clubs locaux sans calendrier publié : on peut au moins ouvrir leurs actualités.
+    .concat(clubsSansCalendrier().map((c) => ({ ...c, sansCalendrier: true, texte: `${c.nom} ${c.ville} ${nomSport(c.sport)}` })))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+  fermer = ouvrirFeuille('Ajouter une équipe', recherche('Équipe ou ville, par exemple Gap', equipes, (e) => (e.sansCalendrier
+    ? h('div', { class: 'choix' }, [h('span', { class: 'choix-txt' }, [h('span', { class: 'choix-nom', texte: e.nom }), h('span', { class: 'choix-detail', texte: `${nomSport(e.sport)} · ${e.ville} · calendrier pas disponible` })]),
+      lienExterne(e.liens[0].url, 'Actus', 'lien-ext', `${NOM_LIEN_CLUB[e.liens[0].type] || 'Page du club'} de ${e.nom} (nouvel onglet)`)])
+    : ligneChoix(e.nom, [nomSport(e.sport), e.genre === 'femmes' ? 'Femmes' : null, e.ville].filter(Boolean).join(' · '), () => { ctx.basculerSuivi(e.id); fermer(); }))));
 }
 
 const MAX_ATHLETES = 50;

@@ -11,7 +11,7 @@ const PORT = 8123;
 const BASE = `http://localhost:${PORT}/`;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.ics': 'text/calendar' };
 const CLE = 'jayclem.preferences.v1';
-const PREFS = { bienvenueFaite: true, villes: ['Gap', 'Paris'], sports: ['hockey', 'hand', 'foot', 'ski_alpin', 'biathlon', 'cyclocross', 'f1'],
+const PREFS = { bienvenueFaite: true, sports: ['hockey', 'hand', 'foot', 'ski_alpin', 'biathlon', 'cyclocross', 'f1'],
   suivis: ['hockey:rapaces-de-gap', 'edf-foot-h', 'edf-rugby-h', 'edf-biathlon-f', 'biathlon:camille-roussel', 'comp:f1'] };
 
 const DATE_DU_TEST = '2026-12-19T12:00:00Z';
@@ -68,9 +68,12 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     .map((f) => fs.readFileSync(path.join(RACINE, 'js', f), 'utf8')).join('\n') + fs.readFileSync(path.join(RACINE, 'sw.js'), 'utf8');
   const code = sources.replace(/(^|\s)\/\/.*$/gm, '$1').replace(/\/\*[\s\S]*?\*\//g, ''); // sans les commentaires
   ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(code), 'ni innerHTML, ni eval, ni new Function');
+  ok(!/geolocation/.test(code), 'l’appli ne demande jamais la position du téléphone');
   ok(!/onclick=|style=/.test(fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8')), 'aucun gestionnaire ni style écrit dans index.html');
   const sw = fs.readFileSync(path.join(RACINE, 'sw.js'), 'utf8');
   const listes = ['js', 'polices', 'icones'].flatMap((d) => fs.readdirSync(path.join(RACINE, d), { recursive: true }).filter((f) => fs.statSync(path.join(RACINE, d, f)).isFile()).map((f) => `./${d}/${f}`));
+  const annonces = [...sw.matchAll(/'\.\/((?:js|polices|icones)\/[^']+)'/g)].map((m) => m[1]);
+  ok(annonces.length > 20 && annonces.every((f) => fs.existsSync(path.join(RACINE, f))), 'et n’en annonce aucun qui n’existe plus');
   ok(listes.every((f) => sw.includes(`'${f}'`)), 'le service worker met en cache tous les fichiers de l’appli (hors ligne)');
 
   for (const [nom, options] of [['iPhone', devices['iPhone 13']], ['Android', devices['Pixel 7']], ['Ordinateur', { viewport: { width: 1280, height: 800 } }]]) {
@@ -125,7 +128,10 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.locator('h1').textContent() === 'Quelles équipes aimez-vous ?' && await p.getByRole('button', { name: 'Passer pour l’instant' }).count() === 1, 'premier lancement : une seule question, qu’on peut passer');
     const coche = (nom) => p.getByRole('checkbox', { name: nom });
     const champ = p.getByRole('searchbox');
-    ok(await coche(/^Rapaces de Gap/).count() === 1 && await p.getByRole('heading', { name: 'Près de Gap' }).count() === 1, 'il propose les équipes près de chez moi');
+    ok((await p.locator('main h2').allTextContents()).join('|') === 'Équipes de France|Grandes compétitions' && await p.getByText('Changer de ville').count() === 0, 'il propose des équipes de France et des compétitions, sans parler de ville');
+    await champ.fill('gap'); await attendre(p);
+    ok(await coche(/^Rapaces de Gap/).count() === 1 && await coche(/^Gap Handball/).count() === 1, 'chercher « gap » : les clubs de la ville');
+    await champ.fill(''); await attendre(p);
     await coche(/^XV de France Rugby/).click(); await attendre(p);
     ok(await coche(/^XV de France Rugby/).getAttribute('aria-checked') === 'true' && await p.getByRole('button', { name: 'C’est parti (1 favori)' }).count() === 1, 'une coche, et le compte de favoris sur le bouton');
     await champ.pressSequentially('roussel camille', { delay: 20 }); await attendre(p);
@@ -133,12 +139,9 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await champ.fill('<img src=x onerror=alert(1)>'); await attendre(p);
     ok(await p.getByText('Aucun résultat.').count() === 1 && await p.locator('main img').count() === 0, 'saisie piégée : aucun résultat, rien d’exécuté');
     await champ.fill(''); await attendre(p);
-    await p.getByRole('button', { name: 'Changer de ville' }).click(); await attendre(p);
-    await p.getByRole('dialog').getByRole('button', { name: /^Paris/ }).click(); await attendre(p);
-    ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE)).villes.join() === 'Paris' && await p.getByRole('heading', { name: 'Près de Paris' }).count() === 1, 'changer de ville : Paris remplace Gap, les propositions suivent');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
     await p.getByRole('button', { name: /^C’est parti/ }).click(); await attendre(p);
-    ok(await p.locator('h1').first().textContent() === 'Accueil', 'puis l’Accueil');
+    ok(await p.locator('h1').first().textContent() === 'Agenda', 'puis l’Agenda');
     await p.reload(); await attendre(p);
     const prefs = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
     ok(prefs.suivis.includes('edf-rugby-h') && prefs.sports.includes('rugby') && prefs.bienvenueFaite === true, 'choix gardés après réouverture');
@@ -154,12 +157,12 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     });
     ok(partages.length === 1 && partages[0].url === BASE + '#competition-f1' && Object.keys(partages[0]).sort().join() === 'title,url', '« Partager cette fiche » : seulement le titre et l’adresse');
     await p.goBack(); await attendre(p);
-    ok(await p.locator('h1').first().textContent() === 'Accueil', 'bouton retour du téléphone');
+    ok(await p.locator('h1').first().textContent() === 'Agenda', 'bouton retour du téléphone');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
 
-  console.log('5 bis. Recentrage sur les favoris (étape 17) : cœurs, Agenda, Résultats et Accueil');
+  console.log('5 bis. Recentrage sur les favoris (étape 17) : cœurs, Agenda, Résultats et Mes favoris');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
     // Agenda : mes favoris d'abord, sans aucun filtre à l'écran
@@ -191,13 +194,29 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.getByRole('button', { name: 'Effacer' }).click(); await attendre(p);
     ok(await p.locator('.filtres-actifs').count() === 0, '« Effacer » retire les filtres');
     ok(await p.locator('.tv-note').count() === 1, '« Programme TV à vérifier » une seule fois par page');
-    // Accueil : deux blocs, plus de personnalisation
+    // Étape 24 : 3 onglets ; l'ancienne adresse de l'Accueil (encore celle des applis installées) ouvre l'Agenda
     await p.goto(BASE + '#accueil'); await attendre(p);
-    const titres = await p.locator('main h2').allTextContents();
-    ok(titres.join('|') === 'Ce soir et ce week-end|Mes favoris', `Accueil : deux rubriques (${titres.join(', ')})`);
-    ok(await p.getByText('Personnaliser').count() === 0, 'Accueil : plus de bouton « Personnaliser »');
-    ok(await p.locator('.bloc-weekend .ligne').count() > 0, 'Accueil : les rendez-vous du week-end de mes favoris et près de chez moi');
+    ok((await p.locator('a.onglet').allTextContents()).map((t) => t.trim()).join('|') === 'Agenda|Résultats|Mes favoris', 'trois onglets : Agenda, Résultats, Mes favoris');
+    ok(await p.locator('h1').first().textContent() === 'Agenda' && await p.locator('a.onglet[aria-current="page"]').textContent() === 'Agenda' && await p.locator('.ligne').count() > 0, 'ancienne adresse #accueil : ouvre l’Agenda');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
+    // Une liste sans bandeau : chaque ligne porte sa date, et son heure quand elle est publiée
+    ok(await p.locator('.bandeau, .jour').count() === 0 && await p.locator('.ligne').evaluateAll((l) => l.every((x) => x.querySelector('.case-jour').textContent.trim())), 'Agenda : une seule liste, une date dans chaque case');
+    const cases = await p.evaluate(async () => {
+      const m = await import(new URL('js/modele.js', document.baseURI));
+      const f = (o, d) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...o }).format(new Date(d));
+      const parId = new Map(m.tousLesEvenements().map((e) => [e.id.replace(/[^a-z0-9_-]/g, '_'), e]));
+      return [...document.querySelectorAll('.ligne')].map((l) => {
+        const lien = l.querySelector('.lien-agenda'); const e = lien && parId.get(decodeURIComponent(lien.href.split('/').pop().replace('.ics', '')));
+        if (!e || e.type !== 'match' || e.debut.endsWith('T00:00:00Z')) return null;
+        const jour = l.querySelector('.case-jour').textContent; const h = l.querySelector('.case-txt').textContent;
+        return h === f({ hour: '2-digit', minute: '2-digit' }, e.debut) && (['auj.', 'ce soir'].includes(jour) || jour.includes(f({ day: 'numeric' }, e.debut)));
+      }).filter((x) => x !== null);
+    });
+    ok(cases.length > 2 && cases.every(Boolean), `la date et l’heure de la case sont celles du match (${cases.length} matchs contrôlés)`);
+    const rapaces = await p.locator('.ligne').evaluateAll((ls) => ls.map((l) => [[...l.querySelectorAll('.equipe')].map((x) => x.textContent).indexOf('Rapaces de Gap'), l.querySelector('.meta').textContent]).filter(([i]) => i >= 0));
+    ok(rapaces.length > 0 && rapaces.every(([i, t]) => t.includes(i === 0 ? 'Domicile' : 'Extérieur')), `Domicile / Extérieur : selon mon équipe favorite (${rapaces.length} matchs des Rapaces)`);
+    await p.goto(BASE + '#resultats'); await attendre(p);
+    ok(await p.locator('.bandeau').count() === 0 && await p.locator('.ligne').evaluateAll((l) => l.length > 0 && l.every((x) => x.querySelector('.case-jour').textContent.trim())), 'Résultats : même liste, la date dans chaque case');
     // Le cœur garde la sélection au clavier
     await p.goto(BASE + '#competition-magnus'); await attendre(p);
     await p.locator('main .coeur').first().focus(); await p.keyboard.press('Enter'); await attendre(p);
@@ -267,16 +286,46 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await q.context().close();
     const douze = ['hockey', 'hand', 'foot', 'rugby'].flatMap((x) => [`edf-${x}-h`, `edf-${x}-f`]).concat('hockey:rapaces-de-gap', 'comp:f1', 'biathlon:camille-roussel', 'edf-biathlon-f');
     const d = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: douze });
-    await d.goto(BASE + '#accueil'); await attendre(d);
-    ok(await d.locator('.resume-favori').count() === 12, `Accueil : une carte pour chacun des 12 favoris (${await d.locator('.resume-favori').count()})`);
+    await d.goto(BASE + '#suivis'); await attendre(d);
+    ok(await d.locator('.resume-favori').count() === 12, `Mes favoris : une carte pour chacun des 12 favoris (${await d.locator('.resume-favori').count()})`);
     await d.context().close();
   }
   {
-    // Réglages d'avant l'étape 17 (accueil personnalisé) : lus sans erreur, la clé en trop est oubliée.
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, ordre: ['pres', 'res', 'rdv', 'auj'], masques: ['res', 'auj'] });
-    await p.goto(BASE + '#accueil'); await attendre(p);
-    ok(await p.locator('.bloc-res .resume-favori').count() > 0 && p.erreurs.length === 0, 'anciens réglages de l’accueil : favoris gardés, sans erreur');
+    // Anciens réglages (accueil personnalisé, ville, rayon) : lus sans erreur ; la ville est effacée du téléphone, aucun favori n'est perdu.
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Embrun'], rayon: 60, ordre: ['pres', 'res', 'rdv', 'auj'], masques: ['res', 'auj'] });
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    const lu = await lirePrefs(p);
+    ok(lu.suivis.join() === PREFS.suivis.join() && lu.sports.join() === PREFS.sports.join() && await p.locator('.resume-favori').count() === PREFS.suivis.length && p.erreurs.length === 0, 'anciens réglages : favoris et sports gardés, sans erreur');
+    ok(!('villes' in lu) && !('rayon' in lu) && !('ordre' in lu), 'ville et rayon effacés du téléphone à l’ouverture');
     await p.context().close();
+  }
+  {
+    // Sans favori : tout est montré, jamais une page vide (demande du propriétaire, 24/12)
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [] });
+    for (const e of ['#agenda', '#resultats']) {
+      await p.goto(BASE + e); await attendre(p);
+      ok(await p.locator('.ligne').count() > 0 && await p.getByRole('link', { name: 'Choisissez vos favoris' }).count() === 1 && await p.getByRole('button', { name: 'Mes favoris', exact: true }).count() === 0,
+        `${e} sans favori : tous les matchs (${await p.locator('.ligne').count()} lignes) et une invitation, sans boutons inutiles`);
+    }
+    await p.getByRole('link', { name: 'Choisissez vos favoris' }).click(); await attendre(p);
+    ok(await p.locator('h1').first().textContent() === 'Mes favoris' && await p.getByText(/Aucun favori pour l’instant/).count() === 1, 'l’invitation mène à « Mes favoris »');
+    // Retirer son dernier favori alors que « Mes favoris » est choisi : on retombe sur tout
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const c = p.locator('main .coeur').first(); await c.click(); await attendre(p);
+    ok(await p.locator('.ligne').count() > 5 && await p.getByRole('button', { name: /^Tout/ }).getAttribute('aria-pressed') === 'true', 'premier cœur touché : la liste ne bouge pas');
+    ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).count() === 1, 'premier favori : les boutons « Mes favoris / Tout » apparaissent');
+    await p.goto(BASE + '#suivis'); await attendre(p); await p.goto(BASE + '#agenda'); await attendre(p);
+    ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).getAttribute('aria-pressed') === 'true', 'au retour, mes favoris d’abord');
+    await p.locator('main .coeur.actif').first().click(); await attendre(p);
+    ok(await p.locator('.ligne').count() > 0 && await p.getByRole('link', { name: 'Choisissez vos favoris' }).count() === 1, 'dernier favori retiré : tout s’affiche de nouveau');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+    const rien = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [], sports: [] });
+    for (const e of ['#agenda', '#resultats']) {
+      await rien.goto(BASE + e); await attendre(rien);
+      ok(await rien.locator('.ligne').count() > 0 || await rien.getByRole('link', { name: 'Choisir mes sports' }).count() === 1, `${e} sans favori ni sport : un bouton pour choisir, pas de page vide`);
+    }
+    await rien.context().close();
   }
 
   console.log('5 quater. Ajouter à mon agenda (étape 19)');
@@ -374,58 +423,33 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await q.context().close();
   }
 
-  console.log('6. GPS : la position ne quitte pas le téléphone');
-  for (const [ville, coords] of [['Paris', { latitude: 48.86, longitude: 2.35 }], ['Gap', { latitude: 44.56, longitude: 6.08 }]]) {
-    const p = await page(nav, { ...devices['iPhone 13'], geolocation: coords, permissions: ['geolocation'] }, { ...PREFS, villes: ['Lyon'] });
-    await p.goto(BASE + '#suivis'); await attendre(p);
-    p.requetes.length = 0;
-    await p.getByRole('button', { name: 'Ville', exact: true }).click();
-    await p.getByRole('button', { name: 'Me localiser' }).click(); await attendre(p);
-    const villes = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).villes, CLE);
-    ok(villes.includes(ville), `position simulée → ville trouvée : ${ville}`);
-    ok(!p.requetes.some((u) => /48\.8|2\.35|44\.5|6\.08|lat|lon/.test(u)), 'aucune coordonnée envoyée sur le réseau');
-    ok(!JSON.stringify(await p.evaluate(() => ({ ...localStorage }))).match(/48\.8|44\.5/), 'aucune coordonnée enregistrée');
-    await p.context().close();
-  }
+  console.log('6. Plus de ville : ni position, ni réglage ; les clubs se trouvent par la recherche');
   {
-    const p = await page(nav, { ...devices['iPhone 13'], permissions: [] }, PREFS);
+    const p = await page(nav, { ...devices['iPhone 13'], geolocation: { latitude: 44.56, longitude: 6.08 }, permissions: ['geolocation'] }, PREFS);
+    await p.addInitScript(() => { const g = navigator.geolocation.constructor.prototype; for (const f of ['getCurrentPosition', 'watchPosition']) g[f] = () => { sessionStorage.setItem('position', '1'); }; });
+    for (const e of ['#agenda', '#resultats', '#suivis', '#bienvenue']) { await p.goto(BASE + e); await attendre(p); }
+    ok(await p.evaluate(() => sessionStorage.getItem('position')) === null, 'position autorisée par le navigateur : l’appli ne la demande quand même pas');
+    ok(!p.requetes.some((u) => /villes\.json/.test(u)), 'la liste des villes n’est plus téléchargée');
     await p.goto(BASE + '#suivis'); await attendre(p);
-    await p.getByRole('button', { name: 'Ville', exact: true }).click();
-    await p.getByRole('button', { name: 'Me localiser' }).click(); await p.waitForTimeout(1500);
-    ok(await p.getByText(/refusée/).count() === 1, 'localisation refusée : message clair, l’appli continue');
-    await p.context().close();
-  }
-
-  console.log('6 bis. Près de chez moi, rayon et ville principale');
-  {
-    // Avec Embrun seule : un match de Gap (33 km) ou de Briançon (30 km) « près de chez moi » vient forcément du rayon.
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Embrun'], suivis: [] });
-    await p.goto(BASE + '#accueil'); await attendre(p);
-    const pres = p.locator('section.bloc-weekend');
-    ok(await pres.getByText(/^À (Gap|Briançon) · à \d+ km d’Embrun$/).count() > 0, 'rayon par défaut 60 km : les matchs de Gap ou Briançon apparaissent près d’Embrun');
-    await p.goto(BASE + '#suivis'); await attendre(p);
-    await p.getByRole('group', { name: 'Rayon autour de mes villes' }).getByRole('button', { name: 'Ma ville' }).click(); await attendre(p);
-    ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).rayon, CLE)) === 0, 'rayon « Ma ville » enregistré');
-    await p.goto(BASE + '#accueil'); await attendre(p);
-    ok(await p.locator('section.bloc-weekend').getByText(/km d’Embrun/).count() === 0, 'rayon « Ma ville » : plus de match des villes voisines');
-    await p.context().close();
-  }
-  {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Paris'], rayon: 999 });
-    await p.goto(BASE + '#suivis'); await attendre(p);
-    ok((await p.evaluate((c) => JSON.parse(localStorage.getItem(c) || '{}').rayon, CLE)) === 999
-      && await p.getByRole('group', { name: 'Rayon autour de mes villes' }).getByRole('button', { name: '60 km' }).getAttribute('aria-pressed') === 'true',
-    'rayon invalide dans le stockage : ignoré, 60 km par défaut');
-    await p.getByRole('button', { name: 'Faire de Paris ma ville principale' }).click(); await attendre(p);
-    ok(JSON.stringify(await p.evaluate((c) => JSON.parse(localStorage.getItem(c)).villes, CLE)) === '["Paris","Gap"]', 'bouton « Principale » : Paris passe en premier');
-    ok((await p.locator('h1, .sur-titre').allTextContents()).join(' ').length > 0 && p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    ok(await p.getByText(/Mes villes|près de chez moi|Me localiser|Rayon/i).count() === 0, 'Mes favoris : plus aucun réglage de ville');
+    const chercher = async (texte) => { await p.getByRole('button', { name: 'Une équipe', exact: true }).click(); await p.locator('.feuille input[type=search]').fill(texte); await p.waitForTimeout(150); return p.locator('.feuille .choix'); };
+    let choix = await chercher('gap');
+    const noms = await choix.locator('.choix-nom').allTextContents();
+    ok(['Gap Handball', 'Gap Foot 05', 'Gap Hautes-Alpes Rugby'].every((n) => noms.includes(n)) && !noms.includes('Rapaces de Gap'), `chercher « gap » : les clubs de la ville, sauf ceux déjà favoris (${noms.join(', ')})`);
+    const foot = choix.filter({ hasText: 'Gap Foot 05' });
+    const actus = await foot.locator('a').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
+    ok(actus.length === 1 && actus[0][0].startsWith('https://') && actus[0][1] === '_blank' && actus[0][2] === 'noopener noreferrer' && await foot.getByText(/calendrier pas disponible/).count() === 1, 'club sans calendrier : dit clairement, avec un lien « Actus »');
+    await choix.filter({ hasText: 'Gap Handball' }).first().click(); await attendre(p);
+    ok((await lirePrefs(p)).suivis.includes('hand:gap-handball') && await p.locator('.resume-favori').filter({ hasText: 'Gap Handball' }).count() === 1, 'toucher un club : favori, avec sa carte');
+    choix = await chercher('embrun');
+    ok(await choix.count() > 0, 'chercher « embrun » : son club');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
 
-  console.log('6 ter. Clubs locaux : liens vers leurs pages, clubs près de chez moi');
+  console.log('6 ter. Clubs locaux : liens vers leurs pages');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap'] });
-    p.on('request', (r) => p.requetes.push(r.url()));
+    const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#equipe-hand%3Agap-handball'); await attendre(p);
     ok(await p.getByText('Draguignan Var Handball').count() > 0, 'fiche Gap Handball : le match contre Draguignan est à venir');
     const club = p.locator('section.bloc-club');
@@ -434,25 +458,13 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(liens.length === 4 && liens.every(([u, t, r]) => u.startsWith('https://') && t === '_blank' && r === 'noopener noreferrer'),
       'liens du club : 4 liens https, nouvel onglet, sans transmettre la page d’origine');
     ok(!p.requetes.some((u) => /facebook|instagram|youtube/.test(u)), 'aucune page de réseau social chargée par l’appli');
-    await p.goto(BASE + '#suivis'); await attendre(p);
-    const pres = p.locator('section.bloc', { has: p.getByRole('heading', { name: 'Clubs près de chez moi' }) });
-    ok(await pres.getByText('Gap Handball', { exact: true }).count() === 1 && await pres.getByText('Handball Club Embrun').count() === 1,
-      'Mes favoris : Gap Handball et le club d’Embrun (à 35 km) sont dans « Clubs près de chez moi »');
-    await pres.getByText('Gap Handball', { exact: true }).click(); await attendre(p);
-    ok(p.url().endsWith('#equipe-hand%3Agap-handball'), 'un club local mène à la fiche de son équipe');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
-    await p.context().close();
-  }
-  {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Paris'] });
-    await p.goto(BASE + '#suivis'); await attendre(p);
-    ok(await p.getByText('Aucun club local connu autour de vos villes pour l’instant.').count() === 1, 'loin des clubs connus : message simple');
     await p.context().close();
   }
 
   console.log('6 quater. Accès et saisies : rien de personnel ne quitte le téléphone, adresses et saisies piégées sans effet');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Embrun'] });
+    const p = await page(nav, devices['iPhone 13'], PREFS);
     const requetes = [];
     p.on('request', (r) => requetes.push({ url: r.url(), methode: r.method() }));
     const plantages = [];
@@ -460,7 +472,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     for (const ecran of ['#accueil', '#agenda', '#resultats', '#equipe-hand%3Agap-handball', '#competition-f1', '#suivis']) {
       await p.goto(BASE + ecran); await attendre(p);
     }
-    await p.getByRole('button', { name: 'Ville', exact: true }).click();
+    await p.getByRole('button', { name: 'Une équipe', exact: true }).click();
     const champ = p.locator('input[type=search]');
     await champ.fill('x'.repeat(200));
     ok((await champ.inputValue()).length <= 40, 'recherche : une saisie de 200 caractères est coupée à 40');
@@ -485,17 +497,17 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#resultats'); await attendre(p);
     ok(!requetes.some((u) => u.includes('/data/athletes/cyclisme_route.json')), 'la liste des cyclistes n’est pas chargée tant qu’on ne la demande pas');
     ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).getAttribute('aria-pressed') === 'true', 'Résultats : s’ouvre sur mes favoris quand j’en ai');
-    ok(await p.locator('.jour .ligne').count() > 0 && await p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' }).locator('.score-case').count() > 0, 'Résultats « Mes favoris » : par journée, comme l’Agenda, avec les scores');
+    ok(await p.locator('.ligne').count() > 0 && await p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' }).locator('.score-case').count() > 0, 'Résultats « Mes favoris » : une liste, avec les scores');
     ok(await p.locator('.pour').filter({ hasText: /^Camille Roussel : \d+(er|e)$/ }).count() > 0, 'Résultats : la place de l’athlète favorite est écrite au-dessus de la course');
     await afficher(p, 'Tout');
     const comps = p.locator('.bloc-competition');
-    ok(await comps.count() > 0 && await comps.first().locator('.lien-suite').count() === 1 && await comps.first().locator('.bandeau .coeur').count() === 1,
+    ok(await comps.count() > 0 && await comps.first().locator('.lien-suite').count() === 1 && await comps.first().locator('.tete-competition .coeur').count() === 1,
       `Résultats « Tout » : la dernière journée de chaque compétition (${await comps.count()}), avec un cœur et un lien pour tout voir`);
     ok(await p.locator('.bloc-competition .ligne').count() <= (await comps.count()) * 3, 'Résultats « Tout » : 3 lignes au plus par compétition (page courte)');
-    await p.goto(BASE + '#accueil'); await attendre(p);
-    const cartes = p.locator('.bloc-res .resume-favori');
-    ok(await cartes.count() === PREFS.suivis.length, `Accueil : une carte par favori (${await cartes.count()} sur ${PREFS.suivis.length})`);
-    ok(await cartes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Accueil : la forme de l’athlète favorite (places des dernières courses)');
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    const cartes = p.locator('.bloc-favoris .resume-favori');
+    ok(await cartes.count() === PREFS.suivis.length, `Mes favoris : une carte par favori (${await cartes.count()} sur ${PREFS.suivis.length})`);
+    ok(await cartes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Mes favoris : la forme de l’athlète favorite (places des dernières courses)');
     await cartes.filter({ hasText: 'Rapaces' }).locator('a').click(); await attendre(p);
     ok(decodeURIComponent(new URL(p.url()).hash) === '#equipe-hockey:rapaces-de-gap' && await p.locator('h1').textContent() === 'Rapaces de Gap', 'toucher une carte ouvre la fiche du favori');
     ok(await p.getByRole('link', { name: /^Classement : / }).count() > 0, 'fiche équipe : lien vers le classement de sa compétition');
@@ -547,8 +559,6 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     const vide = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [] });
     await vide.goto(BASE + '#resultats'); await attendre(vide);
     ok(await vide.locator('.bloc-competition').count() > 0, 'sans favori : Résultats s’ouvre sur « Tout », pas sur une page vide');
-    await afficher(vide, 'Mes favoris');
-    ok(await vide.getByRole('link', { name: 'Choisir mes favoris' }).count() === 1, 'sans favori : un message et un lien pour en choisir');
     await vide.context().close();
   }
 
@@ -636,19 +646,19 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.context().close();
   }
 
-  console.log('6 nonies. Simplification (étape 14) : familles de sports, amateurs éloignés cachés, programme TV à vérifier');
+  console.log('6 nonies. Simplification (étape 14) : familles de sports, championnats amateurs cachés, programme TV à vérifier');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap'], sports: ['hand', 'hockey'] });
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [...PREFS.suivis, 'hand:gap-handball'], sports: ['hand', 'hockey'] });
     await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tout');
     await p.getByRole('button', { name: 'Filtrer' }).click(); await attendre(p);
     const puces = await p.locator('.puces:not(.sous-puces) .puce span').allTextContents();
     await p.getByRole('button', { name: 'Voir la liste' }).click(); await attendre(p);
     ok(puces.includes("Sports d'équipe") && !puces.includes('Handball') && !puces.includes('Hockey'), `hand et hockey sont regroupés dans une seule puce (${puces.join(', ')})`);
-    ok(await p.getByText('Frontignan Thau Handball N3').count() === 0, 'Agenda : un match amateur loin de Gap est caché par défaut');
-    ok(await p.getByText('Gap Handball').count() > 0, 'Agenda : le match amateur de Gap reste affiché');
+    ok(await p.getByText('Frontignan Thau Handball N3').count() === 0, 'Agenda : un match amateur est caché par défaut');
+    ok(await p.getByText('Gap Handball').count() > 0, 'Agenda : le match amateur de mon club favori reste affiché');
     ok(await p.locator('.tv-note').count() > 0, 'Agenda : « Programme TV à vérifier » quand les chaînes ne sont pas confirmées');
-    await filtrer(p, /amateurs éloignés : masqués/);
-    ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « amateurs éloignés » les affiche');
+    await filtrer(p, /amateurs : masqués/);
+    ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « Championnats amateurs » les affiche');
     await p.goto(BASE + '#suivis'); await attendre(p);
     ok(await p.locator('.sous-titre-famille').count() === 6, 'Mes favoris : « Mes sports » rangés en 6 familles');
     ok(await p.locator('.grille-sports .tuile-sport').count() === 15, 'Mes favoris : les 15 sports restent choisissables');

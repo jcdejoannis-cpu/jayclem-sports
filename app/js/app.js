@@ -1,12 +1,11 @@
-// JayClem Sports : point d'entrée. Routeur par l'adresse (#accueil, #agenda, #equipe-<id>…),
+// JayClem Sports : point d'entrée. Routeur par l'adresse (#agenda, #resultats, #equipe-<id>…),
 // onglets, en-tête, thème, chargement des sports utiles.
 import { h, icone, dateMaj } from './outils.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
 import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
 import { ACTIONS } from './composants.js';
-import { oublierChoix } from './vues/filtres.js';
-import * as accueil from './vues/accueil.js';
+import { oublierChoix, changerEcran } from './vues/filtres.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
 import * as suivis from './vues/suivis.js';
@@ -14,20 +13,19 @@ import * as fiches from './vues/fiches.js';
 import * as bienvenue from './vues/bienvenue.js';
 
 const ONGLETS = [
-  { id: 'accueil', label: 'Accueil', icone: 'accueil', vue: accueil },
   { id: 'agenda', label: 'Agenda', icone: 'agenda', vue: agenda },
   { id: 'resultats', label: 'Résultats', icone: 'resultats', vue: resultats },
   { id: 'suivis', label: 'Mes favoris', icone: 'coeur', vue: suivis },
 ];
 const FICHES = ['competition', 'equipe', 'athlete', 'epreuve'];
-const UI = { dernierOnglet: 'accueil', historique: 0 };
+const UI = { dernierOnglet: 'agenda', historique: 0 };
 
 const $ = (id) => document.getElementById(id);
 
 // ---- Route ----
 function lireRoute() {
   let brut = '';
-  try { brut = decodeURIComponent(location.hash.slice(1) || ''); } catch { /* adresse mal formée (« %E0 ») : retour à l'accueil */ }
+  try { brut = decodeURIComponent(location.hash.slice(1) || ''); } catch { /* adresse mal formée (« %E0 ») : l'Agenda */ }
   if (/^bienvenue(-[123])?$/.test(brut)) return { type: 'bienvenue' };  // -1 à -3 : anciens écrans, un seul depuis l'étape 20
   const onglet = ONGLETS.find((o) => o.id === brut);
   if (onglet) return { type: 'onglet', onglet };
@@ -36,7 +34,7 @@ function lireRoute() {
     return m[2] === 'tous' ? { type: 'onglet', onglet: ONGLETS.find((o) => o.id === 'suivis') } : { type: 'fiche', ...ficheDuSuivi(m[2]) };
   }
   if (m && FICHES.includes(m[1]) && /^[A-Za-z0-9:_.-]+$/.test(m[2])) return { type: 'fiche', genre: m[1], id: m[2] };
-  return { type: 'onglet', onglet: ONGLETS[0] };
+  return { type: 'onglet', onglet: ONGLETS[0] };  // dont #accueil : ancien premier onglet, encore l'adresse d'ouverture des applis installées
 }
 
 export function aller(hash) {
@@ -136,7 +134,7 @@ function retour() {
 
 function rendreNav(actif) {
   $('nav').replaceChildren(
-    h('a', { href: '#accueil', class: 'marque', 'aria-label': 'JayClem Sports, accueil' }, [h('span', { class: 'logo', 'aria-hidden': 'true', texte: 'JC' }), h('span', { class: 'marque-nom', texte: 'JayClem Sports' })]),
+    h('a', { href: '#agenda', class: 'marque', 'aria-label': 'JayClem Sports, agenda' }, [h('span', { class: 'logo', 'aria-hidden': 'true', texte: 'JC' }), h('span', { class: 'marque-nom', texte: 'JayClem Sports' })]),
     h('ul', { class: 'onglets' }, ONGLETS.map((o) => h('li', {}, h('a', {
       href: '#' + o.id, class: 'onglet' + (o.id === actif ? ' actif' : ''), 'aria-current': o.id === actif ? 'page' : null,
     }, [icone(o.icone, 22), h('span', { texte: o.label })])))),
@@ -177,7 +175,7 @@ export function rendre() {
   ETAT.maintenant = new Date();
   const route = lireRoute();
   const appli = $('appli');
-  if (route.type === 'bienvenue' || (!ETAT.prefs.bienvenueFaite && route.type === 'onglet' && route.onglet.id === 'accueil')) {
+  if (route.type === 'bienvenue' || (!ETAT.prefs.bienvenueFaite && route.type === 'onglet' && route.onglet.id === 'agenda')) {
     appli.classList.add('mode-bienvenue');
     const choixActif = positionCoeur();
     const v = bienvenue.rendre(ctx());
@@ -216,6 +214,7 @@ export function rendre() {
 
 window.addEventListener('hashchange', () => {
   UI.historique += 1;
+  changerEcran();
   rendre();
   chargerPourRoute();
   const c = $('contenu');
@@ -272,14 +271,13 @@ async function demarrer() {
     return;
   }
   const connus = {
-    villes: new Set(ETAT.index.villes.map((v) => v.nom)),
     sports: new Set(ETAT.index.sports.map((s) => s.id)),
     sportsParDefaut: ETAT.index.sports.filter((s) => s.defaut).map((s) => s.id),
   };
   ETAT.prefs = P.lire(connus);
   convertirSuivisFeminins();
   await convertirAnciensSports();
-  if (P.sportsConvertis) P.ecrire(ETAT.prefs);  // anciens sports « ski » / « cyclisme » convertis par P.lire
+  if (P.aEnregistrer) P.ecrire(ETAT.prefs);  // anciens sports convertis, ancienne ville effacée
   appliquerTheme();
   rendre();
   await Promise.all([chargerUtiles(), chargerPourRoute()]);

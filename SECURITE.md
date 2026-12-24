@@ -19,9 +19,9 @@ Gravités : **critique** (à corriger tout de suite), **élevée**, **moyenne**,
 | Donnée | Où elle est | Risque principal | Protection | Vérifié |
 |---|---|---|---|---|
 | Clé football-data | secret GitHub `FOOTBALL_DATA_KEY` | fuite dans le code, les journaux ou les fichiers publiés | jamais dans le code ; journaux sans adresse complète ; le robot bloque la publication si la clé apparaît dans `app/` | gitleaks, recherche dans les données en ligne |
-| Position GPS | téléphone seulement | envoi sur Internet, suivi de la personne | calcul de la ville sur le téléphone, seul le nom de la ville est gardé | test : aucune coordonnée envoyée ni gardée |
-| Préférences (villes, sports, suivis) | téléphone (localStorage) | valeurs piégées, envoi à un serveur | chaque valeur relue est contrôlée ; aucune n'est envoyée | tests de pièges + test « aucune préférence dans une adresse » |
-| Saisies (recherche de ville, d'équipe…) | téléphone | injection de code, envoi | 40 caractères au plus, comparées aux listes connues, jamais envoyées | tests |
+| Position GPS | **plus jamais demandée** (24/12) | — | fonction supprimée ; ville et rayon enregistrés avant sont effacés à l'ouverture | test : aucun appel, même si le navigateur l'autorise |
+| Préférences (sports, favoris, thème) | téléphone (localStorage) | valeurs piégées, envoi à un serveur | chaque valeur relue est contrôlée ; aucune n'est envoyée | tests de pièges + test « aucune préférence dans une adresse » |
+| Saisies (recherche d'équipe, d'athlète…) | téléphone | injection de code, envoi | 40 caractères au plus, comparées aux listes connues, jamais envoyées | tests |
 | E-mail du propriétaire | historique git | lecture publique | historique réécrit le 18/12 (voir point 1) | `git log` : aucune adresse personnelle |
 | Données des sites tiers (ESPN, FFHB…) | collecte | texte ou lien piégé | `validate.py` refuse `<`, `>`, caractères de contrôle, liens non https ; listes fermées | pièges dans les tests |
 | Noms de personnes privées (arbitres sur le site FFHB) | pages de la FFHB | publication de données personnelles | jamais lus ni gardés | recherche dans les données en ligne : aucun |
@@ -135,6 +135,9 @@ par ligne (voir CLAUDE.md).
 29. **« Suivre dans mon calendrier » (23/12)** : calendriers publics, les mêmes pour tous, avec seulement des matchs ; l'appli n'enregistre ni n'envoie
     qui suit quoi. **À savoir :** le fournisseur du calendrier (Apple, Google…) connaît l'équipe suivie, comme pour tout abonnement. L'identifiant de l'équipe
     est contrôlé (`idValide`) et l'adresse mène toujours à ce site. Textes échappés : aucun nom ne peut ajouter une ligne.
+30. **Moins de données personnelles (24/12)** : l'appli n'a plus ni position, ni ville, ni rayon. Les valeurs déjà enregistrées sont effacées du
+    téléphone à la première ouverture (testé). GitHub Pages ne permet pas d'envoyer un en-tête `Permissions-Policy` : la protection vient de l'absence
+    totale d'appel à la position dans le code, contrôlée à chaque vérification. Nouveau lien « Actus » de la recherche : adresses vérifiées de `clubs.yaml`, en https.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

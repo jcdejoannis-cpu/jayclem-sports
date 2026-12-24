@@ -66,7 +66,7 @@ async function page(nav, options, prefs) {
   const html = await accueil.text();
   ok(/Content-Security-Policy/.test(html) && /default-src 'self'/.test(html), 'politique de sécurité du contenu stricte (default-src \'self\')');
 
-  const PREFS = { bienvenueFaite: true, villes: ['Gap', 'Paris'], sports: index.sports.map((s) => s.id),
+  const PREFS = { bienvenueFaite: true, sports: index.sports.map((s) => s.id),
     suivis: ['edf-foot-h', 'edf-rugby-h', 'comp:f1', ...(equipe ? [equipe.id] : [])].filter((x) => /^[a-z0-9:_-]+$/.test(x)) };
   const ecrans = ['accueil', 'agenda', 'resultats', 'suivis', 'competition-f1', 'equipe-edf-foot-h', 'equipe-edf-moto-m',
     ...(comp ? ['competition-' + comp.id] : []), ...(equipe ? ['equipe-' + equipe.id] : [])];

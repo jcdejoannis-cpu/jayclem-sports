@@ -1,16 +1,82 @@
-// Mes favoris : équipes (dont équipes de France), athlètes et compétitions ; puis villes, sports et thème.
-import { nomPays } from '../pays.js';
-import { h, icone, lienExterne } from '../outils.js';
-import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, estEdf, partiesEdf, estEquipe, equipeParId, athleteParId, competition, nomSuivi, suiviConnu, sportDuSuivi, GENRE_EDF,
-  clubsPresDeMoi, idEquipe, texteDistance, NOM_LIEN_CLUB } from '../modele.js';
-import { titre2, segment, lienFiche, coeur } from '../composants.js';
-import { RAYONS } from '../preferences.js';
-import { choisirVille, choisirEquipe, choisirAthlete, choisirCompetition, choisirEquipeDeFrance } from './choisir.js';
+// Mes favoris : une carte par favori (forme, prochain rendez-vous, dernier résultat), puis sports, thème et données.
+import { h, icone, date, cleJour, heure, sansHeure, jourCourt } from '../outils.js';
+import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, tousLesEvenements, estAVenir, estResultat, estEquipe, estEdf, partiesEdf, concerne, suiviConnu, sportDuSuivi, nomSuivi,
+  jourAffiche, analyseEquipe, analyseAthlete, equipeParId, personnes, idAthlete, rang, noteAncienne } from '../modele.js';
+import { titre2, segment, coeur, lienFavori, tuilesForme, tuilesPlaces } from '../composants.js';
+import { choisirEquipe, choisirAthlete, choisirCompetition, choisirEquipeDeFrance } from './choisir.js';
 
-function ligneSuivi(id, nom, detail, fiche) {
-  return h('li', { class: 'suivi' }, [
-    h(fiche ? 'a' : 'div', { href: fiche, class: 'suivi-lien' }, [h('span', { class: 'suivi-nom', texte: nom }), detail ? h('span', { class: 'suivi-detail', texte: detail }) : null]),
-    coeur(id, nom),
+// ---------------------------------------------------------------- une carte par favori
+/** Forme d'un favori : tuiles (V/N/D ou places), ou null (compétition, équipe de France d'un sport individuel). */
+function formeDe(id) {
+  if (id.startsWith('comp:')) return null;
+  if (estEdf(id)) {
+    const { sport, g } = partiesEdf(id);
+    const a = estEquipe(sport) ? analyseEquipe(sport, 'France', g === 'f' ? 'femmes' : 'hommes') : null;
+    return a ? tuilesForme(a.forme) : null;
+  }
+  const eq = equipeParId(id);
+  if (eq) {
+    const a = analyseEquipe(eq.sport, eq.nom, eq.genre);
+    return a ? tuilesForme(a.forme) : null;
+  }
+  const a = analyseAthlete(id);
+  return a ? tuilesPlaces(a.rangs) : null;
+}
+
+/** Une phrase courte pour un résultat, vu depuis ce favori : « Gap 3–2 Rouen », « 11e · Sprint », « Sprint · meilleur Français : 2e X ». */
+function texteResultat(id, e) {
+  if (e.type === 'match') return `${e.domicile} ${e.score_domicile}–${e.score_exterieur} ${e.exterieur}`;
+  const r = e.resultat || {};
+  if (!estEdf(id) && !id.startsWith('comp:')) {
+    const p = personnes(e).find((x) => idAthlete(e.sport, x.nom) === id);
+    if (p) return `${rang(p.rang)} · ${e.nom}`;
+  }
+  if (estEdf(id) && (r.francais || []).length) return `${e.nom} · meilleur Français : ${rang(r.francais[0].rang)} ${r.francais[0].nom}`;
+  if ((r.podium || []).length) return `${e.nom} · 1er ${r.podium[0].nom}`;
+  return e.nom;
+}
+
+function texteProchain(e) {
+  const quoi = e.type === 'match' ? `${e.domicile} – ${e.exterieur}` : [e.nom, e.ville].filter(Boolean).join(', ');
+  const quand = sansHeure(e.debut) || (e.fin && cleJour(date(e.fin)) !== cleJour(date(e.debut))) ? '' : `${heure(date(e.debut))} · `;
+  const tv = (e.tv || []).map((c) => c.chaine).join(', ');
+  return `${quand}${quoi}${tv ? ` · ${tv}` : ''}`;
+}
+
+/** Une carte cliquable : forme, prochain rendez-vous, dernier résultat. Elle mène à la fiche du favori. */
+function carteFavori({ id, prochain, dernier }) {
+  const sportId = sportDuSuivi(id);
+  const ancienne = dernier ? noteAncienne(dernier) : null;
+  const ligne = (e, texte, avant, classe = '') => h('p', { class: 'resume-ligne' + classe }, [h('span', { class: 'resume-quand', texte: avant + jourCourt(jourAffiche(e), ETAT.maintenant) }), texte]);
+  const eq = equipeParId(id);
+  return h('li', { class: 'resume-favori' }, [h('a', { href: lienFavori(id), class: 'resume-lien' }, [
+    h('div', { class: 'resume-tete' }, [
+      h('span', { class: 'resume-nom' }, [sportId ? icone(sportId, 18) : null, h('span', { texte: nomSuivi(id) }),
+        eq && eq.genre === 'femmes' ? h('abbr', { class: 'mention-f', title: 'Équipe féminine', texte: 'F' }) : null]),
+      formeDe(id),
+    ]),
+    prochain ? ligne(prochain, texteProchain(prochain), 'Prochain : ', ' resume-prochain') : h('p', { class: 'resume-ligne aide', texte: 'Pas de date à venir publiée.' }),
+    dernier ? ligne(dernier, texteResultat(id, dernier), 'Dernier : ') : null,
+    ancienne ? h('p', { class: 'resume-ancien', texte: ancienne }) : null,
+    h('span', { class: 'resume-fleche', 'aria-hidden': 'true' }, icone('suite', 18)),
+  ]), coeur(id, nomSuivi(id))]);
+}
+
+/** Mes favoris en cartes : ceux qui jouent bientôt d'abord, ceux sans date à venir ensuite, puis ceux sans aucune donnée. */
+function blocFavoris(ctx) {
+  const { suivis } = ctx.prefs;
+  if (!suivis.length) return h('p', { class: 'aide', texte: 'Aucun favori pour l’instant. Ajoutez une équipe ci-dessus, ou touchez un cœur dans l’Agenda ou les Résultats.' });
+  const tous = tousLesEvenements();
+  const cartes = suivis.filter(suiviConnu).map((id) => {
+    const evts = tous.filter((e) => concerne(id, e));
+    return { id, prochain: evts.find(estAVenir) || null, dernier: evts.filter(estResultat).pop() || null };
+  }).sort((a, b) => (a.prochain && b.prochain ? (a.prochain.debut < b.prochain.debut ? -1 : a.prochain.debut > b.prochain.debut ? 1 : 0) : Boolean(b.prochain) - Boolean(a.prochain)));
+  const inconnus = suivis.filter((id) => !suiviConnu(id));
+  return h('div', {}, [
+    h('ul', { class: 'resumes' }, cartes.map(carteFavori)),
+    inconnus.length ? h('ul', { class: 'liste-suivis' }, inconnus.map((id) => h('li', { class: 'suivi' }, [
+      h('div', { class: 'suivi-lien' }, [h('span', { class: 'suivi-nom', texte: nomSuivi(id) }), h('span', { class: 'suivi-detail', texte: [nomSport(sportDuSuivi(id)), 'aucune donnée pour l’instant'].filter(Boolean).join(' · ') })]),
+      coeur(id, nomSuivi(id))]))) : null,
   ]);
 }
 
@@ -31,81 +97,26 @@ export function grilleSports(ctx) {
   ])));
 }
 
-export function puceVilles(ctx) {
-  return h('ul', { class: 'puces-villes' }, [
-    ...ctx.prefs.villes.map((v, i) => h('li', { class: 'puce-ville' }, [
-      h('span', { texte: v }), i === 0 ? h('span', { class: 'note', texte: ' (principale)' })
-        : h('button', { type: 'button', class: 'lien-discret petit', 'aria-label': `Faire de ${v} ma ville principale`,
-          onclick: () => ctx.majPrefs({ villes: [v, ...ctx.prefs.villes.filter((x) => x !== v)] }), texte: 'Principale' }),
-      ctx.prefs.villes.length > 1 ? h('button', { type: 'button', class: 'bouton-icone petit', 'aria-label': `Retirer ${v}`,
-        onclick: () => ctx.majPrefs({ villes: ctx.prefs.villes.filter((x) => x !== v) }) }, icone('croix', 16)) : null,
-    ])),
-    h('li', {}, h('button', { type: 'button', class: 'puce-ajout', onclick: () => choisirVille(ctx) }, [icone('plus', 16), h('span', { texte: 'Ville' })])),
-  ]);
-}
-
-function ligneClub({ club, proche }) {
-  const equipe = club.equipes.map((n) => equipeParId(idEquipe(club.sport, n)) || equipeParId(idEquipe(club.sport, n, 'femmes'))).find(Boolean);
-  const detail = [nomSport(club.sport), proche.km > 0 ? `${club.ville}, ${texteDistance(proche)}` : club.ville].filter(Boolean).join(' · ');
-  const corps = [h('span', { class: 'suivi-nom', texte: club.nom }), h('span', { class: 'suivi-detail', texte: detail })];
-  const premier = club.liens[0];
-  return h('li', { class: 'suivi' }, [
-    equipe ? h('a', { href: lienFiche('equipe', equipe.id), class: 'suivi-lien' }, corps) : h('div', { class: 'suivi-lien' }, corps),
-    equipe ? coeur(equipe.id, equipe.nom) : null,
-    premier ? lienExterne(premier.url, 'Actus', 'lien-ext', `${NOM_LIEN_CLUB[premier.type] || 'Page du club'} de ${club.nom} (nouvel onglet)`) : null,
-  ]);
-}
-
 const boutonAjout = (texte, action, ico = 'plus') => h('button', { type: 'button', class: 'puce-ajout', onclick: action }, [icone(ico, 16), h('span', { texte })]);
 
 export function rendre(ctx) {
   const p = ctx.prefs;
-  const equipes = [];
-  const individuels = [];
-  for (const id of p.suivis) {
-    if (estEdf(id)) {
-      const { sport, g } = partiesEdf(id);
-      const l = ligneSuivi(id, nomSuivi(id), g === 'm' ? nomSport(sport) : `${nomSport(sport)} · ${GENRE_EDF[g]}`, lienFiche('equipe', id));
-      (estEquipe(sport) ? equipes : individuels).push(l);
-    } else if (id.startsWith('comp:')) {
-      const c = competition(id.slice(5));
-      if (c) individuels.push(ligneSuivi(id, c.nom, 'Compétition · ' + nomSport(c.sport), lienFiche('competition', c.id)));
-    } else if (equipeParId(id)) {
-      const e = equipeParId(id);
-      equipes.push(ligneSuivi(id, e.nom, [nomSport(e.sport), e.ville].filter(Boolean).join(' · '), lienFiche('equipe', id)));
-    } else if (athleteParId(id)) {
-      const a = athleteParId(id);
-      individuels.push(ligneSuivi(id, a.nom, [nomSport(a.sport), nomPays(a.nation)].filter(Boolean).join(' · '), lienFiche('athlete', id)));
-    }
-    if (!suiviConnu(id)) individuels.push(ligneSuivi(id, nomSuivi(id), [nomSport(sportDuSuivi(id)), 'aucune donnée pour l’instant'].filter(Boolean).join(' · '), null));
-  }
   const contenu = h('div', { class: 'suivis' }, [
-    h('section', { class: 'bloc' }, [titre2('Mes équipes'),
-      equipes.length ? h('ul', { class: 'liste-suivis' }, equipes) : h('p', { class: 'aide', texte: 'Aucune équipe pour l’instant.' }),
-      h('div', { class: 'ajouts' }, [boutonAjout('Une équipe', () => choisirEquipe(ctx)), boutonAjout('Une équipe de France', () => choisirEquipeDeFrance(ctx), 'france')])]),
-    h('section', { class: 'bloc' }, [titre2('Mes athlètes et compétitions'),
-      individuels.length ? h('ul', { class: 'liste-suivis' }, individuels) : h('p', { class: 'aide', texte: 'Aucun athlète ni compétition pour l’instant.' }),
-      h('div', { class: 'ajouts' }, [boutonAjout('Un athlète', () => choisirAthlete(ctx)), boutonAjout('Une compétition', () => choisirCompetition(ctx))])]),
-    h('section', { class: 'bloc' }, [titre2('Mes villes'), puceVilles(ctx),
-      h('p', { class: 'aide', texte: '« Près de chez moi » montre aussi les matchs et épreuves autour de vos villes :' }),
-      segment('Rayon autour de mes villes', RAYONS.map((r) => ({ id: String(r), label: r ? `${r} km` : 'Ma ville' })),
-        String(p.rayon), (r) => ctx.majPrefs({ rayon: Number(r) }), 'segment-large')]),
-    h('section', { class: 'bloc' }, [titre2('Clubs près de chez moi'), ...(() => {
-      const clubs = clubsPresDeMoi();
-      return clubs.length ? [h('ul', { class: 'liste-suivis' }, clubs.map(ligneClub))]
-        : [h('p', { class: 'aide', texte: 'Aucun club local connu autour de vos villes pour l’instant.' })];
-    })()]),
+    h('section', { class: 'bloc bloc-favoris', 'aria-label': 'Mes favoris' }, [
+      h('div', { class: 'ajouts', role: 'group', 'aria-label': 'Ajouter un favori' }, [boutonAjout('Une équipe', () => choisirEquipe(ctx)), boutonAjout('Une équipe de France', () => choisirEquipeDeFrance(ctx), 'france'),
+        boutonAjout('Un athlète', () => choisirAthlete(ctx)), boutonAjout('Une compétition', () => choisirCompetition(ctx))]),
+      blocFavoris(ctx)]),
     h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Ils apparaissent dans « Tout », dans l’Agenda et les Résultats.' }), grilleSports(ctx)]),
     h('section', { class: 'bloc' }, [titre2('Affichage'), segment('Thème', [{ id: 'sombre', label: 'Sombre', icone: 'lune' }, { id: 'clair', label: 'Clair', icone: 'soleil' }],
       p.theme, (t) => ctx.majPrefs({ theme: t }), 'segment-large')]),
     h('section', { class: 'bloc' }, [titre2('Mes données'),
-      h('p', { class: 'aide', texte: 'Vos choix restent sur ce téléphone. Aucun compte, aucun envoi : la position GPS sert seulement à trouver la ville la plus proche.' }),
+      h('p', { class: 'aide', texte: 'Vos choix restent sur ce téléphone. Aucun compte, aucun envoi.' }),
       h('div', { class: 'ajouts' }, [
         h('a', { href: '#bienvenue', class: 'puce-ajout', texte: 'Revoir le premier écran' }),
         h('button', { type: 'button', class: 'puce-ajout', onclick: () => {
-          if (window.confirm('Effacer vos villes, sports et favoris de ce téléphone ?')) {
+          if (window.confirm('Effacer vos favoris et vos sports de ce téléphone ?')) {
             try { localStorage.clear(); } catch { /* rien */ }
-            location.hash = '#accueil'; location.reload();
+            location.hash = '#agenda'; location.reload();
           }
         }, texte: 'Effacer mes choix' }),
       ])]),

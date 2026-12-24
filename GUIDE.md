@@ -31,10 +31,11 @@ Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
 
 ## 2 bis. S'en servir (à envoyer à la famille et aux amis)
 1. **Au premier lancement**, une seule question : « Quelles équipes aimez-vous ? ». Cocher ou chercher, puis « C'est parti ».
-   Si vous n'habitez pas près de Gap : « Changer de ville ».
+   Pour trouver les clubs près de chez vous, tapez le nom de la ville (« Gap », « Embrun »…).
 2. **Le cœur** à côté d'une équipe, d'un athlète ou d'une compétition l'ajoute à « Mes favoris ». Le toucher encore l'enlève.
-3. **Agenda** et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul ; « Tout » montre le reste.
-4. **« Ajouter »**, sous l'heure d'un match, le met dans le calendrier du téléphone.
+3. **Agenda** (premier écran) et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul ; « Tout » montre le reste.
+   Sans favori, tout est montré. **Mes favoris** résume chacun d'eux : forme, prochain match, dernier résultat.
+4. **« Ajouter »**, sous la date d'un match, le met dans le calendrier du téléphone.
    Sur iPhone, une petite fenêtre s'ouvre d'abord : touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».
    **« Suivre dans mon calendrier »**, sur la fiche d'une équipe, y met **tous ses matchs** d'un coup ; les horaires et les scores se mettent à jour
    tout seuls (en quelques heures, parfois une journée).
