@@ -62,8 +62,10 @@ Le robot et les fusions continuent comme avant.
    Dans les Résultats, un **petit classement** de vos équipes et de vos athlètes (biathlon, ski, cyclocross, F1) s'affiche en premier ; « Classement complet » ouvre le tableau entier.
    Le bouton **+**, en haut à côté du soleil ou de la lune, montre autre chose : un sport entier, tous les sports, ou l'ajout d'un favori. La **croix** ramène à vos favoris.
    Sans favori, tout est montré. **Mes favoris** résume chacun d'eux : forme, prochain match, dernier résultat.
-4. **« Ajouter »**, sous la date d'un match, le met dans le calendrier du téléphone.
-   Sur iPhone, une petite fenêtre s'ouvre d'abord : touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».
+4. **« À voir »**, sous la date d'un match ou d'une course, le met dans l'onglet **Programme** : votre liste à regarder, dans l'ordre des dates, avec
+   les chaînes. Toucher encore « À voir » (ou « Retirer » dans Programme) l'enlève. Après le match, le résultat y reste une semaine.
+   Dans Programme, **« Mon calendrier »** met le match dans le calendrier du téléphone. Sur iPhone, une petite fenêtre s'ouvre d'abord :
+   touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».
    **« Suivre dans mon calendrier »**, sur la fiche d'une équipe, y met **tous ses matchs** d'un coup ; les horaires et les scores se mettent à jour
    tout seuls (en quelques heures, parfois une journée).
    - iPhone, iPad, Mac : touchez **« S'abonner »**, puis confirmez. Pour arrêter : dans Calendrier → **Calendriers** → **ⓘ** à côté de l'équipe →

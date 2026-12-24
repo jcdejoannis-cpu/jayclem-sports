@@ -164,7 +164,7 @@ function creer(ctx) {
 }
 
 function effacerMesChoix() {
-  if (!window.confirm('Effacer vos favoris de ce téléphone ?')) return;
+  if (!window.confirm('Effacer vos favoris et votre programme de ce téléphone ?')) return;
   try { localStorage.clear(); } catch { /* rien */ }
   location.hash = '#agenda';
   location.reload();

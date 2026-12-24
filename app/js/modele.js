@@ -29,6 +29,9 @@ export const sportRef = (sel) => (typeof sel === 'string' && sel.startsWith('fam
 export const estEquipe = (id) => (sport(sportRef(id)) || {}).type === 'equipe';
 export const competition = (id) => ETAT.index.competitions.find((c) => c.id === id);
 
+/** « Rouen – Gap », ou « Slalom femmes, Courchevel » (sans répéter la ville quand le nom la contient : « Manche 4 – Antwerpen »). */
+export const nomEvenement = (e) => (e.type === 'match' ? `${e.domicile} – ${e.exterieur}` : e.ville && !e.nom.includes(e.ville) ? `${e.nom}, ${e.ville}` : e.nom);
+
 export function tousLesEvenements() {
   const tout = [];
   for (const d of ETAT.parSport.values()) tout.push(...d.evenements);

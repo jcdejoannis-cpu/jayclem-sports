@@ -17,6 +17,7 @@ export const CHEMINS = {
   retour: 'M15 5l-7 7 7 7',
   bas: 'M6 9l6 6 6-6',
   haut: 'M6 15l6-6 6 6',
+  programme: 'M4 6.5l1.5 1.5L8.5 5M4 12.5l1.5 1.5 3-3M4 18.5l1.5 1.5 3-3M12 6.5h8M12 12.5h8M12 18.5h8',
   coche: 'M5 12l5 5 9-10',
   reglages: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4',
   plus: 'M12 5v14M5 12h14',

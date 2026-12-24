@@ -149,6 +149,8 @@ par ligne (voir CLAUDE.md).
 35. **Partage avec les amis (24/12)** : « Envoyer à un ami » ne transmet que le nom et l'adresse de l'appli, jamais les favoris (testé). Aperçu du lien : texte et icône de ce
     site, aucun suivi. Aucun compte, aucune donnée reçue : un ami de plus n'ajoute aucune donnée personnelle à protéger.
 36. **Dessins des sports (24/12)** : tracés copiés dans l'appli (formes seulement, aucun code, aucun lien extérieur, aucune dépendance), contrôlés un par un ; licences dans `app/icones/LICENCES.txt`.
+37. **« Mon programme » (24/12)** : le téléphone garde en plus la liste choisie (identifiant, sport, dates, nom de l'événement ; 100 au plus). Aucun envoi, jamais dans un lien
+    partagé. Relue champ par champ : identifiant, sport, date, nom piégés ou trop longs écartés (testé). « Effacer mes choix » l'efface aussi (testé).
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |
