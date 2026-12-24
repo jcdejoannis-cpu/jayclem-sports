@@ -488,7 +488,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - « Mes favoris » : « Installer l'appli » (iPhone : étapes Safari, en tête au premier lancement ; Android et ordinateur : bouton dès que Chrome envoie
     `beforeinstallprompt`, sinon le menu ⋮ ; caché si déjà installée), « Partager l'appli », « À propos ». Balises `og:` dans `index.html`
   - iPhone : les favoris choisis dans Safari **ne suivent pas** dans l'appli installée (mémoires séparées)
-  - [ ] reste : essai sur un vrai Android ; verrouillage de `main` par le propriétaire (`GUIDE.md`, 2 ter)
+  - [ ] reste : essai sur un vrai Android
+  - [x] `main` verrouillée par le propriétaire (24/12), réglages vérifiés : règle « Protéger main » active, sans exception
 - [x] Étape 27 : courses manquantes (24/12/2026) — cache `jayclem-v22`, 259 tests, 324 contrôles navigateur
   - défaut ancien : la clé anti-doublon « même nom, même année » supprimait les courses d'une même source (ski alpin : 16 publiées sur 85, biathlon 24 sur 58, VTT 9 sur 48).
     Elle ne sert plus qu'entre **deux sources différentes** (`cle_annuelle()` dans `build.py`) ; une source n'est dédoublonnée que par identifiant ou « même jour, même nom »
@@ -522,7 +523,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - clarté : « Mettre en favori » (au lieu de « Ajouter », confondu avec l'agenda), « Partager cette fiche », pays en toutes lettres, fiches
     compétition par 20 lignes (Ligue 1 : 19 écrans → 7), « Ce soir » seulement à partir de 18 h, mode d'emploi dans `GUIDE.md`
   - [x] 16 branches fusionnées supprimées par le propriétaire (23/12)
-  - [ ] reste (propriétaire) : verrouiller `main` (SECURITE.md, point 24), support GitHub (point 1)
+  - [ ] reste (propriétaire) : support GitHub (SECURITE.md, point 1) ; `main` verrouillée le 24/12
   - [ ] reste : chaînes TV jamais confirmées (`confirme: false` partout)
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
