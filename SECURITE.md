@@ -148,6 +148,7 @@ par ligne (voir CLAUDE.md).
 34. **Courses manquantes (24/12)** : défaut de justesse, pas de fuite de données. Dates de la FIS lues par format strict (date piégée ou impossible : course écartée, testé).
 35. **Partage avec les amis (24/12)** : « Envoyer à un ami » ne transmet que le nom et l'adresse de l'appli, jamais les favoris (testé). Aperçu du lien : texte et icône de ce
     site, aucun suivi. Aucun compte, aucune donnée reçue : un ami de plus n'ajoute aucune donnée personnelle à protéger.
+36. **Dessins des sports (24/12)** : tracés copiés dans l'appli (formes seulement, aucun code, aucun lien extérieur, aucune dépendance), contrôlés un par un ; licences dans `app/icones/LICENCES.txt`.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |
