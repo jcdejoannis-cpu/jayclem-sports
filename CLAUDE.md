@@ -117,6 +117,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
                      precedent (filet), pays (codes pays) ;
                      uci_resultats (cyclocross, route, VTT : calendrier uci.org + résultats DataRide) ;
                      fis_resultats (ski alpin et nordique : pages calendrier et résultats de la FIS) ;
+                     fis_programme (heures du saut et du combiné, dans le programme officiel PDF) ;
                      world_aquatics (natation : grands championnats et résultats) ;
                      ffhg (hockey : site de la FFHG) ; ihf (Mondial de hand : site de l'IHF) ;
                      athletes_fis (alpin et ski de fond), athletes_ibu, athletes_uci, athletes_natation (listes d'athlètes ; socle athletes_commun)
@@ -481,11 +482,18 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 33 : heures du saut à ski et du combiné nordique (24/12/2026) — 278 tests, 392 contrôles navigateur ; robot seulement, `sw.js` inchangé
+  - la page de la FIS donne l'heure trop tard ; `fis_programme.py` la lit dans le PDF « Event Program » de l'étape (60 jours à l'avance, 25 PDF au plus par collecte).
+    Heure de la page toujours prioritaire ; doute, fuseau inconnu ou programme vide (Lake Placid) : pas d'heure, jamais devinée
+  - fiabilité : 38 courses passées sur 38 identiques à la page officielle. Combiné : heure du premier départ (saut ou ski)
+  - **dépendance `pypdf`** (accord du propriétaire, 24/12), version 7.4.2 : la 6.17.0 avait des failles connues (pip-audit)
+  - [ ] à contrôler en ligne : les 8 heures de la Tournée des 4 Tremplins (dès le 28/12)
 - [x] Étape 32 : courses par équipes du ski (24/12/2026) — 261 tests, 392 contrôles navigateur ; robot seulement, `sw.js` inchangé
   - cause : la FIS écrit une ligne par nation (`table-row_theme_main`) puis une par équipier (`…_additional`) ; `lignes_resultats()` ne lisait que les lignes simples.
     5 courses sans classement, une vingtaine à venir (relais, saut par équipes, combinés, Mondiaux)
   - noms des nations en français, numéro gardé (« Suède 1 », `nom_equipe_nationale()`, `pays.py`), relais du biathlon compris ; `est_nation()` : jamais prises pour des athlètes
   - comparé aux vraies pages : 10 courses par équipes, 19 individuelles inchangées. Les équipiers ne sont pas gardés (choix : ne pas alourdir)
+  - [ ] à contrôler en ligne : plus aucune course terminée sans classement
 - [x] Étape 31 : « Mon programme » (24/12/2026, demande du propriétaire) — cache `jayclem-v26`, 259 tests, 392 contrôles navigateur ; `vues/programme.js`
   - 4e onglet (Agenda, **Programme**, Résultats, Mes favoris) ; bouton **« À voir »** (`boutonVoir()`) sous la date, à la place de « Ajouter » : Agenda, fiches, fiche d'une course
   - dans Programme : « Mon calendrier » (`lienAgenda()`, même solution iPhone), « Retirer », puis « Déjà passés » avec le résultat pendant 7 jours

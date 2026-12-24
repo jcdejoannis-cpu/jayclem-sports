@@ -9,7 +9,8 @@ Ce n'est pas une API : on lit trois sortes de pages publiques (robots.txt de la 
 Bloc `fis:` d'une compétition dans config.yaml : {secteurs: [AL], categorie: WC}.
     AL ski alpin, CC ski de fond, JP saut à ski, NK combiné nordique ; WC Coupe du monde, WSC Mondiaux.
     Les étapes du Tour de Ski portent la catégorie SWC : elles comptent dans la Coupe du monde.
-La FIS publie souvent le jour avant l'heure : la course est gardée sans heure (« T00:00:00Z »).
+La FIS publie souvent le jour avant l'heure : la course est gardée sans heure (« T00:00:00Z »). Pour le saut et le combiné,
+l'heure est alors cherchée dans le programme officiel de l'étape (`fis_programme.py`).
 
 Seuls le rang, le nom, la nation et le temps (ou les points) sont gardés : ni code FIS, ni année de naissance, ni
 dossard, ni marque de skis, ni les noms du jury (autre tableau de la page, jamais lu).
@@ -24,6 +25,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import fis_programme
 from .athletes_uci import nom_uci
 from .base import (Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents,
                    statut_par_dates, tableau_general)
@@ -36,6 +38,9 @@ SECTEURS = {"AL": "alpine-skiing", "CC": "cross-country", "JP": "ski-jumping", "
 TAILLE_MAX = 2_000_000
 MAX_ETAPES = 60          # étapes lues par secteur et par saison
 MAX_RESULTATS = 120      # pages de résultats lues par collecte (les autres attendront la suivante)
+SECTEURS_PROGRAMME = {"JP", "NK"}  # sports dont le programme officiel a été comparé aux heures publiées
+MAX_PROGRAMMES = 25      # programmes (PDF) lus par collecte
+JOURS_PROGRAMME = 60     # pas plus loin : les programmes lointains sont vides
 GENRES = {"W": "femmes", "M": "hommes", "A": "mixte"}
 
 DISCIPLINES_ALPIN = [  # l'ordre compte : « Giant Slalom » avant « Slalom », « Parallel » avant tout
@@ -129,6 +134,7 @@ class FISResultats(Fournisseur):
         self.precedent = Path(precedent) if precedent else None
         self._deja: dict[str, dict] | None = None   # id d'épreuve -> résultat publié la fois précédente
         self._lus = 0                                # pages de résultats lues pendant cette collecte
+        self._programmes = 0                         # programmes (PDF) lus pendant cette collecte
 
     # --- Lecture ---------------------------------------------------------------
     def _page(self, chemin: str) -> str:
@@ -201,7 +207,7 @@ class FISResultats(Fournisseur):
         except SourceIndisponible as exc:
             log.info("%s", exc)
             return []
-        sortie = []
+        sortie, sans_heure = [], []
         categories = {categorie, "SWC"} if categorie == "WC" else {categorie}
         for bloc in page.split(_COURSE_DEBUT)[1:]:
             race = _RACEID.search(bloc)
@@ -250,7 +256,42 @@ class FISResultats(Fournisseur):
                 "tv": [],
                 "source": self.nom,
             })
+            if (secteur in SECTEURS_PROGRAMME and statut != "annule" and not resultat and (debut.hour, debut.minute) == (0, 0)
+                    and timedelta(days=-1) <= debut - self.maintenant <= timedelta(days=JOURS_PROGRAMME)):
+                sans_heure.append((sortie[-1], (debut.date(), cellules[trouve], genre, "team" in cellules[trouve - 1].lower())))
+        if sans_heure:
+            self._completer_heures(page, sans_heure, nation, lieu)
         return sortie
+
+    def _completer_heures(self, page: str, courses: list[tuple[dict, tuple]], nation, lieu) -> None:
+        """Heures lues dans le programme officiel de l'étape. Un doute (deux courses possibles, fuseau inconnu) : sans heure."""
+        lien = fis_programme.lien_programme(page)
+        if not lien or self._programmes >= MAX_PROGRAMMES:
+            return
+        self._programmes += 1
+        try:
+            horaires = fis_programme.horaires(self._texte_programme(lien))
+        except SourceIndisponible as exc:
+            log.info("%s", exc)
+            return
+        cles = [cle for _, cle in courses]
+        trouvees = 0
+        for epreuve, cle in courses:
+            heure = horaires.get(cle) if cles.count(cle) == 1 else None
+            debut = fis_programme.en_utc(cle[0], heure, nation, lieu) if heure else None
+            if debut:
+                epreuve["debut"] = debut.strftime("%Y-%m-%dT%H:%M:%SZ")
+                epreuve["statut"] = statut_par_dates(debut, None, self.maintenant)
+                trouvees += 1
+        log.info("%s : programme de %s, %d heure(s) sur %d", self.nom, lieu, trouvees, len(courses))
+
+    def _texte_programme(self, lien: str) -> str:
+        if self.hors_ligne:
+            texte = self.fixtures.get(f"fis:{lien}")
+            if not isinstance(texte, str):
+                raise SourceIndisponible(f"{self.nom} : programme absent des fausses données")
+            return texte
+        return fis_programme.texte_du_pdf(self.get_octets(lien, fis_programme.TAILLE_MAX_PDF))
 
     def _resultat(self, secteur: str, raceid: str, ident: str) -> dict | None:
         deja = self._resultats_precedents().get(ident)
