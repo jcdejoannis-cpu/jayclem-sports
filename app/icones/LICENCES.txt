@@ -1,9 +1,9 @@
 Dessins des sports (js/icones.js, SPORTS)
 
-- Phosphor Icons 2.1.1 (licence MIT) : foot, hockey, moto ; vélo du VTT.
+- Phosphor Icons 2.1.1 (licence MIT) : hockey, moto ; ballon du foot.
 - Material Symbols de Google (licence Apache 2.0) : hand, rugby, cyclisme sur route, ski alpin, natation ;
   cycliste du cyclocross, skieur du ski nordique, moto du motocross.
-- Dessinés pour JayClem Sports : biathlon, F1, rallye ; boue, montagne, ski et bosse des dessins composés.
+- Dessinés pour JayClem Sports : joueur de foot, VTT, biathlon, F1, rallye ; boue, montagne, ski et bosse des dessins composés.
 Modifications : tracés remis à la même taille (96 × 96), certains inclinés ou assemblés.
 
 ==================== Phosphor Icons ====================
