@@ -78,8 +78,9 @@ export function nombreDeMois(evts, mois, moisDe, demandes) {
   return n + demandes - 1;
 }
 
-const puce = ({ classe = '', actif, nom, texte, ico, action, favori, fin }) => h('button', { type: 'button', class: `puce ${classe}` + (actif ? ' actif' : ''),
-  'aria-pressed': actif === undefined ? null : actif ? 'true' : 'false', 'aria-label': nom || null, 'data-favori': favori || null, onclick: action }, [ico ? icone(ico, 18) : null, h('span', { texte }), fin || null]);
+const puce = ({ classe = '', actif, nom, texte, ico, action, favori, fin, sousTexte }) => h('button', { type: 'button', class: `puce ${classe}` + (actif ? ' actif' : ''),
+  'aria-pressed': actif === undefined ? null : actif ? 'true' : 'false', 'aria-label': nom || null, 'data-favori': favori || null, onclick: action }, [ico ? icone(ico, 18) : null,
+  sousTexte ? h('span', { class: 'puce-textes' }, [h('span', { texte }), h('span', { class: 'puce-nom-sport', texte: sousTexte })]) : h('span', { texte }), fin || null]);
 
 /** Nom et icône de ce qu'on regarde hors des favoris : un sport, une famille de sports ou tous les sports. */
 function sportChoisi() {
@@ -105,7 +106,7 @@ export function enTete(ctx, { avecLieu }) {
     const connus = ctx.prefs.suivis.filter(suiviConnu);
     const seul = vue === 'favoris' ? favoriChoisi() : null;
     boutons.push(puce({ classe: 'puce-favoris', actif: vue === 'favoris' && !seul, texte: 'Mes favoris', ico: 'coeur', favori: 'tous', action: () => choisir(ctx, 'favoris') }));
-    if (connus.length > 1) boutons.push(...connus.map((id) => puce({ actif: seul === id, nom: nomSuivi(id), texte: nomCourtSuivi(id), ico: sportDuSuivi(id), favori: id, action: () => choisir(ctx, 'favoris', { favori: id }) })));
+    if (connus.length > 1) boutons.push(...connus.map((id) => puce({ actif: seul === id, nom: `${nomSuivi(id)}, ${nomLongSport(sportDuSuivi(id))}`, texte: nomCourtSuivi(id), sousTexte: nomCourtSport(sportDuSuivi(id)), ico: sportDuSuivi(id), favori: id, action: () => choisir(ctx, 'favoris', { favori: id }) })));
   }
   const rangee = h('div', { class: 'puces', role: 'group', 'aria-label': 'Ce que je regarde', onscroll: () => { CHOIX.defilement = rangee.scrollLeft; } }, boutons);
   requestAnimationFrame(() => {  // garde la position, et montre le choix en cours s'il est hors de l'écran

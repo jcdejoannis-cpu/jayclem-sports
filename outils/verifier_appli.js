@@ -244,7 +244,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   console.log('5 ter. Un seul favori à la fois (étape 18)');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
-    const puce = (nom) => p.locator('.rangee').getByRole('button', { name: nom, exact: true });
+    const puce = (nom) => p.locator('.rangee').getByRole('button', { name: new RegExp(`^${nom}(, [^,]+)?$`) });  // « Rapaces de Gap, Hockey sur glace »
     await p.goto(BASE + '#agenda'); await attendre(p);
     ok(await p.locator('.rangee .puce').count() === PREFS.suivis.length + 1 && await puce('Mes favoris').getAttribute('aria-pressed') === 'true',
       `Agenda : « Mes favoris » et un bouton par favori (${await p.locator('.rangee .puce').count()})`);
@@ -286,7 +286,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
       const manquants = [];
       for (const id of PREFS.suivis) {
         const b = q.locator(`.rangee [data-favori="${id}"]`);
-        const nom = await b.getAttribute('aria-label');
+        const nom = await b.getAttribute('aria-label').then((t) => t.replace(/, [^,]+$/, ''));  // sans le sport
         await b.click(); await attendre(q);
         const [premiere] = await corps();
         if (premiere ? !tous.includes(premiere) : !nommes.includes(nom)) manquants.push(nom);
@@ -1004,6 +1004,8 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
       await p.locator('.puce-favoris').click(); await attendre(p);
       ok(await p.evaluate(() => [...document.querySelectorAll('.case-petite')].every((c) => c.scrollWidth <= c.clientWidth + 1) && document.documentElement.scrollWidth <= innerWidth), `${ecran} : aucune date ne dépasse de sa case`);
     }
+    const sports = await p.locator('.rangee .puce:not(.puce-favoris)').evaluateAll((l) => l.map((x) => [(x.querySelector('.puce-nom-sport') || {}).textContent, x.getAttribute('aria-label'), x.scrollHeight <= x.clientHeight + 1]));
+    ok(sports.length === 8 && sports.every(([s, , tient]) => s && tient) && sports[0][0] === 'Hockey' && sports.map((x) => x[1]).includes('Équipe de France de football, Football'), 'rangée du haut : le nom du sport sous chaque favori (' + sports.map((x) => x[0]).join(', ') + ')');
     const couleurs = await p.evaluate(() => ['.nom-sport', '.titre-1', '.coeur.actif'].map((c) => getComputedStyle(document.querySelector(c)).color));
     ok(new Set(couleurs).size === 3, 'le nom du sport a sa propre couleur');
     await p.goto(BASE + '#equipe-hockey:rapaces-de-gap'); await attendre(p);
