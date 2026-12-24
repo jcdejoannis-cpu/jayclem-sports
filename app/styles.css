@@ -42,7 +42,7 @@ ul, ol { padding: 0; list-style: none; }
 
 /* ---------- Typo ---------- */
 .titre-1, .titre-2, .titre-3, .bandeau, .case, .equipes, .marque-nom, .logo, .score, .tuile, .carte-forme-nom,
-.suivi-nom, .choix-nom, .compacte-titre, .marche-rang, .marche-nom, .tableau-nom, .pos, .nombre, .edf-nom {
+.suivi-nom, .choix-nom, .compacte-titre, .marche-rang, .marche-nom, .tableau-nom, .pos, .nombre {
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 .titre-1 { font-weight: 800; font-size: 32px; line-height: 1.05; }
@@ -89,7 +89,6 @@ ul, ol { padding: 0; list-style: none; }
   text-decoration: none; color: var(--ink2); font-size: 13px; font-weight: 600; border-top: 3px solid transparent;
 }
 .onglet.actif { color: var(--accent); border-top-color: var(--accent); }
-.mode-bienvenue .nav { display: none; }
 
 @media (min-width: 900px) {
   .appli { display: grid; grid-template-columns: 240px minmax(0, 1fr); }
@@ -101,8 +100,6 @@ ul, ol { padding: 0; list-style: none; }
   .logo-mobile { display: none; }
   .colonne { max-width: 780px; width: 100%; margin: 0 auto; }
   .contenu { padding-bottom: 48px; }
-  .mode-bienvenue { display: block; }
-  .mode-bienvenue .colonne { max-width: 620px; }
 }
 
 /* ---------- Boutons ---------- */
@@ -352,13 +349,6 @@ table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 60
 }
 .ajouts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .sous-titre-famille { margin: 14px 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
-.grille-sports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-@media (min-width: 600px) { .grille-sports { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.tuile-sport {
-  min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-weight: 600; font-size: 14px;
-}
-.tuile-sport.actif { background: var(--ink); color: var(--bg); }
 .liste-suivis { margin-top: 4px; }
 .suivi { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--rule); }
 .suivi-lien { flex: 1; min-width: 0; min-height: 52px; padding: 8px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; text-decoration: none; }
@@ -388,37 +378,19 @@ table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 60
 }
 @media (min-width: 900px) { .feuille-fond { align-items: center; } .feuille { border: 1.5px solid var(--rule); border-top: 3px solid var(--accent); } }
 .feuille-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
-.liste-choix { margin-top: 8px; }
-.choix {
-  width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left;
-  background: transparent; border: 0; border-bottom: 1px solid var(--rule);
-}
 .choix-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .choix-nom { font-weight: 700; font-size: 19px; line-height: 1.15; }
 .choix-detail { font-size: 13px; color: var(--muted); }
 .champ-ligne { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 0 12px; min-height: 48px; background: var(--panel); border: 1.5px solid var(--rule); }
 .champ { flex: 1; min-width: 0; min-height: 44px; background: transparent; border: 0; outline: none; font-size: 16px; }
 .champ-ligne:focus-within { border-color: var(--accent); }
-.liste-edf { margin-top: 6px; }
-.edf { display: flex; align-items: center; gap: 8px; min-height: 56px; border-bottom: 1px solid var(--rule); }
-.edf-nom { flex: 1; font-weight: 700; font-size: 18px; }
-.edf-boutons { display: flex; gap: 6px; }
 
-/* Premier lancement */
-.bienvenue-tete .titre-1 { margin-top: 14px; }
-.bienvenue-corps { padding-top: 18px; }
-.bienvenue-corps .titre-2 { margin-top: 22px; }
-.bienvenue-corps .bloc:first-child { margin-top: 4px; }
-.bienvenue-pied {
-  position: sticky; bottom: 0; display: flex; gap: 8px; margin: 24px -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  background: var(--bg); border-top: 1px solid var(--rule);
-}
-.bienvenue-pied .bouton-plein { flex: 1; }
-.mode-bienvenue .contenu { padding-bottom: 0; }
-.liste-coches { margin-top: 4px; }
-.coche-ligne { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--rule); }
-.coche { width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--ink); }
-.coche.actif { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+/* Recherche et idées de « Mes favoris » : une ligne entière à toucher, son cœur à droite */
+.debut { margin-top: 16px; }
+.champ::-webkit-search-cancel-button { display: none; }
+.ligne-favori { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--rule); }
+.ligne-favori > .ico:last-child { flex: none; margin-right: 8px; color: var(--muted); }
+.ligne-favori.actif > .ico:last-child { color: var(--accent); fill: currentColor; }
 
 /* États vides, pied */
 .vide { padding: 28px 0 8px; color: var(--ink2); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }

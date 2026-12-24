@@ -1,9 +1,10 @@
-// Mes favoris : une carte par favori (forme, prochain rendez-vous, dernier résultat), puis sports, thème et données.
-import { h, icone, date, cleJour, heure, sansHeure, jourCourt } from '../outils.js';
-import { ETAT, familles, nomSport, nomCourtSport, nomLongSport, tousLesEvenements, estAVenir, estResultat, estEquipe, estEdf, partiesEdf, concerne, suiviConnu, sportDuSuivi, nomSuivi,
-  jourAffiche, analyseEquipe, analyseAthlete, equipeParId, personnes, idAthlete, rang, noteAncienne } from '../modele.js';
+// Mes favoris : une carte par favori (forme, prochain rendez-vous, dernier résultat), sous une recherche unique ;
+// puis quelques idées, le thème et les données. Au tout premier lancement, l'appli s'ouvre ici.
+import { h, icone, lienExterne, date, cleJour, heure, sansHeure, jourCourt } from '../outils.js';
+import { ETAT, nomSport, tousLesEvenements, estAVenir, estResultat, estEquipe, estEdf, partiesEdf, concerne, suiviConnu, sportDuSuivi, nomSuivi,
+  jourAffiche, analyseEquipe, analyseAthlete, equipeParId, personnes, idAthlete, rang, noteAncienne, sportsAvecAthletes, assurerAthletes } from '../modele.js';
 import { titre2, segment, coeur, lienFavori, tuilesForme, tuilesPlaces } from '../composants.js';
-import { choisirEquipe, choisirAthlete, choisirCompetition, choisirEquipeDeFrance } from './choisir.js';
+import { MAX_SAISIE, MAX_RESULTATS, idees, chercher } from './recherche.js';
 
 // ---------------------------------------------------------------- une carte par favori
 /** Forme d'un favori : tuiles (V/N/D ou places), ou null (compétition, équipe de France d'un sport individuel). */
@@ -65,7 +66,7 @@ function carteFavori({ id, prochain, dernier }) {
 /** Mes favoris en cartes : ceux qui jouent bientôt d'abord, ceux sans date à venir ensuite, puis ceux sans aucune donnée. */
 function blocFavoris(ctx) {
   const { suivis } = ctx.prefs;
-  if (!suivis.length) return h('p', { class: 'aide', texte: 'Aucun favori pour l’instant. Ajoutez une équipe ci-dessus, ou touchez un cœur dans l’Agenda ou les Résultats.' });
+  if (!suivis.length) return null;
   const tous = tousLesEvenements();
   const cartes = suivis.filter(suiviConnu).map((id) => {
     const evts = tous.filter((e) => concerne(id, e));
@@ -80,46 +81,83 @@ function blocFavoris(ctx) {
   ]);
 }
 
-export function grilleSports(ctx) {
-  const tuile = (s) => {
-    const on = ctx.prefs.sports.includes(s.id);
-    return h('button', { type: 'button', class: 'tuile-sport' + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false', 'aria-label': nomLongSport(s.id),
-      onclick: () => ctx.majPrefs({ sports: on ? ctx.prefs.sports.filter((x) => x !== s.id) : ctx.prefs.sports.concat(s.id) }) },
-    [icone(s.id, 26), h('span', { texte: nomCourtSport(s.id) })]);
-  };
-  // Les sports sont rangés par famille (Football, Cyclisme, Ski…), comme les filtres de l'Agenda.
-  const groupes = familles().map((fa) => ({ fa, sports: ETAT.index.sports.filter((s) => s.famille === fa.id) })).filter((g) => g.sports.length);
-  const sans = ETAT.index.sports.filter((s) => !groupes.some((g) => g.sports.includes(s)));  // ancien index en cache : sans famille
-  if (sans.length) groupes.push({ fa: { nom: 'Autres sports' }, sports: sans });
-  return h('div', { role: 'group', 'aria-label': 'Mes sports' }, groupes.map((g) => h('div', {}, [
-    groupes.length > 1 ? h('p', { class: 'sous-titre-famille', texte: g.fa.nom }) : null,
-    h('div', { class: 'grille-sports' }, g.sports.map(tuile)),
-  ])));
-}
-
-const boutonAjout = (texte, action, ico = 'plus') => h('button', { type: 'button', class: 'puce-ajout', onclick: action }, [icone(ico, 16), h('span', { texte })]);
+// ---------------------------------------------------------------- l'écran : recherche, cartes, idées, réglages
+let VUE = null;   // l'écran affiché : gardé d'un dessin à l'autre, pour ne jamais couper une saisie en cours
 
 export function rendre(ctx) {
-  const p = ctx.prefs;
-  const contenu = h('div', { class: 'suivis' }, [
-    h('section', { class: 'bloc bloc-favoris', 'aria-label': 'Mes favoris' }, [
-      h('div', { class: 'ajouts', role: 'group', 'aria-label': 'Ajouter un favori' }, [boutonAjout('Une équipe', () => choisirEquipe(ctx)), boutonAjout('Une équipe de France', () => choisirEquipeDeFrance(ctx), 'france'),
-        boutonAjout('Un athlète', () => choisirAthlete(ctx)), boutonAjout('Une compétition', () => choisirCompetition(ctx))]),
-      blocFavoris(ctx)]),
-    h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Pour les voir en entier : bouton « + » de l’Agenda ou des Résultats.' }), grilleSports(ctx)]),
-    h('section', { class: 'bloc' }, [titre2('Affichage'), segment('Thème', [{ id: 'sombre', label: 'Sombre', icone: 'lune' }, { id: 'clair', label: 'Clair', icone: 'soleil' }],
-      p.theme, (t) => ctx.majPrefs({ theme: t }), 'segment-large')]),
+  if (!VUE || !VUE.contenu.isConnected) VUE = creer(ctx);
+  VUE.maj();
+  return { titre: 'Mes favoris', contenu: VUE.contenu };
+}
+
+function creer(ctx) {
+  const debut = !ctx.prefs.suivis.length;      // l'explication et les idées restent en place tant qu'on est sur cet écran
+  const aProposer = idees(ctx.prefs.suivis);
+  let ancre = null;                            // la ligne qu'on vient de toucher : elle reste sous le doigt quand une carte s'ajoute au-dessus
+  const ligne = (x) => {
+    const texte = h('span', { class: 'choix-txt' }, [h('span', { class: 'choix-nom', texte: x.nom }), h('span', { class: 'choix-detail', texte: x.detail })]);
+    if (x.actus) return h('li', { class: 'ligne-favori' }, [icone(x.sport, 22), texte, lienExterne(x.actus.url, 'Actus', 'lien-ext', x.actus.titre)]);
+    const on = ctx.prefs.suivis.includes(x.id);
+    return h('li', {}, h('button', { type: 'button', class: 'ligne-favori' + (on ? ' actif' : ''), role: 'checkbox', 'aria-checked': on ? 'true' : 'false', 'data-favori': x.id,
+      onclick: () => { ancre = x.id; ctx.basculerSuivi(x.id); } }, [icone(sportDuSuivi(x.id), 22), texte, icone('coeur', 22)]));
+  };
+  const lignes = (l) => h('ul', { class: 'lignes-favoris' }, l.map(ligne));
+
+  const champ = h('input', { type: 'search', class: 'champ', 'aria-label': 'Chercher une équipe, un athlète ou une compétition', placeholder: 'Équipe, athlète, compétition…', maxlength: MAX_SAISIE, autocomplete: 'off', spellcheck: 'false' });
+  const effacer = h('button', { type: 'button', class: 'bouton-icone petit', 'aria-label': 'Effacer la recherche', hidden: true, onclick: () => { champ.value = ''; maj(); champ.focus(); } }, icone('croix', 18));
+  const etat = h('p', { class: 'aide', 'aria-live': 'polite' });
+  const trouves = h('div', {});
+  const cartes = h('section', { class: 'bloc', 'aria-label': 'Mes favoris' });
+  const propositions = h('div', {});
+  const theme = h('div', {});
+  const page = h('div', {}, [cartes,
+    aProposer.length ? h('section', { class: 'bloc' }, [titre2('Idées à ajouter'), propositions]) : null,
+    h('section', { class: 'bloc' }, [titre2('Affichage'), theme]),
     h('section', { class: 'bloc' }, [titre2('Mes données'),
       h('p', { class: 'aide', texte: 'Vos choix restent sur ce téléphone. Aucun compte, aucun envoi.' }),
-      h('div', { class: 'ajouts' }, [
-        h('a', { href: '#bienvenue', class: 'puce-ajout', texte: 'Revoir le premier écran' }),
-        h('button', { type: 'button', class: 'puce-ajout', onclick: () => {
-          if (window.confirm('Effacer vos favoris et vos sports de ce téléphone ?')) {
-            try { localStorage.clear(); } catch { /* rien */ }
-            location.hash = '#agenda'; location.reload();
-          }
-        }, texte: 'Effacer mes choix' }),
-      ])]),
-  ]);
-  return { titre: 'Mes favoris', contenu };
+      h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'puce-ajout', onclick: effacerMesChoix, texte: 'Effacer mes choix' }))])]);
+  const contenu = h('div', { class: 'suivis' }, [
+    debut ? h('div', { class: 'debut' }, [h('h2', { class: 'titre-2', texte: 'Quelles équipes aimez-vous ?' }),
+      h('p', { class: 'aide', texte: 'Touchez leur cœur : leurs matchs et leurs résultats s’afficheront en premier. Vos choix restent sur ce téléphone.' })]) : null,
+    h('div', { class: 'champ-ligne' }, [icone('loupe', 18), champ, effacer]), etat, trouves, page]);
+
+  const place = () => { const x = ancre && contenu.isConnected ? [...contenu.querySelectorAll('.ligne-favori')].find((l) => l.dataset.favori === ancre) : null; return x ? x.getBoundingClientRect().top : null; };
+  function maj() {
+    const avant = place();
+    const q = champ.value.slice(0, MAX_SAISIE).trim();
+    const enRecherche = q.length >= 2;
+    effacer.hidden = !champ.value;
+    page.hidden = enRecherche;
+    trouves.hidden = !enRecherche;
+    if (enRecherche) {
+      const r = chercher(q);
+      etat.textContent = r.length === MAX_RESULTATS ? `Les ${MAX_RESULTATS} premiers résultats : précisez le nom.` : `${r.length || 'Aucun'} résultat${r.length > 1 ? 's' : ''}.`;
+      trouves.replaceChildren(lignes(r));
+    } else {
+      etat.textContent = 'Un club, une ville, un pays ou un sport : « Gap », « France », « hockey »…';
+      cartes.replaceChildren(blocFavoris(ctx) || '');
+      cartes.hidden = !cartes.firstElementChild;
+      propositions.replaceChildren(lignes(aProposer));
+      theme.replaceChildren(segment('Thème', [{ id: 'sombre', label: 'Sombre', icone: 'lune' }, { id: 'clair', label: 'Clair', icone: 'soleil' }],
+        ctx.prefs.theme, (t) => ctx.majPrefs({ theme: t }), 'segment-large'));
+    }
+    const apres = place();
+    if (avant !== null && apres !== null && avant !== apres) window.scrollBy(0, apres - avant);
+  }
+  let listesDemandees = false;
+  champ.addEventListener('input', () => {
+    ancre = null;
+    maj();
+    if (listesDemandees || champ.value.trim().length < 2) return;
+    listesDemandees = true;   // les listes d'athlètes ne sont téléchargées que si on cherche quelqu'un
+    Promise.all(sportsAvecAthletes().map((s) => assurerAthletes(s.id))).then((r) => { if (r.some(Boolean)) maj(); });
+  });
+  return { maj, contenu };
+}
+
+function effacerMesChoix() {
+  if (!window.confirm('Effacer vos favoris de ce téléphone ?')) return;
+  try { localStorage.clear(); } catch { /* rien */ }
+  location.hash = '#agenda';
+  location.reload();
 }

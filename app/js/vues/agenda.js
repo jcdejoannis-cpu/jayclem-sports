@@ -1,8 +1,8 @@
-// Agenda (premier écran) : ce qui arrive, dans une liste continue, un mois à la fois. « Mes favoris » par défaut, un sport ou tous mes sports avec « + ».
+// Agenda (premier écran) : ce qui arrive, dans une liste continue, un mois à la fois. « Mes favoris » par défaut, un sport ou tous les sports avec « + ».
 import { h, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estAVenir, nomSuivi, jourAffiche } from '../modele.js';
 import { listeLignes, ligneEvenement, vide } from '../composants.js';
-import { F, boutonAutre, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
+import { F, boutonAutre, enTete, vueCourante, garder, pourFavori, invitation, enAttente, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
 
 export function rendre(ctx) {
@@ -16,8 +16,9 @@ export function rendre(ctx) {
   const suivant = mois[nbMois];
   const seul = favoris ? favoriChoisi() : null;
   let contenu;
-  if (!evts.length) {
-    contenu = !favoris ? rienDansTout(ctx, ETAT.parSport.size ? 'Aucun événement à venir avec ces filtres.' : 'Chargement de l’agenda…')
+  if (!favoris && enAttente()) contenu = vide('Chargement de l’agenda…');
+  else if (!evts.length) {
+    contenu = !favoris ? vide('Aucun événement à venir avec ces filtres.')
       : vide(!ETAT.parSport.size ? 'Chargement de l’agenda…' : seul ? `Pas de date à venir publiée : ${nomSuivi(seul)}.`
         : 'Pas encore de date publiée pour vos favoris.', seul ? lienFicheChoisie() : null);
   } else {

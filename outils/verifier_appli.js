@@ -11,7 +11,7 @@ const PORT = 8123;
 const BASE = `http://localhost:${PORT}/`;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.ics': 'text/calendar' };
 const CLE = 'jayclem.preferences.v1';
-const PREFS = { bienvenueFaite: true, sports: ['hockey', 'hand', 'foot', 'ski_alpin', 'biathlon', 'cyclocross', 'f1'],
+const PREFS = { bienvenueFaite: true,
   suivis: ['hockey:rapaces-de-gap', 'edf-foot-h', 'edf-rugby-h', 'edf-biathlon-f', 'biathlon:camille-roussel', 'comp:f1'] };
 
 const DATE_DU_TEST = '2026-12-19T12:00:00Z';
@@ -51,7 +51,7 @@ async function page(navigateur, options, prefs) {
 }
 
 const attendre = (p) => p.waitForTimeout(600);
-/** « + » → un sport, une famille ou « Tous mes sports ». */
+/** « + » → un sport, une famille ou « Tous les sports ». */
 const voir = async (p, nom) => {
   await p.getByRole('button', { name: 'Voir autre chose', exact: true }).click(); await attendre(p);
   await p.locator('.autre-chose').getByRole('button', { name: nom, exact: true }).click(); await attendre(p);
@@ -101,7 +101,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#agenda'); await attendre(p);
-    await afficher(p, 'Tous mes sports');
+    await afficher(p, 'Tous les sports');
     const liens = await p.locator('a[target="_blank"]:not(.lien-agenda)').evaluateAll((as) => as.map((a) => ({ href: a.href, rel: a.rel })));
     ok(liens.length > 0, `${liens.length} liens vers les chaînes trouvés`);
     ok(liens.every((l) => l.href.startsWith('https://') && /noopener/.test(l.rel) && /noreferrer/.test(l.rel)), 'tous en https, avec noopener noreferrer');
@@ -130,26 +130,38 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   {
     const p = await page(nav, devices['Pixel 7']);
     await p.goto(BASE); await attendre(p);
-    ok(await p.locator('h1').textContent() === 'Quelles équipes aimez-vous ?' && await p.getByRole('button', { name: 'Passer pour l’instant' }).count() === 1, 'premier lancement : une seule question, qu’on peut passer');
+    ok(await p.locator('h1').textContent() === 'Mes favoris' && await p.getByRole('heading', { name: 'Quelles équipes aimez-vous ?' }).count() === 1 && await p.locator('a.onglet').count() === 3, 'premier lancement : « Mes favoris », une seule question, les 3 onglets déjà là');
     const coche = (nom) => p.getByRole('checkbox', { name: nom });
     const champ = p.getByRole('searchbox');
-    ok((await p.locator('main h2').allTextContents()).join('|') === 'Équipes de France|Grandes compétitions' && await p.getByText('Changer de ville').count() === 0, 'il propose des équipes de France et des compétitions, sans parler de ville');
+    ok(await p.locator('.lignes-favoris li').count() === 9 && await p.getByText('Changer de ville').count() === 0, 'il propose des équipes de France et des compétitions, sans parler de ville');
     await champ.fill('gap'); await attendre(p);
     ok(await coche(/^Rapaces de Gap/).count() === 1 && await coche(/^Gap Handball/).count() === 1, 'chercher « gap » : les clubs de la ville');
+    await champ.fill('hockey'); await attendre(p);
+    ok(await coche(/Ligue Magnus/).count() === 1 && await coche(/^Rapaces de Gap/).count() === 1, 'chercher un sport : ses équipes et ses compétitions');
     await champ.fill(''); await attendre(p);
-    await coche(/^XV de France Rugby/).click(); await attendre(p);
-    ok(await coche(/^XV de France Rugby/).getAttribute('aria-checked') === 'true' && await p.getByRole('button', { name: 'C’est parti (1 favori)' }).count() === 1, 'une coche, et le compte de favoris sur le bouton');
+    const xv = coche(/^XV de France Rugby/).last();
+    const avant = await xv.evaluate((x) => x.getBoundingClientRect().top);
+    await xv.click(); await attendre(p);
+    const apres = await xv.evaluate((x) => x.getBoundingClientRect().top);
+    ok(await xv.getAttribute('aria-checked') === 'true' && await p.locator('.resume-favori').count() === 1 && Math.abs(avant - apres) < 2, `cœur touché : la carte s’ajoute au-dessus, l’idée reste sous le doigt (${Math.round(avant)} → ${Math.round(apres)})`);
     await champ.pressSequentially('roussel camille', { delay: 20 }); await attendre(p);
     ok(await champ.inputValue() === 'roussel camille' && await champ.evaluate((x) => x === document.activeElement) && await coche(/^Camille Roussel/).count() === 1, 'recherche unique : un athlète, mots dans le désordre, saisie jamais coupée');
+    await coche(/^Camille Roussel/).focus(); await p.keyboard.press('Space'); await attendre(p);
+    ok(await coche(/^Camille Roussel/).evaluate((x) => x === document.activeElement && x.getAttribute('aria-checked') === 'true'), 'au clavier : le cœur se remplit, la sélection reste en place');
     await champ.fill('<img src=x onerror=alert(1)>'); await attendre(p);
     ok(await p.getByText('Aucun résultat.').count() === 1 && await p.locator('main img').count() === 0, 'saisie piégée : aucun résultat, rien d’exécuté');
-    await champ.fill(''); await attendre(p);
+    await p.getByRole('button', { name: 'Effacer la recherche' }).click(); await attendre(p);
+    ok(await p.locator('.resume-favori').count() === 2 && await champ.evaluate((x) => x === document.activeElement), 'recherche effacée : mes deux favoris ont leur carte');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
-    await p.getByRole('button', { name: /^C’est parti/ }).click(); await attendre(p);
-    ok(await p.locator('h1').first().textContent() === 'Agenda', 'puis l’Agenda');
-    await p.reload(); await attendre(p);
-    const prefs = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
-    ok(prefs.suivis.includes('edf-rugby-h') && prefs.sports.includes('rugby') && prefs.bienvenueFaite === true, 'choix gardés après réouverture');
+    await p.locator('a.onglet', { hasText: 'Agenda' }).click(); await attendre(p);
+    ok(await p.locator('h1').first().textContent() === 'Agenda' && await p.locator('.puce-favoris').getAttribute('aria-pressed') === 'true', 'puis l’Agenda, sur mes favoris');
+    await p.goto(BASE + '#accueil'); await p.reload(); await attendre(p);
+    const prefs = await lirePrefs(p);
+    ok(await p.locator('h1').first().textContent() === 'Agenda' && prefs.suivis.includes('edf-rugby-h') && prefs.bienvenueFaite === true, 'à la réouverture : l’Agenda, choix gardés');
+    ok(Object.keys(prefs).sort().join() === 'bienvenueFaite,suivis,theme', 'sur le téléphone : seulement mes favoris et le thème');
+    await p.goto(BASE + '#bienvenue'); await attendre(p);
+    ok(await p.locator('h1').textContent() === 'Mes favoris', 'ancienne adresse #bienvenue : mène à « Mes favoris »');
+    await p.goto(BASE + '#agenda'); await attendre(p);
     await p.goto(BASE + '#competition-f1'); await attendre(p);
     await p.getByRole('button', { name: 'Classement' }).click(); await attendre(p);
     ok(await p.locator('table').count() > 0, 'lien partagé #competition-f1 : fiche et classement');
@@ -177,8 +189,8 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.getByRole('button', { name: 'Filtrer' }).count() === 0 && await p.locator('header .filtres > *').count() === 1 && !/\bTou[st]\b/.test(await p.locator('header').innerText()), 'Agenda : une seule rangée en haut, sans filtre, sans « Tout » ni « Tous »');
     const justifiees = await p.locator('.ligne').evaluateAll((ls) => ls.every((l) => l.querySelector('.coeur.actif') || l.querySelector('.pour')));
     ok(justifiees, 'Agenda « Mes favoris » : chaque ligne a un cœur plein ou dit quel favori est concerné');
-    await afficher(p, 'Tous mes sports');
-    ok(await p.locator('.ligne').evaluateAll((ls) => ls.some((l) => !l.querySelector('.coeur.actif') && !l.querySelector('.pour'))), `Agenda, « Tous mes sports » : le reste est toujours accessible (${await p.locator('.ligne').count()} lignes)`);
+    await afficher(p, 'Tous les sports');
+    ok(await p.locator('.ligne').evaluateAll((ls) => ls.some((l) => !l.querySelector('.coeur.actif') && !l.querySelector('.pour'))), `Agenda, « Tous les sports » : le reste est toujours accessible (${await p.locator('.ligne').count()} lignes)`);
     // Un cœur touché : favori enregistré, message ; retouché : retiré, « Annuler » le remet à sa place
     const vide = p.locator('main .coeur[aria-pressed="false"][data-coeur^="hand:"]').first();
     const id = await vide.getAttribute('data-coeur');
@@ -194,7 +206,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok((await lirePrefs(p)).suivis[0] === 'hockey:rapaces-de-gap', '« Annuler » le remet, à la même place');
     // Filtres rangés dans une fenêtre, rappelés sous les boutons
     await p.goto(BASE + '#agenda'); await attendre(p);
-    await afficher(p, 'Tous mes sports'); await filtrer(p, 'Femmes');
+    await afficher(p, 'Tous les sports'); await filtrer(p, 'Femmes');
     ok(await p.locator('.filtres-actifs').getByText('Femmes').count() === 1, 'le filtre choisi est rappelé en haut de la liste');
     await p.getByRole('button', { name: 'Effacer' }).click(); await attendre(p);
     ok(await p.locator('.filtres-actifs').count() === 0, '« Effacer » retire les filtres');
@@ -282,7 +294,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
       ok(manquants.length === 0, `${onglet}, « Mes favoris » : chaque favori est visible` + (manquants.length ? ' ; absents : ' + manquants.join(', ') : ''));
     }
     // Un favori est encore choisi dans la rangée : en ajouter un autre ramène à tous mes favoris.
-    await afficher(q, 'Tous mes sports');
+    await afficher(q, 'Tous les sports');
     await q.locator('main .coeur:not(.actif)').first().click(); await attendre(q);
     await afficher(q, 'Mes favoris');
     ok((await lirePrefs(q)).suivis.length === PREFS.suivis.length + 1 && await q.locator('.rangee [data-favori="tous"]').getAttribute('aria-pressed') === 'true', 'favori ajouté : la liste revient sur tous mes favoris');
@@ -297,11 +309,11 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   }
   {
     // Anciens réglages (accueil personnalisé, ville, rayon) : lus sans erreur ; la ville est effacée du téléphone, aucun favori n'est perdu.
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Embrun'], rayon: 60, ordre: ['pres', 'res', 'rdv', 'auj'], masques: ['res', 'auj'] });
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, villes: ['Gap', 'Embrun'], rayon: 60, sports: ['foot', 'hand'], ordre: ['pres', 'res', 'rdv', 'auj'], masques: ['res', 'auj'] });
     await p.goto(BASE + '#suivis'); await attendre(p);
     const lu = await lirePrefs(p);
-    ok(lu.suivis.join() === PREFS.suivis.join() && lu.sports.join() === PREFS.sports.join() && await p.locator('.resume-favori').count() === PREFS.suivis.length && p.erreurs.length === 0, 'anciens réglages : favoris et sports gardés, sans erreur');
-    ok(!('villes' in lu) && !('rayon' in lu) && !('ordre' in lu), 'ville et rayon effacés du téléphone à l’ouverture');
+    ok(lu.suivis.join() === PREFS.suivis.join() && await p.locator('.resume-favori').count() === PREFS.suivis.length && p.erreurs.length === 0, 'anciens réglages : tous les favoris gardés, sans erreur');
+    ok(!['villes', 'rayon', 'ordre', 'sports'].some((x) => x in lu), 'ville, rayon et anciens sports effacés du téléphone à l’ouverture');
     await p.context().close();
   }
   {
@@ -313,7 +325,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
         `${e} sans favori : tous les matchs (${await p.locator('.ligne').count()} lignes) et une invitation, sans boutons inutiles`);
     }
     await p.getByRole('link', { name: 'Choisissez vos favoris' }).click(); await attendre(p);
-    ok(await p.locator('h1').first().textContent() === 'Mes favoris' && await p.getByText(/Aucun favori pour l’instant/).count() === 1, 'l’invitation mène à « Mes favoris »');
+    ok(await p.locator('h1').first().textContent() === 'Mes favoris' && await p.getByRole('heading', { name: 'Quelles équipes aimez-vous ?' }).count() === 1, 'l’invitation mène à « Mes favoris », avec une explication');
     // Retirer son dernier favori alors que « Mes favoris » est choisi : on retombe sur tout
     await p.goto(BASE + '#agenda'); await attendre(p);
     const c = p.locator('main .coeur').first(); await c.click(); await attendre(p);
@@ -325,12 +337,6 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.locator('.ligne').count() > 0 && await p.getByRole('link', { name: 'Choisissez vos favoris' }).count() === 1, 'dernier favori retiré : tout s’affiche de nouveau');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
-    const rien = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [], sports: [] });
-    for (const e of ['#agenda', '#resultats']) {
-      await rien.goto(BASE + e); await attendre(rien);
-      ok(await rien.locator('.ligne').count() > 0 || await rien.getByRole('link', { name: 'Choisir mes sports' }).count() === 1, `${e} sans favori ni sport : un bouton pour choisir, pas de page vide`);
-    }
-    await rien.context().close();
   }
 
   console.log('5 ter bis. Rangée unique et bouton « + » (étape 24)');
@@ -360,20 +366,21 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.locator('.filtres-actifs').getByText('À l’étranger').count() === 1, 'En France / À l’étranger : disponible pour une épreuve');
     await p.locator('.rangee [data-favori="hockey:rapaces-de-gap"]').click(); await attendre(p);
     ok(await sport.count() === 0 && (await p.locator('.ligne').allTextContents()).every((t) => t.includes('Rapaces de Gap')), 'd’un sport à un favori en un seul geste');
-    const libres = await p.evaluate(async () => { const m = await import(new URL('js/modele.js', document.baseURI)); return m.ETAT.index.sports.filter((x) => !m.ETAT.prefs.sports.includes(x.id)).map((x) => [x.id, m.nomLongSport(x.id)]); });
-    await plus.click(); await p.getByRole('button', { name: 'Autre sport' }).click(); await attendre(p);
-    await p.locator('.feuille .choix').filter({ hasText: libres[0][1] }).first().click(); await attendre(p);
-    ok((await lirePrefs(p)).sports.includes(libres[0][0]) && await sport.textContent() === libres[0][1], `« Autre sport » : ${libres[0][1]} rejoint mes sports et s’affiche`);
+    ok(await p.evaluate(async () => { const m = await import(new URL('js/modele.js', document.baseURI)); return !m.ETAT.parSport.has('motocross'); }), 'un sport jamais regardé n’est pas téléchargé');
+    await plus.click();
+    ok(await p.locator('.autre-chose .grille-choix').first().locator('button').count() === 15 && await p.getByRole('button', { name: 'Autre sport' }).count() === 0, '« + » : les 15 sports, sans réglage à faire');
+    await p.locator('.autre-chose').getByRole('button', { name: 'Motocross', exact: true }).click(); await attendre(p);
+    ok(await sport.textContent() === 'Motocross' && await p.locator('.ligne').count() > 0, 'un sport jamais regardé : ses dates arrivent');
     await plus.click(); await p.getByRole('link', { name: 'Ajouter un favori' }).click(); await attendre(p);
     ok(await p.locator('h1').first().textContent() === 'Mes favoris' && await p.locator('#feuille').isHidden(), '« Ajouter un favori » mène à « Mes favoris »');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
-    // Sans favori : choisir un sport, puis revenir à tous mes sports ; un favori ajouté passe ensuite en premier
+    // Sans favori : choisir un sport, puis revenir à tous les sports ; un favori ajouté passe ensuite en premier
     const v = await page(nav, { ...devices['iPhone SE'], viewport: { width: 320, height: 568 } }, { ...PREFS, suivis: [] });
     await v.goto(BASE + '#agenda'); await attendre(v);
-    ok(await v.locator('.puce-sport').textContent() === 'Tous mes sports', 'sans favori : la rangée dit « Tous mes sports »');
+    ok(await v.locator('.puce-sport').textContent() === 'Tous les sports', 'sans favori : la rangée dit « Tous les sports »');
     await voir(v, 'Football'); await v.locator('.puce-sport').click(); await attendre(v);
-    ok(await v.locator('.puce-sport').textContent() === 'Tous mes sports', 'sans favori : la croix ramène à tous mes sports');
+    ok(await v.locator('.puce-sport').textContent() === 'Tous les sports', 'sans favori : la croix ramène à tous les sports');
     ok(await v.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'téléphone étroit (320 px) : aucun débordement');
     await v.context().close();
   }
@@ -381,7 +388,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   console.log('5 quater. Ajouter à mon agenda (étape 19)');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
-    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous mes sports');
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous les sports');
     const liens = await p.locator('.lien-agenda').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
     ok(liens.length > 0 && liens.every(([u, t, r]) => u.startsWith(BASE + 'data/agenda/') && t === '_blank' && r.includes('noopener')), `Agenda : un lien « Ajouter » par événement à venir, sur ce site (${liens.length})`);
     const reponses = await Promise.all(liens.map(([u]) => p.request.get(u)));
@@ -482,15 +489,17 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(!p.requetes.some((u) => /villes\.json/.test(u)), 'la liste des villes n’est plus téléchargée');
     await p.goto(BASE + '#suivis'); await attendre(p);
     ok(await p.getByText(/Mes villes|près de chez moi|Me localiser|Rayon/i).count() === 0, 'Mes favoris : plus aucun réglage de ville');
-    const chercher = async (texte) => { await p.getByRole('button', { name: 'Une équipe', exact: true }).click(); await p.locator('.feuille input[type=search]').fill(texte); await p.waitForTimeout(150); return p.locator('.feuille .choix'); };
+    const chercher = async (texte) => { await p.locator('.champ').fill(texte); await p.waitForTimeout(150); return p.locator('.lignes-favoris li:visible'); };
     let choix = await chercher('gap');
     const noms = await choix.locator('.choix-nom').allTextContents();
-    ok(['Gap Handball', 'Gap Foot 05', 'Gap Hautes-Alpes Rugby'].every((n) => noms.includes(n)) && !noms.includes('Rapaces de Gap'), `chercher « gap » : les clubs de la ville, sauf ceux déjà favoris (${noms.join(', ')})`);
+    ok(['Gap Handball', 'Gap Foot 05', 'Gap Hautes-Alpes Rugby'].every((n) => noms.includes(n)) && await choix.filter({ hasText: 'Rapaces de Gap' }).locator('[aria-checked="true"]').count() === 1, `chercher « gap » : les clubs de la ville, cœur déjà plein pour un favori (${noms.join(', ')})`);
     const foot = choix.filter({ hasText: 'Gap Foot 05' });
     const actus = await foot.locator('a').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
     ok(actus.length === 1 && actus[0][0].startsWith('https://') && actus[0][1] === '_blank' && actus[0][2] === 'noopener noreferrer' && await foot.getByText(/calendrier pas disponible/).count() === 1, 'club sans calendrier : dit clairement, avec un lien « Actus »');
-    await choix.filter({ hasText: 'Gap Handball' }).first().click(); await attendre(p);
-    ok((await lirePrefs(p)).suivis.includes('hand:gap-handball') && await p.locator('.resume-favori').filter({ hasText: 'Gap Handball' }).count() === 1, 'toucher un club : favori, avec sa carte');
+    await choix.filter({ hasText: 'Gap Handball' }).first().locator('button').click(); await attendre(p);
+    ok((await lirePrefs(p)).suivis.includes('hand:gap-handball') && await choix.filter({ hasText: 'Gap Handball' }).first().locator('[aria-checked="true"]').count() === 1, 'toucher un club : son cœur se remplit, la recherche reste ouverte');
+    await p.getByRole('button', { name: 'Effacer la recherche' }).click(); await attendre(p);
+    ok(await p.locator('.champ').inputValue() === '' && await p.locator('.resume-favori').filter({ hasText: 'Gap Handball' }).count() === 1, 'recherche effacée : le club a sa carte');
     choix = await chercher('embrun');
     ok(await choix.count() > 0, 'chercher « embrun » : son club');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
@@ -522,7 +531,6 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     for (const ecran of ['#accueil', '#agenda', '#resultats', '#equipe-hand%3Agap-handball', '#competition-f1', '#suivis']) {
       await p.goto(BASE + ecran); await attendre(p);
     }
-    await p.getByRole('button', { name: 'Une équipe', exact: true }).click();
     const champ = p.locator('input[type=search]');
     await champ.fill('x'.repeat(200));
     ok((await champ.inputValue()).length <= 40, 'recherche : une saisie de 200 caractères est coupée à 40');
@@ -549,13 +557,13 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.getByRole('button', { name: 'Mes favoris', exact: true }).getAttribute('aria-pressed') === 'true', 'Résultats : s’ouvre sur mes favoris quand j’en ai');
     ok(await p.locator('.ligne').count() > 0 && await p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' }).locator('.score-case').count() > 0, 'Résultats « Mes favoris » : une liste, avec les scores');
     ok(await p.locator('.pour').filter({ hasText: /^Camille Roussel : \d+(er|e)$/ }).count() > 0, 'Résultats : la place de l’athlète favorite est écrite au-dessus de la course');
-    await afficher(p, 'Tous mes sports');
+    await afficher(p, 'Tous les sports');
     const comps = p.locator('.bloc-competition');
     ok(await comps.count() > 0 && await comps.first().locator('.lien-suite').count() === 1 && await comps.first().locator('.tete-competition .coeur').count() === 1,
-      `Résultats « Tous mes sports » : la dernière journée de chaque compétition (${await comps.count()}), avec un cœur et un lien pour tout voir`);
-    ok(await p.locator('.bloc-competition .ligne').count() <= (await comps.count()) * 3, 'Résultats « Tous mes sports » : 3 lignes au plus par compétition (page courte)');
+      `Résultats « Tous les sports » : la dernière journée de chaque compétition (${await comps.count()}), avec un cœur et un lien pour tout voir`);
+    ok(await p.locator('.bloc-competition .ligne').count() <= (await comps.count()) * 3, 'Résultats « Tous les sports » : 3 lignes au plus par compétition (page courte)');
     await p.goto(BASE + '#suivis'); await attendre(p);
-    const cartes = p.locator('.bloc-favoris .resume-favori');
+    const cartes = p.locator('.resume-favori');
     ok(await cartes.count() === PREFS.suivis.length, `Mes favoris : une carte par favori (${await cartes.count()} sur ${PREFS.suivis.length})`);
     ok(await cartes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Mes favoris : la forme de l’athlète favorite (places des dernières courses)');
     await cartes.filter({ hasText: 'Rapaces' }).locator('a').click(); await attendre(p);
@@ -572,31 +580,22 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(convertis.join(',') === 'hand:metz-handball-f,foot:paris-saint-germain', `anciens suivis convertis une fois (${convertis.join(', ')})`);
     await ancien.context().close();
     // Équipes féminines : leur propre identifiant (« -f »), pour ne pas mélanger l'OM et l'OM féminin
-    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous mes sports');
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous les sports');
     const fem = p.locator('a.equipe:has(abbr.mention-f)').first();
     ok(await fem.count() === 0 || (await fem.getAttribute('href')).endsWith('-f'), 'une équipe féminine a son propre lien (identifiant en « -f »)');
 
-    // Suivre un athlète : choix du sport, recherche à 2 lettres, filtres
+    // Suivre un athlète : la même recherche que pour une équipe
     await p.goto(BASE + '#suivis'); await attendre(p);
-    await p.getByRole('button', { name: 'Un athlète' }).click(); await attendre(p);
-    const feuille = p.locator('.feuille');
-    await feuille.getByRole('button', { name: 'Ski alpin', exact: true }).click(); await attendre(p);
-    ok(requetes.some((u) => u.endsWith('/data/athletes/ski_alpin.json')), 'la liste des skieurs alpins est chargée à la demande');
-    const champ = feuille.locator('input[type=search]');
-    await champ.fill('fic'); await p.waitForTimeout(300);
-    const noms = await feuille.locator('.choix-nom').allTextContents();
-    ok(noms.includes('Alexis Fictif') && !noms.includes('Camille Fictive') && !noms.includes('Jonas Exemple'),
-      'recherche « fic » : les skieurs alpins de la liste officielle (pas la biathlète)');
+    const champ = p.locator('.champ');
+    await champ.fill('fic'); await attendre(p);
+    ok(requetes.some((u) => u.endsWith('/data/athletes/ski_alpin.json')), 'les listes d’athlètes sont chargées à la première recherche');
+    const trouves = p.locator('.lignes-favoris li:visible');
+    const noms = await trouves.locator('.choix-nom').allTextContents();
+    ok(noms.includes('Alexis Fictif') && noms.includes('Camille Fictive') && !noms.includes('Jonas Exemple'), 'recherche « fic » : les athlètes de ce nom, tous sports');
     ok(!noms.some((n) => /<|script/i.test(n)), 'aucun nom piégé dans la liste');
-    await champ.fill('');
-    await feuille.getByRole('button', { name: 'Juniors seulement' }).click(); await p.waitForTimeout(300);
-    const juniors = await feuille.locator('.choix-detail').allTextContents();
-    ok(juniors.length > 0 && juniors.every((d) => d.includes('Junior')), 'filtre « Juniors » : seulement des juniors');
-    await feuille.getByRole('button', { name: 'Toutes', exact: true }).click();
-    await feuille.getByRole('button', { name: 'Français seulement' }).click(); await champ.fill('ex'); await p.waitForTimeout(300);
-    ok(!(await feuille.locator('.choix-nom').allTextContents()).includes('Jonas Exemple'), 'filtre « Français » : l’étranger n’apparaît plus');
-    await feuille.getByRole('button', { name: 'Tous', exact: true }).click(); await champ.fill('fictif'); await p.waitForTimeout(300);
-    await feuille.getByRole('button', { name: /Alexis Fictif/ }).click(); await attendre(p);
+    await champ.fill('fictif ski alpin'); await p.waitForTimeout(300);
+    ok((await trouves.locator('.choix-nom').allTextContents()).join() === 'Alexis Fictif', 'nom et sport ensemble : un seul résultat');
+    await trouves.getByRole('checkbox', { name: /Alexis Fictif/ }).click(); await attendre(p);
     const prefs = await p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
     ok(prefs.suivis.includes('ski_alpin:alexis-fictif'), 'l’athlète choisi est suivi (enregistré sur le téléphone)');
     await p.goto(BASE + '#athlete-ski_alpin%3Aalexis-fictif'); await attendre(p);
@@ -608,14 +607,14 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
 
     const vide = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [] });
     await vide.goto(BASE + '#resultats'); await attendre(vide);
-    ok(await vide.locator('.bloc-competition').count() > 0, 'sans favori : Résultats s’ouvre sur « Tous mes sports », pas sur une page vide');
+    ok(await vide.locator('.bloc-competition').count() > 0, 'sans favori : Résultats s’ouvre sur « Tous les sports », pas sur une page vide');
     await vide.context().close();
   }
 
   console.log('6 undecies. Classements : petit classement dans les Résultats, classement complet dans la fiche');
   {
     const suivis = ['hockey:rapaces-de-gap', 'hockey:dragons-de-rouen', 'rugby:section-paloise', 'hand:gap-handball', 'comp:f1', 'comp:motogp'];
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: ['hockey', 'rugby', 'hand', 'f1', 'moto'], suivis });
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis });
     const favori = async (id) => { await p.locator(`.rangee [data-favori="${id}"]`).click(); await attendre(p); };
     const cartes = p.locator('.carte-classement');
     const titres = async () => (await cartes.locator('h2').allTextContents()).join('|');
@@ -696,7 +695,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
 
   console.log('6 septies. Hockey (site de la FFHG) et Mondial de hand (site de l’IHF)');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'hand'] });
+    const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#competition-magnus'); await attendre(p);
     await p.getByText('Classement', { exact: true }).first().click(); await attendre(p);
     const ligneGap = p.locator('section.classement tr').filter({ hasText: 'Rapaces de Gap' });
@@ -720,19 +719,17 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
       suivis: ['edf-ski-f', 'ski:camille-roussel', 'ski:alexis-fictif', 'cyclisme:julien-fictif', 'hockey:rapaces-de-gap'] });
     await ancien.goto(BASE + '#suivis'); await attendre(ancien);
     const conv = await ancien.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
-    ok(conv.sports.join(',') === 'ski_alpin,biathlon,cyclisme_route,cyclocross,foot', `anciens sports convertis (${conv.sports.join(', ')})`);
     ok(conv.suivis.join(',') === 'edf-ski_alpin-f,edf-biathlon-f,biathlon:camille-roussel,ski_alpin:alexis-fictif,cyclisme_route:julien-fictif,hockey:rapaces-de-gap',
       `anciens suivis convertis vers le bon sport (${conv.suivis.join(', ')})`);
     ok(await ancien.getByText('Camille Roussel').count() > 0 && await ancien.getByText('Alexis Fictif').count() > 0, 'Mes favoris : les athlètes convertis sont toujours là');
     ok(ancien.erreurs.length === 0, 'conversion sans erreur' + (ancien.erreurs.length ? ' : ' + ancien.erreurs.join(' | ') : ''));
     await ancien.context().close();
 
-    const six = ['cyclisme_route', 'cyclocross', 'vtt', 'ski_alpin', 'ski_nordique', 'biathlon'];
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: six });
-    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous mes sports');
+    const p = await page(nav, devices['iPhone 13'], PREFS);
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous les sports');
     await p.getByRole('button', { name: 'Voir autre chose', exact: true }).click(); await attendre(p);
     const tuiles = await p.locator('.autre-chose .tuile-choix').allTextContents();
-    ok(['Vélo route', 'Cyclocross', 'VTT', 'Tous mes sports', 'Cyclisme', 'Ski et biathlon'].every((n) => tuiles.includes(n)), `« + » : chaque sport, puis les familles de plusieurs sports (${tuiles.join(', ')})`);
+    ok(['Vélo route', 'Cyclocross', 'VTT', 'Tous les sports', 'Cyclisme', 'Ski et biathlon'].every((n) => tuiles.includes(n)), `« + » : chaque sport, puis les familles de plusieurs sports (${tuiles.join(', ')})`);
     await p.locator('.autre-chose').getByRole('button', { name: 'Cyclisme', exact: true }).click(); await attendre(p);
     const titreRangee = () => p.locator('.puce-sport.actif').textContent();
     ok(await titreRangee() === 'Cyclisme', 'une famille entière se choisit d’un geste');
@@ -760,24 +757,22 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
 
   console.log('6 nonies. Simplification (étape 14) : familles de sports, championnats amateurs cachés, programme TV à vérifier');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [...PREFS.suivis, 'hand:gap-handball'], sports: ['hand', 'hockey'] });
-    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous mes sports');
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [...PREFS.suivis, 'hand:gap-handball'] });
+    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous les sports');
     ok(await p.getByText('Frontignan Thau Handball N3').count() === 0, 'Agenda : un match amateur est caché par défaut');
     ok(await p.getByText('Gap Handball').count() > 0, 'Agenda : le match amateur de mon club favori reste affiché');
     ok(await p.locator('.tv-note').count() > 0, 'Agenda : « Programme TV à vérifier » quand les chaînes ne sont pas confirmées');
     await filtrer(p, /amateurs : masqués/);
     ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « Championnats amateurs » les affiche');
     await p.goto(BASE + '#suivis'); await attendre(p);
-    ok(await p.locator('.sous-titre-famille').count() === 6, 'Mes favoris : « Mes sports » rangés en 6 familles');
-    ok(await p.locator('.grille-sports .tuile-sport').count() === 15, 'Mes favoris : les 15 sports restent choisissables');
+    ok(await p.getByText(/Mes sports|premier écran/).count() === 0 && (await p.locator('main h2').allTextContents()).join('|') === 'Idées à ajouter|Affichage|Mes données', 'Mes favoris : plus de choix des sports, trois rubriques sous les cartes');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
 
   console.log('6 decies. Première division seulement (étape 15) : coupes, classement de Ligue 1, suivis d’équipes disparues');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'foot', 'rugby'],
-      suivis: ['foot:dijon', 'comp:ligue2', 'rugby:pro-d2-fantome', 'edf-foot-h'] });
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: ['foot:dijon', 'comp:ligue2', 'rugby:pro-d2-fantome', 'edf-foot-h'] });
     await p.goto(BASE + '#competition-ligue1'); await attendre(p);
     await p.getByText('Classement', { exact: true }).first().click(); await attendre(p);
     const ligne = p.locator('section.classement tr').filter({ hasText: 'Paris Saint-Germain' });
@@ -799,7 +794,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
 
   console.log('6 undecies. Contenus 2027 (étape 16) : Six Nations, natation');
   {
-    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: [...PREFS.sports, 'rugby', 'natation'] });
+    const p = await page(nav, devices['iPhone 13'], PREFS);
     await p.goto(BASE + '#competition-six_nations'); await attendre(p);
     await p.getByText('Calendrier', { exact: true }).first().click(); await attendre(p);
     ok(await p.getByText('Irlande').count() > 0 && await p.getByText('Ireland').count() === 0, 'Six Nations : France – Irlande à venir, noms en français');

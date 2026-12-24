@@ -191,10 +191,10 @@ export function concerne(id, e) {
   return !g || e.genre === g || e.genre === 'mixte';
 }
 
-/** Sports à charger : mes sports + ceux de mes suivis (une équipe de France de rugby, etc.). */
-export function sportsUtiles(prefs = ETAT.prefs) {
-  const s = new Set(prefs.sports);
-  for (const id of prefs.suivis) {
+/** Sports de mes favoris (une équipe de France de rugby, etc.). */
+export function sportsDesFavoris() {
+  const s = new Set();
+  for (const id of ETAT.prefs.suivis) {
     if (estEdf(id)) s.add(partiesEdf(id).sport);
     else if (id.startsWith('comp:')) { const c = competition(id.slice(5)); if (c) s.add(c.sport); }
     else s.add(id.split(':')[0]);

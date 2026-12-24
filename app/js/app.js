@@ -3,15 +3,14 @@
 import { h, icone, dateMaj } from './outils.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
-import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
+import { ETAT, sport, sportsDesFavoris, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
 import { ACTIONS } from './composants.js';
-import { oublierChoix, changerEcran } from './vues/filtres.js';
+import { oublierChoix, changerEcran, sportsRegardes } from './vues/filtres.js';
 import { oublierEchecs } from './vues/classements.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
 import * as suivis from './vues/suivis.js';
 import * as fiches from './vues/fiches.js';
-import * as bienvenue from './vues/bienvenue.js';
 
 const ONGLETS = [
   { id: 'agenda', label: 'Agenda', icone: 'agenda', vue: agenda },
@@ -27,7 +26,7 @@ const $ = (id) => document.getElementById(id);
 function lireRoute() {
   let brut = '';
   try { brut = decodeURIComponent(location.hash.slice(1) || ''); } catch { /* adresse mal formée (« %E0 ») : l'Agenda */ }
-  if (/^bienvenue(-[123])?$/.test(brut)) return { type: 'bienvenue' };  // -1 à -3 : anciens écrans, un seul depuis l'étape 20
+  if (/^bienvenue(-[123])?$/.test(brut)) return { type: 'onglet', onglet: ONGLETS.find((o) => o.id === 'suivis') };  // ancien premier écran, dans « Mes favoris » depuis l'étape 26
   const onglet = ONGLETS.find((o) => o.id === brut);
   if (onglet) return { type: 'onglet', onglet };
   const m = brut.match(/^([a-z]+)-(.{1,80})$/);
@@ -51,15 +50,13 @@ export function majPrefs(patch) {
   rendre();
 }
 
-/** `discret` : sans message, quand l'écran montre déjà la coche (premier lancement). */
-export function basculerSuivi(id, { discret = false } = {}) {
+export function basculerSuivi(id) {
   if (!P.idValide(id)) return;
   const avant = ETAT.prefs.suivis;
   const retire = avant.includes(id);
   if (!retire && avant.length >= 200) { annoncer('200 favoris au plus : retirez-en un d’abord.'); return; }
   if (!retire) oublierChoix();
   majPrefs({ suivis: retire ? avant.filter((x) => x !== id) : avant.concat(id) });
-  if (discret) return;
   annoncer(`${nomSuivi(id)} : ${retire ? 'retiré de' : 'ajouté à'} mes favoris`, retire ? () => {
     if (!ETAT.prefs.suivis.includes(id)) {  // remis à sa place d'origine
       const s = ETAT.prefs.suivis.slice();
@@ -90,7 +87,7 @@ function appliquerTheme() {
 }
 
 async function chargerUtiles() {
-  const attendus = sportsUtiles().filter((id) => !ETAT.parSport.has(id));
+  const attendus = [...new Set([...sportsDesFavoris(), ...sportsRegardes()])].filter((id) => !ETAT.parSport.has(id));
   await Promise.all(attendus.map(async (id) => {
     const sport = ETAT.index.sports.find((s) => s.id === id);
     try {
@@ -127,7 +124,8 @@ async function chargerPourRoute() {
 }
 
 // ---- Affichage ----
-const ctx = () => ({ prefs: ETAT.prefs, majPrefs, basculerSuivi, aller, rendre, retour });
+const charger = () => chargerUtiles().then((change) => { if (change) rendre(); });
+const ctx = () => ({ prefs: ETAT.prefs, majPrefs, basculerSuivi, aller, rendre, retour, charger });
 
 function retour() {
   if (UI.historique > 0) history.back(); else aller('#' + UI.dernierOnglet);
@@ -175,21 +173,7 @@ export function rendre() {
   if (!ETAT.index) return;
   ETAT.maintenant = new Date();
   const route = lireRoute();
-  const appli = $('appli');
-  if (route.type === 'bienvenue' || (!ETAT.prefs.bienvenueFaite && route.type === 'onglet' && route.onglet.id === 'agenda')) {
-    appli.classList.add('mode-bienvenue');
-    const choixActif = positionCoeur();
-    const v = bienvenue.rendre(ctx());
-    if ($('contenu').firstChild !== v.contenu) {  // déjà à l'écran : on n'y touche pas, une saisie est peut-être en cours
-      $('entete').replaceChildren(v.tete);
-      $('contenu').replaceChildren(v.contenu);
-      $('nav').replaceChildren();
-      document.title = 'JayClem Sports';
-    }
-    if (choixActif) choixActif();
-    return;
-  }
-  appli.classList.remove('mode-bienvenue');
+  const coeurActif = positionCoeur();
   let vue;
   let actif = UI.dernierOnglet;
   if (route.type === 'fiche') {
@@ -199,7 +183,6 @@ export function rendre() {
     UI.dernierOnglet = actif;
     vue = route.onglet.vue.rendre(ctx());
   }
-  const coeurActif = positionCoeur();
   rendreNav(actif);
   rendreEntete(vue, route.type === 'fiche');
   const pied = h('footer', { class: 'pied' }, [
@@ -207,7 +190,11 @@ export function rendre() {
     ETAT.index.genereLe ? h('p', { texte: `Données mises à jour le ${dateMaj(ETAT.index.genereLe)}.` }) : null,
     ETAT.enErreur.size ? h('p', { class: 'alerte', texte: 'Certaines données n’ont pas pu être chargées. Vérifiez votre connexion.' }) : null,
   ]);
-  $('contenu').replaceChildren(vue.contenu, pied);
+  const zone = $('contenu');
+  if (zone.firstChild === vue.contenu) {  // « Mes favoris » déjà à l'écran : on n'y touche pas, une saisie est peut-être en cours
+    while (zone.lastChild !== vue.contenu) zone.lastChild.remove();
+    zone.append(pied);
+  } else zone.replaceChildren(vue.contenu, pied);
   if (coeurActif) coeurActif();
   document.title = (vue.titreDoc || vue.titre) + ' · JayClem Sports';
   rendu += 1;
@@ -272,14 +259,15 @@ async function demarrer() {
     ]));
     return;
   }
-  const connus = {
-    sports: new Set(ETAT.index.sports.map((s) => s.id)),
-    sportsParDefaut: ETAT.index.sports.filter((s) => s.defaut).map((s) => s.id),
-  };
-  ETAT.prefs = P.lire(connus);
+  ETAT.prefs = P.lire();
   convertirSuivisFeminins();
   await convertirAnciensSports();
-  if (P.aEnregistrer) P.ecrire(ETAT.prefs);  // anciens sports convertis, ancienne ville effacée
+  if (P.aEnregistrer) P.ecrire(ETAT.prefs);  // ancienne ville et anciens sports effacés
+  if (!ETAT.prefs.bienvenueFaite && lireRoute().onglet === ONGLETS[0]) {  // tout premier lancement : on choisit ses favoris ; ensuite, toujours l'Agenda
+    ETAT.prefs.bienvenueFaite = true;
+    P.ecrire(ETAT.prefs);
+    history.replaceState(null, '', '#suivis');
+  }
   appliquerTheme();
   rendre();
   await Promise.all([chargerUtiles(), chargerPourRoute()]);

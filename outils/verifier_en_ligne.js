@@ -66,7 +66,7 @@ async function page(nav, options, prefs) {
   const html = await accueil.text();
   ok(/Content-Security-Policy/.test(html) && /default-src 'self'/.test(html), 'politique de sécurité du contenu stricte (default-src \'self\')');
 
-  const PREFS = { bienvenueFaite: true, sports: index.sports.map((s) => s.id),
+  const PREFS = { bienvenueFaite: true,
     suivis: ['edf-foot-h', 'edf-rugby-h', 'comp:f1', ...(equipe ? [equipe.id] : [])].filter((x) => /^[a-z0-9:_-]+$/.test(x)) };
   const ecrans = ['accueil', 'agenda', 'resultats', 'suivis', 'competition-f1', 'equipe-edf-foot-h', 'equipe-edf-moto-m',
     ...(comp ? ['competition-' + comp.id] : []), ...(equipe ? ['equipe-' + equipe.id] : [])];
@@ -79,9 +79,9 @@ async function page(nav, options, prefs) {
       ok(titre && !/introuvable/i.test(titre), `#${e} s'affiche (« ${titre.trim()} »)`);
     }
     await p.goto(BASE + '#agenda'); await attendre(p);
-    await p.getByRole('button', { name: 'Voir autre chose' }).click(); await p.getByRole('button', { name: 'Tous mes sports', exact: true }).click(); await attendre(p);
+    await p.getByRole('button', { name: 'Voir autre chose' }).click(); await p.getByRole('button', { name: 'Tous les sports', exact: true }).click(); await attendre(p);
     ok(await p.locator('.coeur').count() > 0, 'des cœurs pour choisir ses favoris');
-    ok(await p.locator('.ligne').count() > 0, `l'Agenda « Tous mes sports » contient des matchs ou épreuves (${await p.locator('.ligne').count()})`);
+    ok(await p.locator('.ligne').count() > 0, `l'Agenda « Tous les sports » contient des matchs ou épreuves (${await p.locator('.ligne').count()})`);
     ok(p.erreurs.length === 0, 'aucune erreur ni blocage de sécurité' + (p.erreurs.length ? ' : ' + p.erreurs.slice(0, 3).join(' | ') : ''));
     const ailleurs = p.requetes.filter((u) => !u.startsWith(ORIGINE));
     ok(ailleurs.length === 0, 'aucune requête vers un autre site' + (ailleurs.length ? ' : ' + ailleurs.slice(0, 3).join(' ') : ''));
@@ -94,8 +94,8 @@ async function page(nav, options, prefs) {
   {
     const p = await page(nav, devices['iPhone 13']);
     await p.goto(BASE); await attendre(p);
-    ok(/Quelles équipes/.test(await p.locator('h1').first().textContent()), 'premier lancement : une seule question');
-    ok(await p.locator('.coche-ligne').count() > 3, `premier lancement : des équipes sont proposées (${await p.locator('.coche-ligne').count()})`);
+    ok(await p.getByRole('heading', { name: 'Quelles équipes aimez-vous ?' }).count() === 1, 'premier lancement : une seule question');
+    ok(await p.locator('.lignes-favoris li').count() > 3, `premier lancement : des équipes sont proposées (${await p.locator('.lignes-favoris li').count()})`);
     const manifeste = await (await brut.get(BASE + 'manifest.json')).json();
     ok(manifeste.name && manifeste.icons.some((i) => i.sizes === '512x512') && manifeste.display === 'standalone', `manifest installable (« ${manifeste.name} »)`);
     const portee = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready; return r.scope; });
