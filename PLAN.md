@@ -227,6 +227,9 @@ Chaque étape comporte sa vérification de sécurité.
     *Sécurité :* classements contrôlés par le robot puis par l'appli, écrits en texte seul ; aucun nouveau site, aucune clé ; ni date de naissance ni licence publiées.
 27. ✅ **Mes favoris simplifié** (24/12, demande du propriétaire) : plus de choix des sports ; premier écran fusionné avec cet onglet ; une seule recherche.
     *Sécurité :* encore moins de données gardées (favoris et thème) ; ce qui est tapé reste sur le téléphone, limité à 40 caractères.
+28. ✅ **Courses manquantes** (24/12, trouvé en préparant la suite) : ski, biathlon et VTT n'avaient qu'une petite partie de leurs courses. Trois causes corrigées
+    (anti-doublon trop sévère, courses sans heure, Tour de Ski), et une course annulée est maintenant écrite comme telle.
+    *Sécurité :* aucun nouveau site ni clé ; dates lues par format strict, une date invalide écarte la course.
 
 ## 5. Questions ouvertes
 

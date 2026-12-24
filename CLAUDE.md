@@ -479,12 +479,21 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 27 : courses manquantes (24/12/2026) — cache `jayclem-v22`, 259 tests, 324 contrôles navigateur
+  - défaut ancien : la clé anti-doublon « même nom, même année » supprimait les courses d'une même source (ski alpin : 16 publiées sur 85, biathlon 24 sur 58, VTT 9 sur 48).
+    Elle ne sert plus qu'entre **deux sources différentes** (`cle_annuelle()` dans `build.py`) ; une source n'est dédoublonnée que par identifiant ou « même jour, même nom »
+  - FIS : jour publié avant l'heure (`data-date` sans `data-iso-date`) → course sans heure ; heure avant 6 h → faute de frappe, ignorée ; Tour de Ski = catégorie `SWC` ;
+    lieux de nation `FIS` (total du Tour de Ski, des Quatre Tremplins) et « Overall » ignorés ; annulée = `status__item_cancelled`
+  - MotoGP : les « Sprint Race » de TheSportsDB sont écartées (celle d'Italie prenait la place du Grand Prix)
+  - **leçon : vérifier aussi ce qui manque**, pas seulement que ce qui est affiché est juste. Le journal du robot écrit le nombre d'événements écartés par source
+  - vérifié course par course sur les vrais sites (FIS, IBU, UCI) : 0 absente, 0 en double ; autres sports : seuls les matchs d'avant les 6 mois manquent, sauf 5 matchs du Top 14 dont ESPN n'a jamais donné le score
+  - [ ] recompter en ligne après la publication
 - [x] Étape 26 : « Mes favoris » simplifié (24/12/2026) — sans choix des sports, premier écran fusionné ; cache `jayclem-v20`, 232 tests, 306 contrôles navigateur
   - perdu volontairement : les boutons « Français » et « Juniors » de l'ancien choix d'athlète ; on tape « ski alpin france » ou « junior » avec le nom
 - [x] Étape 25 : classements (24/12/2026) — 1re proposition : affichage, sports d'équipe et bouton « + » en haut ; cache `jayclem-v19`, 232 tests, 303 contrôles navigateur
   - vérifié sur les vraies données du 24/12 : noms identiques aux matchs dans les 13 classements lus ; nombre de victoires recompté avec nos résultats
   - [x] 2e proposition : biathlon, ski alpin, fond, saut, combiné, cyclocross ; cache `jayclem-v21`, 252 tests, 321 contrôles navigateur ; vérifié sur les vraies sources du 24/12 (12 tableaux lus)
-  - [ ] contrôle en ligne des versions v20 et v21 à faire après leur publication
+  - [x] contrôle en ligne de la v21 (24/12, 10 h 40 ; v20 publiée avec elle) : 26 classements, 12 tableaux individuels identiques aux sites officiels, favoris gardés, premier lancement, 353 calendriers justes, 0 rejet, robot 27 min
 - [x] Étape 24 : 3 onglets, sans ville, une seule présentation (24/12/2026, demande du propriétaire : « on s'y perd ») — cache `jayclem-v18`,
   216 tests, 284 contrôles navigateur
   - bandeau du haut refait dans la même proposition (n°31) : une seule rangée et « + »

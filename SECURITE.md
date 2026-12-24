@@ -145,6 +145,7 @@ par ligne (voir CLAUDE.md).
     Recherche unique : 40 caractères au plus, comparée sur le téléphone aux listes publiques, jamais envoyée (testé avec une saisie piégée).
 33. **Classements individuels (24/12)** : mêmes sites que les résultats (IBU, FIS, UCI), aucune clé. Ces sites donnent aussi date de naissance, âge et numéro
     de licence : seuls la place, le nom, le pays et les points sont publiés (vérifié par un test). Page qui change, nom piégé ou ligne illisible : refusés (testé).
+34. **Courses manquantes (24/12)** : défaut de justesse, pas de fuite de données. Dates de la FIS lues par format strict (date piégée ou impossible : course écartée, testé).
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

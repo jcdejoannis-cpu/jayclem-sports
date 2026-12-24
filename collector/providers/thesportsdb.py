@@ -186,6 +186,8 @@ class TheSportsDB(Fournisseur):
             debut_iso = debut_depuis(ev)
             debut = lire_date(debut_iso)
             nom = ev.get("strEvent")
+            if competition["sport"] == "moto" and "sprint" in str(nom).lower():
+                continue  # une ligne par week-end : la course sprint du samedi prenait la place du Grand Prix
             statut = statut_depuis(ev) if ev.get("strStatus") or ev.get("strPostponed") == "yes" else None
             statut = statut or statut_par_dates(debut, None, self.maintenant)
             classement = None

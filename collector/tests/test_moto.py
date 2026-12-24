@@ -50,3 +50,13 @@ def test_pilotes_francais_dans_l_index(tmp_path):
     ids = {e["id"] for e in index["equipes_de_france"]}
     assert {"edf-moto-m", "edf-motocross-m"} <= ids
     assert not ids & {"edf-moto-h", "edf-moto-f", "edf-motocross-h", "edf-motocross-f"}
+
+
+def test_la_course_sprint_ne_remplace_pas_le_grand_prix(monkeypatch):
+    from providers.thesportsdb import TheSportsDB
+    f = TheSportsDB(hors_ligne=True, fixtures={})
+    monkeypatch.setattr(f, "_evenements_bruts", lambda c: [
+        {"idEvent": "1", "strEvent": "Italy Sprint Race", "strTimestamp": "2027-05-29T00:00:00"},
+        {"idEvent": "2", "strEvent": "Italy GP", "strTimestamp": "2027-05-30T00:00:00"}])
+    comp = next(c for c in build.charger_yaml("config.yaml")["competitions"] if c["id"] == "motogp")
+    assert [e["nom"] for e in f.evenements(comp, None, 183)] == ["Italy GP"]

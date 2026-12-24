@@ -119,8 +119,7 @@ def cles_doublon(e: dict) -> list[str]:
     if e["type"] == "epreuve":
         # nom complet (pas validate.slug, coupé à 48 lettres : « Mondiaux … · Élite hommes » = « … · Espoirs hommes »)
         nom = re.sub(r"[^a-z0-9]+", "-", validate.sans_accents(e["nom"])).strip("-")
-        cles = [f"{e['competition_id']}|{e['genre']}|{e['discipline']}|{jour}|{nom}",
-                f"{e['competition_id']}|{e['genre']}|{nom}|{jour[:4]}"]
+        cles = [f"id|{e['id']}", f"{e['competition_id']}|{e['genre']}|{e['discipline']}|{jour}|{nom}"]
         if validate.REGISTRE[e["sport"]].get("edf") == "pilotes":
             # Sport mécanique : une seule course par championnat et par semaine, même si deux sources
             # l'appellent différemment (« Grand Prix of France » / « Grand Prix de France »).
@@ -130,6 +129,15 @@ def cles_doublon(e: dict) -> list[str]:
     dom = e["ville_domicile"] or validate.sans_accents(e["domicile"])
     ext = e["ville_exterieur"] or validate.sans_accents(e["exterieur"])
     return [f"{e['competition_id']}|{e['genre']}|{jour}|{dom}|{ext}"]
+
+
+def cle_annuelle(e: dict) -> str | None:
+    """Même épreuve annoncée par deux sources à des dates un peu différentes (« Paris-Roubaix »). À n'utiliser qu'ENTRE deux
+    sources : dans une même source, « Slalom hommes » revient dix fois par saison (défaut corrigé le 24/12/2026)."""
+    if e["type"] != "epreuve":
+        return None
+    nom = re.sub(r"[^a-z0-9]+", "-", validate.sans_accents(e["nom"])).strip("-")
+    return f"{e['competition_id']}|{e['genre']}|{nom}|{e['debut'][:4]}"
 
 
 def _date(iso: str) -> datetime:
@@ -176,6 +184,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
             fournisseur.ville_de, fournisseur.villes, fournisseur.reglages = resolveur.ville, villes, config
 
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
+    vus_annee: dict[str, set[str]] = {}  # clé annuelle -> sources qui l'ont déjà donnée
     perimes = 0
     classements_en_panne: set[str] = set()
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
@@ -217,6 +226,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                     completes[comp["id"]] = True
             if comp.get("classement") and comp["id"] not in classements:
                 rejets += _ajouter_classement(fournisseur, comp, etiquette, classements, classements_en_panne, maintenant)
+            doubles = 0
             for brut in bruts:
                 try:
                     brut = dict(brut)
@@ -241,11 +251,16 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 if e["type"] == "match" and e["statut"] == "a_venir" and _date(e["debut"]) < maintenant - JOURS_PERIME:
                     perimes += 1  # « à venir » depuis plus de 3 jours : la source n'a jamais publié le score
                     continue
-                cles = cles_doublon(e)
-                if any(c in vus for c in cles):
+                cles, annuelle = cles_doublon(e), cle_annuelle(e)
+                if any(c in vus for c in cles) or (annuelle and vus_annee.get(annuelle, set()) - {e["source"]}):
+                    doubles += 1
                     continue
                 vus.update(cles)
+                if annuelle:
+                    vus_annee.setdefault(annuelle, set()).add(e["source"])
                 evenements.append(e)
+            if doubles:  # écrit dans le journal : un filtre trop sévère se voit
+                log.info("%s : %d événements sur %d écartés, déjà donnés", etiquette, doubles, len(bruts))
 
     if perimes:
         log.info("%d matchs « à venir » dont la date est passée depuis plus de 3 jours écartés", perimes)
