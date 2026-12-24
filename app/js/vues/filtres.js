@@ -1,9 +1,9 @@
 // Haut de l'Agenda et des Résultats : une seule rangée (« Mes favoris », puis un bouton par favori), et « + » à côté du titre pour voir
-// autre chose (un sport, tous mes sports, ou ajouter un favori). Le choix est commun aux deux onglets. « Filtrer » n'apparaît que hors des favoris.
+// autre chose (un sport, tous les sports, ou ajouter un favori). Le choix est commun aux deux onglets. « Filtrer » n'apparaît que hors des favoris.
 import { h, icone } from '../outils.js';
 import { ETAT, sport, nomCourtSport, nomLongSport, estEquipe, concerne, familles, amateurUtile, tousLesEvenements,
   suivisDe, nomSuivi, nomCourtSuivi, suiviConnu, sportDuSuivi, estEdf, personnes, idAthlete, rang } from '../modele.js';
-import { segment, ouvrirFeuille, vide, lienFavori } from '../composants.js';
+import { segment, ouvrirFeuille, lienFavori } from '../composants.js';
 
 /** Sélection de filtre : « tous », un sport (id) ou une famille entière (« fam:<id> »). */
 const idFamille = (sel) => (typeof sel === 'string' && sel.startsWith('fam:') ? sel.slice(4) : (sport(sel) || {}).famille || null);
@@ -12,13 +12,21 @@ const SANS_FILTRE = { genre: 'tous', lieu: 'tous', amateurs: false };
 /** Le choix en cours, commun à l'Agenda et aux Résultats, oublié à la fermeture de l'appli. vue : null (automatique), favoris ou sports. */
 export const F = { vue: null, sport: 'tous', ...SANS_FILTRE, mois: { agenda: 1, resultats: 1 } };
 const SANS_FAVORI = { reste: false };
-/** Mes favoris d'abord ; sans aucun favori, toujours mes sports (jamais de page vide). */
+/** Mes favoris d'abord ; sans aucun favori, toujours tous les sports (jamais de page vide). */
 export function vueCourante(ctx) {
   if (!ctx.prefs.suivis.length) { SANS_FAVORI.reste = true; return 'sports'; }
   return SANS_FAVORI.reste ? 'sports' : F.vue || 'favoris';
 }
 /** Premier cœur touché dans une liste : elle reste sous les yeux jusqu'au prochain changement d'écran. */
 export const changerEcran = () => { SANS_FAVORI.reste = false; };
+
+/** Les sports regardés hors des favoris (leurs données sont téléchargées à ce moment-là) ; aucun dans « Mes favoris ». */
+export function sportsRegardes() {
+  if (ETAT.prefs.suivis.length && !SANS_FAVORI.reste && F.vue !== 'sports') return [];
+  return ETAT.index.sports.map((s) => s.id).filter((s) => F.sport === 'tous' || s === F.sport || 'fam:' + idFamille(s) === F.sport);
+}
+/** Vrai tant qu'un de ces sports n'est pas arrivé : on écrit « Chargement… » plutôt qu'une liste à moitié pleine. */
+export const enAttente = () => sportsRegardes().some((s) => !ETAT.parSport.has(s) && !ETAT.enErreur.has(s));
 
 /** Un nouveau choix dans la rangée ou dans « Voir autre chose » : on repart du haut de la liste, sans filtre. */
 function choisir(ctx, vue, { favori = null, sport: choix = 'tous' } = {}) {
@@ -29,6 +37,7 @@ function choisir(ctx, vue, { favori = null, sport: choix = 'tous' } = {}) {
   if (vue === 'sports') CHOIX.defilement = 0;   // le sport choisi est au début de la rangée
   window.scrollTo(0, 0);
   ctx.rendre();
+  ctx.charger();
 }
 
 // ---- Un seul favori à la fois : le choix est commun à l'Agenda et aux Résultats, et oublié à la fermeture de l'appli ----
@@ -72,9 +81,9 @@ export function nombreDeMois(evts, mois, moisDe, demandes) {
 const puce = ({ classe = '', actif, nom, texte, ico, action, favori, fin }) => h('button', { type: 'button', class: `puce ${classe}` + (actif ? ' actif' : ''),
   'aria-pressed': actif === undefined ? null : actif ? 'true' : 'false', 'aria-label': nom || null, 'data-favori': favori || null, onclick: action }, [ico ? icone(ico, 18) : null, h('span', { texte }), fin || null]);
 
-/** Nom et icône de ce qu'on regarde hors des favoris : un sport, une famille de sports ou tous mes sports. */
+/** Nom et icône de ce qu'on regarde hors des favoris : un sport, une famille de sports ou tous les sports. */
 function sportChoisi() {
-  if (F.sport === 'tous') return { nom: 'Tous mes sports', ico: 'agenda' };
+  if (F.sport === 'tous') return { nom: 'Tous les sports', ico: 'agenda' };
   const fa = F.sport.startsWith('fam:') ? familles().find((x) => x.id === F.sport.slice(4)) : null;
   return fa ? { nom: fa.nom, ico: fa.icone } : { nom: nomLongSport(F.sport), ico: F.sport };
 }
@@ -83,12 +92,11 @@ function sportChoisi() {
 export function enTete(ctx, { avecLieu }) {
   const vue = vueCourante(ctx);
   const aDesFavoris = ctx.prefs.suivis.length > 0;
-  if (F.sport !== 'tous' && !ctx.prefs.sports.some((s) => s === F.sport || 'fam:' + idFamille(s) === F.sport)) F.sport = 'tous';  // sport retiré de mes sports
   const boutons = [];
   if (vue === 'sports') {
     const { nom, ico } = sportChoisi();
     const fermable = aDesFavoris || F.sport !== 'tous';
-    const retour = aDesFavoris ? 'mes favoris' : 'tous mes sports';
+    const retour = aDesFavoris ? 'mes favoris' : 'tous les sports';
     boutons.push(fermable ? puce({ classe: 'puce-sport', actif: true, nom: `${nom}, revenir à ${retour}`, texte: nom, ico, favori: 'sport', fin: icone('croix', 16), action: () => choisir(ctx, aDesFavoris ? 'favoris' : null) })
       : puce({ classe: 'puce-sport', actif: true, texte: nom, ico, favori: 'sport', action: () => window.scrollTo(0, 0) }));
     boutons.push(h('button', { type: 'button', class: 'puce bouton-filtrer', 'aria-haspopup': 'dialog', onclick: () => ouvrirFiltres(ctx, { avecLieu }) }, [icone('filtre', 18), h('span', { texte: 'Filtrer' })]));
@@ -123,18 +131,17 @@ export const boutonAutre = (ctx) => h('button', { type: 'button', class: 'bouton
 /** « + » : un sport, plusieurs sports à la fois, ou un nouveau favori. */
 function voirAutreChose(ctx) {
   let fermer;
-  const mes = ETAT.index.sports.filter((s) => ctx.prefs.sports.includes(s.id));
-  const groupes = familles().filter((fa) => mes.filter((s) => s.famille === fa.id).length > 1);
+  const { sports } = ETAT.index;
+  const groupes = familles().filter((fa) => sports.filter((s) => s.famille === fa.id).length > 1);
   const enCours = vueCourante(ctx) === 'sports' ? F.sport : null;
   const tuile = (id, texte, ico, nom) => h('button', { type: 'button', class: 'tuile-choix' + (enCours === id ? ' actif' : ''), 'aria-pressed': enCours === id ? 'true' : 'false', 'aria-label': nom || null,
     onclick: () => { fermer(); choisir(ctx, 'sports', { sport: id }); montrerFocus('[data-favori="sport"]'); } }, [icone(ico, 20), h('span', { texte })]);
   const titre = (texte) => h('h3', { class: 'sous-titre-famille', texte });
   fermer = ouvrirFeuille('Voir autre chose', h('div', { class: 'autre-chose' }, [
     titre('Un sport'),
-    h('div', { class: 'grille-choix' }, [mes.map((s) => tuile(s.id, nomCourtSport(s.id), s.id, nomLongSport(s.id))),
-      h('button', { type: 'button', class: 'tuile-choix tirets', onclick: () => { fermer(); ajouterSport(ctx); } }, [icone('plus', 20), h('span', { texte: 'Autre sport' })])]),
-    mes.length > 1 ? titre('Plusieurs sports à la fois') : null,
-    mes.length > 1 ? h('div', { class: 'grille-choix' }, [tuile('tous', 'Tous mes sports', 'agenda'), groupes.map((fa) => tuile('fam:' + fa.id, fa.nom, fa.icone))]) : null,
+    h('div', { class: 'grille-choix' }, sports.map((s) => tuile(s.id, nomCourtSport(s.id), s.id, nomLongSport(s.id)))),
+    titre('Plusieurs sports à la fois'),
+    h('div', { class: 'grille-choix' }, [tuile('tous', 'Tous les sports', 'agenda'), groupes.map((fa) => tuile('fam:' + fa.id, fa.nom, fa.icone))]),
     titre('Une équipe, un athlète, une compétition'),
     h('a', { href: '#suivis', class: 'tuile-choix tirets', onclick: () => fermer() }, [icone('coeur', 20), h('span', { texte: 'Ajouter un favori' })]),
   ]));
@@ -164,10 +171,6 @@ function ouvrirFiltres(ctx, options) {
 export const invitation = (ctx) => (ctx.prefs.suivis.length ? null : h('p', { class: 'invitation' }, [
   h('a', { href: '#suivis', class: 'lien-suite' }, [icone('coeur', 18), h('span', { texte: 'Choisissez vos favoris' })]), ' pour les voir en premier.']));
 
-/** Mes sports, mais rien à montrer : aucun sport choisi, ou des filtres trop étroits. */
-export const rienDansTout = (ctx, texte) => (ctx.prefs.sports.length || !ETAT.parSport.size && ctx.prefs.suivis.length ? vide(texte)
-  : vide('Aucun sport n’est choisi.', h('a', { href: '#suivis', class: 'bouton-plein', texte: 'Choisir mes sports' })));
-
 /** Pourquoi cet événement est dans mes favoris, quand les cœurs de la ligne ne le montrent pas déjà. */
 export function pourFavori(e) {
   const seul = favoriChoisi();
@@ -191,37 +194,20 @@ function barreFiltres(ctx, { avecLieu }) {
     { id: 'femmes', label: 'Femmes', icone: 'femme' },
   ], F.genre, (g) => { F.genre = g; ctx.rendre(); }, 'segment-large');
   // « En France / À l'étranger » : seulement pour les épreuves (cyclisme, ski, F1…).
-  const mesSports = ctx.prefs.sports.filter((s) => sport(s));
-  const choisis = F.sport.startsWith('fam:') ? mesSports.filter((s) => 'fam:' + idFamille(s) === F.sport) : [F.sport];
-  const lieux = avecLieu && F.sport !== 'tous' && choisis.length && !choisis.some(estEquipe)
+  const choisis = sportsRegardes();
+  const lieux = avecLieu && !choisis.some(estEquipe)
     ? segment('En France ou à l’étranger', [{ id: 'tous', label: 'Partout' }, { id: 'fr', label: 'En France', icone: 'france' }, { id: 'etr', label: 'À l’étranger', icone: 'globe' }],
       F.lieu, (l) => { F.lieu = l; ctx.rendre(); }, 'segment-large') : null;
   // Championnats amateurs : cachés par défaut (seuls mes favoris restent), sauf si on les demande.
-  const dansSelection = (e) => (F.sport === 'tous' ? mesSports.includes(e.sport) : F.sport.startsWith('fam:') ? 'fam:' + idFamille(e.sport) === F.sport : e.sport === F.sport);
-  const amateurs = tousLesEvenements().some((e) => e.niveau === 'amateur' && dansSelection(e) && !amateurUtile(e))
+  const amateurs = tousLesEvenements().some((e) => e.niveau === 'amateur' && choisis.includes(e.sport) && !amateurUtile(e))
     ? h('button', { type: 'button', class: 'bascule', 'aria-pressed': F.amateurs ? 'true' : 'false', onclick: () => { F.amateurs = !F.amateurs; ctx.rendre(); },
       texte: F.amateurs ? 'Championnats amateurs : affichés' : 'Championnats amateurs : masqués' }) : null;
   return h('div', { class: 'filtres-ligne' }, [genres, lieux, amateurs]);
 }
 
-function ajouterSport(ctx) {
-  const dispo = ETAT.index.sports.filter((s) => !ctx.prefs.sports.includes(s.id));
-  let fermer;
-  const contenu = dispo.length
-    ? h('ul', { class: 'liste-choix' }, dispo.map((s) => h('li', {}, h('button', { type: 'button', class: 'choix', onclick: () => {
-      fermer(); ctx.majPrefs({ sports: ctx.prefs.sports.concat(s.id) }); choisir(ctx, 'sports', { sport: s.id }); montrerFocus('[data-favori="sport"]');
-    } }, [icone(s.id, 22), h('span', { texte: nomLongSport(s.id) }), icone('plus', 18)]))))
-    : h('p', { texte: 'Tous les sports sont déjà dans votre liste.' });
-  fermer = ouvrirFeuille('Ajouter un sport', h('div', {}, [h('p', { class: 'aide', texte: 'Il rejoint « Mes sports », pour l’Agenda et les Résultats.' }), contenu]));
-}
-
-/** Garde un événement selon les filtres (et « tous » = mes sports et mes favoris). */
+/** Garde un événement selon le sport regardé et les filtres. */
 export function garder(e, { avecLieu }) {
-  if (F.sport === 'tous') {
-    if (!ETAT.prefs.sports.includes(e.sport) && !ETAT.prefs.suivis.some((id) => concerne(id, e))) return false;
-  } else if (F.sport.startsWith('fam:')) {
-    if (idFamille(e.sport) !== F.sport.slice(4)) return false;
-  } else if (e.sport !== F.sport) return false;
+  if (F.sport !== 'tous' && e.sport !== F.sport && 'fam:' + idFamille(e.sport) !== F.sport) return false;
   if (e.niveau === 'amateur' && !F.amateurs && !amateurUtile(e)) return false;
   if (F.genre !== 'tous' && e.genre !== F.genre && e.genre !== 'mixte') return false;
   if (avecLieu && F.lieu !== 'tous' && e.type === 'epreuve' && (F.lieu === 'fr') !== Boolean(e.en_france)) return false;

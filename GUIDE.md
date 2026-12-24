@@ -30,12 +30,12 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Chaque étape se fait dans l
 Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
 
 ## 2 bis. S'en servir (à envoyer à la famille et aux amis)
-1. **Au premier lancement**, une seule question : « Quelles équipes aimez-vous ? ». Cocher ou chercher, puis « C'est parti ».
+1. **Au premier lancement**, l'appli s'ouvre sur « Mes favoris » : cherchez vos équipes et touchez leur cœur, puis touchez « Agenda ».
    Pour trouver les clubs près de chez vous, tapez le nom de la ville (« Gap », « Embrun »…).
 2. **Le cœur** à côté d'une équipe, d'un athlète ou d'une compétition l'ajoute à « Mes favoris ». Le toucher encore l'enlève.
 3. **Agenda** (premier écran) et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul.
    Dans les Résultats, un **petit classement** de vos équipes s'affiche en premier ; « Classement complet » ouvre le tableau entier.
-   Le bouton **+**, en haut à côté du soleil ou de la lune, montre autre chose : un sport entier, tous vos sports, ou l'ajout d'un favori. La **croix** ramène à vos favoris.
+   Le bouton **+**, en haut à côté du soleil ou de la lune, montre autre chose : un sport entier, tous les sports, ou l'ajout d'un favori. La **croix** ramène à vos favoris.
    Sans favori, tout est montré. **Mes favoris** résume chacun d'eux : forme, prochain match, dernier résultat.
 4. **« Ajouter »**, sous la date d'un match, le met dans le calendrier du téléphone.
    Sur iPhone, une petite fenêtre s'ouvre d'abord : touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».

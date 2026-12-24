@@ -1,13 +1,14 @@
 // Résultats : ce qui est passé, présenté comme l'Agenda.
 //   « Mes favoris » (par défaut) : un petit classement par compétition de mes équipes, puis tous les résultats de mes favoris, du plus récent au plus ancien, un mois à la fois ;
-//   un sport ou tous mes sports : la dernière journée de chaque compétition, avec un lien vers sa fiche pour tout voir.
+//   un sport ou tous les sports : la dernière journée de chaque compétition, avec un lien vers sa fiche pour tout voir.
 import { h, icone, date, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estResultat, competition, nomSuivi } from '../modele.js';
 import { ligneScore, ligneEpreuveResultat, listeLignes, coeur, vide, lienFiche } from '../composants.js';
 import { classementsCourts } from './classements.js';
-import { F, boutonAutre, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
+import { F, boutonAutre, enTete, vueCourante, garder, pourFavori, invitation, enAttente, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
 const NB_PAR_COMPETITION = 3;
+const JOURS_TOUS = 30;   // « Tous les sports » : les compétitions qui viennent de se jouer ; les autres sont dans leur sport
 
 const ligneResultat = (e, options) => (e.type === 'match' ? ligneScore(e, options) : ligneEpreuveResultat(e, options));
 
@@ -35,14 +36,17 @@ function mesResultats(ctx) {
   ]);
 }
 
-function parCompetition(ctx) {
-  const res = tousLesEvenements().filter((e) => estResultat(e) && garder(e, { avecLieu: false })).reverse();
+function parCompetition() {
+  if (enAttente()) return vide('Chargement des résultats…');
+  const lus = tousLesEvenements().filter((e) => estResultat(e) && garder(e, { avecLieu: false })).reverse();
+  const recents = F.sport === 'tous' ? lus.filter((e) => ETAT.maintenant - date(e.debut) < JOURS_TOUS * 864e5) : lus;
+  const res = recents.length ? recents : lus;   // hors saison : les derniers connus
   const parComp = new Map();
   for (const e of res) {
     if (!parComp.has(e.competition_id)) parComp.set(e.competition_id, []);
     parComp.get(e.competition_id).push(e);
   }
-  if (!parComp.size) return rienDansTout(ctx, ETAT.parSport.size ? 'Aucun résultat sur les 6 derniers mois avec ces filtres.' : 'Chargement des résultats…');
+  if (!parComp.size) return vide('Aucun résultat sur les 6 derniers mois avec ces filtres.');
   const suivies = (id) => ETAT.prefs.suivis.includes('comp:' + id);
   const blocs = [...parComp.entries()].sort((a, b) => (suivies(b[0]) - suivies(a[0])) || (a[1][0].debut < b[1][0].debut ? 1 : -1));
   return h('div', {}, blocs.map(([id, lot]) => {
@@ -66,7 +70,7 @@ export function rendre(ctx) {
   if (vueCourante(ctx) === 'favoris') return { titre: 'Résultats', bouton: boutonAutre(ctx), filtres, contenu: mesResultats(ctx) };
   return { titre: 'Résultats', bouton: boutonAutre(ctx), filtres, contenu: h('div', {}, [
     invitation(ctx),
-    h('p', { class: 'aide marge', texte: 'La dernière journée de chaque compétition. Touchez une compétition pour tout voir.' }),
-    parCompetition(ctx),
+    h('p', { class: 'aide marge', texte: `La dernière journée de chaque compétition${F.sport === 'tous' ? ' du mois' : ''}. Touchez une compétition pour tout voir.` }),
+    parCompetition(),
   ]) };
 }

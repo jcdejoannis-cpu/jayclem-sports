@@ -22,7 +22,7 @@ Elle affiche :
   - Domicile / Extérieur pour les sports d'équipe ;
   - En France / À l'étranger pour les épreuves.
 - **Les clubs pros et locaux d'une ville.** On les trouve en tapant le nom de la ville dans la recherche (plus de GPS ni de réglage de ville depuis le 24/12).
-- **Mes favoris** : mes sports, mes équipes, mes athlètes et mes compétitions, montrés en premier partout. La liste est enregistrée sur le téléphone, sans compte.
+- **Mes favoris** : mes équipes, mes athlètes et mes compétitions, montrés en premier partout. La liste est enregistrée sur le téléphone, sans compte.
 
 L'utilisateur ne code pas : tout est expliqué en français simple. Le nom **JayClem Sports** a été choisi le 16/12. Aucune appli homonyme n'a été trouvée, mais il faudra vérifier la marque avant une diffusion large.
 
@@ -224,7 +224,8 @@ Chaque étape comporte sa vérification de sécurité.
     s'il n'y a rien. D'abord les sports d'équipe (hand jusqu'à Gap Handball, Top 14, coupes d'Europe, Ligue des nations, hockey féminin), puis biathlon, ski, cyclocross.
     Bouton « + » déplacé en haut, à côté du choix sombre / clair.
     *Sécurité :* classements contrôlés par le robot puis par l'appli, écrits en texte seul ; aucun nouveau site, aucune clé.
-27. **Mes favoris simplifié** (24/12, demande du propriétaire) : plus de choix des sports, premier écran fusionné avec cet onglet.
+27. ✅ **Mes favoris simplifié** (24/12, demande du propriétaire) : plus de choix des sports ; premier écran fusionné avec cet onglet ; une seule recherche.
+    *Sécurité :* encore moins de données gardées (favoris et thème) ; ce qui est tapé reste sur le téléphone, limité à 40 caractères.
 
 ## 5. Questions ouvertes
 
