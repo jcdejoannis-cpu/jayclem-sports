@@ -79,7 +79,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   const listes = ['js', 'polices', 'icones'].flatMap((d) => fs.readdirSync(path.join(RACINE, d), { recursive: true }).filter((f) => fs.statSync(path.join(RACINE, d, f)).isFile()).map((f) => `./${d}/${f}`));
   const annonces = [...sw.matchAll(/'\.\/((?:js|polices|icones)\/[^']+)'/g)].map((m) => m[1]);
   ok(annonces.length > 20 && annonces.every((f) => fs.existsSync(path.join(RACINE, f))), 'et n’en annonce aucun qui n’existe plus');
-  ok(listes.filter((f) => f !== './icones/elan-partage.png').every((f) => sw.includes(`'${f}'`)), 'le service worker met en cache tous les fichiers de l’appli (hors ligne)');
+  ok(listes.filter((f) => !['./icones/elan-partage.png', './icones/LICENCES.txt'].includes(f)).every((f) => sw.includes(`'${f}'`)), 'le service worker met en cache tous les fichiers de l’appli (hors ligne)');
 
   for (const [nom, options] of [['iPhone', devices['iPhone 13']], ['Android', devices['Pixel 7']], ['Ordinateur', { viewport: { width: 1280, height: 800 } }]]) {
     console.log(`2. Tous les écrans (${nom})`);
@@ -765,7 +765,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await filtrer(p, /amateurs : masqués/);
     ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « Championnats amateurs » les affiche');
     await p.goto(BASE + '#suivis'); await attendre(p);
-    ok(await p.getByText(/Mes sports|premier écran/).count() === 0 && (await p.locator('main h2').allTextContents()).join('|') === 'Idées à ajouter|Installer l’appli|Partager l’appli|Affichage|Mes données|À propos', 'Mes favoris : plus de choix des sports, les rubriques sous les cartes');
+    ok(await p.getByText(/Mes sports|premier écran/).count() === 0 && (await p.locator('main h2').allTextContents()).join('|') === 'Installer l’appli|Partager l’appli|Affichage|Mes données|À propos', 'Mes favoris : plus de choix des sports, les rubriques sous les cartes');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
@@ -893,6 +893,40 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
       ok(p.erreurs.length === 0, 'sans erreur' + p.erreurs.join(' | '));
       await p.context().close();
     }
+  }
+
+  console.log('6 quindecies. Lignes claires : mois, nom et dessin du sport');
+  {
+    const MOIS = /(janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)/;
+    const p = await page(nav, devices['iPhone SE'], { ...PREFS, suivis: [...PREFS.suivis, 'comp:cyclocross_cdm', 'edf-ski_alpin-f'] });
+    await p.goto(BASE + '#agenda'); await attendre(p);
+    const sansMois = () => p.locator('.case-petite').evaluateAll((l, re) => l.map((x) => x.textContent).filter((t) => !/auj\.|ce soir/.test(t) && !new RegExp(re).test(t)), MOIS.source);
+    for (const [ecran, nom] of [['agenda', 'Agenda'], ['resultats', 'Résultats']]) {
+      await p.locator('a.onglet', { hasText: nom }).click(); await attendre(p);
+      for (const vue of ['Mes favoris', 'Tous les sports']) {
+        if (vue === 'Tous les sports') await afficher(p, vue);
+        const n = await p.locator('.ligne').count(); const oublis = await sansMois();
+        ok(n > 0 && oublis.length === 0, `${nom}, ${vue} : le mois sur les ${n} dates` + (oublis.length ? ' : ' + oublis.join(', ') : ''));
+        ok(await p.locator('.ligne').evaluateAll((l) => l.every((x) => x.querySelector('.nom-sport').textContent.length > 2 && x.querySelector('.case-sport svg').getAttribute('viewBox') === '0 0 96 96')), `${nom}, ${vue} : le nom et le dessin du sport sur chaque ligne`);
+      }
+      await p.locator('.puce-favoris').click(); await attendre(p);
+      ok(await p.evaluate(() => [...document.querySelectorAll('.case-petite')].every((c) => c.scrollWidth <= c.clientWidth + 1) && document.documentElement.scrollWidth <= innerWidth), `${ecran} : aucune date ne dépasse de sa case`);
+    }
+    const couleurs = await p.evaluate(() => ['.nom-sport', '.titre-1', '.coeur.actif'].map((c) => getComputedStyle(document.querySelector(c)).color));
+    ok(new Set(couleurs).size === 3, 'le nom du sport a sa propre couleur');
+    await p.goto(BASE + '#equipe-hockey:rapaces-de-gap'); await attendre(p);
+    ok((await sansMois()).length === 0 && await p.locator('.nom-sport').count() === 0, 'fiche : le mois partout, sans répéter le nom du sport');
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    ok(await p.locator('.resume-favori .nom-sport').count() === await p.locator('.resume-favori').count() && await p.locator('.resume-quand').evaluateAll((l, re) => l.every((x) => /auj\./.test(x.textContent) || new RegExp(re).test(x.textContent)), MOIS.source), 'Mes favoris : le nom du sport et le mois sur chaque carte');
+    ok(await p.getByRole('heading', { name: 'Idées à ajouter' }).count() === 0, 'Mes favoris : plus d’idées à ajouter');
+    const dates = await p.evaluate(async () => { const o = await import('./js/outils.js'); const t = new Date('2026-12-24T12:00Z'); return [o.jourCourt(new Date('2027-01-02T14:00Z'), t), o.jourCourt(new Date('2026-12-28T19:00Z'), t), o.jourCourt(new Date('2026-12-24T19:00Z'), t), o.plageDates('2028-07-12T00:00:00Z', '2028-07-28T00:00:00Z', t), o.plageDates('2026-12-30T00:00:00Z', '2027-01-02T00:00:00Z', t)]; });
+    ok(dates.join('|') === 'sam. 2 janv.|lun. 28 déc.|auj.|12–28 juil. 2028|30 déc. – 2 janv.', 'dates : passage en janvier, année écrite quand c’est loin' + ' (' + dates.join('|') + ')');
+    ok(p.erreurs.length === 0, 'sans erreur' + p.erreurs.join(' | '));
+    await p.context().close();
+    const q = await page(nav, devices['iPhone 13'], { ...PREFS, suivis: [] });
+    await q.goto(BASE + '#suivis'); await attendre(q);
+    ok(await q.getByRole('heading', { name: 'Idées à ajouter' }).count() === 1 && await q.locator('.ligne-favori').count() >= 5, 'sans aucun favori : les idées aident à commencer');
+    await q.context().close();
   }
 
   console.log('6 undecies. Contenus 2027 (étape 16) : Six Nations, natation');

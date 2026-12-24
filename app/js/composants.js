@@ -1,7 +1,7 @@
 // Morceaux d'interface réutilisés par tous les écrans (style A2 « Panneau de score »).
 import { nomPays } from './pays.js';
-import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourCourt, cleJour } from './outils.js';
-import { ETAT, nomSport, idEquipe, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi } from './modele.js';
+import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourEtMois, cleJour } from './outils.js';
+import { ETAT, nomSport, nomLongSport, idEquipe, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi } from './modele.js';
 import { idValide } from './preferences.js';
 
 export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
@@ -127,21 +127,27 @@ function coteFavori(e) {
   return dom === ext ? null : dom ? 'Domicile' : 'Extérieur';
 }
 
-/** Case de gauche d'un événement à venir : le jour (« lun. 28 », « ce soir », « 12–14 mars »), puis l'heure si elle est publiée. */
+/** Le nom du sport, sous les équipes ou la course. */
+export const nomDuSport = (id) => h('p', { class: 'nom-sport', texte: nomLongSport(id) });
+
+/** Le jour, puis le mois en dessous (« lun. 28 » / « déc. »). */
+export const jourDeCase = (d) => jourEtMois(d, ETAT.maintenant).map((t, i) => (t ? h('span', { class: i ? 'case-mois' : 'case-jour', texte: t }) : null));
+
+/** Case de gauche d'un événement à venir : le jour et le mois (ou « ce soir », « 12–14 mars »), puis l'heure si elle est publiée. */
 function caseEvenement(e, sport) {
   const d = date(e.debut);
   const auj = cleJour(jourAffiche(e)) === cleJour(ETAT.maintenant);
   const plusieursJours = e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d);
   const h1 = plusieursJours || sansHeure(e.debut) ? null : heure(d);
-  const jour = plusieursJours ? plageDates(e.debut, e.fin, ETAT.maintenant) : auj && h1 && h1 >= '18' ? 'ce soir' : jourCourt(d, ETAT.maintenant);
+  const jour = plusieursJours ? plageDates(e.debut, e.fin, ETAT.maintenant) : auj && h1 && h1 >= '18' ? 'ce soir' : null;
   return h('div', { class: 'case case-petite' + (auj ? ' case-auj' : '') }, [
-    h('span', { class: 'case-jour', texte: jour }),
+    jour ? h('span', { class: 'case-jour', texte: jour }) : jourDeCase(d),
     h1 ? h('span', { class: 'case-txt', texte: h1 }) : null,
-    sport ? h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 18)) : null,
+    sport ? h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 24)) : null,
   ]);
 }
 
-/** Une ligne d'agenda : un match ou une épreuve. `pour` : le favori concerné ; `sport` : montrer l'icône du sport. */
+/** Une ligne d'agenda : un match ou une épreuve. `pour` : le favori concerné ; `sport` : montrer le dessin et le nom du sport (inutile dans une fiche). */
 export function ligneEvenement(e, { pour, sport = true } = {}) {
   const enCours = e.statut === 'en_cours';
   const corps = [];
@@ -150,12 +156,15 @@ export function ligneEvenement(e, { pour, sport = true } = {}) {
   if (e.statut === 'reporte' || e.statut === 'annule') corps.push(h('p', { class: 'direct', texte: e.statut === 'reporte' ? 'Reporté' : 'Annulé' }));
   if (e.type === 'match') {
     corps.push(h('div', { class: 'equipes' }, [e.domicile, e.exterieur].map((nom) => h('p', { class: 'nom-coeur' }, [nomEquipe(e, nom), coeur(idDansMatch(e, nom), nom)]))));
+    if (sport) corps.push(nomDuSport(e.sport));
     corps.push(h('p', { class: 'meta' }, [lienCompetition(e), coteFavori(e) ? ` · ${coteFavori(e)}` : e.ville_domicile ? ` · à ${e.ville_domicile}` : '']));
   } else {
     corps.push(h('div', { class: 'equipes' }, [
       h('p', { class: 'nom-coeur' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), coeur('comp:' + e.competition_id, e.competition)]),
       h('p', { class: 'lieu-epreuve', texte: [e.ville, nomPays(e.pays)].filter(Boolean).join(', ') })]));
-    const details = [libelleDiscipline(e.discipline), e.en_france ? 'En France' : e.pays ? 'À l’étranger' : ''].filter(Boolean).join(' · ');
+    if (sport) corps.push(nomDuSport(e.sport));
+    const discipline = libelleDiscipline(e.discipline);
+    const details = [[nomSport(e.sport), nomLongSport(e.sport)].includes(discipline) ? '' : discipline, e.en_france ? 'En France' : e.pays ? 'À l’étranger' : ''].filter(Boolean).join(' · ');
     corps.push(h('p', { class: 'meta' }, [lienCompetition(e), details ? ' · ' + details : '']));
     if (!e.date_confirmee) corps.push(h('p', { class: 'a-confirmer', texte: 'Date à confirmer' }));
     if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
@@ -178,35 +187,37 @@ export function tuilesPlaces(rangs) {
 }
 
 /** Case de gauche d'un résultat : la date et le sport. */
-const caseResultat = (e) => h('div', { class: 'case case-petite' }, [
-  h('span', { class: 'case-jour', texte: jourCourt(date(e.debut), ETAT.maintenant) }),
-  h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 18)),
+const caseResultat = (e, sport) => h('div', { class: 'case case-petite' }, [
+  jourDeCase(date(e.debut)),
+  sport ? h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 24)) : null,
 ]);
 
 /** Résultat d'un match : équipes et score en cases. */
-export function ligneScore(e, { pour } = {}) {
+export function ligneScore(e, { pour, sport = true } = {}) {
   const gagne = (a, b) => (a > b ? ' gagnant' : '');
   return h('li', { class: 'ligne' }, [
-    caseResultat(e),
+    caseResultat(e, sport),
     h('div', { class: 'ligne-corps' }, [
       pour ? h('p', { class: 'pour', texte: pour }) : null,
       h('div', { class: 'score' }, [
         nomEquipe(e, e.domicile), h('span', { class: 'score-case' + gagne(e.score_domicile, e.score_exterieur), texte: e.score_domicile }), coeur(idDansMatch(e, e.domicile), e.domicile),
         nomEquipe(e, e.exterieur), h('span', { class: 'score-case' + gagne(e.score_exterieur, e.score_domicile), texte: e.score_exterieur }), coeur(idDansMatch(e, e.exterieur), e.exterieur),
       ]),
-      h('p', { class: 'meta' }, [lienCompetition(e), ' · ', nomSport(e.sport)]),
+      sport ? nomDuSport(e.sport) : null,
+      h('p', { class: 'meta' }, lienCompetition(e)),
     ]),
   ]);
 }
 
 /** Résultat d'une épreuve : podium en 3 cases puis « Français : … ». */
-export function ligneEpreuveResultat(e, { pour } = {}) {
+export function ligneEpreuveResultat(e, { pour, sport = true } = {}) {
   const r = e.resultat || { podium: [], francais: [] };
   return h('li', { class: 'ligne' }, [
-    caseResultat(e),
+    caseResultat(e, sport),
     h('div', { class: 'ligne-corps' }, [
       pour ? h('p', { class: 'pour', texte: pour }) : null,
       h('div', { class: 'equipes' }, h('p', { class: 'nom-coeur' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), coeur('comp:' + e.competition_id, e.competition)])),
+      sport ? nomDuSport(e.sport) : null,
       h('p', { class: 'meta' }, [lienCompetition(e), ' · ', [e.ville, nomPays(e.pays)].filter(Boolean).join(', ')]),
       podium(r),
     ]),

@@ -1,9 +1,9 @@
 // Mes favoris : une carte par favori (forme, prochain rendez-vous, dernier résultat), sous une recherche unique ;
-// puis quelques idées, le thème et les données. Au tout premier lancement, l'appli s'ouvre ici.
+// puis le thème et les données. Au tout premier lancement, l'appli s'ouvre ici.
 import { h, icone, lienExterne, date, cleJour, heure, sansHeure, jourCourt } from '../outils.js';
 import { ETAT, nomSport, tousLesEvenements, estAVenir, estResultat, estEquipe, estEdf, partiesEdf, concerne, suiviConnu, sportDuSuivi, nomSuivi,
   jourAffiche, analyseEquipe, analyseAthlete, equipeParId, personnes, idAthlete, rang, noteAncienne, sportsAvecAthletes, assurerAthletes } from '../modele.js';
-import { titre2, segment, coeur, lienFavori, tuilesForme, tuilesPlaces } from '../composants.js';
+import { titre2, segment, coeur, lienFavori, nomDuSport, tuilesForme, tuilesPlaces } from '../composants.js';
 import { blocInstaller, blocPartager, blocAPropos, installerDabord, surveillerInstallation } from './partage.js';
 import { MAX_SAISIE, MAX_RESULTATS, idees, chercher } from './recherche.js';
 
@@ -53,10 +53,11 @@ function carteFavori({ id, prochain, dernier }) {
   const eq = equipeParId(id);
   return h('li', { class: 'resume-favori' }, [h('a', { href: lienFavori(id), class: 'resume-lien' }, [
     h('div', { class: 'resume-tete' }, [
-      h('span', { class: 'resume-nom' }, [sportId ? icone(sportId, 18) : null, h('span', { texte: nomSuivi(id) }),
+      h('span', { class: 'resume-nom' }, [sportId ? icone(sportId, 22) : null, h('span', { texte: nomSuivi(id) }),
         eq && eq.genre === 'femmes' ? h('abbr', { class: 'mention-f', title: 'Équipe féminine', texte: 'F' }) : null]),
       formeDe(id),
     ]),
+    sportId ? nomDuSport(sportId) : null,
     prochain ? ligne(prochain, texteProchain(prochain), 'Prochain : ', ' resume-prochain') : h('p', { class: 'resume-ligne aide', texte: 'Pas de date à venir publiée.' }),
     dernier ? ligne(dernier, texteResultat(id, dernier), 'Dernier : ') : null,
     ancienne ? h('p', { class: 'resume-ancien', texte: ancienne }) : null,
@@ -93,7 +94,7 @@ export function rendre(ctx) {
 
 function creer(ctx) {
   const debut = !ctx.prefs.suivis.length;      // l'explication et les idées restent en place tant qu'on est sur cet écran
-  const aProposer = idees(ctx.prefs.suivis);
+  const aProposer = debut ? idees() : [];     // seulement pour bien commencer : retirées dès qu'on a un favori (demande du propriétaire, 24/12/2026)
   let ancre = null;                            // la ligne qu'on vient de toucher : elle reste sous le doigt quand une carte s'ajoute au-dessus
   const ligne = (x) => {
     const texte = h('span', { class: 'choix-txt' }, [h('span', { class: 'choix-nom', texte: x.nom }), h('span', { class: 'choix-detail', texte: x.detail })]);

@@ -235,6 +235,7 @@ Chaque étape comporte sa vérification de sécurité.
     *Sécurité :* seule l'adresse est partagée ; `main` verrouillée par le propriétaire (24/12).
 30. ✅ **Logo « Élan » et couleurs « Nuit et citron »** (24/12, choix du propriétaire) : nom complet dans l'icône et en haut de l'appli, image d'aperçu du lien.
     *Sécurité :* images et tracés faits ici, aucune ressource extérieure ; contrastes vérifiés dans les deux modes.
+31. ✅ **Lignes plus claires** (24/12, demande du propriétaire) : dessins de sport pleins et plus parlants, nom du sport en bleu, mois toujours écrit, plus d'idées à ajouter dès qu'on a un favori.
 
 ## 5. Questions ouvertes
 

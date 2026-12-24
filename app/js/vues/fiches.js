@@ -1,11 +1,11 @@
 // Fiches : compétition (calendrier, résultats, classement), équipe, équipe de France, athlète, épreuve.
 import { nomPays } from '../pays.js';
-import { h, icone, lienExterne, date, heure, sansHeure, jourCourt, plageDates, cleJour } from '../outils.js';
+import { h, icone, lienExterne, date, heure, sansHeure, plageDates, cleJour } from '../outils.js';
 import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
-import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, boutonCalendrierEquipe, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, boutonCalendrierEquipe, coeur, lienAgenda, lienFiche, jourDeCase, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 import { RUBRIQUE, classementComplet, classementsCourts } from './classements.js';
 import { partager } from './partage.js';
 
@@ -22,10 +22,10 @@ function tete(surTitre, titre, sous, extra) {
 
 function ligneCompacte(e, texte, detail, lien) {
   const d = date(e.debut);
-  const boite = e.type === 'epreuve' && e.fin ? plageDates(e.debut, e.fin, ETAT.maintenant) : jourCourt(d, ETAT.maintenant);
+  const boite = e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d) ? plageDates(e.debut, e.fin, ETAT.maintenant) : jourDeCase(d);
   const auj = cleJour(d) === cleJour(ETAT.maintenant);
   return h('li', { class: 'compacte' }, [
-    h('div', { class: 'ligne-gauche' }, [h('span', { class: 'case case-petite' + (auj ? ' case-auj' : ''), texte: boite }), lienAgenda(e)]),
+    h('div', { class: 'ligne-gauche' }, [h('span', { class: 'case case-petite' + (auj ? ' case-auj' : '') }, boite), lienAgenda(e)]),
     h('span', { class: 'compacte-corps' }, [
       lien ? h('a', { href: lien, class: 'compacte-titre', texte }) : h('span', { class: 'compacte-titre', texte }),
       h('span', { class: 'compacte-detail', texte: detail }),
@@ -68,7 +68,7 @@ function ficheCompetition(ctx, id) {
       plusDeResultats(ctx, 'cal:' + id, a.length, PAS_COMPETITION, 'Voir la suite du calendrier')]) : vide('Pas de date à venir publiée.');
   } else if (onglet === 'resultats') {
     const r = evts.filter(estResultat).reverse();
-    corps = r.length ? h('div', {}, [h('ul', { class: 'lignes' }, r.slice(0, nbResultats.get('res:' + id) || PAS_COMPETITION).map((e) => (e.type === 'match' ? ligneScore(e) : ligneEpreuveResultat(e)))),
+    corps = r.length ? h('div', {}, [h('ul', { class: 'lignes' }, r.slice(0, nbResultats.get('res:' + id) || PAS_COMPETITION).map((e) => (e.type === 'match' ? ligneScore(e, { sport: false }) : ligneEpreuveResultat(e, { sport: false })))),
       plusDeResultats(ctx, 'res:' + id, r.length, PAS_COMPETITION)]) : vide('Pas encore de résultat.');
   } else {
     corps = classementComplet(ctx, c);
@@ -106,7 +106,7 @@ function ficheEquipe(ctx, id) {
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, `${e.domicile} – ${e.exterieur}`,
         `${heureOuRien(e)}${e.competition} · ${e.domicile === eq.nom ? 'Domicile' : 'Extérieur'}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`))) : vide('Pas de match à venir publié.'),
       derniers.length ? titre2('Derniers résultats') : null,
-      derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e))) : null,
+      derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e, { sport: false }))) : null,
       plusDeResultats(ctx, id, resultats.length),
       blocClub(clubDeEquipe(eq.sport, eq.nom)),
       partage('#equipe-' + id),
@@ -154,7 +154,7 @@ function ficheEdf(ctx, id) {
       resultatsFr.length ? h('ul', { class: 'compactes' }, resultatsFr.map((e) => ligneCompacte(e, nomEtVille(e),
         'Français : ' + e.resultat.francais.map((p) => `${rang(p.rang)} ${p.nom}`).join(', '), lienFiche('epreuve', e.id)))) : null,
       derniers.length ? titre2('Derniers résultats') : null,
-      derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e))) : null,
+      derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e, { sport: false }))) : null,
       plusDeResultats(ctx, id, resultats.length),
       partage('#equipe-' + id),
     ]),
@@ -246,7 +246,7 @@ function ficheEpreuve(ctx, id) {
       etapes.length ? h('ul', { class: 'compactes' }, etapes.map((s) => {
         const ds = date(s.date);
         return h('li', { class: 'compacte' }, [
-          h('span', { class: 'case case-petite' + (s.nom === 'Course' ? ' case-auj' : ''), texte: jourCourt(ds, ETAT.maintenant) }),
+          h('span', { class: 'case case-petite' + (s.nom === 'Course' ? ' case-auj' : '') }, jourDeCase(ds)),
           h('span', { class: 'compacte-corps' }, [h('span', { class: 'compacte-titre', texte: s.nom || `Étape ${s.numero}` }),
             h('span', { class: 'compacte-detail', texte: [sansHeure(s.date) ? '' : heure(ds), [s.depart, s.arrivee].filter(Boolean).join(' → '), s.parcours].filter(Boolean).join(' · ') })]),
         ]);

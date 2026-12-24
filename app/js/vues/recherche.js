@@ -6,7 +6,6 @@ import { ETAT, nomSport, nomLongSport, nomEdf, estEquipe, cherche, GENRE_EDF, LI
 
 export const MAX_SAISIE = 40;
 export const MAX_RESULTATS = 40;
-const MAX_IDEES = 5;   // quand on a déjà des favoris
 const IDEES_FRANCE = ['edf-foot-h', 'edf-rugby-h', 'edf-hand-h', 'edf-hand-f', 'edf-biathlon-f'];
 const IDEES_COMPETITIONS = ['ligue1', 'top14', 'f1', 'motogp'];
 
@@ -18,12 +17,11 @@ const unAthlete = (a) => ({ id: a.id, nom: a.nom, detail: detail(nomSport(a.spor
 /** Club local sans calendrier publié : pas de cœur, seulement un lien vers ses actualités. */
 const unClub = (c) => ({ sport: c.sport, nom: c.nom, detail: detail(nomSport(c.sport), c.ville, 'calendrier pas disponible'), actus: { url: c.liens[0].url, titre: `${NOM_LIEN_CLUB[c.liens[0].type] || 'Page du club'} de ${c.nom} (nouvel onglet)` } });
 
-/** Quelques idées qui ne sont pas encore dans mes favoris. */
-export function idees(suivis) {
+/** Quelques idées pour commencer, quand on n'a encore aucun favori. */
+export function idees() {
   const { equipesDeFrance, competitions } = ETAT.index;
   const trouver = (ids, liste) => ids.map((id) => liste.find((x) => x.id === id)).filter(Boolean);
-  const libres = [...trouver(IDEES_FRANCE, equipesDeFrance).map(uneEdf), ...trouver(IDEES_COMPETITIONS, competitions).map(uneCompetition)].filter((x) => !suivis.includes(x.id));
-  return suivis.length ? libres.slice(0, MAX_IDEES) : libres;
+  return [...trouver(IDEES_FRANCE, equipesDeFrance).map(uneEdf), ...trouver(IDEES_COMPETITIONS, competitions).map(uneCompetition)];
 }
 
 /** Le nom d'abord (le début, puis n'importe où), ensuite la ville ou le sport ; les athlètes après les équipes et les compétitions. */

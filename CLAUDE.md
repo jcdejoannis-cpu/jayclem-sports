@@ -96,7 +96,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   js/composants.js     cœurs, lignes d'agenda, chaînes TV, podium, tuiles de forme, feuilles
   js/vues/             agenda, resultats, classements, suivis (écran « Mes favoris »), recherche, partage (installer, envoyer l'adresse), fiches, filtres (rangée du haut, fenêtres « Voir autre chose » et « Filtrer »)
   polices/             Barlow et Barlow Condensed (licence OFL), hébergées ici
-  icones/              icônes « Élan » (192, 512, ronde Android, iPhone, onglet « JC ») et image d'aperçu du lien (`elan-partage.png`)
+  icones/              icônes « Élan » (192, 512, ronde Android, iPhone, onglet « JC ») et image d'aperçu du lien (`elan-partage.png`) ; `LICENCES.txt` (dessins des sports)
   data/              JSON générés par le collecteur (ne pas modifier à la main)
     index.json         sommaire : sports (fichier, nombre, taille), compétitions, équipes et athlètes connus
     sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
@@ -481,6 +481,11 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 30 : lignes plus claires (24/12/2026, demande du propriétaire) — cache `jayclem-v25`, 259 tests, 365 contrôles navigateur
+  - **mois toujours écrit** (`jourEtMois()`, `outils.js`), sur une 2e ligne dans les cases ; année ajoutée au-delà de 300 jours. Avant : caché à moins de 20 jours
+  - **nom du sport** (`nomDuSport()`, `.nom-sport`, couleur `--sport`, une seule pour tous les sports) sous les équipes, la course et sur les cartes ; pas dans une fiche
+  - **15 dessins pleins** (`SPORTS` dans `icones.js`, 96 × 96), de Phosphor (MIT), Material Symbols (Apache 2.0) ou dessinés ici : `app/icones/LICENCES.txt`. Tracés copiés, aucune dépendance
+  - « Idées à ajouter » : seulement quand on n'a encore aucun favori
 - [x] Étape 29 : logo « Élan », couleurs « Nuit et citron » (24/12/2026) — cache `jayclem-v24`, 259 tests, 348 contrôles navigateur
   - le logo remplace le carré « JC » et la ligne « JayClem Sports » en haut de l'écran ; anciens fichiers `icone-*.png` supprimés
   - iPhone : l'icône est figée à l'installation → supprimer puis réinstaller l'appli (les favoris du téléphone sont alors perdus)

@@ -12,12 +12,12 @@
 
 :root, [data-theme='sombre'] {
   --bg: #101113; --panel: #1d2024; --ink: #f4f1ea; --ink2: #d6d1c7; --muted: #a3a09a; --rule: #2c3036;
-  --accent: #dcff3c; --sur-accent: #101113; --alerte: #ff8a7a; --voile: rgba(0, 0, 0, 0.6);
+  --accent: #dcff3c; --sur-accent: #101113; --alerte: #ff8a7a; --sport: #7cc7ff; --voile: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 [data-theme='clair'] {
   --bg: #ffffff; --panel: #efede8; --ink: #121212; --ink2: #383633; --muted: #5c5954; --rule: #dedad3;
-  --accent: #17308a; --sur-accent: #ffffff; --alerte: #b3261e; --voile: rgba(0, 0, 0, 0.45);
+  --accent: #17308a; --sur-accent: #ffffff; --alerte: #b3261e; --sport: #00616e; --voile: rgba(0, 0, 0, 0.45);
   color-scheme: light;
 }
 
@@ -218,10 +218,12 @@ ul, ol { padding: 0; list-style: none; }
 }
 .case-petite { font-size: 15px; padding: 7px 4px; }
 .case-petite .case-txt { font-size: 20px; }
+.case-mois { margin-top: -3px; font-weight: 600; font-size: 14px; }
 .case-auj { background: var(--accent); color: var(--sur-accent); }
-.case-sport { color: var(--muted); display: inline-flex; }
+.case-sport { color: var(--ink); display: inline-flex; }
 .case-auj .case-sport { color: inherit; }
 .ligne-corps { min-width: 0; }
+.nom-sport { margin-top: 4px; font-size: 13px; font-weight: 700; line-height: 1.2; letter-spacing: 0.4px; text-transform: uppercase; color: var(--sport); }
 .pour { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
 .direct { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 6px; margin-bottom: 4px; background: var(--accent); color: var(--sur-accent); }
 .equipes { font-weight: 700; font-size: 20px; line-height: 1.15; }
