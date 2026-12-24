@@ -1,6 +1,7 @@
 // JayClem Sports : point d'entrée. Routeur par l'adresse (#agenda, #resultats, #equipe-<id>…),
 // onglets, en-tête, thème, chargement des sports utiles.
 import { h, icone, dateMaj } from './outils.js';
+import { logo } from './logo.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
 import { ETAT, sport, sportsDesFavoris, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
@@ -133,7 +134,7 @@ function retour() {
 
 function rendreNav(actif) {
   $('nav').replaceChildren(
-    h('a', { href: '#agenda', class: 'marque', 'aria-label': 'JayClem Sports, agenda' }, [h('span', { class: 'logo', 'aria-hidden': 'true', texte: 'JC' }), h('span', { class: 'marque-nom', texte: 'JayClem Sports' })]),
+    h('a', { href: '#agenda', class: 'marque', 'aria-label': 'JayClem Sports, agenda' }, logo('logo-ordi')),
     h('ul', { class: 'onglets' }, ONGLETS.map((o) => h('li', {}, h('a', {
       href: '#' + o.id, class: 'onglet' + (o.id === actif ? ' actif' : ''), 'aria-current': o.id === actif ? 'page' : null,
     }, [icone(o.icone, 22), h('span', { texte: o.label })])))),
@@ -152,8 +153,8 @@ function rendreEntete(vue, enFiche) {
     return;
   }
   $('entete').replaceChildren(h('div', { class: 'entete-haut' }, [
-    h('span', { class: 'logo logo-mobile', 'aria-hidden': 'true', texte: 'JC' }),
-    h('div', { class: 'entete-titres' }, [h('p', { class: 'sur-titre', texte: vue.surTitre || 'JayClem Sports' }), h('h1', { class: 'titre-1', texte: vue.titre })]),
+    logo('logo-mobile'),
+    h('div', { class: 'entete-titres' }, h('h1', { class: 'titre-1', texte: vue.titre })),
     h('div', { class: 'entete-boutons' }, [vue.bouton || null, boutonTheme]),
   ]), ...(vue.filtres ? [vue.filtres] : []));
 }

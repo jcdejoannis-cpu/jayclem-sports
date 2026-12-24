@@ -233,6 +233,8 @@ Chaque étape comporte sa vérification de sécurité.
 29. ✅ **Partage avec les amis** (24/12, choix du propriétaire) : « Installer l'appli » (étapes iPhone, bouton Android), « Envoyer à un ami », « À propos »,
     aperçu du lien dans les messages, message prêt à copier et verrouillage de `main` expliqués dans `GUIDE.md`.
     *Sécurité :* seule l'adresse est partagée ; reste au propriétaire à verrouiller `main`.
+30. ✅ **Logo « Élan » et couleurs « Nuit et citron »** (24/12, choix du propriétaire) : nom complet dans l'icône et en haut de l'appli, image d'aperçu du lien.
+    *Sécurité :* images et tracés faits ici, aucune ressource extérieure ; contrastes vérifiés dans les deux modes.
 
 ## 5. Questions ouvertes
 

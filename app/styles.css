@@ -12,12 +12,12 @@
 
 :root, [data-theme='sombre'] {
   --bg: #101113; --panel: #1d2024; --ink: #f4f1ea; --ink2: #d6d1c7; --muted: #a3a09a; --rule: #2c3036;
-  --accent: #ff6b5c; --sur-accent: #101113; --voile: rgba(0, 0, 0, 0.6);
+  --accent: #dcff3c; --sur-accent: #101113; --alerte: #ff8a7a; --voile: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 [data-theme='clair'] {
   --bg: #ffffff; --panel: #efede8; --ink: #121212; --ink2: #383633; --muted: #5c5954; --rule: #dedad3;
-  --accent: #b3261e; --sur-accent: #ffffff; --voile: rgba(0, 0, 0, 0.45);
+  --accent: #17308a; --sur-accent: #ffffff; --alerte: #b3261e; --voile: rgba(0, 0, 0, 0.45);
   color-scheme: light;
 }
 
@@ -41,7 +41,7 @@ ul, ol { padding: 0; list-style: none; }
 .noscript { padding: 24px; }
 
 /* ---------- Typo ---------- */
-.titre-1, .titre-2, .titre-3, .bandeau, .case, .equipes, .marque-nom, .logo, .score, .tuile, .carte-forme-nom,
+.titre-1, .titre-2, .titre-3, .bandeau, .case, .equipes, .score, .tuile, .carte-forme-nom,
 .suivi-nom, .choix-nom, .compacte-titre, .marche-rang, .marche-nom, .tableau-nom, .pos, .nombre {
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
@@ -65,12 +65,13 @@ ul, ol { padding: 0; list-style: none; }
 .entete-haut { display: flex; align-items: center; gap: 12px; }
 .entete-titres { flex: 1; min-width: 0; }
 .entete-boutons { flex: none; display: flex; gap: 8px; }
-.logo {
-  width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--accent); color: var(--sur-accent); font-weight: 800; font-size: 22px; letter-spacing: -0.5px;
-}
-.marque { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
-.marque-nom { font-weight: 800; font-size: 22px; }
+.logo { display: block; flex: none; width: auto; }
+.logo-nom { fill: var(--ink); }
+.logo-bande { fill: var(--accent); fill-rule: evenodd; }
+.logo-mobile { height: 38px; }
+.logo-ordi { height: 58px; }
+@media (max-width: 374px) { .logo-mobile { height: 28px; } .entete-haut { gap: 8px; } .entete-haut .titre-1 { font-size: 24px; } }
+.marque { display: inline-flex; align-items: center; text-decoration: none; }
 .entete-fiche { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fiche-tete { margin-top: 4px; }
 .fiche-tete .segment { margin-top: 12px; }
@@ -241,7 +242,7 @@ ul, ol { padding: 0; list-style: none; }
 .tv-nom { font-size: 14px; font-weight: 700; }
 .pastille { padding: 1px 7px; font-size: 13px; font-weight: 700; border: 1.5px solid; }
 .pastille.gratuit { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.pastille.payant { color: var(--accent); border-color: var(--accent); }
+.pastille.payant { color: var(--ink2); border-color: var(--ink2); }
 .pastille.inconnu { color: var(--muted); border-color: var(--muted); border-style: dashed; }
 .regarder {
   margin-left: auto; min-height: 32px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px;
@@ -400,7 +401,7 @@ table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 60
 /* États vides, pied */
 .vide { padding: 28px 0 8px; color: var(--ink2); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .pied { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
-.alerte { margin-top: 6px; color: var(--accent); font-weight: 700; }
+.alerte { margin-top: 6px; color: var(--alerte); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 

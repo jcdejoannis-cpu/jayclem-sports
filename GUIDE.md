@@ -39,6 +39,9 @@ Pour la famille et les amis : **Mes favoris → Partager l'appli → Envoyer à 
 
 Sur iPhone, il faut installer **avant** de choisir ses favoris : Safari et l'appli installée ne partagent pas leur mémoire.
 
+**Après un changement de logo** : l'iPhone garde l'ancienne icône. Pour voir la nouvelle, noter ses favoris, supprimer l'appli de l'écran d'accueil,
+puis la réinstaller et remettre ses favoris. Sur Android, l'icône se met normalement à jour toute seule, parfois après quelques jours.
+
 ## 2 ter. Verrouiller la version principale (une seule fois, 2 minutes)
 But : que personne, même par erreur, ne puisse modifier l'appli sans passer par une proposition que vous fusionnez.
 1. Sur un ordinateur, ouvrir https://github.com/jcdejoannis-cpu/jayclem-sports/settings/rules/new?target=branch

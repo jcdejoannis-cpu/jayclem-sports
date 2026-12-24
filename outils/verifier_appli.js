@@ -79,7 +79,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   const listes = ['js', 'polices', 'icones'].flatMap((d) => fs.readdirSync(path.join(RACINE, d), { recursive: true }).filter((f) => fs.statSync(path.join(RACINE, d, f)).isFile()).map((f) => `./${d}/${f}`));
   const annonces = [...sw.matchAll(/'\.\/((?:js|polices|icones)\/[^']+)'/g)].map((m) => m[1]);
   ok(annonces.length > 20 && annonces.every((f) => fs.existsSync(path.join(RACINE, f))), 'et n’en annonce aucun qui n’existe plus');
-  ok(listes.every((f) => sw.includes(`'${f}'`)), 'le service worker met en cache tous les fichiers de l’appli (hors ligne)');
+  ok(listes.filter((f) => f !== './icones/elan-partage.png').every((f) => sw.includes(`'${f}'`)), 'le service worker met en cache tous les fichiers de l’appli (hors ligne)');
 
   for (const [nom, options] of [['iPhone', devices['iPhone 13']], ['Android', devices['Pixel 7']], ['Ordinateur', { viewport: { width: 1280, height: 800 } }]]) {
     console.log(`2. Tous les écrans (${nom})`);
@@ -870,6 +870,29 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await a.context().close();
     const page0 = fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8');
     ok(['og:title', 'og:description', 'og:image', 'og:url'].every((x) => page0.includes(`property="${x}"`)) && !/og:image" content="(?!https:\/\/jcdejoannis-cpu\.github\.io\/jayclem-sports\/)/.test(page0), 'aperçu du lien : titre, phrase et image de ce site');
+  }
+
+  console.log('6 quaterdecies. Logo « Élan » et couleurs « Nuit et citron »');
+  {
+    const taille = (f) => { const b = fs.readFileSync(path.join(RACINE, f)); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; };
+    const page0 = fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8');
+    const manif = JSON.parse(fs.readFileSync(path.join(RACINE, 'manifest.json'), 'utf8'));
+    const sw = fs.readFileSync(path.join(RACINE, 'sw.js'), 'utf8');
+    ok(manif.icons.every((i) => taille(i.src) === i.sizes && sw.includes(`'./${i.src}'`)) && manif.icons.some((i) => i.purpose === 'maskable'), 'icônes : à la bonne taille, gardées hors ligne, avec une version pour les icônes rondes d’Android');
+    const apple = page0.match(/apple-touch-icon" href="([^"]+)"/)[1]; const favicon = page0.match(/rel="icon" href="([^"]+)"/)[1];
+    const apercu = page0.match(/og:image" content="https:\/\/jcdejoannis-cpu\.github\.io\/jayclem-sports\/([^"]+)"/)[1];
+    ok(taille(apple) === '180x180' && taille(favicon) === '32x32' && taille(apercu) === '1200x630' && fs.statSync(path.join(RACINE, apercu)).size < 300000, 'icône de l’iPhone, de l’onglet et image d’aperçu du lien');
+    for (const [nom, appareil, theme, classe] of [['téléphone, sombre', devices['iPhone 13'], 'sombre', 'logo-mobile'], ['petit téléphone, clair', { ...devices['iPhone SE'], viewport: { width: 320, height: 568 } }, 'clair', 'logo-mobile'], ['ordinateur, clair', { viewport: { width: 1200, height: 800 } }, 'clair', 'logo-ordi']]) {
+      const p = await page(nav, appareil, { ...PREFS, theme });
+      for (const ecran of ['agenda', 'resultats', 'suivis']) {
+        await p.goto(BASE + '#' + ecran); await attendre(p);
+        const vu = await p.evaluate((c) => { const l = document.querySelector('.' + c); const r = l.getBoundingClientRect(); const t = document.querySelector('.titre-1'); const b = document.querySelector('.entete-boutons');
+          return { nom: l.getAttribute('aria-label'), l: r.width, coupe: t.scrollWidth > t.clientWidth + 1 || t.getClientRects().length > 1 || t.offsetHeight > 40, touche: r.right > t.getBoundingClientRect().left && c === 'logo-mobile', bouton: t.getBoundingClientRect().right > b.getBoundingClientRect().left + 1, deborde: document.documentElement.scrollWidth > innerWidth }; }, classe);
+        ok(vu.nom === 'JayClem Sports' && vu.l > 80 && !vu.coupe && !vu.touche && !vu.bouton && !vu.deborde, `${nom}, ${ecran} : le logo avec le nom complet, le titre tient à côté` + (vu.coupe || vu.touche || vu.bouton || vu.deborde ? JSON.stringify(vu) : ''));
+      }
+      ok(p.erreurs.length === 0, 'sans erreur' + p.erreurs.join(' | '));
+      await p.context().close();
+    }
   }
 
   console.log('6 undecies. Contenus 2027 (étape 16) : Six Nations, natation');
