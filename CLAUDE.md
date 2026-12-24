@@ -484,6 +484,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 29 : logo « Élan », couleurs « Nuit et citron » (24/12/2026) — cache `jayclem-v24`, 259 tests, 348 contrôles navigateur
   - le logo remplace le carré « JC » et la ligne « JayClem Sports » en haut de l'écran ; anciens fichiers `icone-*.png` supprimés
   - iPhone : l'icône est figée à l'installation → supprimer puis réinstaller l'appli (les favoris du téléphone sont alors perdus)
+  - [x] contrôlée en ligne (24/12, 12 h 15, avec l'étape 28) : icônes et fichiers identiques au dépôt, premier lancement iPhone et Android simulés, favoris gardés, 61 contrôles, 415 courses, 0 rejet, robot 27 min
 - [x] Étape 28 : partage avec les amis (24/12/2026) — cache `jayclem-v23`, 259 tests, 334 contrôles navigateur ; `vues/partage.js`
   - « Mes favoris » : « Installer l'appli » (iPhone : étapes Safari, en tête au premier lancement ; Android et ordinateur : bouton dès que Chrome envoie
     `beforeinstallprompt`, sinon le menu ⋮ ; caché si déjà installée), « Partager l'appli », « À propos ». Balises `og:` dans `index.html`
@@ -498,7 +499,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - MotoGP : les « Sprint Race » de TheSportsDB sont écartées (celle d'Italie prenait la place du Grand Prix)
   - **leçon : vérifier aussi ce qui manque**, pas seulement que ce qui est affiché est juste. Le journal du robot écrit le nombre d'événements écartés par source
   - vérifié course par course sur les vrais sites (FIS, IBU, UCI) : 0 absente, 0 en double ; autres sports : seuls les matchs d'avant les 6 mois manquent, sauf 5 matchs du Top 14 dont ESPN n'a jamais donné le score
-  - [ ] recompter en ligne après la publication
+  - [x] recompté en ligne (24/12, 11 h 50) : 415 courses attendues (ski, biathlon, VTT), 415 publiées, 0 en double ; 1 643 fichiers d'agenda, 353 calendriers justes, 0 rejet
+  - [ ] reste : 5 courses par équipes (fond, saut, combiné) terminées sans classement affiché
 - [x] Étape 26 : « Mes favoris » simplifié (24/12/2026) — sans choix des sports, premier écran fusionné ; cache `jayclem-v20`, 232 tests, 306 contrôles navigateur
   - perdu volontairement : les boutons « Français » et « Juniors » de l'ancien choix d'athlète ; on tape « ski alpin france » ou « junior » avec le nom
 - [x] Étape 25 : classements (24/12/2026) — 1re proposition : affichage, sports d'équipe et bouton « + » en haut ; cache `jayclem-v19`, 232 tests, 303 contrôles navigateur
