@@ -153,6 +153,9 @@ par ligne (voir CLAUDE.md).
     partagé. Relue champ par champ : identifiant, sport, date, nom piégés ou trop longs écartés (testé). « Effacer mes choix » l'efface aussi (testé).
 38. **Courses par équipes (24/12)** : mêmes pages de la FIS, aucune clé. Seuls la nation, la place et le temps sont gardés : ni équipier, ni année de naissance, ni code FIS
     (testé). Nom piégé refusé par la validation (testé).
+39. **Programmes PDF de la FIS (24/12)** : ils contiennent les téléphones et e-mails des organisateurs ; seules les heures en sortent, rien d'autre n'est gardé ni journalisé (testé).
+    PDF piégé : adresse limitée à `assets.fis-ski.com` en HTTPS, taille, pages, mémoire et durée bornées, lecture dans un programme à part qui ne reçoit
+    aucune clé du robot (testé). Dépendance `pypdf` 7.4.2 figée avec empreinte ; la version 6.17.0, avec des failles connues, a été écartée grâce à `pip-audit`.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |
