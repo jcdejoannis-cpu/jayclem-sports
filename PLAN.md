@@ -211,7 +211,7 @@ Chaque étape comporte sa vérification de sécurité.
 21. ✅ **Premier lancement en une question** (23/12) : « Quelles équipes aimez-vous ? », une recherche unique et des propositions près de chez soi.
     *Sécurité :* la saisie est limitée à 40 caractères et comparée aux listes connues, sur le téléphone ; rien n'est envoyé.
 22. ✅ **Audit avant partage aux amis** (23/12) : données fraîches dès l'ouverture, textes plus clairs, « Partager cette fiche », mode d'emploi.
-    *Sécurité :* rapport refait dans `SECURITE.md` (0 critique, 0 élevée) ; il reste à verrouiller `main`.
+    *Sécurité :* rapport refait dans `SECURITE.md` (0 critique, 0 élevée) ; `main` verrouillée le 24/12.
 23. ✅ **Retours iPhone** (23/12) : « Ajouter » n'ouvre plus de page blanche (confirmé sur le téléphone du propriétaire) ; chaque favori est toujours visible
     dans l'Agenda et les Résultats.
 24. ✅ **« Suivre dans mon calendrier »** (23/12, choix du propriétaire) : un calendrier par équipe, relu tout seul par le téléphone (horaires, scores, reports).
@@ -232,7 +232,9 @@ Chaque étape comporte sa vérification de sécurité.
     *Sécurité :* aucun nouveau site ni clé ; dates lues par format strict, une date invalide écarte la course.
 29. ✅ **Partage avec les amis** (24/12, choix du propriétaire) : « Installer l'appli » (étapes iPhone, bouton Android), « Envoyer à un ami », « À propos »,
     aperçu du lien dans les messages, message prêt à copier et verrouillage de `main` expliqués dans `GUIDE.md`.
-    *Sécurité :* seule l'adresse est partagée ; reste au propriétaire à verrouiller `main`.
+    *Sécurité :* seule l'adresse est partagée ; `main` verrouillée par le propriétaire (24/12).
+30. ✅ **Logo « Élan » et couleurs « Nuit et citron »** (24/12, choix du propriétaire) : nom complet dans l'icône et en haut de l'appli, image d'aperçu du lien.
+    *Sécurité :* images et tracés faits ici, aucune ressource extérieure ; contrastes vérifiés dans les deux modes.
 
 ## 5. Questions ouvertes
 

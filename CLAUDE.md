@@ -40,7 +40,8 @@ L'utilisateur choisit ses **favoris** (équipes, athlètes, compétitions). Ils 
 | Données | **Gratuites uniquement** (choix du propriétaire, 17/12/2026) : football-data, ESPN, TheSportsDB (clé publique), Jolpica, calendriers. Pas de clé payante pour l'instant |
 | Réseaux sociaux | **Pas de lecture automatique**. Seulement un lien « Voir les actus du club » (`collector/clubs.yaml`) |
 | Clubs locaux (17/12/2026) | Hand : **automatique** via le site officiel de la FFHB, pour les clubs de la **zone locale** (`ffhb_zone` dans `config.yaml` : 100 km autour de Gap ; les favoris restent sur le téléphone, le robot ne les connaît pas). Équipes seniors seulement. Foot : la FFF refuse les robots (403) → lien seulement. Hockey : site officiel de la FFHG (Magnus, Coupe de France, D1, Élite féminine). Rugby : liens seulement pour l’instant. Liens des clubs vérifiés à la main dans `clubs.yaml` |
-| Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, accent rouge brique (plus de bandeau par journée depuis le 24/12) |
+| Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, accent **« Nuit et citron »** (étape 29 ; rouge brique avant) ; plus de bandeau par journée depuis le 24/12 |
+| **Logo « Élan » et couleurs** (24/12/2026, étape 29) | Choix du propriétaire : nom complet JAYCLEM SPORTS, lettres penchées et traits de vitesse, bleu nuit `#0c1a40`, blanc, citron `#dcff3c`. Dans l'appli, l'accent est **citron en mode sombre, bleu nuit `#17308a` en mode clair** (le citron est illisible sur du blanc). Un message d'erreur garde le rouge (`--alerte`) ; « Payant » n'est plus en couleur d'accent. Logo en tracés (`js/logo.js`), dessins d'origine dans `mockups/logo/` |
 | Navigation (24/12/2026, étape 24) | **3 onglets** : **Agenda** (premier écran), **Résultats**, **Mes favoris**. L'Accueil est supprimé (la même information était à trois endroits). Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
 | **Mes favoris, écran unique** (24/12/2026, étape 26) | Choix du propriétaire : **plus de choix des sports** (« ça porte à confusion »), et le premier écran est fusionné avec cet onglet (`bienvenue.js` et `choisir.js` supprimés). De haut en bas : **une seule recherche** (équipe, équipe de France, athlète, compétition ; aussi par ville, pays ou sport ; `vues/recherche.js`), les cartes, « Idées à ajouter », Affichage, Mes données. Au **tout premier lancement** seulement, l'appli s'ouvre ici avec « Quelles équipes aimez-vous ? » ; ensuite, toujours sur l'Agenda. `#bienvenue` mène ici. Le réglage `sports` est effacée du téléphone ; le champ `defaut` de l'index ne sert plus à l'appli |
 | Tous les sports (étape 26) | « + » propose les 15 sports, les familles et « Tous les sports ». Un sport n'est téléchargé que s'il est regardé (`sportsRegardes()`) ; tous : 150 Ko. Résultats « Tous les sports » : compétitions des 30 derniers jours. Sans favori : tous les sports |
@@ -87,6 +88,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   manifest.json, sw.js installation et mode hors ligne (VERSION à changer à chaque mise à jour du code)
   js/app.js            routeur (#agenda, #resultats, #suivis, #favori-…, #competition-…, #equipe-…, #athlete-…, #epreuve-…)
   js/outils.js         h() (création d'éléments, textContent seulement), icônes, dates à l'heure de Paris, slug
+  js/logo.js           le logo avec le nom complet, aux couleurs du thème
   js/pays.js           codes de pays → noms français (« BRN » → « Bahreïn »)
   js/donnees.js        chargement de data/ (index, puis seulement les sports utiles)
   js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
@@ -94,7 +96,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   js/composants.js     cœurs, lignes d'agenda, chaînes TV, podium, tuiles de forme, feuilles
   js/vues/             agenda, resultats, classements, suivis (écran « Mes favoris »), recherche, partage (installer, envoyer l'adresse), fiches, filtres (rangée du haut, fenêtres « Voir autre chose » et « Filtrer »)
   polices/             Barlow et Barlow Condensed (licence OFL), hébergées ici
-  icones/              icône « JC » (192, 512, apple-touch, favicon)
+  icones/              icônes « Élan » (192, 512, ronde Android, iPhone, onglet « JC ») et image d'aperçu du lien (`elan-partage.png`)
   data/              JSON générés par le collecteur (ne pas modifier à la main)
     index.json         sommaire : sports (fichier, nombre, taille), compétitions, équipes et athlètes connus
     sports/<sport>.json      matchs ou épreuves d'un sport (chargé seulement si affiché)
@@ -135,7 +137,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet), datées du 22/12/2026 (DATE_HORS_LIGNE)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 334 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 348 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -479,11 +481,15 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 29 : logo « Élan », couleurs « Nuit et citron » (24/12/2026) — cache `jayclem-v24`, 259 tests, 348 contrôles navigateur
+  - le logo remplace le carré « JC » et la ligne « JayClem Sports » en haut de l'écran ; anciens fichiers `icone-*.png` supprimés
+  - iPhone : l'icône est figée à l'installation → supprimer puis réinstaller l'appli (les favoris du téléphone sont alors perdus)
 - [x] Étape 28 : partage avec les amis (24/12/2026) — cache `jayclem-v23`, 259 tests, 334 contrôles navigateur ; `vues/partage.js`
   - « Mes favoris » : « Installer l'appli » (iPhone : étapes Safari, en tête au premier lancement ; Android et ordinateur : bouton dès que Chrome envoie
     `beforeinstallprompt`, sinon le menu ⋮ ; caché si déjà installée), « Partager l'appli », « À propos ». Balises `og:` dans `index.html`
   - iPhone : les favoris choisis dans Safari **ne suivent pas** dans l'appli installée (mémoires séparées)
-  - [ ] reste : essai sur un vrai Android ; verrouillage de `main` par le propriétaire (`GUIDE.md`, 2 ter)
+  - [ ] reste : essai sur un vrai Android
+  - [x] `main` verrouillée par le propriétaire (24/12), réglages vérifiés : règle « Protéger main » active, sans exception
 - [x] Étape 27 : courses manquantes (24/12/2026) — cache `jayclem-v22`, 259 tests, 324 contrôles navigateur
   - défaut ancien : la clé anti-doublon « même nom, même année » supprimait les courses d'une même source (ski alpin : 16 publiées sur 85, biathlon 24 sur 58, VTT 9 sur 48).
     Elle ne sert plus qu'entre **deux sources différentes** (`cle_annuelle()` dans `build.py`) ; une source n'est dédoublonnée que par identifiant ou « même jour, même nom »
@@ -517,7 +523,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - clarté : « Mettre en favori » (au lieu de « Ajouter », confondu avec l'agenda), « Partager cette fiche », pays en toutes lettres, fiches
     compétition par 20 lignes (Ligue 1 : 19 écrans → 7), « Ce soir » seulement à partir de 18 h, mode d'emploi dans `GUIDE.md`
   - [x] 16 branches fusionnées supprimées par le propriétaire (23/12)
-  - [ ] reste (propriétaire) : verrouiller `main` (SECURITE.md, point 24), support GitHub (point 1)
+  - [ ] reste (propriétaire) : support GitHub (SECURITE.md, point 1) ; `main` verrouillée le 24/12
   - [ ] reste : chaînes TV jamais confirmées (`confirme: false` partout)
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)

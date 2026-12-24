@@ -12,7 +12,7 @@ Gravités : **critique** (à corriger tout de suite), **élevée**, **moyenne**,
 | Critique | 0 | |
 | Élevée | 0 | |
 | Moyenne | 1 | ancien e-mail encore visible dans d'anciennes copies chez GitHub (point 1, action du propriétaire) |
-| Faible | 2 ouvertes | `main` non verrouillée (point 24, action du propriétaire) ; pas d'en-têtes HTTP sur GitHub Pages (point 4, accepté) |
+| Faible | 1 ouverte | pas d'en-têtes HTTP sur GitHub Pages (point 4, accepté) |
 | Info | le reste | rien à corriger |
 
 ## 1. Données sensibles et risques propres à l'appli
@@ -122,8 +122,8 @@ par ligne (voir CLAUDE.md).
     Textes validés, puis échappés (norme RFC 5545, testé avec un nom piégé) ; nom de fichier limité à `a-z 0-9 _ -` ; aucune donnée personnelle dedans.
 23. **Premier lancement en une question (23/12)** : saisie limitée à 40 caractères, comparée aux listes connues sur le téléphone, jamais envoyée ;
     essai avec une saisie piégée sans effet. Les choix passent par les mêmes contrôles que les autres favoris.
-24. **Faible — la branche `main` n'est pas verrouillée.** La règle « jamais de push direct » est respectée, mais GitHub ne l'impose pas.
-    À faire par le propriétaire : **Settings → Rules → Rulesets → New branch ruleset**, cible « Default branch », cocher « Restrict deletions »,
+24. **Branche `main` — verrouillée le 24/12 par le propriétaire.** Règle « Protéger main » vérifiée : active, sur la branche par défaut, sans
+    exception ; suppression et push forcé bloqués, proposition obligatoire (0 approbation). Pour la refaire : **Settings → Rules → Rulesets → New branch ruleset**, cible « Default branch », cocher « Restrict deletions »,
     « Require a pull request before merging » (0 approbation) et « Block force pushes ». Pas à pas : `GUIDE.md`, section 2 ter.
 25. **Fraîcheur des données (23/12) — corrigé.** L'appli montrait à l'ouverture les données de l'ouverture précédente (pas une faille, mais une
     information fausse). Les données en ligne passent maintenant d'abord ; la copie du téléphone sert sans réseau, ou après 2,5 s d'attente.
