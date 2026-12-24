@@ -184,13 +184,13 @@ class FFHB(Fournisseur):
         return [c for c in liste(menu[0].get("competitions")) if isinstance(c, dict)]
 
     def _trouver(self, regle: dict, genre: str) -> dict:
-        cherche = slug(str(regle.get("nom", "")))
+        cherche, contient = slug(str(regle.get("nom", ""))), slug(str(regle.get("contient", "")))
         sexe = {"hommes": "MASCULIN", "femmes": "FEMININ"}.get(genre)
         for c in self._liste_competitions(regle):
             libelle, ident = str(c.get("libelle", "")), str(c.get("ext_competitionId", ""))
-            if cherche and slug(libelle).startswith(cherche) and ident.isdigit() and c.get("genre") in (sexe, None):
+            if (contient in slug(libelle) if contient else cherche and slug(libelle).startswith(cherche)) and ident.isdigit() and c.get("genre") in (sexe, None):
                 return {"libelle": libelle, "id": ident}
-        raise SourceIndisponible(f"{self.nom} : compétition « {regle.get('nom')} » introuvable cette saison")
+        raise SourceIndisponible(f"{self.nom} : compétition « {regle.get('nom') or regle.get('contient')} » introuvable cette saison")
 
     # --- Zone locale ---------------------------------------------------------
     def _villes_locales(self) -> set[str]:

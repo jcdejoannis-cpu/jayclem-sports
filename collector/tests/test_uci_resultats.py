@@ -5,7 +5,7 @@ import yaml
 
 import build
 import validate
-from providers.uci_resultats import UCIResultats, dates_calendrier, jour_local, nom_et_ville
+from providers.uci_resultats import _MONDIAUX_ROUTE, UCIResultats, dates_calendrier, jour_local, nom_et_ville
 
 MAINTENANT = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
 CONFIG = yaml.safe_load((build.ICI / "config.yaml").read_text(encoding="utf-8"))
@@ -111,7 +111,7 @@ def test_route_grands_tours_classiques_et_mondiaux():
     f = lecteur()
     tours = {e["id"]: e for e in epreuves("grands_tours", f)}
     # Seul le classement final est gardé (pas les étapes) ; le Tour 2025 est hors de la fenêtre de 6 mois.
-    assert set(tours) == {"uci:r710101", "uci:r710201"}
+    assert {i for i in tours if ":r" in i} == {"uci:r710101", "uci:r710201"}
     tdf = tours["uci:r710101"]
     assert tdf["nom"] == "Tour de France" and tdf["sport"] == "cyclisme_route" and tdf["genre"] == "hommes"
     assert (tdf["debut"], tdf["fin"]) == ("2026-07-04T00:00:00Z", "2026-07-26T00:00:00Z")
@@ -119,11 +119,46 @@ def test_route_grands_tours_classiques_et_mondiaux():
     assert [x["nom"] for x in tdf["resultat"]["francais"]] == ["Paul Francais"]  # l'abandon n'est pas classé
     assert tours["uci:r710201"]["nom"] == "Tour de France Femmes · Élite femmes"
     # Monuments : Il Lombardia oui, l'Amstel Gold Race (World Tour, pas un Monument) non.
-    assert [(e["id"], e["nom"]) for e in epreuves("monuments", f)] == [("uci:r710301", "Tour de Lombardie")]
-    noms = sorted(e["nom"] for e in epreuves("cyclisme_mondiaux", f))
+    assert [(e["id"], e["nom"]) for e in epreuves("monuments", f) if e["statut"] == "termine"] == [("uci:r710301", "Tour de Lombardie")]
+    noms = sorted(e["nom"] for e in epreuves("cyclisme_mondiaux", f) if e["statut"] == "termine")
     assert noms == ["Mondiaux de cyclisme sur route · contre-la-montre · Juniors hommes",
                     "Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes",
                     "Mondiaux de cyclisme sur route · course en ligne · Élite hommes"]  # relais mixte ignoré
+
+
+def test_route_a_venir_calendrier_officiel():
+    f = lecteur()
+    def a_venir(comp):
+        return [(e["nom"], e["genre"], e["debut"][:10], (e["fin"] or "")[:10], e["ville"]) for e in epreuves(comp, f) if e["statut"] == "a_venir"]
+    assert a_venir("monuments") == [  # espoirs et « À travers la Flandre » écartés, une ligne par genre
+        ("Milan-San Remo · Élite femmes", "femmes", "2027-03-20", "", "Sanremo"), ("Milan-San Remo", "hommes", "2027-03-20", "", "Sanremo"),
+        ("Tour des Flandres", "hommes", "2027-04-04", "", "Audenarde"), ("Paris-Roubaix", "hommes", "2027-04-11", "", "Roubaix"),
+        ("Liège-Bastogne-Liège", "hommes", "2027-04-25", "", "Liège")]
+    assert a_venir("grands_tours") == [
+        ("Tour d'Italie", "hommes", "2027-05-08", "2027-05-30", None), ("Tour d'Italie · Élite femmes", "femmes", "2027-05-29", "2027-06-06", None),
+        ("Tour de France", "hommes", "2027-07-02", "2027-07-25", None), ("Tour d'Espagne", "hommes", "2027-09-04", "2027-09-26", None)]
+    assert a_venir("cyclisme_mondiaux") == [("Mondiaux de cyclisme sur route", "mixte", "2027-08-24", "2027-09-05", "Haute-Savoie")]
+    assert _MONDIAUX_ROUTE.search("2028 UCI Road World Championships") and not _MONDIAUX_ROUTE.search("2027 UCI Para-cycling Road World Championships")
+
+
+def test_route_en_panne_ou_piegee():
+    """Calendrier, page de détail ou lien douteux : la source est déclarée en panne, et la publication précédente est reprise."""
+    import copy
+    import pytest
+    from providers.base import SourceIndisponible
+    propres = build.charger_fixtures()
+    def essai(modifier):
+        fx = copy.deepcopy(propres)
+        modifier(fx)
+        f = UCIResultats(hors_ligne=True, fixtures=fx)
+        f.maintenant = MAINTENANT
+        with pytest.raises(SourceIndisponible):
+            f.evenements(COMPETITIONS["monuments"], None, 183)
+    essai(lambda fx: fx.pop("uci:calendrier-ROA"))
+    essai(lambda fx: fx.update({"uci:/competition-details/2027/ROA/970002": "<html>rien</html>"}))
+    def lien_piege(fx):
+        fx["uci:calendrier-ROA"]["items"][0]["items"][0]["items"][0]["detailsLink"]["url"] = "//ailleurs.example/competition-details/2027/ROA/970001"
+    essai(lien_piege)
 
 
 def test_vtt_cross_country_seulement():

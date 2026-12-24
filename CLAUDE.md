@@ -42,7 +42,7 @@ L'utilisateur choisit ses **favoris** (équipes, athlètes, compétitions). Ils 
 | Clubs locaux (17/12/2026) | Hand : **automatique** via le site officiel de la FFHB, pour les clubs de la **zone locale** (`ffhb_zone` dans `config.yaml` : 100 km autour de Gap ; les favoris restent sur le téléphone, le robot ne les connaît pas). Équipes seniors seulement. Foot : la FFF refuse les robots (403) → lien seulement. Hockey : site officiel de la FFHG (Magnus, Coupe de France, D1, Élite féminine). Rugby : liens seulement pour l’instant. Liens des clubs vérifiés à la main dans `clubs.yaml` |
 | Direction visuelle | **A2 « Panneau de score »** : mode sombre par défaut, heures et scores dans des cases, accent **« Nuit et citron »** (étape 29 ; rouge brique avant) ; plus de bandeau par journée depuis le 24/12 |
 | **Logo « Élan » et couleurs** (24/12/2026, étape 29) | Choix du propriétaire : nom complet JAYCLEM SPORTS, lettres penchées et traits de vitesse, bleu nuit `#0c1a40`, blanc, citron `#dcff3c`. Dans l'appli, l'accent est **citron en mode sombre, bleu nuit `#17308a` en mode clair** (le citron est illisible sur du blanc). Un message d'erreur garde le rouge (`--alerte`) ; « Payant » n'est plus en couleur d'accent. Logo en tracés (`js/logo.js`), dessins d'origine dans `mockups/logo/` |
-| Navigation (24/12/2026, étapes 24 et 31) | **4 onglets** : **Agenda** (premier écran), **Programme** (ce qu'on a choisi avec « À voir »), **Résultats**, **Mes favoris**. L'Accueil est supprimé (la même information était à trois endroits). Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
+| Navigation (24/12/2026, étapes 24 et 31) | **4 onglets** : **Agenda** (premier écran), **Programme** (ce qu'on a choisi avec « Ajouter à mon programme »), **Résultats**, **Mes favoris**. L'Accueil est supprimé (la même information était à trois endroits). Le classement est dans les **fiches compétition**, et il existe aussi des fiches équipe et athlète |
 | **Mes favoris, écran unique** (24/12/2026, étape 26) | Choix du propriétaire : **plus de choix des sports** (« ça porte à confusion »), et le premier écran est fusionné avec cet onglet (`bienvenue.js` et `choisir.js` supprimés). De haut en bas : **une seule recherche** (équipe, équipe de France, athlète, compétition ; aussi par ville, pays ou sport ; `vues/recherche.js`), les cartes, « Idées à ajouter », Affichage, Mes données. Au **tout premier lancement** seulement, l'appli s'ouvre ici avec « Quelles équipes aimez-vous ? » ; ensuite, toujours sur l'Agenda. `#bienvenue` mène ici. Le réglage `sports` est effacée du téléphone ; le champ `defaut` de l'index ne sert plus à l'appli |
 | Tous les sports (étape 26) | « + » propose les 15 sports, les familles et « Tous les sports ». Un sport n'est téléchargé que s'il est regardé (`sportsRegardes()`) ; tous : 150 Ko. Résultats « Tous les sports » : compétitions des 30 derniers jours. Sans favori : tous les sports |
 | Horizon | Matchs à venir **sans limite**, affichés par blocs d'un mois. Résultats sur les **6 derniers mois** (183 jours) |
@@ -69,6 +69,7 @@ L'utilisateur choisit ses **favoris** (équipes, athlètes, compétitions). Ils 
 | Matchs périmés (21/12/2026) | Un match « à venir » vieux de plus de 3 jours (score jamais publié) est **écarté** par `build.py` (`JOURS_PERIME`), compté dans le journal |
 | Chaînes TV (21/12/2026) | Tant que `confirme` est faux, une ligne « Programme TV à vérifier auprès de la chaîne » est affichée, une seule fois en bas de page (étape 17) |
 | Chaînes TV vérifiées (24/12/2026, étape 34) | Tableau par compétition, vérifié pour la saison. Chaîne non retrouvée = retirée. « Certains matchs » quand la diffusion est partielle. Pas de guide TV match par match : aucun n'autorise clairement la réutilisation de ses grilles |
+| D'une année à l'autre (24/12/2026, étape 35) | Saisons calculées d'après la date partout où une source existe. **Restent à la main** : moto, motocross, chaînes TV (voir « Entretien ») |
 | Première division seulement (21/12/2026, étape 15) | Choix du propriétaire pour le **foot et le rugby** : **Ligue 1** et **Top 14**, plus les coupes où jouent leurs clubs (Ligue des champions, Ligue Europa, Coupe de France ; Champions Cup de rugby), **seulement les matchs d'un club de première division** (`seulement_clubs_de_espn` dans `config.yaml`). **Retirés** : Ligue 2, Arkema Première Ligue, Pro D2, Élite 1 féminine. Gardées : les équipes nationales (Ligue des nations H et F, matchs amicaux, Coupe du monde et Six Nations de rugby). Classement de la Ligue 1 (ESPN, saison en cours) ; pas de classement du Top 14 (ESPN ne donne qu'une saison ancienne). Droits TV des coupes non vérifiés (« à vérifier ») |
 | **Bandeau du haut** (24/12/2026, étape 24) | Choix du propriétaire (« on s'y perd entre tout et tous ») : **une seule rangée**, commune à l'Agenda et aux Résultats : « ♥ Mes favoris », un bouton par favori, et un « **+** » toujours visible à droite → fenêtre « Voir autre chose » (un sport, plusieurs sports, ajouter un favori). Un sport choisi se place en premier avec une croix, suivi de « Filtrer » (Hommes / Femmes, France / Étranger, amateurs). **Ne plus écrire « Tout » ni « Tous » seuls** à l'écran : dire « Mes favoris », « Tous les sports » |
 | **Bouton « + » en haut** (24/12/2026, étape 25) | Choix du propriétaire : dans l'Agenda et les Résultats, « + » est **à côté du choix sombre / clair** (`boutonAutre()` dans `filtres.js`, clé `bouton` rendue par la vue) ; la rangée des favoris prend toute la largeur |
@@ -111,7 +112,7 @@ collector/           collecte en Python (lancée par GitHub Actions)
   sports.yaml        registre des sports (type, filtre de lieu, famille, disciplines et catégories autorisées) et liste des familles
   cities.yaml        villes, coordonnées et autres noms
   clubs.yaml         clubs locaux : ville, sport, équipes, liens vérifiés (site, réseaux sociaux, HelloAsso, Score'n'co)
-  calendriers/       calendrier de référence des grandes épreuves (YAML, dates « à confirmer »)
+  calendriers/       moto et motocross (saisis à la main) ; route et natation : simple secours
   tv/broadcasters.yaml  chaînes par compétition : accès, url, confirme
   providers/         une source par fichier ; interface commune dans base.py
                      thesportsdb, football_data, espn (secours foot et rugby), ffhb (hand), jolpica_f1 (F1), ibu_biathlon, calendrier,
@@ -267,7 +268,11 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **Jolpica** (`api.jolpi.ca`, gratuit, sans clé) : F1 — calendrier avec séances, résultats, classements.
 - **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
   **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
-- **Calendriers de référence** (`collector/calendriers/`) : Monuments, Grands Tours, Mondiaux, MotoGP 2027, MXGP 2027 et Élite 2027… saisis à la main, dates à confirmer.
+- **Entretien, une fois par an** : tout le reste suit les saisons tout seul.
+  - novembre-décembre : `calendriers/moto.yaml` (MotoGP) et `motocross.yaml` (MXGP, Élite) de l'année suivante : aucune source gratuite complète (TheSportsDB s'arrête à 15 courses) ;
+  - juillet-août : `tv/broadcasters.yaml` (`jusqu_au` dépassé = « à vérifier » tout seul) et noms des championnats régionaux de hand (`config.yaml`) ;
+  - **robot arrêté par GitHub après 60 jours sans modification du dépôt** : fusionner une proposition, ou « Enable workflow ». Ne pas contourner cette règle par une activité artificielle.
+  - appli : au-delà de 2 jours sans données fraîches, un avertissement daté s'affiche en haut (`JOURS_ANCIEN`).
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
 - **Cyclocross, UCI** (18/12/2026, `providers/uci_resultats.py`, gratuit, sans clé, robots.txt de uci.org : tout autorisé) :
@@ -483,6 +488,12 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 35 : bouton « Ajouter à mon programme » et appli qui dure (24/12/2026, demandes du propriétaire) — cache `jayclem-v28`, 287 tests, 410 contrôles navigateur
+  - bouton sous le match (il était sous la date, « À voir ») ; il devient « Dans mon programme »
+  - audit « dans un an » : robot lancé sur les vraies sources à d'autres dates (déc. 2025, juil. et déc. 2027) : ski, biathlon, foot, rugby, hockey, natation trouvent la bonne saison
+  - cyclisme sur route : dates à venir lues sur le calendrier de l'UCI (`_route_a_venir()`), classe lue sur la page de détail (élites seulement) ; 16 courses 2027 dont 7 féminines (0 avant) ; Vuelta corrigée : 4 septembre
+  - Mondial de hand : édition trouvée toute seule (`_editions()`), hommes et femmes ; Starligue et Ligue féminine trouvées sans le nom du sponsor
+  - appli ouverte le 24/12/2027 dans les contrôles, robot arrêté ou en marche : aucune erreur, favoris gardés
 - [x] Étape 34 : chaînes TV vérifiées (24/12/2026, demande du propriétaire) — cache `jayclem-v27`, 284 tests, 393 contrôles navigateur
   - 976 rendez-vous à venir sur 1 078 ont des chaînes confirmées (0 avant). Fausses chaînes retirées : TF1 (Mondial de hand), L'Équipe (ski alpin, motocross),
     beIN Sports (Ligue 1, Ligue des champions), France TV (Giro, Vuelta), Sport en France (hand féminin ; hockey : le vendredi seulement)
@@ -501,7 +512,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
     5 courses sans classement, une vingtaine à venir (relais, saut par équipes, combinés, Mondiaux)
   - noms des nations en français, numéro gardé (« Suède 1 », `nom_equipe_nationale()`, `pays.py`), relais du biathlon compris ; `est_nation()` : jamais prises pour des athlètes
   - comparé aux vraies pages : 10 courses par équipes, 19 individuelles inchangées. Les équipiers ne sont pas gardés (choix : ne pas alourdir)
-  - [ ] à contrôler en ligne : plus aucune course terminée sans classement
+  - [x] contrôlée en ligne (24/12, 18 h 40) : 5 courses par équipes et 4 relais exacts, aucune course terminée sans classement, 61 contrôles
 - [x] Étape 31 : « Mon programme » (24/12/2026, demande du propriétaire) — cache `jayclem-v26`, 259 tests, 392 contrôles navigateur ; `vues/programme.js`
   - 4e onglet (Agenda, **Programme**, Résultats, Mes favoris) ; bouton **« À voir »** (`boutonVoir()`) sous la date, à la place de « Ajouter » : Agenda, fiches, fiche d'une course
   - dans Programme : « Mon calendrier » (`lienAgenda()`, même solution iPhone), « Retirer », puis « Déjà passés » avec le résultat pendant 7 jours

@@ -62,8 +62,8 @@ Le robot et les fusions continuent comme avant.
    Dans les Résultats, un **petit classement** de vos équipes et de vos athlètes (biathlon, ski, cyclocross, F1) s'affiche en premier ; « Classement complet » ouvre le tableau entier.
    Le bouton **+**, en haut à côté du soleil ou de la lune, montre autre chose : un sport entier, tous les sports, ou l'ajout d'un favori. La **croix** ramène à vos favoris.
    Sans favori, tout est montré. **Mes favoris** résume chacun d'eux : forme, prochain match, dernier résultat.
-4. **« À voir »**, sous la date d'un match ou d'une course, le met dans l'onglet **Programme** : votre liste à regarder, dans l'ordre des dates, avec
-   les chaînes. Toucher encore « À voir » (ou « Retirer » dans Programme) l'enlève. Après le match, le résultat y reste une semaine.
+4. **« Ajouter à mon programme »**, sous un match ou une course, le met dans l'onglet **Programme** : votre liste à regarder, dans l'ordre des dates, avec
+   les chaînes. Le bouton devient « Dans mon programme » ; le toucher encore (ou « Retirer » dans Programme) l'enlève. Après le match, le résultat y reste une semaine.
    Dans Programme, **« Mon calendrier »** met le match dans le calendrier du téléphone. Sur iPhone, une petite fenêtre s'ouvre d'abord :
    touchez **« Ouvrir le calendrier »** (Safari prend le relais), ou « Partager le fichier ».
    **« Suivre dans mon calendrier »**, sur la fiche d'une équipe, y met **tous ses matchs** d'un coup ; les horaires et les scores se mettent à jour
@@ -108,7 +108,9 @@ Autre clé possible plus tard, à ranger de la même façon : `THESPORTSDB_KEY` 
 - **Croix rouge dans l'onglet Actions** : la collecte ou les tests ont échoué. L'appli reste en ligne avec les données
   précédentes. Demander à Claude de regarder.
 - **Le robot s'arrête après 60 jours** sans modification du dépôt (règle de GitHub). Un mail prévient : il suffit de
-  cliquer sur **Enable workflow** dans l'onglet Actions.
+  cliquer sur **Enable workflow** dans l'onglet Actions. Fusionner une proposition au moins tous les deux mois évite cet arrêt.
+- **« Ces données datent du… »** en haut de l'appli : téléphone hors connexion, ou robot arrêté depuis plus de 2 jours.
+- **Une fois par an**, demander à Claude : les calendriers moto et motocross (novembre-décembre) et les chaînes TV (juillet-août). Le reste suit tout seul.
 - **Dates « à confirmer »** : certaines épreuves viennent d'un calendrier saisi à la main ; elles sont signalées dans l'appli.
 
 ## 5. Vérifier en local (pour Claude)

@@ -13,7 +13,8 @@ from providers.ihf import IHF, phase_fr
 MAINTENANT = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
 CONFIG = yaml.safe_load((build.ICI / "config.yaml").read_text(encoding="utf-8"))
 MONDIAL = next(c for c in CONFIG["competitions"] if c["id"] == "mondial_hand")
-ACCUEIL = "ihf:" + MONDIAL["ihf"]["adresse"]
+MONDIAL_F = next(c for c in CONFIG["competitions"] if c["id"] == "mondial_hand_f")
+ACCUEIL = "ihf:/competitions/men/308/30th-ihf-mens-handball-world-championship-2027-germany/263667"
 
 
 def lecteur(fixtures=None):
@@ -64,10 +65,20 @@ def test_pieges():
 def test_adresse_et_fuseau_controles():
     f = lecteur()
     with pytest.raises(SourceIndisponible):
-        f.evenements({**MONDIAL, "ihf": {"adresse": "https://ailleurs.example/x", "fuseau": "Europe/Berlin"}}, None, 183)
-    with pytest.raises(SourceIndisponible):
         f.evenements({**MONDIAL, "ihf": {**MONDIAL["ihf"], "fuseau": "Mars/Olympus"}}, None, 183)
     fx = copy.deepcopy(build.charger_fixtures())
     fx[ACCUEIL] = "<html>rien</html>"
+    assert matchs(lecteur(fx)) == {}  # édition annoncée, programme pas encore publié
+    fx["ihf:/competitions"] = '<a href="https://ailleurs.example/competitions/men/308/30th-ihf-mens-handball-world-championship-2027-x/1">x</a>'
     with pytest.raises(SourceIndisponible):
         matchs(lecteur(fx))
+
+
+def test_edition_trouvee_toute_seule():
+    def editions(annee, mois, comp):
+        f = lecteur()
+        f.maintenant = datetime(annee, mois, 15, tzinfo=timezone.utc)
+        return [c.split("-championship-")[1][:4] for c in f._editions(comp["ihf"]["recherche"], comp["id"])]
+    assert editions(2026, 12, MONDIAL) == ["2027"] and editions(2027, 6, MONDIAL) == ["2027"] and editions(2028, 12, MONDIAL) == ["2029"]
+    assert editions(2026, 2, MONDIAL_F) == ["2025"] and editions(2026, 12, MONDIAL_F) == []  # ni clubs, ni fauteuil
+    assert lecteur().evenements(MONDIAL_F, None, 183) == []

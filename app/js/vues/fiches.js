@@ -25,10 +25,11 @@ function ligneCompacte(e, texte, detail, lien) {
   const boite = e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d) ? plageDates(e.debut, e.fin, ETAT.maintenant) : jourDeCase(d);
   const auj = cleJour(d) === cleJour(ETAT.maintenant);
   return h('li', { class: 'compacte' }, [
-    h('div', { class: 'ligne-gauche' }, [h('span', { class: 'case case-petite' + (auj ? ' case-auj' : '') }, boite), boutonVoir(e)]),
-    h('span', { class: 'compacte-corps' }, [
+    h('span', { class: 'case case-petite' + (auj ? ' case-auj' : '') }, boite),
+    h('div', { class: 'compacte-corps' }, [
       lien ? h('a', { href: lien, class: 'compacte-titre', texte }) : h('span', { class: 'compacte-titre', texte }),
       h('span', { class: 'compacte-detail', texte: detail }),
+      boutonVoir(e),
     ]),
   ]);
 }
@@ -235,7 +236,7 @@ function ficheEpreuve(ctx, id) {
     action: boutonFavori('comp:' + e.competition_id),
     contenu: h('div', {}, [
       arret ? h('p', { class: 'direct', texte: arret }) : null,
-      boutonVoir(e, { court: false }) ? h('div', { class: 'ajouts' }, boutonVoir(e, { court: false })) : null,
+      boutonVoir(e) ? h('div', { class: 'ajouts' }, boutonVoir(e, { grand: true })) : null,
       e.resultat ? titre2('Résultat') : null,
       e.resultat ? podium(e.resultat) : null,
       tableauResultat(e.resultat, e.sport),

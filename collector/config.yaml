@@ -86,18 +86,18 @@ competitions:
   - {id: coupe_de_france, nom: Coupe de France, sport: foot, genre: hommes, espn: soccer/fra.coupe_de_france,
      seulement_clubs_de_espn: soccer/fra.1}
   - id: starligue
-    nom: Liqui Moly Starligue
+    nom: Starligue
     sport: hand
     genre: hommes
     thesportsdb_nom: French LNH Division 1
-    ffhb: {type: national, nom: DAIKIN STARLIGUE}
+    ffhb: {type: national, contient: STARLIGUE}  # sans le sponsor, qui change
     classement: true
   - id: lbe
     nom: Ligue Butagaz Énergie
     sport: hand
     genre: femmes
     thesportsdb_nom: French Ligue Butagaz Energie  # à vérifier
-    ffhb: {type: national, nom: LIGUE BUTAGAZ ENERGIE}
+    ffhb: {type: national, nom: LIGUE}  # la seule « Ligue » féminine, quel que soit le sponsor
     classement: true
   - {id: proligue, nom: Proligue, sport: hand, genre: hommes, ffhb: {type: national, nom: PROLIGUE}, classement: true}
   - {id: d2f, nom: D2 féminine, sport: hand, genre: femmes, ffhb: {type: national, nom: D2 FEMININE}, classement: true}
@@ -150,11 +150,10 @@ competitions:
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
      thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
      thesportsdb_saison: annuelle,
-     ihf: {adresse: /competitions/men/308/30th-ihf-mens-handball-world-championship-2027-germany/263667,
-           fuseau: Europe/Berlin}}  # Mondial 2027 en Allemagne (13-31 janvier), site officiel de l'IHF
+     ihf: {recherche: men, fuseau: Europe/Berlin}}  # édition trouvée toute seule sur le site officiel de l'IHF
   - {id: mondial_hand_f, nom: Championnat du monde de handball féminin, sport: hand, genre: femmes,
      thesportsdb_nom: IHF World Womens Handball Championship, thesportsdb_pays: null,
-     thesportsdb_saison: annuelle}  # à vérifier
+     thesportsdb_saison: annuelle, ihf: {recherche: women, fuseau: Europe/Berlin}}  # prochain : décembre 2027 (Hongrie)
   - {id: mondial_hockey, nom: Championnat du monde de hockey, sport: hockey, genre: hommes,
      thesportsdb_nom: IIHF World Championship, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
   - {id: coupe_monde_rugby, nom: Coupe du monde de rugby, sport: rugby, genre: hommes,

@@ -157,6 +157,8 @@ par ligne (voir CLAUDE.md).
     PDF piégé : adresse limitée à `assets.fis-ski.com` en HTTPS, taille, pages, mémoire et durée bornées, lecture dans un programme à part qui ne reçoit
     aucune clé du robot (testé). Dépendance `pypdf` 7.4.2 figée avec empreinte ; la version 6.17.0, avec des failles connues, a été écartée grâce à `pip-audit`.
 40. **Chaînes TV (24/12)** : tableau relu à la main, aucune nouvelle source ni clé. Les liens restent limités aux sites de ce tableau, en HTTPS (testé).
+41. **Calendrier route de l'UCI (24/12)** : même site officiel, sans clé. Les pages de détail ne sont lues que sur `www.uci.org`, à une adresse de forme fixe,
+    taille et nombre limités ; un lien vers un autre site est refusé (testé). Édition du Mondial de hand : même règle sur `www.ihf.info`.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

@@ -170,7 +170,7 @@ def test_epreuves_de_toutes_les_sources():
     assert bornand and all(e["en_france"] for e in bornand)
     assert any(e["discipline"] == "biathlon_relais_mixte" and e["genre"] == "mixte" for e in bornand)
     roubaix = next(e for e in epreuves if e["nom"] == "Paris-Roubaix")
-    assert roubaix["date_confirmee"] is False and roubaix["en_france"]
+    assert roubaix["date_confirmee"] is True and roubaix["source"] == "uci" and roubaix["en_france"]
     assert [c["chaine"] for c in roubaix["tv"]] == ["Eurosport", "France TV"]
 
 

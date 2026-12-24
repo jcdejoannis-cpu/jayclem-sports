@@ -390,6 +390,26 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await v.context().close();
   }
 
+  console.log('5 ter bis. Appli rouverte un an après (étape 35)');
+  {
+    const UN_AN = new Date('2027-12-24T12:00:00Z');
+    for (const [genere, attendu] of [[null, 1], ['2027-12-24T09:00:00Z', 0]]) {  // robot arrêté depuis un an, puis robot en marche
+      SERVEUR.genere = genere;
+      const p = await page(nav, devices['iPhone 13'], { ...PREFS, programme: [{ id: 'hockey:x9', sport: 'hockey', date: '2026-12-26T19:00:00Z', fin: '2026-12-26T19:00:00Z', nom: 'Vieux match' }] });
+      await p.clock.setFixedTime(UN_AN);
+      for (const onglet of ['agenda', 'programme', 'resultats', 'suivis', 'competition-magnus', 'equipe-hockey:rapaces-de-gap']) {
+        await p.goto(BASE + '#' + onglet); await attendre(p);
+        ok(await p.locator('.perime').count() === attendu && (await p.locator('#contenu').textContent()).length > 80, `un an après, ${genere ? 'données fraîches : pas d’avertissement' : 'données vieilles : c’est écrit'} (${onglet})`);
+      }
+      if (!genere) ok(/2026/.test(await p.locator('.perime').textContent()), 'l’avertissement donne la date, avec l’année');
+      const prefs = await lirePrefs(p);
+      ok(prefs.suivis.length === PREFS.suivis.length && prefs.programme.length === 0, 'un an après : les favoris sont gardés, le vieux programme est vidé');
+      ok(p.erreurs.length === 0, 'un an après : aucune erreur ' + p.erreurs.join(' | '));
+      await p.context().close();
+    }
+    SERVEUR.genere = null;
+  }
+
   console.log('5 quater. Mon programme et mon calendrier (étapes 19 et 31)');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
@@ -401,10 +421,10 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(p.url().endsWith('#agenda'), 'et un bouton mène à l’Agenda');
     const v = p.locator('.bouton-voir');
     const gap = p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' });
-    ok(await v.count() > 3 && await p.locator('.lien-agenda').count() === 0 && await v.evaluateAll((l) => l.every((b) => b.getBoundingClientRect().height >= 44 && b.getAttribute('aria-pressed') === 'false')), `Agenda : un seul bouton « À voir » par ligne, assez grand pour le doigt (${await v.count()})`);
-    ok(await gap.filter({ hasText: /reporté/i }).count() > 0 && await gap.filter({ hasText: /reporté/i }).locator('.bouton-voir').count() === 0, 'match reporté : pas de « À voir »');
+    ok(await v.count() > 3 && await p.locator('.lien-agenda').count() === 0 && await v.evaluateAll((l) => l.every((b) => b.getBoundingClientRect().height >= 44 && b.textContent === 'Ajouter à mon programme' && b.getAttribute('aria-label').startsWith(b.textContent))), `Agenda : un seul bouton « Ajouter à mon programme » par ligne, assez grand pour le doigt (${await v.count()})`);
+    ok(await gap.filter({ hasText: /reporté/i }).count() > 0 && await gap.filter({ hasText: /reporté/i }).locator('.bouton-voir').count() === 0, 'match reporté : pas de bouton d’ajout');
     await v.nth(2).focus(); await p.keyboard.press('Enter'); await attendre(p);
-    ok(await p.evaluate(() => document.activeElement.getAttribute('aria-pressed')) === 'true' && await message() === 'Ajouté à mon programme', '« À voir » : coché, annoncé, et la sélection au clavier reste dessus');
+    ok(await p.evaluate(() => document.activeElement.textContent) === 'Dans mon programme' && await message() === 'Ajouté à mon programme', '« Ajouter à mon programme » : devient « Dans mon programme », annoncé, et la sélection au clavier reste dessus');
     await p.getByRole('button', { name: 'Annuler' }).click(); await attendre(p);
     ok((await enregistre()).programme.length === 0, '« Annuler » le retire');
     const autres = p.locator('.ligne').filter({ hasNotText: 'Rapaces de Gap' }).locator('.bouton-voir');
@@ -440,12 +460,12 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#agenda'); await attendre(p); await p.locator('.puce-favoris').click(); await attendre(p);
     ok(await p.locator('.bouton-voir.actif').count() === 3, 'Agenda : les choisis restent cochés');
     await p.goto(BASE + '#resultats'); await attendre(p);
-    ok(await p.locator('.bouton-voir').count() === 0, 'Résultats : pas de « À voir » sur un match passé');
+    ok(await p.locator('.bouton-voir').count() === 0, 'Résultats : pas de bouton d’ajout sur un match passé');
     await p.goto(BASE + '#epreuve-f1:2027-7'); await attendre(p);
-    await p.getByRole('button', { name: /^À voir : / }).click(); await attendre(p);
-    ok(await p.locator('.bouton-voir-large.actif').count() === 1 && (await enregistre()).programme.length === 5, 'fiche d’un Grand Prix : bouton « À voir »');
+    await p.getByRole('button', { name: /^Ajouter à mon programme : / }).click(); await attendre(p);
+    ok(await p.locator('.bouton-voir-large.actif').count() === 1 && (await enregistre()).programme.length === 5, 'fiche d’un Grand Prix : bouton « Ajouter à mon programme »');
     await p.goto(BASE + '#equipe-hockey:rapaces-de-gap'); await attendre(p);
-    ok(await p.locator('.compacte .bouton-voir').count() > 0 && await p.locator('.compacte .bouton-voir.actif').count() === 1 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fiche équipe : « À voir » par match à venir, sans débordement');
+    ok(await p.locator('.compacte .bouton-voir').count() > 0 && await p.locator('.compacte .bouton-voir.actif').count() === 1 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fiche équipe : « Ajouter à mon programme » par match à venir, sans débordement');
     p.on('dialog', (d) => { ok(/programme/.test(d.message()), '« Effacer mes choix » prévient aussi pour le programme'); d.accept(); });
     await p.goto(BASE + '#suivis'); await attendre(p);
     await p.getByRole('button', { name: 'Effacer mes choix' }).click(); await attendre(p); await attendre(p);

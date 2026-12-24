@@ -1,6 +1,6 @@
 // JayClem Sports : point d'entrée. Routeur par l'adresse (#agenda, #resultats, #equipe-<id>…),
 // onglets, en-tête, thème, chargement des sports utiles.
-import { h, icone, dateMaj } from './outils.js';
+import { h, icone, dateMaj, dateAvecAnnee } from './outils.js';
 import { logo } from './logo.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
@@ -21,6 +21,7 @@ const ONGLETS = [
   { id: 'suivis', label: 'Mes favoris', icone: 'coeur', vue: suivis },
 ];
 const FICHES = ['competition', 'equipe', 'athlete', 'epreuve'];
+const JOURS_ANCIEN = 2;   // le robot passe toutes les 3 h : au-delà, quelque chose ne va pas (robot arrêté ou téléphone hors connexion)
 const UI = { dernierOnglet: 'agenda', historique: 0 };
 
 const $ = (id) => document.getElementById(id);
@@ -68,7 +69,7 @@ export function basculerSuivi(id) {
     }
   } : null);
 }
-/** « À voir » : ajoute un match ou une course à « Mon programme », ou l'en retire. `e` : l'événement, ou le choix déjà enregistré. */
+/** « Ajouter à mon programme » : ajoute un match ou une course à « Mon programme », ou l'en retire. `e` : l'événement, ou le choix déjà enregistré. */
 function basculerProgramme(e) {
   const avant = ETAT.prefs.programme;
   const deja = avant.find((x) => x.id === e.id);
@@ -179,7 +180,7 @@ function rendreEntete(vue, enFiche) {
   ]), ...(vue.filtres ? [vue.filtres] : []));
 }
 
-/** Au clavier, le cœur (le bouton « À voir » ou le favori choisi) qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
+/** Au clavier, le cœur (le bouton « Ajouter à mon programme » ou le favori choisi) qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
 function positionCoeur() {
   const cle = (x) => x.dataset.coeur || x.dataset.voir || x.dataset.favori;
   const id = document.activeElement && document.activeElement.dataset ? cle(document.activeElement) : null;
@@ -206,16 +207,18 @@ export function rendre() {
   }
   rendreNav(actif);
   rendreEntete(vue, route.type === 'fiche');
+  const ancien = ETAT.index.genereLe && ETAT.maintenant - new Date(ETAT.index.genereLe) > JOURS_ANCIEN * 864e5
+    ? h('p', { class: 'perime', role: 'status', texte: `Ces données datent du ${dateAvecAnnee(ETAT.index.genereLe)} : des matchs et des résultats récents peuvent manquer. Vérifiez votre connexion.` }) : null;
   const pied = h('footer', { class: 'pied' }, [
     vue.contenu.querySelector('.a-verifier') ? h('p', { class: 'tv-note', texte: 'Programme TV à vérifier auprès de la chaîne.' }) : null,
     ETAT.index.genereLe ? h('p', { texte: `Données mises à jour le ${dateMaj(ETAT.index.genereLe)}.` }) : null,
     ETAT.enErreur.size ? h('p', { class: 'alerte', texte: 'Certaines données n’ont pas pu être chargées. Vérifiez votre connexion.' }) : null,
   ]);
   const zone = $('contenu');
-  if (zone.firstChild === vue.contenu) {  // « Mes favoris » déjà à l'écran : on n'y touche pas, une saisie est peut-être en cours
+  if (vue.contenu.parentNode === zone) {  // « Mes favoris » déjà à l'écran : on n'y touche pas, une saisie est peut-être en cours
     while (zone.lastChild !== vue.contenu) zone.lastChild.remove();
     zone.append(pied);
-  } else zone.replaceChildren(vue.contenu, pied);
+  } else zone.replaceChildren(...[ancien, vue.contenu, pied].filter(Boolean));
   if (coeurActif) coeurActif();
   document.title = (vue.titreDoc || vue.titre) + ' · JayClem Sports';
   rendu += 1;

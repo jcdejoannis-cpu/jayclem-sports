@@ -4,6 +4,7 @@ from datetime import date
 
 import agenda
 import build
+from providers.uci_resultats import NOMS_ROUTE
 
 TABLEAU = build.charger_yaml("tv/broadcasters.yaml")
 CHAMPS = {"chaine", "acces", "url", "confirme", "jusqu_au", "partiel", "jour", "noms"}
@@ -15,7 +16,7 @@ def noms(comp, nom=None, debut="2027-01-08T19:00:00Z"):
 
 def test_tableau_bien_rempli():
     connus = {c["id"] for c in build.charger_yaml("config.yaml")["competitions"]}
-    epreuves = {e["nom"] for f in (build.ICI / "calendriers").glob("*.yaml") for e in build.charger_yaml(f"calendriers/{f.name}")["epreuves"]}
+    epreuves = {e["nom"] for f in (build.ICI / "calendriers").glob("*.yaml") for e in build.charger_yaml(f"calendriers/{f.name}")["epreuves"]} | {n for _, n in NOMS_ROUTE}
     for comp, liste in TABLEAU.items():
         assert comp in connus, comp
         for c in liste:
@@ -35,6 +36,7 @@ def test_hockey_sport_en_france_le_vendredi_seulement():
 def test_tour_de_france_gratuit_mais_pas_le_giro():
     assert noms("grands_tours", "Tour de France", "2027-07-02") == ["France TV", "Eurosport"]
     assert noms("grands_tours", "Tour d'Italie", "2027-05-08") == ["Eurosport"]
+    assert noms("monuments", "Paris-Roubaix · Élite femmes", "2027-04-11") == ["Eurosport", "France TV"]
 
 
 def test_chaines_fausses_retirees():

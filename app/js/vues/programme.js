@@ -1,4 +1,4 @@
-// « Mon programme » : seulement les matchs et les courses choisis avec « À voir », dans l'ordre des dates, avec leurs chaînes.
+// « Mon programme » : seulement les matchs et les courses choisis avec « Ajouter à mon programme », dans l'ordre des dates, avec leurs chaînes.
 // La liste est sur le téléphone (prefs.programme : identifiant, sport, dates et nom) ; le reste vient des données publiées.
 import { h, icone, date, cleJour } from '../outils.js';
 import { ETAT, tousLesEvenements, estAVenir, estResultat, nomEvenement } from '../modele.js';
@@ -47,7 +47,7 @@ function boutons(c, e) {
 /** Un choix que les données ne montrent plus : il reste affiché tel qu'il a été enregistré. */
 function ligneAbsente(c) {
   return h('li', { class: 'ligne' }, [
-    h('div', { class: 'ligne-gauche' }, caseEvenement({ type: 'epreuve', sport: c.sport, debut: c.date, fin: c.fin }, true)),
+    caseEvenement({ type: 'epreuve', sport: c.sport, debut: c.date, fin: c.fin }, true),
     h('div', { class: 'ligne-corps' }, [
       h('p', { class: 'equipe', texte: c.nom }), nomDuSport(c.sport),
       h('p', { class: 'a-confirmer', texte: ETAT.parSport.has(c.sport) ? 'Plus publié par la source : date à vérifier.' : 'Détails non chargés : vérifiez votre connexion.' }),
@@ -60,7 +60,7 @@ export function rendre(ctx) {
   const choix = ctx.prefs.programme;
   let contenu;
   if (!choix.length) {
-    contenu = h('div', {}, [vide('Votre programme est vide. Dans l’Agenda, touchez «\u00a0À\u00a0voir\u00a0» sous la date d’un match ou d’une course\u00a0: il s’affichera ici, avec les chaînes.',
+    contenu = h('div', {}, [vide('Votre programme est vide. Dans l’Agenda, touchez «\u00a0Ajouter à mon programme\u00a0» sous un match ou une course\u00a0: il s’affichera ici, avec les chaînes.',
       h('a', { href: '#agenda', class: 'bouton-plein', texte: 'Choisir dans l’Agenda' }))]);
   } else if (choix.some((c) => !ETAT.parSport.has(c.sport) && !ETAT.enErreur.has(c.sport))) {
     contenu = h('div', {}, vide('Chargement de votre programme…'));
