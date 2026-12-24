@@ -765,7 +765,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await filtrer(p, /amateurs : masqués/);
     ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « Championnats amateurs » les affiche');
     await p.goto(BASE + '#suivis'); await attendre(p);
-    ok(await p.getByText(/Mes sports|premier écran/).count() === 0 && (await p.locator('main h2').allTextContents()).join('|') === 'Idées à ajouter|Affichage|Mes données', 'Mes favoris : plus de choix des sports, trois rubriques sous les cartes');
+    ok(await p.getByText(/Mes sports|premier écran/).count() === 0 && (await p.locator('main h2').allTextContents()).join('|') === 'Idées à ajouter|Installer l’appli|Partager l’appli|Affichage|Mes données|À propos', 'Mes favoris : plus de choix des sports, les rubriques sous les cartes');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
   }
@@ -831,6 +831,45 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await cartes.count() === 0, 'athlète absent du classement : rien n’est affiché');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
+  }
+
+  console.log('6 terdecies. Partage avec les amis : installer, envoyer le lien');
+  {
+    // iPhone, premier lancement dans Safari : installer d'abord
+    const c = await nav.newContext(devices['iPhone 13']); await c.clock.setFixedTime(new Date(DATE_DU_TEST));
+    await c.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { value: false }); Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+      navigator.share = async (x) => { window.partage = x; }; });
+    const p = await c.newPage(); const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+    await p.goto(BASE); await attendre(p); await attendre(p);
+    const titres = async (q) => (await q.locator('main h2').allTextContents());
+    ok((await titres(p))[0] === 'Installer l’appli' && /Sur l’écran d’accueil/.test(await p.locator('.installer').textContent()) && /dans l’appli installée/.test(await p.locator('.installer').textContent()), 'iPhone, premier lancement : installer passe avant les favoris');
+    await p.getByRole('button', { name: 'Envoyer à un ami' }).click(); await attendre(p);
+    const envoi = await p.evaluate(() => window.partage);
+    ok(envoi && envoi.url === BASE.replace(/#.*$/, '') && Object.keys(envoi).sort().join() === 'title,url', '« Envoyer à un ami » : seulement le nom et l’adresse, jamais les favoris');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && erreurs.length === 0, 'la page ne déborde pas, sans erreur' + erreurs.join(' | '));
+    await c.close();
+    // iPhone, appli déjà installée : rien à installer
+    const c2 = await nav.newContext(devices['iPhone 13']); await c2.clock.setFixedTime(new Date(DATE_DU_TEST)); await c2.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    const p2 = await c2.newPage(); await p2.goto(BASE); await attendre(p2); await attendre(p2);
+    ok(!(await titres(p2)).includes('Installer l’appli') && (await titres(p2))[0] === 'Quelles équipes aimez-vous ?', 'appli déjà installée : plus d’aide à l’installation');
+    await c2.close();
+    // Android : le menu, puis le bouton dès que Chrome le permet ; la saisie en cours n'est pas perdue
+    const a = await page(nav, devices['Pixel 7'], { ...PREFS, suivis: [] });
+    await a.goto(BASE + '#suivis'); await attendre(a); await attendre(a);
+    ok(/Installer l’application/.test(await a.locator('.installer').textContent()) && !/Safari/.test(await a.locator('.installer').textContent()), 'Android : les étapes de Chrome');
+    await a.locator('input[type=search]').fill('g');
+    await a.evaluate(() => { const e = new Event('beforeinstallprompt'); e.prompt = async () => { window.demande = 1; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); });
+    ok(await a.locator('input[type=search]').inputValue() === 'g', 'l’invitation de Chrome ne coupe pas une saisie');
+    await a.locator('.installer').getByRole('button', { name: 'Installer l’appli' }).click(); await attendre(a);
+    ok(await a.evaluate(() => window.demande) === 1, 'Android : « Installer l’appli » ouvre la demande de Chrome');
+    await a.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    ok(a.erreurs.length === 0, 'sans erreur' + a.erreurs.join(' | '));
+    const cdp = await a.context().newCDPSession(a);
+    const refus = (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.map((x) => x.errorId).filter((x) => x !== 'in-incognito');
+    ok(refus.length === 0, 'Chrome juge l’appli installable' + (refus.length ? ' : ' + refus.join(', ') : ''));
+    await a.context().close();
+    const page0 = fs.readFileSync(path.join(RACINE, 'index.html'), 'utf8');
+    ok(['og:title', 'og:description', 'og:image', 'og:url'].every((x) => page0.includes(`property="${x}"`)) && !/og:image" content="(?!https:\/\/jcdejoannis-cpu\.github\.io\/jayclem-sports\/)/.test(page0), 'aperçu du lien : titre, phrase et image de ce site');
   }
 
   console.log('6 undecies. Contenus 2027 (étape 16) : Six Nations, natation');

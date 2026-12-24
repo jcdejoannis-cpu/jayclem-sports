@@ -124,7 +124,7 @@ par ligne (voir CLAUDE.md).
     essai avec une saisie piégée sans effet. Les choix passent par les mêmes contrôles que les autres favoris.
 24. **Faible — la branche `main` n'est pas verrouillée.** La règle « jamais de push direct » est respectée, mais GitHub ne l'impose pas.
     À faire par le propriétaire : **Settings → Rules → Rulesets → New branch ruleset**, cible « Default branch », cocher « Restrict deletions »,
-    « Require a pull request before merging » (0 approbation) et « Block force pushes ».
+    « Require a pull request before merging » (0 approbation) et « Block force pushes ». Pas à pas : `GUIDE.md`, section 2 ter.
 25. **Fraîcheur des données (23/12) — corrigé.** L'appli montrait à l'ouverture les données de l'ouverture précédente (pas une faille, mais une
     information fausse). Les données en ligne passent maintenant d'abord ; la copie du téléphone sert sans réseau, ou après 2,5 s d'attente.
 26. **« Partager cette fiche » (23/12)** : la fenêtre de partage du téléphone reçoit seulement le titre et l'adresse de la fiche (testé), jamais
@@ -146,6 +146,8 @@ par ligne (voir CLAUDE.md).
 33. **Classements individuels (24/12)** : mêmes sites que les résultats (IBU, FIS, UCI), aucune clé. Ces sites donnent aussi date de naissance, âge et numéro
     de licence : seuls la place, le nom, le pays et les points sont publiés (vérifié par un test). Page qui change, nom piégé ou ligne illisible : refusés (testé).
 34. **Courses manquantes (24/12)** : défaut de justesse, pas de fuite de données. Dates de la FIS lues par format strict (date piégée ou impossible : course écartée, testé).
+35. **Partage avec les amis (24/12)** : « Envoyer à un ami » ne transmet que le nom et l'adresse de l'appli, jamais les favoris (testé). Aperçu du lien : texte et icône de ce
+    site, aucun suivi. Aucun compte, aucune donnée reçue : un ami de plus n'ajoute aucune donnée personnelle à protéger.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

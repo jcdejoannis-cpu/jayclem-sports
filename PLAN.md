@@ -230,6 +230,9 @@ Chaque étape comporte sa vérification de sécurité.
 28. ✅ **Courses manquantes** (24/12, trouvé en préparant la suite) : ski, biathlon et VTT n'avaient qu'une petite partie de leurs courses. Trois causes corrigées
     (anti-doublon trop sévère, courses sans heure, Tour de Ski), et une course annulée est maintenant écrite comme telle.
     *Sécurité :* aucun nouveau site ni clé ; dates lues par format strict, une date invalide écarte la course.
+29. ✅ **Partage avec les amis** (24/12, choix du propriétaire) : « Installer l'appli » (étapes iPhone, bouton Android), « Envoyer à un ami », « À propos »,
+    aperçu du lien dans les messages, message prêt à copier et verrouillage de `main` expliqués dans `GUIDE.md`.
+    *Sécurité :* seule l'adresse est partagée ; reste au propriétaire à verrouiller `main`.
 
 ## 5. Questions ouvertes
 

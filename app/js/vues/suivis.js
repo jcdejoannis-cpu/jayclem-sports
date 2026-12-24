@@ -4,6 +4,7 @@ import { h, icone, lienExterne, date, cleJour, heure, sansHeure, jourCourt } fro
 import { ETAT, nomSport, tousLesEvenements, estAVenir, estResultat, estEquipe, estEdf, partiesEdf, concerne, suiviConnu, sportDuSuivi, nomSuivi,
   jourAffiche, analyseEquipe, analyseAthlete, equipeParId, personnes, idAthlete, rang, noteAncienne, sportsAvecAthletes, assurerAthletes } from '../modele.js';
 import { titre2, segment, coeur, lienFavori, tuilesForme, tuilesPlaces } from '../composants.js';
+import { blocInstaller, blocPartager, blocAPropos, installerDabord, surveillerInstallation } from './partage.js';
 import { MAX_SAISIE, MAX_RESULTATS, idees, chercher } from './recherche.js';
 
 // ---------------------------------------------------------------- une carte par favori
@@ -110,13 +111,17 @@ function creer(ctx) {
   const cartes = h('section', { class: 'bloc', 'aria-label': 'Mes favoris' });
   const propositions = h('div', {});
   const theme = h('div', {});
+  const installer = h('div', {});
+  const enTete = debut && installerDabord();   // iPhone, premier lancement dans Safari : installer passe avant les favoris
   const page = h('div', {}, [cartes,
     aProposer.length ? h('section', { class: 'bloc' }, [titre2('Idées à ajouter'), propositions]) : null,
+    enTete ? null : installer, blocPartager(),
     h('section', { class: 'bloc' }, [titre2('Affichage'), theme]),
     h('section', { class: 'bloc' }, [titre2('Mes données'),
       h('p', { class: 'aide', texte: 'Vos choix restent sur ce téléphone. Aucun compte, aucun envoi.' }),
-      h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'puce-ajout', onclick: effacerMesChoix, texte: 'Effacer mes choix' }))])]);
+      h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'puce-ajout', onclick: effacerMesChoix, texte: 'Effacer mes choix' }))]), blocAPropos()]);
   const contenu = h('div', { class: 'suivis' }, [
+    enTete ? installer : null,
     debut ? h('div', { class: 'debut' }, [h('h2', { class: 'titre-2', texte: 'Quelles équipes aimez-vous ?' }),
       h('p', { class: 'aide', texte: 'Touchez leur cœur : leurs matchs et leurs résultats s’afficheront en premier. Vos choix restent sur ce téléphone.' })]) : null,
     h('div', { class: 'champ-ligne' }, [icone('loupe', 18), champ, effacer]), etat, trouves, page]);
@@ -138,12 +143,14 @@ function creer(ctx) {
       cartes.replaceChildren(blocFavoris(ctx) || '');
       cartes.hidden = !cartes.firstElementChild;
       propositions.replaceChildren(lignes(aProposer));
+      installer.replaceChildren(blocInstaller() || '');
       theme.replaceChildren(segment('Thème', [{ id: 'sombre', label: 'Sombre', icone: 'lune' }, { id: 'clair', label: 'Clair', icone: 'soleil' }],
         ctx.prefs.theme, (t) => ctx.majPrefs({ theme: t }), 'segment-large'));
     }
     const apres = place();
     if (avant !== null && apres !== null && avant !== apres) window.scrollBy(0, apres - avant);
   }
+  surveillerInstallation(() => installer.replaceChildren(blocInstaller() || ''));
   let listesDemandees = false;
   champ.addEventListener('input', () => {
     ancre = null;

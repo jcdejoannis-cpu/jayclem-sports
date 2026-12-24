@@ -92,7 +92,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
   js/preferences.js    localStorage contrôlé (sports, favoris, thème)
   js/composants.js     cœurs, lignes d'agenda, chaînes TV, podium, tuiles de forme, feuilles
-  js/vues/             agenda, resultats, classements, suivis (écran « Mes favoris »), recherche, fiches, filtres (rangée du haut, fenêtres « Voir autre chose » et « Filtrer »)
+  js/vues/             agenda, resultats, classements, suivis (écran « Mes favoris »), recherche, partage (installer, envoyer l'adresse), fiches, filtres (rangée du haut, fenêtres « Voir autre chose » et « Filtrer »)
   polices/             Barlow et Barlow Condensed (licence OFL), hébergées ici
   icones/              icône « JC » (192, 512, apple-touch, favicon)
   data/              JSON générés par le collecteur (ne pas modifier à la main)
@@ -135,7 +135,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet), datées du 22/12/2026 (DATE_HORS_LIGNE)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 284 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 334 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -479,6 +479,11 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 28 : partage avec les amis (24/12/2026) — cache `jayclem-v23`, 259 tests, 334 contrôles navigateur ; `vues/partage.js`
+  - « Mes favoris » : « Installer l'appli » (iPhone : étapes Safari, en tête au premier lancement ; Android et ordinateur : bouton dès que Chrome envoie
+    `beforeinstallprompt`, sinon le menu ⋮ ; caché si déjà installée), « Partager l'appli », « À propos ». Balises `og:` dans `index.html`
+  - iPhone : les favoris choisis dans Safari **ne suivent pas** dans l'appli installée (mémoires séparées)
+  - [ ] reste : essai sur un vrai Android ; verrouillage de `main` par le propriétaire (`GUIDE.md`, 2 ter)
 - [x] Étape 27 : courses manquantes (24/12/2026) — cache `jayclem-v22`, 259 tests, 324 contrôles navigateur
   - défaut ancien : la clé anti-doublon « même nom, même année » supprimait les courses d'une même source (ski alpin : 16 publiées sur 85, biathlon 24 sur 58, VTT 9 sur 48).
     Elle ne sert plus qu'entre **deux sources différentes** (`cle_annuelle()` dans `build.py`) ; une source n'est dédoublonnée que par identifiant ou « même jour, même nom »
