@@ -821,6 +821,12 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await cartes.count() === 1 && await cartes.locator('tr.mien').count() === 1, 'fiche d’une athlète : son classement');
     await p.goto(BASE + '#equipe-edf-biathlon-f'); await attendre(p); await attendre(p);
     ok(await titres() === 'Coupe du monde de biathlon · Françaises' && await cartes.locator('tbody tr').count() === 3, 'fiche de l’équipe de France : les Françaises au classement');
+    await p.goto(BASE + '#epreuve-fis:900102'); await attendre(p); await attendre(p);
+    ok(await p.locator('main .direct').textContent() === 'Course annulée' && await p.getByText('Où regarder').count() === 0, 'course annulée : c’est écrit, sans chaîne TV');
+    await p.goto(BASE + '#competition-saut_cdm'); await attendre(p); await attendre(p); await p.getByRole('button', { name: 'Calendrier', exact: true }).click(); await attendre(p);
+    ok((await p.locator('.ligne .case').allTextContents()).length === 2 && !/\d:\d/.test((await p.locator('.ligne .case').allTextContents()).join()), 'saut à ski : deux courses à venir, sans heure inventée');
+    await p.goto(BASE + '#competition-ski_alpin_cdm'); await attendre(p); await attendre(p);
+    ok(/Courchevel/.test(await p.locator('main').textContent()) && /Flachau/.test(await p.locator('main').textContent()), 'deux « Slalom femmes » la même saison : les deux courses sont là');
     await p.goto(BASE + '#athlete-ski_nordique:richard-jouve'); await attendre(p); await attendre(p);
     ok(await cartes.count() === 0, 'athlète absent du classement : rien n’est affiché');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));

@@ -206,9 +206,35 @@ def test_noms_longs_pas_confondus_par_l_anti_doublon():
     """« Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes » et « … Espoirs hommes » : deux courses."""
     base = {"type": "epreuve", "sport": "cyclisme_route", "competition_id": "cyclisme_mondiaux", "genre": "hommes",
             "discipline": "route", "debut": "2026-09-20T00:00:00Z"}
-    a = build.cles_doublon(dict(base, nom="Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes"))
-    b = build.cles_doublon(dict(base, nom="Mondiaux de cyclisme sur route · contre-la-montre · Espoirs hommes"))
+    a = build.cles_doublon(dict(base, id="uci:1", nom="Mondiaux de cyclisme sur route · contre-la-montre · Élite hommes"))
+    b = build.cles_doublon(dict(base, id="uci:2", nom="Mondiaux de cyclisme sur route · contre-la-montre · Espoirs hommes"))
     assert not set(a) & set(b)
+
+
+class _Source:
+    """Fausse source : donne les épreuves reçues, sans Internet."""
+    def __init__(self, nom, *dates, complet=False):
+        self.nom, self.dates, self.complet = nom, dates, complet
+
+    def evenements(self, comp, jours_a_venir, jours_resultats):
+        return [{"id": f"{self.nom}:{i}", "type": "epreuve", "sport": comp["sport"], "genre": "hommes", "competition": comp["nom"],
+                 "competition_id": comp["id"], "nom": "Paris-Essai", "discipline": comp["discipline"], "categorie": comp["categorie"],
+                 "debut": f"{d}T00:00:00Z", "statut": "a_venir", "source": self.nom} for i, d in enumerate(self.dates)]
+
+    def classements(self, comp):
+        return None
+
+
+def test_meme_nom_dans_l_annee_une_source_ou_deux():
+    config = {**build.charger_yaml("config.yaml")}
+    config["competitions"] = [next(c for c in config["competitions"] if c["id"] == "vtt_cdm")]
+    maintenant = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
+    def dates(*sources):
+        return [(e["source"], e["debut"][:10]) for e in build.construire(list(sources), config, [], {}, maintenant)["evenements"]]
+    # une source : deux manches du même nom sont deux courses ; le même jour, c'est un doublon
+    assert dates(_Source("a", "2027-05-01", "2027-06-01", "2027-06-01")) == [("a", "2027-05-01"), ("a", "2027-06-01")]
+    # deux sources : même nom à deux dates proches = la même course, la première source gagne
+    assert dates(_Source("a", "2027-05-01", "2027-06-01"), _Source("b", "2027-05-02")) == [("a", "2027-05-01"), ("a", "2027-06-01")]
 
 
 def test_un_pays_de_relais_n_est_pas_un_athlete():

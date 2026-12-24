@@ -7,7 +7,7 @@ import yaml
 import build
 import validate
 from providers.base import SourceIndisponible
-from providers.fis_resultats import FISResultats, discipline_et_nom, lignes_resultats, saisons
+from providers.fis_resultats import FISResultats, date_course, discipline_et_nom, lignes_resultats, saisons
 
 MAINTENANT = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
 CONFIG = yaml.safe_load((build.ICI / "config.yaml").read_text(encoding="utf-8"))
@@ -49,7 +49,7 @@ def test_disciplines():
 def test_coupe_du_monde_alpin():
     par_id = epreuves("ski_alpin_cdm")
     # L'entraînement (catégorie TRA) n'est pas une course ; la course annulée reste, sans résultat.
-    assert set(par_id) == {"fis:900101", "fis:900102", "fis:900201", "fis:900202", "fis:900203"}
+    assert set(par_id) == {"fis:900101", "fis:900102", "fis:900201", "fis:900202", "fis:900203", "fis:900204", "fis:900205"}
     geant = par_id["fis:900101"]
     assert geant["nom"] == "Géant femmes" and geant["genre"] == "femmes" and geant["discipline"] == "geant"
     assert geant["sport"] == "ski_alpin" and geant["ville"] == "Soelden" and geant["pays"] == "AUT"
@@ -119,3 +119,44 @@ def test_source_en_panne_et_reglage_invalide():
 
 def test_lignes_sans_tableau():
     assert lignes_resultats("<html>aucun tableau</html>") == []
+
+
+def test_courses_sans_heure():
+    """La FIS publie souvent le jour avant l'heure : la course est gardée, sans heure (Tournée des Quatre Tremplins)."""
+    saut = epreuves("saut_cdm")
+    assert set(saut) == {"fis:900501", "fis:900503", "fis:900504"}  # ni la qualification, ni le total de la tournée
+    femmes = validate.evenement(saut["fis:900503"])
+    assert femmes["debut"] == "2026-12-28T00:00:00Z" and femmes["statut"] == "a_venir" and femmes["ville"] == "Oberstdorf"
+
+
+def test_tour_de_ski():
+    fond = epreuves("fond_cdm")
+    assert set(fond) == {"fis:900401", "fis:900402", "fis:900404"}
+    assert fond["fis:900402"]["nom"] == "Tour de Ski, 1.3 km sprint classique femmes"
+    assert fond["fis:900402"]["debut"] == "2027-01-01T00:00:00Z"  # « 02:15 » : faute de frappe de la FIS, heure ignorée
+    assert fond["fis:900404"]["debut"] == "2027-01-03T14:30:00Z"
+
+
+def test_date_course():
+    assert date_course('data-date="2027-13-45" data-iso-date=""') is None
+    assert date_course('data-date="<script>" data-iso-date="demain"') is None
+    assert date_course('data-iso-date="2027-02-30T10:00:00+01:00"') is None
+    assert date_course('data-date="2027-01-10"').isoformat() == "2027-01-10T00:00:00+00:00"
+
+
+def test_deux_slaloms_la_meme_saison_sont_publies():
+    """Défaut du 24/12/2026 : « Slalom femmes » de Courchevel et de Flachau comptaient pour une seule course."""
+    d = build.construire([lecteur()], {**CONFIG, "competitions": [COMPETITIONS[c] for c in ("ski_alpin_cdm", "saut_cdm", "fond_cdm")]}, [], {}, MAINTENANT)
+    ids = {e["id"] for e in d["evenements"]}
+    assert {"fis:900204", "fis:900205", "fis:900503", "fis:900504", "fis:900402", "fis:900404"} <= ids and len(ids) == len(d["evenements"])
+
+
+def test_course_annulee_marque_actuelle():
+    """Tremblant, 5 décembre 2026 : la page écrit « status__item_cancelled », pas « selected »."""
+    f = lecteur()
+    cle = next(k for k in f.fixtures if "event-details" in k and "eventid=99001" in k)
+    page = f.fixtures[cle]
+    assert 'status__item_selected" title="Cancelled"' in page
+    f.fixtures = {**f.fixtures, cle: page.replace('status__item_selected" title="Cancelled"', 'status__item_cancelled"\n  title="Cancelled"')}
+    par_id = epreuves("ski_alpin_cdm", f)
+    assert par_id["fis:900102"]["statut"] == "annule" and par_id["fis:900101"]["statut"] == "termine"

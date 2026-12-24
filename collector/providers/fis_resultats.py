@@ -8,6 +8,8 @@ Ce n'est pas une API : on lit trois sortes de pages publiques (robots.txt de la 
 
 Bloc `fis:` d'une compétition dans config.yaml : {secteurs: [AL], categorie: WC}.
     AL ski alpin, CC ski de fond, JP saut à ski, NK combiné nordique ; WC Coupe du monde, WSC Mondiaux.
+    Les étapes du Tour de Ski portent la catégorie SWC : elles comptent dans la Coupe du monde.
+La FIS publie souvent le jour avant l'heure : la course est gardée sans heure (« T00:00:00Z »).
 
 Seuls le rang, le nom, la nation et le temps (ou les points) sont gardés : ni code FIS, ni année de naissance, ni
 dossard, ni marque de skis, ni les noms du jury (autre tableau de la page, jamais lu).
@@ -56,6 +58,7 @@ _NATION = re.compile(r'country__name-short">([A-Z]{3})<')
 _COURSE_DEBUT = '<div class="table-row reset-padding '
 _RACEID = re.compile(r'results\.html\?sectorcode=[A-Z]{2}&amp;raceid=(\d{1,9})')
 _ISO = re.compile(r'data-iso-date="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})"')
+_JOUR = re.compile(r'data-date="(\d{4}-\d{2}-\d{2})"')
 _LIGNE = re.compile(r'<a class="table-row"[^>]*>(.*?)</a>', re.S)
 _DIV = re.compile(r'<div class="([^"]*)"[^>]*>\s*([^<]*?)\s*</div>')
 _NOM = re.compile(r'athlete-name">\s*([^<]{1,100}?)\s*</div>')
@@ -65,6 +68,21 @@ _NOM_GENERAL = re.compile(r'justify-left bold align-xs-top">(.*?)</div>', re.S)
 _GENERAL = re.compile(r'>ALL</div>(.*?)(?:>[A-Z]{2,4}</div>|$)', re.S)  # la colonne « Overall », avant celles des disciplines
 _VALEUR = re.compile(r'justify-right bold">([^<]*)</div>')
 _TEMPS = re.compile(r"^[+-]?\d{1,3}(:\d{2}){0,2}(\.\d{1,3})?$")
+
+
+def date_course(bloc: str) -> datetime | None:
+    """Date et heure d'une course (UTC). Sans heure publiée, ou heure impossible (« 02:15 » à la place de 14:15) : le jour
+    seul, à minuit pile, que l'appli affiche sans heure."""
+    iso, jour = _ISO.search(bloc), _JOUR.search(bloc)
+    try:
+        if iso:
+            locale = datetime.fromisoformat(iso.group(1))
+            if locale.hour >= 6:
+                return locale.astimezone(timezone.utc)
+            return datetime(locale.year, locale.month, locale.day, tzinfo=timezone.utc)
+        return datetime.strptime(jour.group(1), "%Y-%m-%d").replace(tzinfo=timezone.utc) if jour else None
+    except ValueError:
+        return None
 
 
 def texte_cellules(bloc: str) -> list[str]:
@@ -164,6 +182,8 @@ class FISResultats(Fournisseur):
                 for ident, bloc in _ETAPE.findall(calendrier)[:MAX_ETAPES]:
                     lieu = _LIEU.search(bloc)
                     nation = _NATION.search(bloc)
+                    if nation and nation.group(1) == "FIS":
+                        continue  # « FIS Tour de Ski », « FIS Four Hills Tournament » : le total d'une tournée, pas une étape
                     epreuves += self._etape(competition, secteur, categorie, saison, ident,
                                             html.unescape(lieu.group(1)).strip() if lieu else None,
                                             nation.group(1) if nation else None, debut_fenetre)
@@ -178,25 +198,26 @@ class FISResultats(Fournisseur):
             log.info("%s", exc)
             return []
         sortie = []
+        categories = {categorie, "SWC"} if categorie == "WC" else {categorie}
         for bloc in page.split(_COURSE_DEBUT)[1:]:
             race = _RACEID.search(bloc)
-            iso = _ISO.search(bloc)
-            if not race or not iso:
+            debut = date_course(bloc)
+            if not race or debut is None:
                 continue
             cellules = texte_cellules(bloc)
             # … libellé, libellé, catégorie (WC, QUA…), genre (W, M, A) …
             trouve = next((i for i in range(1, len(cellules) - 1)
-                           if cellules[i] == categorie and cellules[i + 1] in GENRES), None)
+                           if cellules[i] in categories and cellules[i + 1] in GENRES), None)
             if trouve is None:
                 continue  # qualification, entraînement ou autre catégorie
             dn = discipline_et_nom(secteur, cellules[trouve - 1])
-            if not dn:
+            if not dn or "overall" in cellules[trouve - 1].lower():
                 continue
-            debut = datetime.fromisoformat(iso.group(1)).astimezone(timezone.utc)
             if debut < debut_fenetre:
                 continue
             genre = GENRES[cellules[trouve + 1]]
-            annulee = re.search(r'status__item_selected"\s+title="Cancelled"', bloc) is not None
+            annulee = re.search(  # « status__item_cancelled » sur les pages actuelles
+                r'status__item_(?:selected|cancelled)"\s+title="Cancelled"', bloc) is not None
             donnees = re.search(r'status__item_selected"\s+title="Data available"', bloc) is not None
             ident_course = f"fis:{race.group(1)}"
             statut = "annule" if annulee else statut_par_dates(debut, None, self.maintenant)
@@ -211,7 +232,7 @@ class FISResultats(Fournisseur):
                 "genre": genre,
                 "competition": competition["nom"],
                 "competition_id": competition["id"],
-                "nom": f"{dn[1]} {GENRE_TEXTE[genre]}",
+                "nom": ("Tour de Ski, " if cellules[trouve] == "SWC" else "") + f"{dn[1]} {GENRE_TEXTE[genre]}",
                 "discipline": dn[0],
                 "categorie": competition.get("categorie", "coupe_du_monde"),
                 "debut": debut.strftime("%Y-%m-%dT%H:%M:%SZ"),

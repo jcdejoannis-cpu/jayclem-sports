@@ -240,12 +240,14 @@ function ficheEpreuve(ctx, id) {
     : new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d) + (sansHeure(e.debut) ? '' : ' à ' + heure(d));
   const lieu = [[e.ville, nomPays(e.pays)].filter(Boolean).join(', '), e.pays ? (e.en_france ? 'En France' : 'À l’étranger') : ''].filter(Boolean).join(' · ');
   const etapes = e.etapes || [];
+  const arret = { annule: 'Course annulée', reporte: 'Course reportée' }[e.statut];
   return {
     titreDoc: e.nom,
     tete: tete([nomLongSport(e.sport), ['moto', 'motocross'].includes(e.sport) ? libelleDiscipline(e.discipline) : null, libelleCategorie(e.categorie) || libelleDiscipline(e.discipline)].filter(Boolean).join(' · '), e.nom,
       [dates, lieu].filter(Boolean).join(' · ') + (e.date_confirmee ? '' : ' · date à confirmer')),
     action: boutonFavori('comp:' + e.competition_id),
     contenu: h('div', {}, [
+      arret ? h('p', { class: 'direct', texte: arret }) : null,
       lienAgenda(e, { court: false }) ? h('div', { class: 'ajouts' }, lienAgenda(e, { court: false })) : null,
       e.resultat ? titre2('Résultat') : null,
       e.resultat ? podium(e.resultat) : null,
@@ -259,8 +261,8 @@ function ficheEpreuve(ctx, id) {
             h('span', { class: 'compacte-detail', texte: [sansHeure(s.date) ? '' : heure(ds), [s.depart, s.arrivee].filter(Boolean).join(' → '), s.parcours].filter(Boolean).join(' · ') })]),
         ]);
       })) : null,
-      titre2('Où regarder'),
-      chaines(e.tv),
+      arret ? null : titre2('Où regarder'),
+      arret ? null : chaines(e.tv),
       h('p', { class: 'meta' }, [h('a', { href: lienFiche('competition', e.competition_id), class: 'lien-comp', texte: e.competition })]),
       partage('#epreuve-' + id),
     ]),
