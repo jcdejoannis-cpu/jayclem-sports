@@ -130,7 +130,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
   {
     const p = await page(nav, devices['Pixel 7']);
     await p.goto(BASE); await attendre(p);
-    ok(await p.locator('h1').textContent() === 'Mes favoris' && await p.getByRole('heading', { name: 'Quelles équipes aimez-vous ?' }).count() === 1 && await p.locator('a.onglet').count() === 3, 'premier lancement : « Mes favoris », une seule question, les 3 onglets déjà là');
+    ok(await p.locator('h1').textContent() === 'Mes favoris' && await p.getByRole('heading', { name: 'Quelles équipes aimez-vous ?' }).count() === 1 && await p.locator('a.onglet').count() === 4, 'premier lancement : « Mes favoris », une seule question, les 4 onglets déjà là');
     const coche = (nom) => p.getByRole('checkbox', { name: nom });
     const champ = p.getByRole('searchbox');
     ok(await p.locator('.lignes-favoris li').count() === 9 && await p.getByText('Changer de ville').count() === 0, 'il propose des équipes de France et des compétitions, sans parler de ville');
@@ -158,7 +158,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#accueil'); await p.reload(); await attendre(p);
     const prefs = await lirePrefs(p);
     ok(await p.locator('h1').first().textContent() === 'Agenda' && prefs.suivis.includes('edf-rugby-h') && prefs.bienvenueFaite === true, 'à la réouverture : l’Agenda, choix gardés');
-    ok(Object.keys(prefs).sort().join() === 'bienvenueFaite,suivis,theme', 'sur le téléphone : seulement mes favoris et le thème');
+    ok(Object.keys(prefs).sort().join() === 'bienvenueFaite,programme,suivis,theme', 'sur le téléphone : seulement mes favoris, mon programme et le thème');
     await p.goto(BASE + '#bienvenue'); await attendre(p);
     ok(await p.locator('h1').textContent() === 'Mes favoris', 'ancienne adresse #bienvenue : mène à « Mes favoris »');
     await p.goto(BASE + '#agenda'); await attendre(p);
@@ -211,9 +211,9 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.getByRole('button', { name: 'Effacer' }).click(); await attendre(p);
     ok(await p.locator('.filtres-actifs').count() === 0, '« Effacer » retire les filtres');
     ok(await p.locator('.tv-note').count() === 1, '« Programme TV à vérifier » une seule fois par page');
-    // Étape 24 : 3 onglets ; l'ancienne adresse de l'Accueil (encore celle des applis installées) ouvre l'Agenda
+    // Étapes 24 et 31 : 4 onglets ; l'ancienne adresse de l'Accueil (encore celle des applis installées) ouvre l'Agenda
     await p.goto(BASE + '#accueil'); await attendre(p);
-    ok((await p.locator('a.onglet').allTextContents()).map((t) => t.trim()).join('|') === 'Agenda|Résultats|Mes favoris', 'trois onglets : Agenda, Résultats, Mes favoris');
+    ok((await p.locator('a.onglet').allTextContents()).map((t) => t.trim()).join('|') === 'Agenda|Programme|Résultats|Mes favoris', 'quatre onglets : Agenda, Programme, Résultats, Mes favoris');
     ok(await p.locator('h1').first().textContent() === 'Agenda' && await p.locator('a.onglet[aria-current="page"]').textContent() === 'Agenda' && await p.locator('.ligne').count() > 0, 'ancienne adresse #accueil : ouvre l’Agenda');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aucun débordement en largeur');
     // Une liste sans bandeau : chaque ligne porte sa date, et son heure quand elle est publiée
@@ -221,9 +221,9 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     const cases = await p.evaluate(async () => {
       const m = await import(new URL('js/modele.js', document.baseURI));
       const f = (o, d) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', ...o }).format(new Date(d));
-      const parId = new Map(m.tousLesEvenements().map((e) => [e.id.replace(/[^a-z0-9_-]/g, '_'), e]));
+      const parId = new Map(m.tousLesEvenements().map((e) => [e.id, e]));
       return [...document.querySelectorAll('.ligne')].map((l) => {
-        const lien = l.querySelector('.lien-agenda'); const e = lien && parId.get(decodeURIComponent(lien.href.split('/').pop().replace('.ics', '')));
+        const bouton = l.querySelector('.bouton-voir'); const e = bouton && parId.get(bouton.dataset.voir);
         if (!e || e.type !== 'match' || e.debut.endsWith('T00:00:00Z')) return null;
         const jour = l.querySelector('.case-jour').textContent; const h = l.querySelector('.case-txt').textContent;
         return h === f({ hour: '2-digit', minute: '2-digit' }, e.debut) && (['auj.', 'ce soir'].includes(jour) || jour.includes(f({ day: 'numeric' }, e.debut)));
@@ -385,50 +385,142 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await v.context().close();
   }
 
-  console.log('5 quater. Ajouter à mon agenda (étape 19)');
+  console.log('5 quater. Mon programme et mon calendrier (étapes 19 et 31)');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);
-    await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous les sports');
-    const liens = await p.locator('.lien-agenda').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
-    ok(liens.length > 0 && liens.every(([u, t, r]) => u.startsWith(BASE + 'data/agenda/') && t === '_blank' && r.includes('noopener')), `Agenda : un lien « Ajouter » par événement à venir, sur ce site (${liens.length})`);
-    const reponses = await Promise.all(liens.map(([u]) => p.request.get(u)));
-    const textes = await Promise.all(reponses.map((r) => r.text()));
-    ok(reponses.every((r) => r.status() === 200) && textes.every((t) => t.startsWith('BEGIN:VCALENDAR\r\n') && t.endsWith('END:VCALENDAR\r\n')), 'chaque lien mène à un vrai fichier de calendrier');
+    const enregistre = () => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), CLE);
+    const message = () => p.locator('#message-texte').textContent();
+    await p.goto(BASE + '#programme'); await attendre(p);
+    ok(await p.locator('h1').first().textContent() === 'Programme' && await p.getByText('Votre programme est vide').count() === 1, 'programme vide : une phrase explique quoi faire');
+    await p.getByRole('link', { name: 'Choisir dans l’Agenda' }).click(); await attendre(p);
+    ok(p.url().endsWith('#agenda'), 'et un bouton mène à l’Agenda');
+    const v = p.locator('.bouton-voir');
     const gap = p.locator('.ligne').filter({ hasText: 'Rapaces de Gap' });
-    ok(await gap.filter({ hasText: /reporté/i }).count() > 0 && await gap.filter({ hasText: /reporté/i }).locator('.lien-agenda').count() === 0, 'match reporté : pas de lien « Ajouter »');
-    const ligne = gap.filter({ has: p.locator('.lien-agenda') }).first();
+    ok(await v.count() > 3 && await p.locator('.lien-agenda').count() === 0 && await v.evaluateAll((l) => l.every((b) => b.getBoundingClientRect().height >= 44 && b.getAttribute('aria-pressed') === 'false')), `Agenda : un seul bouton « À voir » par ligne, assez grand pour le doigt (${await v.count()})`);
+    ok(await gap.filter({ hasText: /reporté/i }).count() > 0 && await gap.filter({ hasText: /reporté/i }).locator('.bouton-voir').count() === 0, 'match reporté : pas de « À voir »');
+    await v.nth(2).focus(); await p.keyboard.press('Enter'); await attendre(p);
+    ok(await p.evaluate(() => document.activeElement.getAttribute('aria-pressed')) === 'true' && await message() === 'Ajouté à mon programme', '« À voir » : coché, annoncé, et la sélection au clavier reste dessus');
+    await p.getByRole('button', { name: 'Annuler' }).click(); await attendre(p);
+    ok((await enregistre()).programme.length === 0, '« Annuler » le retire');
+    const autres = p.locator('.ligne').filter({ hasNotText: 'Rapaces de Gap' }).locator('.bouton-voir');
+    await autres.nth(2).click(); await autres.nth(0).click(); await gap.locator('.bouton-voir').first().click(); await attendre(p);
+    const choisis = (await enregistre()).programme;
+    ok(choisis.length === 3 && choisis.every((x) => Object.keys(x).sort().join() === 'date,fin,id,nom,sport'), 'le téléphone garde seulement l’identifiant, le sport, les dates et le nom');
+    await voir(p, 'Natation'); // un sport hors de mes favoris
+    await v.first().click(); await attendre(p);
+    await p.locator('a.onglet', { hasText: 'Programme' }).click(); await attendre(p);
+    const attendu = (await enregistre()).programme.map((x) => x.date).sort();
+    ok(await p.locator('.ligne').count() === 4 && attendu.length === 4, 'Programme : seulement les 4 choisis, même hors de mes favoris');
+    const ordre = await p.evaluate(async () => { const m = await import(new URL('js/modele.js', document.baseURI)); const parId = new Map(m.tousLesEvenements().map((e) => [e.id.replace(/[^a-z0-9_-]/g, '_'), e.debut])); return [...document.querySelectorAll('.lien-agenda')].map((a) => parId.get(decodeURIComponent(a.href.split('/').pop().replace('.ics', '')))); });
+    ok(ordre.join() === attendu.join(), 'dans l’ordre des dates');
+    ok(await p.locator('.bouton-voir').count() === 0 && await p.locator('.tv-courte').count() > 0, 'avec les chaînes TV');
+    await p.reload(); await attendre(p); await attendre(p);
+    ok(await p.locator('.ligne').count() === 4, 'tout est encore là après fermeture');
+    const liens = await p.locator('.lien-agenda').evaluateAll((as) => as.map((a) => [a.href, a.target, a.rel]));
+    ok(liens.length === 4 && liens.every(([u, t, r]) => u.startsWith(BASE + 'data/agenda/') && t === '_blank' && r.includes('noopener')), '« Mon calendrier » sur chaque ligne, sur ce site');
+    const reponses = await Promise.all(liens.map(([u]) => p.request.get(u)));
+    const textes = await Promise.all(reponses.map((x) => x.text()));
+    ok(reponses.every((x) => x.status() === 200) && textes.every((t) => t.startsWith('BEGIN:VCALENDAR\r\n') && t.endsWith('END:VCALENDAR\r\n')), 'chaque lien mène à un vrai fichier de calendrier');
+    const ligne = gap.first();
     const fichier = await (await p.request.get(await ligne.locator('.lien-agenda').evaluate((a) => a.href))).text();
     const heureAffichee = await ligne.locator('.case-txt').textContent();
     const debut = fichier.match(/DTSTART:(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)00Z/);
     const heureFichier = debut && new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(new Date(Date.UTC(debut[1], debut[2] - 1, debut[3], debut[4], debut[5])));
     ok(heureFichier === heureAffichee, `le calendrier a la même heure que l’appli (${heureAffichee})`);
-    ok(await p.evaluate(() => [...document.querySelectorAll('.lien-agenda')].every((a) => a.getBoundingClientRect().height >= 44)), 'liens assez grands pour le doigt (44 px)');
+    ok(await p.evaluate(() => [...document.querySelectorAll('.bouton-ligne')].every((a) => a.getBoundingClientRect().height >= 44) && document.documentElement.scrollWidth <= innerWidth), 'boutons assez grands pour le doigt, sans débordement');
+    await ligne.getByRole('button', { name: /^Retirer de mon programme/ }).click(); await attendre(p);
+    ok(await p.locator('.ligne').count() === 3 && await message() === 'Retiré de mon programme', '« Retirer » enlève la ligne');
+    await p.getByRole('button', { name: 'Annuler' }).click(); await attendre(p);
+    ok(await p.locator('.ligne').count() === 4, '« Annuler » la remet');
+    await p.goto(BASE + '#agenda'); await attendre(p); await p.locator('.puce-favoris').click(); await attendre(p);
+    ok(await p.locator('.bouton-voir.actif').count() === 3, 'Agenda : les choisis restent cochés');
     await p.goto(BASE + '#resultats'); await attendre(p);
-    ok(await p.locator('.lien-agenda').count() === 0, 'Résultats : pas de lien « Ajouter » sur un match passé');
+    ok(await p.locator('.bouton-voir').count() === 0, 'Résultats : pas de « À voir » sur un match passé');
     await p.goto(BASE + '#epreuve-f1:2027-7'); await attendre(p);
-    ok(await p.getByRole('link', { name: /^Ajouter à mon agenda/ }).count() === 1, 'fiche d’un Grand Prix : bouton « Ajouter à mon agenda »');
+    await p.getByRole('button', { name: /^À voir : / }).click(); await attendre(p);
+    ok(await p.locator('.bouton-voir-large.actif').count() === 1 && (await enregistre()).programme.length === 5, 'fiche d’un Grand Prix : bouton « À voir »');
     await p.goto(BASE + '#equipe-hockey:rapaces-de-gap'); await attendre(p);
-    ok(await p.locator('.compacte .lien-agenda').count() > 0 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fiche équipe : un lien par match à venir, sans débordement');
+    ok(await p.locator('.compacte .bouton-voir').count() > 0 && await p.locator('.compacte .bouton-voir.actif').count() === 1 && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fiche équipe : « À voir » par match à venir, sans débordement');
+    p.on('dialog', (d) => { ok(/programme/.test(d.message()), '« Effacer mes choix » prévient aussi pour le programme'); d.accept(); });
+    await p.goto(BASE + '#suivis'); await attendre(p);
+    await p.getByRole('button', { name: 'Effacer mes choix' }).click(); await attendre(p); await attendre(p);
+    ok(!(((await enregistre()) || {}).programme || []).length, 'et il est bien effacé');
+    ok(p.requetes.every((u) => u.startsWith(BASE)), 'rien n’est envoyé ailleurs');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
     await p.context().close();
+  }
+
+  {
+    // Événements passés, déplacés, renommés ou disparus, et valeurs piégées
+    const lire = (f) => JSON.parse(fs.readFileSync(path.join(RACINE, 'data', 'sports', f + '.json'), 'utf8')).evenements;
+    const t = DATE_DU_TEST;
+    const hockey = lire('hockey'); const f1 = lire('f1');
+    const fini = hockey.filter((e) => e.statut === 'termine' && e.debut < t).at(-1);
+    const futur = hockey.filter((e) => e.statut === 'a_venir' && e.debut > t)[1];
+    const gp = f1.filter((e) => e.statut === 'a_venir' && e.debut > t && e.ville && !e.nom.includes(e.ville))[0];
+    const jours = (n) => new Date(Date.parse(DATE_DU_TEST) + n * 864e5).toISOString().slice(0, 19) + 'Z';
+    const c = (id, sport, date, nom, fin = date) => ({ id, sport, date, fin, nom });
+    const programme = [
+      c(fini.id, 'hockey', fini.debut, 'Match fini'),
+      c(futur.id, 'hockey', jours(-20), 'Match déplacé'),
+      c('f1:ancien-id', 'f1', gp.debut, `${gp.nom}, ${gp.ville}`, gp.fin || gp.debut),
+      c('hockey:disparu', 'hockey', jours(5), 'Match disparu'),
+      c('hockey:disparu-passe', 'hockey', jours(-3), 'Match disparu et passé'),
+      c('hockey:trop-vieux', 'hockey', jours(-9), 'Match trop vieux'),
+      c('hockey:x1', 'curling', jours(5), 'Sport inconnu'), c('../../etc', 'hockey', jours(5), 'Chemin piégé'), c('hockey:x2', 'hockey', 'demain', 'Date fausse'),
+      c('hockey:x3', 'hockey', jours(5), '<img src=x onerror=alert(1)>'), c('hockey:x4', 'hockey', jours(5), 'n'.repeat(121)), c('hockey:x5', 'hockey', jours(5), 'Fin avant le début', jours(1)),
+      { ...c('hockey:disparu', 'hockey', jours(5), 'En double') }, null, 7, 'texte', { id: { a: 1 } },
+    ];
+    const p = await page(nav, devices['iPhone SE'], { ...PREFS, suivis: [], programme });
+    await p.goto(BASE + '#programme'); await attendre(p); await attendre(p);
+    const aVenir = p.locator('.contenu > div > .lignes .ligne, main > div > .lignes .ligne'); const passes = p.getByRole('region', { name: 'Déjà passés' }).locator('.ligne');
+    const garde = await p.evaluate((k) => JSON.parse(localStorage.getItem(k)).programme, CLE);
+    ok(garde.map((x) => x.id).join() === [fini.id, futur.id, gp.id, 'hockey:disparu', 'hockey:disparu-passe'].join(), 'valeurs piégées, doublons et événements de plus d’une semaine : écartés' + ` (${garde.map((x) => x.id).join()})`);
+    ok(garde[1].date === futur.debut && await aVenir.filter({ hasText: futur.domicile }).count() === 1, 'match déplacé : la nouvelle date s’affiche toute seule');
+    ok(await aVenir.filter({ hasText: gp.nom }).count() === 1, 'identifiant changé par la source : la course est retrouvée par son nom et sa date');
+    ok(await aVenir.filter({ hasText: 'Match disparu' }).filter({ hasText: 'Plus publié par la source' }).count() === 1 && await passes.filter({ hasText: 'Match disparu et passé' }).count() === 1, 'événement plus publié : jamais effacé en silence');
+    ok(await passes.filter({ hasText: fini.domicile }).locator('.score-case').count() === 2, 'match fini : son score, sous « Déjà passés »');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.onglet span')].every((x) => x.scrollWidth <= x.clientWidth + 1 && x.getClientRects().length === 1) && document.querySelector('.entete .titre-1').scrollWidth <= document.querySelector('.entete .titre-1').clientWidth), 'petit téléphone (320 px) : les 4 onglets et le titre tiennent');
+    ok(await p.locator('.boutons-ligne').evaluateAll((l) => l.every((x) => new Set([...x.children].map((b) => b.getBoundingClientRect().top)).size === 1)), '« Mon calendrier » et « Retirer » côte à côte');
+    ok(await p.locator('main img').count() === 0 && p.erreurs.length === 0, 'aucun code injecté, sans erreur' + p.erreurs.join(' | '));
+    await p.context().close();
+    const q = await page(nav, devices['Pixel 7'], { ...PREFS, programme: Array.from({ length: 130 }, (_, i) => c('hockey:n' + i, 'hockey', jours(30), 'Match ' + i)) });
+    await q.goto(BASE + '#agenda'); await attendre(q);
+    await q.locator('.bouton-voir').first().click(); await attendre(q);
+    ok(await q.locator('#message-texte').textContent() === '100 événements au plus : retirez-en un d’abord.' && await q.locator('.bouton-voir.actif').count() === 0, '100 événements au plus');
+    await q.context().close();
+    // Course publiée ensuite par catégorie : « Manche 5 – Koksijde » → « … · Élite hommes »
+    const r = await page(nav, { ...devices['Pixel 7'], serviceWorkers: 'block' }, { ...PREFS, programme: [c('uci:c1', 'biathlon', jours(-2).slice(0, 10) + 'T00:00:00Z', 'Manche 5 – Koksijde')] });
+    await r.route('**/data/sports/biathlon.json', async (route) => {
+      const d = JSON.parse(fs.readFileSync(path.join(RACINE, 'data', 'sports', 'biathlon.json'), 'utf8'));
+      const modele = d.evenements.find((e) => e.statut === 'termine' && e.resultat);
+      const faux = (id, nom, n) => ({ ...modele, id, nom, ville: 'Koksijde', debut: jours(n).slice(0, 10) + 'T00:00:00Z', fin: null });
+      d.evenements.push(faux('uci:r1', 'Manche 5 – Koksijde · Élite hommes', -2), faux('uci:r2', 'Manche 5 – Koksijde · Élite femmes', -2), faux('uci:r3', 'Manche 5 – Koksijde · Élite femmes', -30), faux('uci:r4', 'Manche 6 – Gavere · Élite femmes', -2));
+      await route.fulfill({ json: d });
+    });
+    await r.goto(BASE + '#programme'); await attendre(r); await attendre(r);
+    ok(await r.locator('.ligne').filter({ hasText: 'Koksijde' }).count() === 2 && await r.locator('.ligne').count() === 2, 'course publiée ensuite par catégorie : le choix retrouve ses 2 résultats, et rien d’autre');
+    await r.context().close();
   }
 
   {
     const c = await nav.newContext(devices['iPhone 13']);
     await c.clock.setFixedTime(new Date(DATE_DU_TEST));
     await c.addInitScript(([cle, prefs]) => {
-      localStorage.setItem(cle, JSON.stringify(prefs));
+      if (!localStorage.getItem(cle)) localStorage.setItem(cle, JSON.stringify(prefs));
       Object.defineProperty(navigator, 'standalone', { value: true });
       navigator.canShare = () => true;
       navigator.share = async (x) => { window.partage = [x.files.length, x.files[0].name, x.files[0].type, await x.files[0].text()]; };
     }, [CLE, PREFS]);
     const p = await c.newPage(); const erreurs = []; p.on('pageerror', (e) => erreurs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
     await p.goto(BASE + '#agenda'); await attendre(p);
+    await p.locator('.bouton-voir').first().click(); await attendre(p);
+    await p.goto(BASE + '#programme'); await attendre(p);
     const fichier = await p.locator('.lien-agenda').first().evaluate((a) => a.href);
     await p.locator('.lien-agenda').first().click(); await attendre(p);
-    const feuille = p.getByRole('dialog', { name: 'Ajouter à mon agenda' });
+    const feuille = p.getByRole('dialog', { name: 'Mettre dans mon calendrier' });
     const versSafari = await feuille.getByRole('link', { name: 'Ouvrir le calendrier' }).getAttribute('href');
-    ok(c.pages().length === 1 && p.url() === BASE + '#agenda' && versSafari === fichier.replace(/^http:/, 'x-safari-https:'), 'iPhone, appli installée : pas de page blanche, le même fichier s’ouvre dans Safari');
+    ok(c.pages().length === 1 && p.url() === BASE + '#programme' && versSafari === fichier.replace(/^http:/, 'x-safari-https:'), 'iPhone, appli installée : pas de page blanche, le même fichier s’ouvre dans Safari');
     await feuille.getByRole('button', { name: /^Autre façon/ }).click(); await attendre(p);
     const partage = await p.evaluate(() => window.partage);
     ok(partage && partage[0] === 1 && partage[1] === 'evenement.ics' && partage[2] === 'text/calendar' && partage[3].startsWith('BEGIN:VCALENDAR'), 'iPhone : ou le fichier de calendrier est confié à la fenêtre de partage');
@@ -467,7 +559,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
       await a.context().close();
     }
     const q = await page(nav, devices['iPhone 13'], PREFS);
-    const nb = async (hash) => { await q.goto(BASE + hash); await attendre(q); return [await q.getByRole('button', { name: 'Suivre dans mon calendrier' }).count(), await q.locator('.compacte .lien-agenda').count()]; };
+    const nb = async (hash) => { await q.goto(BASE + hash); await attendre(q); return [await q.getByRole('button', { name: 'Suivre dans mon calendrier' }).count(), await q.locator('.compacte .bouton-voir').count()]; };
     const [edf] = await nb('#equipe-edf-foot-h');
     const [ski] = await nb('#equipe-edf-biathlon-f');
     ok(edf === 1 && ski === 0, 'équipe de France de foot : bouton présent ; sport individuel : pas de bouton');
@@ -643,7 +735,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#competition-motogp'); await attendre(p);
     ok((await p.locator('.segment-large button').allTextContents()).join('|') === 'Calendrier|Résultats' && await p.locator('.ligne').count() > 0, 'compétition sans classement : la rubrique n’est pas proposée, et la fiche n’est pas vide');
     const barre = await p.locator('#nav').boundingBox();
-    ok(Math.abs(barre.y + barre.height - p.viewportSize().height) < 2, 'téléphone : les 3 onglets sont en bas de l’écran');
+    ok(Math.abs(barre.y + barre.height - p.viewportSize().height) < 2, 'téléphone : les 4 onglets sont en bas de l’écran');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
 
     // Première, dernière place, et données inattendues : contrôlées dans l'appli elle-même.

@@ -4,17 +4,19 @@ import { h, icone, dateMaj } from './outils.js';
 import { logo } from './logo.js';
 import { chargerIndex, chargerSport } from './donnees.js';
 import * as P from './preferences.js';
-import { ETAT, sport, sportsDesFavoris, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
+import { ETAT, sport, sportsDesFavoris, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi, nomEvenement } from './modele.js';
 import { ACTIONS } from './composants.js';
 import { oublierChoix, changerEcran, sportsRegardes } from './vues/filtres.js';
 import { oublierEchecs } from './vues/classements.js';
 import * as agenda from './vues/agenda.js';
+import * as programme from './vues/programme.js';
 import * as resultats from './vues/resultats.js';
 import * as suivis from './vues/suivis.js';
 import * as fiches from './vues/fiches.js';
 
 const ONGLETS = [
   { id: 'agenda', label: 'Agenda', icone: 'agenda', vue: agenda },
+  { id: 'programme', label: 'Programme', icone: 'programme', vue: programme },
   { id: 'resultats', label: 'Résultats', icone: 'resultats', vue: resultats },
   { id: 'suivis', label: 'Mes favoris', icone: 'coeur', vue: suivis },
 ];
@@ -66,7 +68,23 @@ export function basculerSuivi(id) {
     }
   } : null);
 }
+/** « À voir » : ajoute un match ou une course à « Mon programme », ou l'en retire. `e` : l'événement, ou le choix déjà enregistré. */
+function basculerProgramme(e) {
+  const avant = ETAT.prefs.programme;
+  const deja = avant.find((x) => x.id === e.id);
+  if (deja) {
+    majPrefs({ programme: avant.filter((x) => x !== deja) });
+    annoncer('Retiré de mon programme', () => { if (!ETAT.prefs.programme.some((x) => x.id === deja.id)) majPrefs({ programme: ETAT.prefs.programme.concat(deja) }); });
+    return;
+  }
+  if (avant.length >= P.MAX_PROGRAMME) { annoncer(`${P.MAX_PROGRAMME} événements au plus : retirez-en un d’abord.`); return; }
+  const choix = P.choixProgramme(e, nomEvenement(e));
+  if (!choix) return;
+  majPrefs({ programme: avant.concat(choix) });
+  annoncer('Ajouté à mon programme', () => majPrefs({ programme: ETAT.prefs.programme.filter((x) => x.id !== choix.id) }));
+}
 ACTIONS.basculerSuivi = basculerSuivi;
+ACTIONS.basculerProgramme = basculerProgramme;
 ACTIONS.annoncer = (texte) => annoncer(texte);
 
 // ---- Petit message en bas de l'écran (« retiré de mes favoris », avec « Annuler ») ----
@@ -88,7 +106,7 @@ function appliquerTheme() {
 }
 
 async function chargerUtiles() {
-  const attendus = [...new Set([...sportsDesFavoris(), ...sportsRegardes()])].filter((id) => !ETAT.parSport.has(id));
+  const attendus = [...new Set([...sportsDesFavoris(), ...sportsRegardes(), ...ETAT.prefs.programme.map((x) => x.sport)])].filter((id) => !ETAT.parSport.has(id));
   await Promise.all(attendus.map(async (id) => {
     const sport = ETAT.index.sports.find((s) => s.id === id);
     try {
@@ -98,6 +116,8 @@ async function chargerUtiles() {
       ETAT.enErreur.add(id);
     }
   }));
+  const programmeAJour = programme.actualiser(ETAT.prefs.programme);
+  if (JSON.stringify(programmeAJour) !== JSON.stringify(ETAT.prefs.programme)) { ETAT.prefs.programme = programmeAJour; P.ecrire(ETAT.prefs); }
   const listes = await Promise.all(sportsDesAthletesSuivis().map(assurerAthletes));
   return attendus.length > 0 || listes.some(Boolean);
 }
@@ -159,12 +179,12 @@ function rendreEntete(vue, enFiche) {
   ]), ...(vue.filtres ? [vue.filtres] : []));
 }
 
-/** Au clavier, le cœur (ou le favori choisi) qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
+/** Au clavier, le cœur (le bouton « À voir » ou le favori choisi) qu'on vient de toucher garde la sélection après le nouveau dessin de l'écran. */
 function positionCoeur() {
-  const cle = (x) => x.dataset.coeur || x.dataset.favori;
+  const cle = (x) => x.dataset.coeur || x.dataset.voir || x.dataset.favori;
   const id = document.activeElement && document.activeElement.dataset ? cle(document.activeElement) : null;
   if (!id) return null;
-  const memes = () => [...document.querySelectorAll('[data-coeur], [data-favori]')].filter((x) => cle(x) === id);
+  const memes = () => [...document.querySelectorAll('[data-coeur], [data-voir], [data-favori]')].filter((x) => cle(x) === id);
   const rangCoeur = memes().indexOf(document.activeElement);
   return () => { const c = memes()[rangCoeur]; if (c) c.focus({ preventScroll: true }); };
 }
@@ -261,6 +281,7 @@ async function demarrer() {
     return;
   }
   ETAT.prefs = P.lire();
+  ETAT.prefs.programme = ETAT.prefs.programme.filter((x) => sport(x.sport));
   convertirSuivisFeminins();
   await convertirAnciensSports();
   if (P.aEnregistrer) P.ecrire(ETAT.prefs);  // ancienne ville et anciens sports effacés

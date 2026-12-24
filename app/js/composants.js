@@ -1,7 +1,7 @@
 // Morceaux d'interface réutilisés par tous les écrans (style A2 « Panneau de score »).
 import { nomPays } from './pays.js';
 import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourEtMois, cleJour } from './outils.js';
-import { ETAT, nomSport, nomLongSport, idEquipe, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi } from './modele.js';
+import { ETAT, nomSport, nomLongSport, idEquipe, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi, estAVenir, nomEvenement } from './modele.js';
 import { idValide } from './preferences.js';
 
 export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
@@ -10,7 +10,7 @@ export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
 export function lienFavori(id) { const f = ficheDuSuivi(id); return lienFiche(f.genre, f.id); }
 
 // ---- Cœur : ajoute aux favoris, ou retire ----
-export const ACTIONS = { basculerSuivi: () => {}, annoncer: () => {} };  // rempli par app.js au démarrage
+export const ACTIONS = { basculerSuivi: () => {}, basculerProgramme: () => {}, annoncer: () => {} };  // rempli par app.js au démarrage
 export function coeur(id, nom) {
   if (!idValide(id)) return null;
   const on = ETAT.prefs.suivis.includes(id);
@@ -43,16 +43,24 @@ export function chainesCourtes(tv) {
   ])));
 }
 
-// ---- « Ajouter à mon agenda » : le fichier de calendrier préparé par le robot (collector/agenda.py) ----
-export function lienAgenda(e, { court = true } = {}) {
+// ---- « À voir » : met le match ou la course dans « Mon programme » (vues/programme.js), ou l'en retire ----
+export function boutonVoir(e, { court = true } = {}) {
+  const on = ETAT.prefs.programme.some((x) => x.id === e.id);
+  if (!estAVenir(e) || (e.statut === 'reporte' && !on)) return null;
+  return h('button', { type: 'button', class: (court ? 'bouton-voir' : 'bouton-cadre bouton-voir-large') + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false',
+    'aria-label': `À voir : ${nomEvenement(e)}`, 'data-voir': e.id, onclick: () => ACTIONS.basculerProgramme(e) }, [icone(on ? 'coche' : 'plus', court ? 14 : 20), h('span', { texte: 'À voir' })]);
+}
+
+// ---- « Mon calendrier » (dans « Mon programme ») : le fichier de calendrier préparé par le robot (collector/agenda.py) ----
+export function lienAgenda(e) {
   if (!ETAT.index.agenda || e.statut !== 'a_venir' || !/^[a-z0-9_.:-]{1,80}$/.test(e.id)) return null;
-  const nom = e.type === 'match' ? `${e.domicile} – ${e.exterieur}` : e.nom;
+  const nom = nomEvenement(e);
   const chemin = `data/agenda/${e.id.replace(/[^a-z0-9_-]/g, '_')}.ics`;
   const iphone = 'standalone' in navigator;   // iPhone et iPad seulement
   const installee = navigator.standalone === true;
   return h('a', { href: chemin, target: iphone ? null : '_blank', rel: 'noopener', type: 'text/calendar',
-    onclick: installee ? (ev) => { ev.preventDefault(); agendaIphone(chemin, nom); } : null, class: court ? 'lien-agenda' : 'puce-ajout', 'aria-label': `Ajouter à mon agenda : ${nom}` },
-  [icone('agenda', court ? 16 : 18), h('span', { texte: court ? 'Ajouter' : 'Ajouter à mon agenda' })]);
+    onclick: installee ? (ev) => { ev.preventDefault(); agendaIphone(chemin, nom); } : null, class: 'bouton-ligne lien-agenda', 'aria-label': `Mettre dans mon calendrier : ${nom}` },
+  [icone('agenda', 16), h('span', { texte: 'Mon calendrier' })]);
 }
 
 /** iPhone, appli installée : sa fenêtre interne ne sait pas lire un calendrier (page blanche, constaté le 23/12/2026).
@@ -60,7 +68,7 @@ export function lienAgenda(e, { court = true } = {}) {
 function agendaIphone(chemin, nom) {
   const url = new URL(chemin, location.href).href;
   const envoyer = h('button', { type: 'button', class: 'bouton-cadre large', hidden: true, texte: 'Autre façon : partager le fichier' });
-  ouvrirFeuille('Ajouter à mon agenda', h('div', { class: 'feuille-agenda' }, [
+  ouvrirFeuille('Mettre dans mon calendrier', h('div', { class: 'feuille-agenda' }, [
     h('p', { class: 'choix-nom', texte: nom }),
     h('a', { href: url.replace(/^https?:/, 'x-safari-https:'), class: 'bouton-plein large' }, [icone('agenda', 20), h('span', { texte: 'Ouvrir le calendrier' })]),
     h('p', { class: 'aide', texte: 'Safari s’ouvre et propose d’ajouter l’événement. Revenez ensuite dans JayClem.' }),
@@ -134,7 +142,7 @@ export const nomDuSport = (id) => h('p', { class: 'nom-sport', texte: nomLongSpo
 export const jourDeCase = (d) => jourEtMois(d, ETAT.maintenant).map((t, i) => (t ? h('span', { class: i ? 'case-mois' : 'case-jour', texte: t }) : null));
 
 /** Case de gauche d'un événement à venir : le jour et le mois (ou « ce soir », « 12–14 mars »), puis l'heure si elle est publiée. */
-function caseEvenement(e, sport) {
+export function caseEvenement(e, sport) {
   const d = date(e.debut);
   const auj = cleJour(jourAffiche(e)) === cleJour(ETAT.maintenant);
   const plusieursJours = e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d);
@@ -147,8 +155,9 @@ function caseEvenement(e, sport) {
   ]);
 }
 
-/** Une ligne d'agenda : un match ou une épreuve. `pour` : le favori concerné ; `sport` : montrer le dessin et le nom du sport (inutile dans une fiche). */
-export function ligneEvenement(e, { pour, sport = true } = {}) {
+/** Une ligne d'agenda : un match ou une épreuve. `pour` : le favori concerné ; `sport` : montrer le dessin et le nom du sport (inutile dans une fiche) ;
+ *  `actions` : les boutons de « Mon programme », à la place de « À voir ». */
+export function ligneEvenement(e, { pour, sport = true, actions } = {}) {
   const enCours = e.statut === 'en_cours';
   const corps = [];
   if (pour) corps.push(h('p', { class: 'pour', texte: pour }));
@@ -169,8 +178,8 @@ export function ligneEvenement(e, { pour, sport = true } = {}) {
     if (!e.date_confirmee) corps.push(h('p', { class: 'a-confirmer', texte: 'Date à confirmer' }));
     if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
   }
-  corps.push(chainesCourtes(e.tv));
-  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEvenement(e, sport), lienAgenda(e)]), h('div', { class: 'ligne-corps' }, corps)]);
+  corps.push(chainesCourtes(e.tv), actions || null);
+  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEvenement(e, sport), actions ? null : boutonVoir(e)]), h('div', { class: 'ligne-corps' }, corps)]);
 }
 
 /** Une liste continue : chaque ligne porte sa date (plus de bandeau par jour depuis l'étape 24). */
@@ -193,7 +202,7 @@ const caseResultat = (e, sport) => h('div', { class: 'case case-petite' }, [
 ]);
 
 /** Résultat d'un match : équipes et score en cases. */
-export function ligneScore(e, { pour, sport = true } = {}) {
+export function ligneScore(e, { pour, sport = true, actions } = {}) {
   const gagne = (a, b) => (a > b ? ' gagnant' : '');
   return h('li', { class: 'ligne' }, [
     caseResultat(e, sport),
@@ -205,12 +214,13 @@ export function ligneScore(e, { pour, sport = true } = {}) {
       ]),
       sport ? nomDuSport(e.sport) : null,
       h('p', { class: 'meta' }, lienCompetition(e)),
+      actions || null,
     ]),
   ]);
 }
 
 /** Résultat d'une épreuve : podium en 3 cases puis « Français : … ». */
-export function ligneEpreuveResultat(e, { pour, sport = true } = {}) {
+export function ligneEpreuveResultat(e, { pour, sport = true, actions } = {}) {
   const r = e.resultat || { podium: [], francais: [] };
   return h('li', { class: 'ligne' }, [
     caseResultat(e, sport),
@@ -220,6 +230,7 @@ export function ligneEpreuveResultat(e, { pour, sport = true } = {}) {
       sport ? nomDuSport(e.sport) : null,
       h('p', { class: 'meta' }, [lienCompetition(e), ' · ', [e.ville, nomPays(e.pays)].filter(Boolean).join(', ')]),
       podium(r),
+      actions || null,
     ]),
   ]);
 }

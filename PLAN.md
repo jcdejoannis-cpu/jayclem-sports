@@ -41,7 +41,7 @@ L'utilisateur ne code pas : tout est expliqué en français simple. Le nom **Jay
 | Matchs à venir sans limite de date ; résultats sur 6 mois (183 jours) | Demande de l'utilisateur. |
 | Chaînes TV sous forme de liste, chacune avec gratuit/payant et un lien https | Un match peut passer sur plusieurs chaînes (demande de l'utilisateur). |
 | Registre `sports.yaml`, un fichier de données par sport et un petit `index.json` | Avec 9 sports, l'appli ne charge que ce qu'on suit et reste légère. |
-| 3 onglets (Agenda, Résultats, Mes favoris ; Accueil supprimé le 24/12) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
+| 4 onglets (Agenda, Programme, Résultats, Mes favoris ; Accueil supprimé le 24/12) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
 | Premier lancement en une question qu'on peut passer | L'appli est personnalisée dès le départ. |
 | Modèle de données `Evenement` avec un type `match` ou `epreuve` | Une épreuve n'a ni domicile ni extérieur : elle a des étapes et un classement. |
 | Épreuves : filtre En France / À l'étranger, résultats « podium + Français », athlètes favoris | Choix de l'utilisateur. |
@@ -236,6 +236,7 @@ Chaque étape comporte sa vérification de sécurité.
 30. ✅ **Logo « Élan » et couleurs « Nuit et citron »** (24/12, choix du propriétaire) : nom complet dans l'icône et en haut de l'appli, image d'aperçu du lien.
     *Sécurité :* images et tracés faits ici, aucune ressource extérieure ; contrastes vérifiés dans les deux modes.
 31. ✅ **Lignes plus claires** (24/12, demande du propriétaire) : dessins de sport pleins et plus parlants, nom du sport en bleu, mois toujours écrit, plus d'idées à ajouter dès qu'on a un favori.
+32. ✅ **« Mon programme »** (24/12, demande du propriétaire) : 4e onglet avec seulement les matchs et courses choisis par « À voir » ; « Mon calendrier » et « Retirer » sur chaque ligne.
 
 ## 5. Questions ouvertes
 

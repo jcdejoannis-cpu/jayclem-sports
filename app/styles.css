@@ -290,12 +290,20 @@ ul, ol { padding: 0; list-style: none; }
 
 .ligne-gauche { width: 64px; flex: none; align-self: start; display: flex; flex-direction: column; }
 .ligne-gauche .case { align-self: stretch; }
-.lien-agenda {
-  min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600;
-  color: var(--ink2); text-decoration: none;
+.bouton-voir {
+  min-height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  font-size: 13px; font-weight: 700; color: var(--ink2);
 }
+.bouton-voir.actif, .bouton-voir-large.actif { color: var(--accent); }
+.bouton-voir-large.actif { border-color: var(--accent); }
+.boutons-ligne { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.bouton-ligne {
+  min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--muted); border-radius: 2px;
+  background: transparent; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink);
+}
+@media (max-width: 374px) { .boutons-ligne { gap: 6px; } .bouton-ligne { padding: 0 7px; gap: 4px; font-size: 13px; } }
 .feuille-agenda { display: flex; flex-direction: column; gap: 12px; }
-.lien-agenda:hover { text-decoration: underline; }
+.bouton-voir:hover, .bouton-ligne:hover { text-decoration: underline; }
 
 /* Listes compactes (fiches) */
 .compactes { margin-top: 6px; }
