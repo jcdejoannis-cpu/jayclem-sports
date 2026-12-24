@@ -113,6 +113,8 @@ _SELECTIONS_FR = {
     "kosovo": "Kosovo", "uzbekistan": "Ouzbékistan", "libya": "Libye", "jordan": "Jordanie",
     "united arab emirates": "Émirats arabes unis", "bahamas": "Bahamas", "greenland": "Groenland",
     "puerto rico": "Porto Rico", "venezuela": "Venezuela", "peru": "Pérou", "chinese taipei": "Taïwan",
+    "p.r. china": "Chine", "moldova": "Moldavie", "republic of moldova": "Moldavie", "liechtenstein": "Liechtenstein", "andorra": "Andorre", "bulgaria": "Bulgarie",
+    "ecuador": "Équateur", "singapore": "Singapour", "azerbaijan": "Azerbaïdjan", "thailand": "Thaïlande", "monaco": "Monaco",  # FIS
     "great britain": "Grande-Bretagne", "people's republic of china": "Chine",  # relais de natation
     "korea": "Corée du Sud", "kenya": "Kenya", "cameroun": "Cameroun", "belarus": "Biélorussie",
 }
@@ -123,3 +125,25 @@ def nom_selection(nom: str) -> str:
     """« Netherlands » -> « Pays-Bas », « Spain Women » -> « Espagne ». Nom inconnu : inchangé."""
     cle = _SUFFIXE_FEMININ.sub("", _normaliser(nom))
     return _SELECTIONS_FR.get(cle, nom)
+
+
+_NUMERO_EQUIPE = re.compile(r"\s+(\d{1,2})$")
+
+
+def nom_equipe_nationale(nom: str) -> str:
+    """« SWEDEN 1 » -> « Suède 1 », « Norway » -> « Norvège » (relais et courses par équipes). Nom inconnu : inchangé."""
+    nom = " ".join(nom.split())
+    numero = _NUMERO_EQUIPE.search(nom)
+    base = nom[:numero.start()] if numero else nom
+    return nom_selection(base) + (f" {numero.group(1)}" if numero else "")
+
+
+_NATIONS_FR = {_normaliser(n) for n in _SELECTIONS_FR.values()}
+
+
+def est_nation(nom) -> bool:
+    """« France », « Suède 1 » : une équipe nationale, pas un athlète."""
+    if not isinstance(nom, str):
+        return False
+    base = _NUMERO_EQUIPE.sub("", nom)
+    return code(base) is not None or _normaliser(base) in _NATIONS_FR

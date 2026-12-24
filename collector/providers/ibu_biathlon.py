@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from .athletes_commun import nom_propre
 from .athletes_uci import nom_uci
 from .base import Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais, statut_par_dates, tableau_general
+from .pays import nom_equipe_nationale
 
 BASE = "https://biathlonresults.com/modules/sportapi/api/"
 MAX_RESULTATS = 60  # requêtes « résultats » au plus par collecte
@@ -138,7 +139,8 @@ class IBUBiathlon(Fournisseur):
             return None
         lignes = []
         brutes = [r for r in ((data or {}).get("Results") or [] if isinstance(data, dict) else []) if isinstance(r, dict)]
-        if any(r.get("IsTeam") is True for r in brutes):
+        relais = any(r.get("IsTeam") is True for r in brutes)
+        if relais:
             brutes = [r for r in brutes if r.get("IsTeam") is True]  # relais : une ligne par nation, pas une par relayeur
         for r in brutes:
             if not isinstance(r, dict):
@@ -148,7 +150,8 @@ class IBUBiathlon(Fournisseur):
             except ValueError:
                 continue  # abandon, non-partant…
             nat = r.get("Nat") if isinstance(r.get("Nat"), str) and len(r.get("Nat")) == 3 else None
-            lignes.append({"rang": rang, "nom": nom_ibu(r), "nation": nat,
+            nom = nom_ibu(r)
+            lignes.append({"rang": rang, "nom": nom_equipe_nationale(nom) if relais and isinstance(nom, str) else nom, "nation": nat,
                            "ecart": ecart_court(r.get("TotalTime") if rang == 1 else r.get("Behind"))})
         self._resultats[race_id] = podium_et_francais(lignes)
         return self._resultats[race_id]

@@ -2,6 +2,7 @@
 import json
 from datetime import datetime, timezone
 
+import pytest
 import yaml
 
 import build
@@ -160,3 +161,43 @@ def test_course_annulee_marque_actuelle():
     f.fixtures = {**f.fixtures, cle: page.replace('status__item_selected" title="Cancelled"', 'status__item_cancelled"\n  title="Cancelled"')}
     par_id = epreuves("ski_alpin_cdm", f)
     assert par_id["fis:900102"]["statut"] == "annule" and par_id["fis:900101"]["statut"] == "termine"
+
+
+def _equipe(classe, rang, nom, nation, valeurs="", equipiers=("FICTIVE Camille", "INVENTÉ Paul")):
+    """Une nation et ses équipiers, écrits comme sur les pages de la FIS."""
+    ligne = (f'<a class="table-row table-row_theme_main m-0" href="#"><div class="g-row container"><div class="g-lg-1 justify-right bold pr-1">{rang}</div>'
+             f'<div class="g-lg-1 gray"><span class="bib bib_red">2</span></div><div class="g-lg-2 justify-right gray pr-1">3505793</div>'
+             f'<div class="{classe} justify-left bold">\n {nom} </div><div class="g-lg-1 justify-left"></div>'
+             f'<span class="country__name-short">{nation}</span>{valeurs}</div></a>')
+    return ligne + "".join(
+        f'<a class="table-row table-row_theme_additional bt" href="#"><div class="g-lg-1 justify-right pr-1 gray bold"></div><div class="gray">2-{i}</div>'
+        f'<div class="justify-left bold"><div class="g-xs-24 justify-left athlete-name">{n} </div></div><div class="justify-left">1999</div>'
+        f'<div class="justify-right blue bold">1:42.11</div></a>' for i, n in enumerate(equipiers, 1))
+
+
+def _page(*lignes):
+    return '<a class="table-row" href="#">menu</a><div id="events-info-results" class="table__body"><div class="g-xs-24 bold">Final</div>' + "".join(lignes) + "</div>"
+
+
+def test_courses_par_equipes():
+    """Défaut du 24/12/2026 : les courses par équipes (une ligne par nation, puis ses équipiers) n'avaient aucun classement."""
+    bleu, noir = '<div class="justify-right blue bold">{}</div>', '<div class="justify-right bold">{}</div>'
+    fond = lignes_resultats(_page(_equipe("g-lg-14", 1, "SWEDEN 1", "SWE", bleu.format("18:11.10")),
+                                  _equipe("g-lg-14", 2, "FRANCE 2", "FRA", bleu.format("18:15.56") + noir.format("+4.46")),
+                                  _equipe("g-lg-14", 3, "FRANCE 1", "FRA"), _equipe("g-lg-14", "", "GREAT BRITAIN", "GBR")))
+    assert [(l["rang"], l["nom"], l["nation"], l["ecart"]) for l in fond] == [
+        (1, "Suède 1", "SWE", "18:11.10"), (2, "France 2", "FRA", "+4.46"), (3, "France 1", "FRA", None)]  # abandon : pas de place
+    saut = lignes_resultats(_page(_equipe("g-lg", 1, "NORWAY", "NOR", bleu.format("1012.4")), _equipe("g-lg", 2, "P.R. CHINA", "CHN", bleu.format("256.3"))), points=True)
+    assert [(l["nom"], l["ecart"]) for l in saut] == [("Norvège", "1012.4 pts"), ("Chine", "256.3 pts")]
+    combine = lignes_resultats(_page(_equipe("g-lg-8", 1, "NORWAY", "NOR", '<div class="justify-right">427.9</div>' + bleu.format("40:04.5"))))
+    assert combine[0]["ecart"] == "40:04.5"
+    alpin = lignes_resultats(_page(_equipe("g-lg-8", 1, "UNITED STATES OF AMERICA 1", "USA", noir.format(" 2:40.89 "))))
+    assert (alpin[0]["nom"], alpin[0]["ecart"]) == ("États-Unis 1", "2:40.89")
+    texte = json.dumps([fond, saut, combine, alpin], ensure_ascii=False)
+    assert not any(x in texte for x in ("FICTIVE", "Fictive", "1999", "3505793"))  # ni équipier, ni année, ni code FIS
+
+
+def test_equipe_au_nom_piege_rejetee():
+    lignes = lignes_resultats(_page(_equipe("g-lg-8", 1, "&lt;img src=x&gt; 1", "SWE")))
+    with pytest.raises(validate.DonneeInvalide):
+        validate.resultat({"podium": lignes, "classement": lignes, "francais": [], "leader": None})
