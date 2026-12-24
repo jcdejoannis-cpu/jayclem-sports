@@ -2,7 +2,7 @@
 import { h, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estAVenir, nomSuivi, jourAffiche } from '../modele.js';
 import { listeLignes, ligneEvenement, vide } from '../composants.js';
-import { F, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
+import { F, boutonAutre, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
 
 export function rendre(ctx) {
@@ -34,5 +34,5 @@ export function rendre(ctx) {
       seul ? lienFicheChoisie() : null,
     ]);
   }
-  return { titre: 'Agenda', filtres, contenu };
+  return { titre: 'Agenda', bouton: boutonAutre(ctx), filtres, contenu };
 }

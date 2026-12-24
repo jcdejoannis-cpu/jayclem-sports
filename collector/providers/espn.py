@@ -21,6 +21,10 @@ log = logging.getLogger("collecteur")
 
 BASE = "https://site.api.espn.com/apis/site/v2/sports/"
 BASE_CLASSEMENT = "https://site.api.espn.com/apis/v2/sports/"   # les classements sont sur une autre branche de l'API
+BASE_CENTRALE = "https://sports.core.api.espn.com/v2/sports/"
+JOURS_NOMS = 180  # matchs lus pour connaître les noms des équipes (les mêmes que pour le calendrier)
+# Statistiques lues pour un classement : nom au foot, nom au rugby.
+STATS_CLASSEMENT = (("rank", "rank"), ("points", "points"), ("wins", "gamesWon"), ("ties", "gamesDrawn"), ("losses", "gamesLost"))
 LIMITE = 1000  # matchs par requête ; une saison de Ligue 2 en compte environ 300 par année civile
 
 # Noms ESPN -> noms TheSportsDB, par sport (« Lyon » est l'OL au foot, le LOU au rugby).
@@ -71,6 +75,15 @@ def nom_equipe(sport: str, equipe) -> str | None:
     return NOMS.get(sport, {}).get(nom, nom)
 
 
+def titre_groupe(nom) -> str:
+    """« Group A1 » -> « Groupe A1 », « Pool 2 » -> « Poule 2 », « League A, Group 2 » -> « Ligue A, groupe 2 »."""
+    m = re.fullmatch(r"(?:League ([A-D]), )?(Group|Pool) (\w{1,3})", str(nom or ""))
+    if m:
+        groupe = {"Group": "Groupe", "Pool": "Poule"}[m.group(2)] + " " + m.group(3)
+        return f"Ligue {m.group(1)}, {groupe.lower()}" if m.group(1) else groupe
+    return "Phase de ligue" if nom == "League Phase" else "Saison régulière"
+
+
 def _score(concurrent: dict, statut: str):
     if statut not in ("termine", "en_cours"):
         return None
@@ -86,6 +99,7 @@ class ESPN(Fournisseur):
         super().__init__(*args, **kwargs)
         self.fixtures = fixtures or {}
         self._clubs_cache: dict[str, set[str]] = {}
+        self._bruts_cache: dict[tuple[str, int], list[dict]] = {}
 
     def _annees(self, jours_resultats: int) -> list[int]:
         """Années civiles couvrant les résultats récents et la suite de la saison."""
@@ -97,6 +111,8 @@ class ESPN(Fournisseur):
         if self.hors_ligne:
             data = self.fixtures.get(f"espn:{chemin}")
             return [e for e in (data or {}).get("events") or [] if isinstance(e, dict)] if isinstance(data, dict) else []
+        if (chemin, jours_resultats) in self._bruts_cache:
+            return self._bruts_cache[(chemin, jours_resultats)]
         evenements = []
         for annee in self._annees(jours_resultats):
             data = self.get_json(f"{BASE}{chemin}/scoreboard", params={"dates": str(annee), "limit": str(LIMITE)})
@@ -106,6 +122,7 @@ class ESPN(Fournisseur):
             if len(lot) >= LIMITE:
                 log.warning("%s : %s %s tronqué à %d matchs", self.nom, chemin, annee, LIMITE)
             evenements += lot
+        self._bruts_cache[(chemin, jours_resultats)] = evenements
         return evenements
 
     def _clubs(self, chemin: str, jours_resultats: int) -> set[str]:
@@ -127,40 +144,95 @@ class ESPN(Fournisseur):
             self._clubs_cache[chemin] = noms
         return self._clubs_cache[chemin]
 
-    def classements(self, competition: dict) -> dict | None:
-        """Classement de la saison en cours (foot). ESPN renvoie parfois une saison ancienne (Top 14 : 2022-23) : on vérifie."""
-        chemin = competition.get("espn")
-        if not chemin or competition["sport"] != "foot":
-            return None
-        if self.hors_ligne:
-            data = self.fixtures.get(f"espn:{chemin}:classement")
-        else:
-            data = self.get_json(f"{BASE_CLASSEMENT}{chemin}/standings")
-        enfants = data.get("children") if isinstance(data, dict) else None
-        groupe = (enfants or [None])[0]
-        standings = groupe.get("standings") if isinstance(groupe, dict) else None
-        if not isinstance(standings, dict) or not isinstance(standings.get("entries"), list):
-            return None
-        saison = str(standings.get("seasonDisplayName") or "")
-        m = re.match(r"(\d{4})-(\d{2})", saison)
-        debut_saison = self.maintenant.year if self.maintenant.month >= 7 else self.maintenant.year - 1  # saison de foot : juillet à juin
-        if not m or int(m.group(1)) != debut_saison:
-            log.warning("%s : classement de %s ignoré (saison « %s » n'est pas la saison en cours)", self.nom, chemin, saison)
-            return None
+    # --- Classements ----------------------------------------------------------
+    def _saison_en_cours(self, saison: str) -> str | None:
+        """« 2026-27 UEFA… » -> « 2026-27 », « 2027 » -> « 2027 » si c'est la saison en cours, sinon None.
+        ESPN renvoie parfois une saison ancienne (Top 14 : 2022-23, Coupe du monde de rugby : 2023)."""
+        annee = self.maintenant.year
+        m = re.match(r"(\d{4})-(\d{2})\b", saison)
+        if m:  # saison de juillet à juin
+            return m.group(0) if int(m.group(1)) == (annee if self.maintenant.month >= 7 else annee - 1) else None
+        m = re.match(r"\d{4}\b", saison)
+        return m.group(0) if m and int(m.group(0)) in (annee, annee + 1) else None
+
+    def _lignes(self, competition: dict, entrees: list) -> list[dict]:
+        """Lignes d'un tableau : [(équipe ESPN, statistiques)] -> format de l'appli. Vide si personne n'a encore joué."""
         lignes = []
-        for e in standings["entries"]:
-            stats = {x.get("name"): x.get("value") for x in e.get("stats") or [] if isinstance(x, dict)}
-            equipe = nom_equipe(competition["sport"], e.get("team"))
-            if not equipe or stats.get("rank") is None or stats.get("points") is None:
-                continue
-            v, n, d = (int(stats.get(k) or 0) for k in ("wins", "ties", "losses"))
-            lignes.append({"rang": int(stats["rank"]), "nom": equipe, "nation": None,
-                           "equipe": f"{v} V · {n} N · {d} D", "points": stats["points"]})
+        for equipe, stats in entrees:
+            nom = nom_equipe(competition["sport"], equipe)
+            if competition.get("selections") or competition.get("espn_france_seulement"):
+                nom = pays.nom_selection(nom or "")
+            stats = {x.get("name"): x.get("value") for x in stats or [] if isinstance(x, dict)}
+            nombres = [stats.get(cle) if stats.get(cle) is not None else stats.get(autre) for cle, autre in STATS_CLASSEMENT]
+            if not nom or not all(isinstance(x, (int, float)) for x in nombres):
+                return []  # une ligne illisible : pas de classement plutôt qu'un classement à trous
+            rang, points, v, n, d = nombres
+            lignes.append({"rang": int(rang), "nom": nom, "nation": None, "equipe": f"{int(v)} V · {int(n)} N · {int(d)} D",
+                           "joues": int(v + n + d), "points": points})
         lignes.sort(key=lambda l: l["rang"])
+        return lignes if any(l["joues"] for l in lignes) else []
+
+    def _classement_central(self, competition: dict) -> dict | None:
+        """Top 14 : l'adresse habituelle est restée en 2022-23 ; le classement de la saison est sur l'autre API d'ESPN.
+        Elle donne des numéros d'équipe : les noms viennent des matchs déjà lus."""
+        chemin = competition["espn"]
+        fin = self.maintenant.year + (self.maintenant.month >= 7)  # ESPN nomme la saison 2026-27 « 2027 »
+        ligue = chemin.replace("/", "/leagues/", 1)
+        data = (self.fixtures.get(f"espn:{chemin}:classement-central") if self.hors_ligne
+                else self.get_json(f"{BASE_CENTRALE}{ligue}/seasons/{fin}/types/1/groups/1/standings/0"))
+        entrees = data.get("standings") if isinstance(data, dict) else None
+        if not isinstance(entrees, list):
+            return None
+        noms, joues = {}, {}
+        for ev in self._bruts(chemin, JOURS_NOMS):
+            comp = (ev.get("competitions") or [{}])[0]
+            compte = statut_depuis(ev) == "termine" and str(ev.get("date")) >= f"{fin - 1}-07"  # match joué cette saison
+            for c in (comp.get("competitors") or []) if isinstance(comp, dict) else []:
+                equipe = c.get("team") if isinstance(c, dict) else None
+                if isinstance(equipe, dict) and equipe.get("id"):
+                    noms[str(equipe["id"])] = equipe
+                    nom = nom_equipe(competition["sport"], equipe)
+                    joues[nom] = joues.get(nom, 0) + compte
+        paires = []
+        for e in entrees:
+            m = re.search(r"/teams/(\d{1,12})", str((e.get("team") or {}).get("$ref"))) if isinstance(e, dict) and isinstance(e.get("team"), dict) else None
+            bilan = (e.get("records") or [{}])[0] if m else None
+            if not m or m.group(1) not in noms or not isinstance(bilan, dict):
+                raise SourceIndisponible(f"{self.nom} : classement de {chemin} illisible (équipe inconnue)")  # jamais un classement à trous
+            paires.append((noms[m.group(1)], bilan.get("stats")))
+        lignes = self._lignes(competition, paires)
         if not lignes:
             return None
-        return {"competition_id": competition["id"], "saison": f"{m.group(1)}-{m.group(2)}",
+        # Vu le 24/12/2026 : ce classement est juste, mais il lui manquait la dernière journée. L'appli l'écrit. Plus de la moitié
+        # des équipes doivent avoir joué depuis : les matchs de phase finale (6 équipes sur 14) ne comptent pas comme un retard.
+        en_retard = sum(joues.get(l["nom"], 0) > l["joues"] for l in lignes) * 2 > len(lignes)
+        return {"competition_id": competition["id"], "saison": f"{fin - 1}-{fin % 100:02d}", "en_retard": en_retard,
                 "tableaux": [{"titre": "Saison régulière", "lignes": lignes}]}
+
+    def classements(self, competition: dict) -> dict | None:
+        """Classement de la saison en cours (foot, rugby) : un tableau par poule ; pour une équipe de France, sa poule seulement."""
+        chemin = competition.get("espn")
+        if not chemin:
+            return None
+        if competition.get("espn_classement") == "central":
+            return self._classement_central(competition)
+        data = (self.fixtures.get(f"espn:{chemin}:classement") if self.hors_ligne
+                else self.get_json(f"{BASE_CLASSEMENT}{chemin}/standings"))
+        groupes = [g for g in (data.get("children") if isinstance(data, dict) else None) or [] if isinstance(g, dict)]
+        saison, tableaux = None, []
+        for groupe in groupes:
+            standings = groupe.get("standings")
+            if not isinstance(standings, dict) or not isinstance(standings.get("entries"), list):
+                continue
+            nom_saison = str(standings.get("seasonDisplayName") or "")
+            saison = self._saison_en_cours(nom_saison)
+            if not saison:
+                log.warning("%s : classement de %s ignoré (saison « %s » n'est pas la saison en cours)", self.nom, chemin, nom_saison)
+                return None
+            lignes = self._lignes(competition, [(e.get("team"), e.get("stats")) for e in standings["entries"] if isinstance(e, dict)])
+            if lignes and (not competition.get("espn_france_seulement") or any(l["nom"] == "France" for l in lignes)):
+                tableaux.append({"titre": titre_groupe(groupe.get("name")), "lignes": lignes})
+        return {"competition_id": competition["id"], "saison": saison, "tableaux": tableaux} if tableaux else None
 
     def evenements(self, competition: dict, jours_a_venir: int, jours_resultats: int) -> list[dict]:
         chemin = competition.get("espn")

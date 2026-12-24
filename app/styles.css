@@ -64,6 +64,7 @@ ul, ol { padding: 0; list-style: none; }
 
 .entete-haut { display: flex; align-items: center; gap: 12px; }
 .entete-titres { flex: 1; min-width: 0; }
+.entete-boutons { flex: none; display: flex; gap: 8px; }
 .logo {
   width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center;
   background: var(--accent); color: var(--sur-accent); font-weight: 800; font-size: 22px; letter-spacing: -0.5px;
@@ -171,12 +172,11 @@ ul, ol { padding: 0; list-style: none; }
 .liens-favori { display: flex; flex-direction: column; margin-top: 8px; }
 .filtres-ligne { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .rangee { display: flex; gap: 8px; }
-.rangee .puces { flex: 1; min-width: 0; margin: 0 0 0 -16px; padding: 0 28px 0 16px; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.rangee .puces { flex: 1; min-width: 0; margin: 0 -16px; padding: 0 28px 0 16px; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .rangee .puce { min-height: 44px; }
 .rangee .puce span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rangee .puce.actif { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
 .rangee .puce-favoris.actif .ico { fill: currentColor; }
-.bouton-autre { flex: none; width: 48px; min-height: 44px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; }
 .bouton-filtrer { border-style: dashed; }
 .grille-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .tuile-choix {
@@ -318,6 +318,30 @@ a.compacte-titre:hover { text-decoration: underline; }
 .tableau-nom { display: block; font-weight: 700; font-size: 18px; line-height: 1.1; }
 .tableau-detail { display: block; font-size: 12px; color: var(--muted); }
 .tableau tr.fr .tableau-nom, .tableau tr.fr .pos { color: var(--accent); }
+table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tableau .joues { width: 34px; font-weight: 500; font-size: 16px; color: var(--ink2); }
+.tableau tr.mien { background: var(--panel); }
+.tableau tr.mien td:first-child { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+.tableau tr.mien .tableau-nom, .tableau tr.mien .pos, .tableau tr.mien .nombre:last-child { color: var(--accent); }
+.coeur-ligne { fill: currentColor; vertical-align: -1px; }
+.lecture-seule { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Petits classements (5 lignes autour de mes favoris) : seuls, ou en rangée à faire glisser */
+.classements-courts { margin-top: 16px; }
+.classements-courts.plusieurs { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; margin-inline: -16px; padding: 0 16px 6px; scrollbar-width: thin; }
+.carte-classement { position: relative; background: var(--panel); padding: 12px; }
+.plusieurs .carte-classement { flex: none; width: min(300px, 82%); scroll-snap-align: start; display: flex; flex-direction: column; }
+.carte-classement { padding-bottom: 4px; }
+.plusieurs .carte-classement .lien-suite { margin-top: auto; }
+.carte-attente { min-height: 262px; }
+.tableau-court td { padding: 6px 4px; vertical-align: baseline; }
+.tableau-court tr:last-child td { border-bottom: 0; }
+.tableau-court .pos { width: 34px; }
+.tableau-court .nombre { white-space: nowrap; }
+.tableau-court tr.mien { background: var(--bg); }
+.note-classement { margin-top: 4px; font-size: 13px; color: var(--ink2); }
+.unite { font-weight: 500; font-size: 13px; }
+.titre-resultats { margin-top: 24px; }
 .tableau .temps { text-align: right; font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Mes favoris */

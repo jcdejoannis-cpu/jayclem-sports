@@ -6,6 +6,7 @@ import * as P from './preferences.js';
 import { ETAT, sport, sportsUtiles, assurerAthletes, athletesDuSport, sportsDesAthletesSuivis, ficheDuSuivi, nomSuivi } from './modele.js';
 import { ACTIONS } from './composants.js';
 import { oublierChoix, changerEcran } from './vues/filtres.js';
+import { oublierEchecs } from './vues/classements.js';
 import * as agenda from './vues/agenda.js';
 import * as resultats from './vues/resultats.js';
 import * as suivis from './vues/suivis.js';
@@ -155,7 +156,7 @@ function rendreEntete(vue, enFiche) {
   $('entete').replaceChildren(h('div', { class: 'entete-haut' }, [
     h('span', { class: 'logo logo-mobile', 'aria-hidden': 'true', texte: 'JC' }),
     h('div', { class: 'entete-titres' }, [h('p', { class: 'sur-titre', texte: vue.surTitre || 'JayClem Sports' }), h('h1', { class: 'titre-1', texte: vue.titre })]),
-    boutonTheme,
+    h('div', { class: 'entete-boutons' }, [vue.bouton || null, boutonTheme]),
   ]), ...(vue.filtres ? [vue.filtres] : []));
 }
 
@@ -215,6 +216,7 @@ export function rendre() {
 window.addEventListener('hashchange', () => {
   UI.historique += 1;
   changerEcran();
+  oublierEchecs();
   rendre();
   chargerPourRoute();
   const c = $('contenu');

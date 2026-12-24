@@ -138,6 +138,9 @@ par ligne (voir CLAUDE.md).
 30. **Moins de données personnelles (24/12)** : l'appli n'a plus ni position, ni ville, ni rayon. Les valeurs déjà enregistrées sont effacées du
     téléphone à la première ouverture (testé). GitHub Pages ne permet pas d'envoyer un en-tête `Permissions-Policy` : la protection vient de l'absence
     totale d'appel à la position dans le code, contrôlée à chaque vérification. Nouveau lien « Actus » de la recherche : adresses vérifiées de `clubs.yaml`, en https.
+31. **Classements (24/12)** : aucun nouveau site ni clé. Contrôlés par le robot (`validate.classement` : 12 tableaux et 60 lignes au plus, textes et nombres
+    bornés, HTML refusé), puis par l'appli (`chargerClassement`), et écrits en texte seul. Un classement incomplet est refusé en entier ; une panne garde le dernier
+    publié, daté, 3 semaines au plus. Les favoris ne quittent pas le téléphone : le fichier lu est le même pour tous.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

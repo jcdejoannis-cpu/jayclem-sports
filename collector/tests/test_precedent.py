@@ -1,10 +1,13 @@
 """Filet « collecte précédente » : une compétition dont la source est en panne garde ses matchs publiés la fois d'avant."""
 import json
 
+import pytest
+
 import build
 from providers.base import SourceIndisponible
 from providers.calendrier import Calendrier
 from providers.espn import ESPN
+from providers.ffhg import FFHG
 from providers.football_data import FootballData
 from providers.precedent import Precedent
 from providers.thesportsdb import TheSportsDB
@@ -102,3 +105,22 @@ def test_source_de_secours_suffisante_rien_n_est_repris(tmp_path):
     dossier = _publier_avant(tmp_path)
     d = construire([PrincipaleEnPanne(hors_ligne=True, fixtures=fixtures), TheSportsDB(hors_ligne=True, fixtures=fixtures), Precedent(dossier), Calendrier()])
     assert not any(s["source"] == "precedent/magnus" for s in d["sources"])
+
+
+class ClassementEnPanne(FFHG):
+    """Les matchs arrivent, mais la page du classement ne répond pas."""
+    def classements(self, competition):
+        raise SourceIndisponible("ffhg : classement refusé (essai)")
+
+
+@pytest.mark.parametrize("jour, repris", [("2026-12-15", True), ("2026-11-01", False)])
+def test_classement_seul_en_panne_repris_trois_semaines_au_plus(tmp_path, jour, repris):
+    (tmp_path / "competitions").mkdir()
+    (tmp_path / "competitions" / "magnus.json").write_text(json.dumps({
+        "competition_id": "magnus", "saison": "2026-2027", "collecte_le": f"{jour}T08:00:00Z",
+        "tableaux": [{"titre": "Saison régulière", "lignes": [{"rang": 1, "nom": "Dragons de Rouen", "points": 60, "joues": 24}]}]}))
+    d = construire([ClassementEnPanne(hors_ligne=True, fixtures=build.charger_fixtures()), Precedent(tmp_path)])
+    assert ("magnus" in d["classements"]) is repris
+    if repris:
+        assert d["classements"]["magnus"]["collecte_le"] == f"{jour}T08:00:00Z"   # l'appli peut écrire de quand il date
+    assert any(m["competition_id"] == "magnus" for m in d["matchs"]) and not any(m["source"] == "precedent" for m in d["matchs"])

@@ -75,7 +75,7 @@ def test_classement_valide_et_piege():
         {"titre": "Pilotes", "lignes": [{"rang": "1", "nom": "A", "nation": "GBR", "points": "410"},
                                         {"rang": 2, "nom": "B", "points": 395.5}]}]})
     assert c["tableaux"][0]["lignes"][0]["points"] == 410 and c["tableaux"][0]["lignes"][1]["points"] == 395.5
-    for piege in ({"rang": 1, "nom": "<b>", "points": 1}, {"rang": 1, "nom": "A", "points": "beaucoup"},
+    for piege in ({"rang": 1, "nom": "A", "points": 1, "joues": -1}, {"rang": 1, "nom": "A", "points": 1, "joues": "x"}, {"rang": 1, "nom": "<b>", "points": 1}, {"rang": 1, "nom": "A", "points": "beaucoup"},
                   {"rang": 1, "nom": "A", "points": -3}):
         with pytest.raises(DonneeInvalide):
             validate.classement({"competition_id": "f1", "saison": "2026",

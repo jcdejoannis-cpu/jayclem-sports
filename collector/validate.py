@@ -42,6 +42,7 @@ MAX_ETAPES = 30
 MAX_FRANCAIS = 30
 MAX_CLASSEMENT = 30
 MAX_RANG = 300
+MAX_TABLEAUX = 12  # tableaux d'un classement (poules, hommes et femmes)
 _PAYS_OK = re.compile(r"^[A-Z]{3}$")
 
 MAX_TEXTE = 80
@@ -201,12 +202,12 @@ def pays(valeur, champ: str = "pays", obligatoire: bool = False) -> str | None:
     return valeur
 
 
-def rang(valeur, champ: str = "rang") -> int:
+def rang(valeur, champ: str = "rang", minimum: int = 1) -> int:
     try:
         n = int(str(valeur).strip())
     except (TypeError, ValueError) as exc:
         raise DonneeInvalide(f"{champ} : rang non numérique") from exc
-    if not 1 <= n <= MAX_RANG:
+    if not minimum <= n <= MAX_RANG:
         raise DonneeInvalide(f"{champ} : rang hors limites")
     return n
 
@@ -324,7 +325,7 @@ def classement(brut: dict) -> dict:
     if not isinstance(brut, dict):
         raise DonneeInvalide("classement : objet attendu")
     tableaux = []
-    for t in _liste(brut.get("tableaux"), "tableaux", 3):
+    for t in _liste(brut.get("tableaux"), "tableaux", MAX_TABLEAUX):
         lignes = []
         for l in _liste(t.get("lignes"), "lignes", 60):
             points = l.get("points")
@@ -340,11 +341,14 @@ def classement(brut: dict) -> dict:
                 "nation": pays(l.get("nation"), "lignes.nation"),
                 "equipe": texte(l.get("equipe"), "lignes.equipe", obligatoire=False),
                 "points": int(points) if points.is_integer() else points,
+                **({"joues": rang(l["joues"], "joues", minimum=0)} if l.get("joues") is not None else {}),
             })
         tableaux.append({"titre": texte(t.get("titre"), "tableaux.titre"), "lignes": lignes})
     return {
         "competition_id": identifiant(brut.get("competition_id"), "competition_id"),
         "saison": texte(brut.get("saison"), "saison", max_len=12),
+        **({"collecte_le": date_utc(brut["collecte_le"], "collecte_le")} if brut.get("collecte_le") else {}),
+        **({"en_retard": True} if brut.get("en_retard") is True else {}),
         "tableaux": tableaux,
     }
 

@@ -110,3 +110,36 @@ def test_reponse_inattendue():
 
 def test_competition_sans_bloc_ffhg():
     assert lecteur().evenements({"id": "x", "nom": "X", "sport": "hockey"}, None, 183) == []
+
+
+def _ffhg(phases, reponses):
+    f = FFHG(hors_ligne=True, fixtures={f"ffhg:get_classementsphase-{i}": {"success": True, "data": {"data": r}} for i, r in reponses.items()})
+    f._phases["elite_f_hockey"] = phases
+    return f
+
+
+def _positions(*noms):
+    return {"positions": [{"position": i, "equipe": {"nom_court": n}, "nombre_point": 9 - i, "nombre_victoire": 3, "nombre_defaite": 1} for i, n in enumerate(noms, 1)]}
+
+
+def test_classement_deux_phases_et_phase_a_deux_poules():
+    phases = [(1, "Élite A", "2026-2027"), (2, "Élite B", "2026-2027")]
+    f = _ffhg(phases, {1: [_positions("TOU", "GAP"), _positions("LYON")], 2: _positions("BREST")})
+    c = validate.classement(f.classements({"id": "elite_f_hockey"}))
+    assert [(t["titre"], [l["nom"] for l in t["lignes"]]) for t in c["tableaux"]] == [
+        ("Élite A, poule 1", ["Tou", "Gap"]), ("Élite A, poule 2", ["Lyon"]), ("Élite B", ["Brest"])]
+    # Une phase suivante entre les mêmes équipes passe devant ; la saison d'avant n'est jamais mélangée.
+    f = _ffhg([(9, "Ancienne", "2025-2026"), (1, "Saison régulière", "2026-2027"), (2, "Maintien", "2026-2027")],
+              {9: _positions("NICE"), 1: _positions("GAP", "LYON"), 2: _positions("GAP")})
+    assert [t["titre"] for t in f.classements({"id": "elite_f_hockey"})["tableaux"]] == ["Maintien", "Saison régulière"]
+
+
+def test_classement_en_panne_signale():
+    import pytest
+    from providers.base import SourceIndisponible
+    with pytest.raises(SourceIndisponible):   # le dernier classement publié sera repris
+        _ffhg([(1, "Élite A", "2026-2027")], {}).classements({"id": "elite_f_hockey"})
+
+
+def test_nom_abrege_dans_les_matchs():
+    assert FFHG(hors_ligne=True)._nom({"id": 1595, "libelle_court": "TOU"}) == "Tours"   # « TOURS » dans le classement

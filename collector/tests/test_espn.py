@@ -1,9 +1,11 @@
 """ESPN : source de secours complète (foot, rugby), noms ramenés à ceux de TheSportsDB, piège rejeté, panne sans dégât."""
 import logging
 
+import pytest
+
 import build
 from providers.base import SourceIndisponible
-from providers.espn import ESPN, nom_equipe, statut_depuis
+from providers.espn import ESPN, nom_equipe, statut_depuis, titre_groupe
 from providers.football_data import FootballData
 from providers.thesportsdb import TheSportsDB
 from test_build import MAINTENANT, construire, ecrire
@@ -65,7 +67,7 @@ def test_classement_d_une_ancienne_saison_ignore():
             {"name": "rank", "value": 1}, {"name": "points", "value": 80}]}]}}]}})
     f.maintenant = MAINTENANT
     assert f.classements({"id": "ligue1", "sport": "foot", "espn": "soccer/fra.1"}) is None
-    assert f.classements({"id": "top14", "sport": "rugby", "espn": "rugby/270559"}) is None   # rugby : ESPN ne donne qu'une saison ancienne
+    assert f.classements({"id": "top14", "sport": "rugby", "espn": "rugby/270559"}) is None   # aucune réponse
 
 
 def test_noms_ramenes_aux_noms_habituels():
@@ -123,3 +125,77 @@ def test_annees_demandees():
     assert f._annees(183) == [2026, 2027]
     f.maintenant = MAINTENANT.replace(month=3)     # mars 2026 : il faut aussi la fin de 2025
     assert f._annees(183) == [2025, 2026, 2027]
+
+
+def _tableaux(d, comp):
+    return {t["titre"]: [l["nom"] for l in t["lignes"]] for t in d["classements"][comp]["tableaux"]}
+
+
+def test_classements_rugby_et_coupes():
+    d = construire()
+    top14 = d["classements"]["top14"]
+    assert top14["saison"] == "2026-27" and top14["tableaux"][0]["titre"] == "Saison régulière"
+    assert [l["nom"] for l in top14["tableaux"][0]["lignes"]][:2] == ["Section Paloise", "Aviron Bayonnais"]   # noms des matchs
+    assert top14["tableaux"][0]["lignes"][0]["equipe"] == "9 V · 0 N · 2 D" and top14["tableaux"][0]["lignes"][0]["joues"] == 11
+    assert _tableaux(d, "champions_cup") == {"Poule 1": ["Leinster", "Saracens"], "Poule 2": ["Munster", "Section Paloise", "Bulls"]}
+    assert "Monaco" in _tableaux(d, "ligue_des_champions")["Phase de ligue"]
+    assert _tableaux(d, "nations_league") == {"Groupe A1": ["France", "Italie", "Belgique", "Turquie"]}   # la poule de la France seulement
+
+
+def test_classement_porte_les_noms_des_matchs():
+    """Sinon l'équipe favorite ne serait pas retrouvée dans le classement."""
+    d = construire()
+    for comp, c in d["classements"].items():
+        if comp in ("f1", "magnus", "ligue1"):  # fausses données volontairement partielles, ou pilotes
+            continue
+        classes = {l["nom"] for t in c["tableaux"] for l in t["lignes"]}
+        joueurs = {n for m in _de(d, comp) for n in (m["domicile"], m["exterieur"])}
+        assert joueurs & classes, comp
+
+
+def _classement(saison, joues=1, stats=None):
+    return {"children": [{"name": "Pool 1", "standings": {"seasonDisplayName": saison, "entries": [{"team": {"displayName": "France"}, "stats": stats or [
+        {"name": n, "value": v} for n, v in (("rank", 1), ("points", 4 * joues), ("gamesWon", joues), ("gamesDrawn", 0), ("gamesLost", 0))]}]}}]}
+
+
+def test_classement_seulement_de_la_saison_en_cours_et_commencee():
+    comp = {"id": "six_nations", "sport": "rugby", "espn": "rugby/180659", "selections": True}
+    def lire(data):
+        f = ESPN(hors_ligne=True, fixtures={"espn:rugby/180659:classement": data})
+        f.maintenant = MAINTENANT
+        return f.classements(comp)
+    assert lire(_classement("2027"))["saison"] == "2027"
+    assert lire(_classement("2023")) is None               # édition passée (Coupe du monde 2023)
+    assert lire(_classement("2027", joues=0)) is None      # personne n'a encore joué
+    assert lire(_classement("2027", stats=[{"name": "rank", "value": "<b>1</b>"}])) is None
+    assert lire({"children": ["piège", {"standings": []}]}) is None
+
+
+def test_classement_central_refuse_une_equipe_inconnue():
+    fixtures = build.charger_fixtures()
+    fixtures["espn:rugby/270559:classement-central"]["standings"][3]["team"]["$ref"] = "http://exemple.invalid/teams/424242"
+    f = ESPN(hors_ligne=True, fixtures=fixtures)
+    f.maintenant = MAINTENANT
+    with pytest.raises(SourceIndisponible):   # jamais un classement à trous
+        f.classements({"id": "top14", "sport": "rugby", "espn": "rugby/270559", "espn_classement": "central"})
+
+
+@pytest.mark.parametrize("retard, attendu", [(0, False), (6, False), (14, True)])
+def test_classement_top14_en_retard_d_une_journee(retard, attendu):
+    """14 équipes ; `retard` d'entre elles ont joué un match de plus que le classement (6 = phase finale, pas un retard)."""
+    equipes = [{"id": str(i), "displayName": f"Club {i}"} for i in range(1, 15)]
+    def match(i, a, b):
+        return {"id": str(i), "date": "2026-12-05T15:00Z", "status": {"type": {"name": "STATUS_FINAL", "state": "post", "completed": True}},
+                "competitions": [{"competitors": [{"homeAway": "home", "team": a}, {"homeAway": "away", "team": b}]}]}
+    matchs = [match(t * 10 + i, equipes[i], equipes[i + 1]) for t, n in ((0, 14), (1, retard)) for i in range(0, n, 2)]
+    lignes = [{"team": {"$ref": f"http://x/teams/{e['id']}"}, "records": [{"stats": [{"name": n, "value": v} for n, v in (
+        ("rank", i), ("points", 4), ("gamesWon", 1), ("gamesDrawn", 0), ("gamesLost", 0))]}]} for i, e in enumerate(equipes, 1)]
+    f = ESPN(hors_ligne=True, fixtures={"espn:rugby/270559": {"events": matchs}, "espn:rugby/270559:classement-central": {"standings": lignes}})
+    f.maintenant = MAINTENANT
+    c = build.validate.classement(f.classements({"id": "top14", "sport": "rugby", "espn": "rugby/270559", "espn_classement": "central"}))
+    assert c.get("en_retard", False) is attendu
+
+
+def test_titres_des_poules():
+    assert [titre_groupe(x) for x in ("Group A1", "Pool 3", "League A, Group 2", "League Phase", "French Ligue 1 2026-27", None)] == [
+        "Groupe A1", "Poule 3", "Ligue A, groupe 2", "Phase de ligue", "Saison régulière", "Saison régulière"]

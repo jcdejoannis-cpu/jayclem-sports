@@ -1,15 +1,13 @@
 // Fiches : compétition (calendrier, résultats, classement), équipe, équipe de France, athlète, épreuve.
 import { nomPays } from '../pays.js';
 import { h, icone, lienExterne, date, heure, sansHeure, jourCourt, plageDates, cleJour } from '../outils.js';
-import { chargerClassement } from '../donnees.js';
 import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
 import { ACTIONS, chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, boutonCalendrierEquipe, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { RUBRIQUE, classementComplet, classementsCourts } from './classements.js';
 
-const ONGLET = { competition: 'calendrier' };
-const classements = new Map(); // chemin -> données | 'erreur' | 'charge'
 const NOM_ONGLET = { agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes favoris' };
 
 function tete(surTitre, titre, sous, extra) {
@@ -52,13 +50,6 @@ function plusDeResultats(ctx, id, total, pas = 10, texte = 'Voir plus de résult
   return total > n ? h('button', { type: 'button', class: 'bouton-plus', texte, onclick: () => { nbResultats.set(id, n + pas); ctx.rendre(); } }) : null;
 }
 
-/** Liens vers les classements des compétitions où joue cette équipe. */
-function liensClassements(evts) {
-  const comps = [...new Set(evts.map((e) => e.competition_id))].map(competition).filter((c) => c && c.classement);
-  return comps.length ? h('div', { class: 'liens-favori' }, comps.map((c) => h('a', { href: lienFiche('competition', c.id), class: 'lien-suite',
-    onclick: () => { ONGLET.competition = 'classement'; } }, [`Classement : ${c.nom}`, icone('suite', 16)]))) : null;
-}
-
 /** « Partager » : la fenêtre de partage du téléphone, sinon l'adresse est copiée. Seule l'adresse de la fiche est partagée. */
 async function partagerFiche(hash) {
   const url = location.origin + location.pathname + hash;
@@ -77,8 +68,9 @@ function ficheCompetition(ctx, id) {
   const c = competition(id);
   if (!c) return null;
   const evts = tousLesEvenements().filter((e) => e.competition_id === id);
-  const onglet = ONGLET.competition;
-  const choisir = (o) => { ONGLET.competition = o; ctx.rendre(); };
+  // Pas de classement publié : la rubrique n'est pas proposée (jamais d'onglet vide).
+  const onglet = RUBRIQUE.competition === 'classement' && !c.classement ? 'calendrier' : RUBRIQUE.competition;
+  const choisir = (o) => { RUBRIQUE.competition = o; ctx.rendre(); };
   let corps;
   if (onglet === 'calendrier') {
     const a = evts.filter(estAVenir);
@@ -89,40 +81,16 @@ function ficheCompetition(ctx, id) {
     corps = r.length ? h('div', {}, [h('ul', { class: 'lignes' }, r.slice(0, nbResultats.get('res:' + id) || PAS_COMPETITION).map((e) => (e.type === 'match' ? ligneScore(e) : ligneEpreuveResultat(e)))),
       plusDeResultats(ctx, 'res:' + id, r.length, PAS_COMPETITION)]) : vide('Pas encore de résultat.');
   } else {
-    corps = blocClassement(ctx, c);
+    corps = classementComplet(ctx, c);
   }
   const genre = c.genre === 'femmes' ? 'Femmes' : c.genre === 'hommes' ? 'Hommes' : '';
   return {
     titreDoc: c.nom,
     tete: tete([nomLongSport(c.sport), genre].filter(Boolean).join(' · '), c.nom, null,
-      segment('Rubrique de la fiche', [{ id: 'calendrier', label: 'Calendrier' }, { id: 'resultats', label: 'Résultats' }, { id: 'classement', label: 'Classement' }], onglet, choisir, 'segment-large')),
+      segment('Rubrique de la fiche', [{ id: 'calendrier', label: 'Calendrier' }, { id: 'resultats', label: 'Résultats' }, c.classement ? { id: 'classement', label: 'Classement' } : null].filter(Boolean), onglet, choisir, 'segment-large')),
     action: boutonFavori('comp:' + id),
     contenu: h('div', {}, [corps, partage('#competition-' + id)]),
   };
-}
-
-function blocClassement(ctx, c) {
-  if (!c.classement) return vide('Le classement de cette compétition n’est pas encore publié par nos sources.');
-  const etat = classements.get(c.classement);
-  if (!etat) {
-    classements.set(c.classement, 'charge');
-    chargerClassement(c.classement).then((d) => { classements.set(c.classement, d); ctx.rendre(); })
-      .catch(() => { classements.set(c.classement, 'erreur'); ctx.rendre(); });
-    return vide('Chargement du classement…');
-  }
-  if (etat === 'charge') return vide('Chargement du classement…');
-  if (etat === 'erreur' || !Array.isArray(etat.tableaux)) return vide('Classement indisponible pour le moment.');
-  return h('div', {}, etat.tableaux.map((t) => h('section', { class: 'classement' }, [
-    h('h2', { class: 'titre-3', texte: t.titre }),
-    h('table', { class: 'tableau' }, [
-      h('thead', {}, h('tr', {}, [h('th', { scope: 'col', texte: 'Pos.' }), h('th', { scope: 'col', texte: estEquipe(c.sport) ? 'Équipe' : 'Nom' }), h('th', { scope: 'col', class: 'nombre', texte: 'Pts' })])),
-      h('tbody', {}, (t.lignes || []).map((l) => h('tr', { class: l.nation === 'FRA' ? 'fr' : '' }, [
-        h('td', { class: 'pos', texte: l.rang }),
-        h('td', {}, [h('span', { class: 'tableau-nom', texte: l.nom }), l.nation || l.equipe ? h('span', { class: 'tableau-detail', texte: [l.nation, l.equipe].filter(Boolean).join(' · ') }) : null]),
-        h('td', { class: 'nombre', texte: l.points }),
-      ]))),
-    ]),
-  ])));
 }
 
 // ---------------------------------------------------------------- équipe (club)
@@ -142,6 +110,7 @@ function ficheEquipe(ctx, id) {
     action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), [a.phrase, noteAncienne(derniers[0])].filter(Boolean).join(' ')) : null,
+      classementsCourts(ctx, [id]),
       titre2('Prochains matchs'),
       prochains.length ? boutonCalendrierEquipe(id, eq.nom + (eq.genre === 'femmes' ? ' (femmes)' : '')) : null,
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, `${e.domicile} – ${e.exterieur}`,
@@ -149,7 +118,6 @@ function ficheEquipe(ctx, id) {
       derniers.length ? titre2('Derniers résultats') : null,
       derniers.length ? h('ul', { class: 'lignes' }, derniers.map((e) => ligneScore(e))) : null,
       plusDeResultats(ctx, id, resultats.length),
-      liensClassements(evts),
       blocClub(clubDeEquipe(eq.sport, eq.nom)),
       partage('#equipe-' + id),
     ]),
@@ -185,6 +153,7 @@ function ficheEdf(ctx, id) {
     action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), a.phrase) : null,
+      individuel ? null : classementsCourts(ctx, [id]),
       titre2(individuel ? 'Prochaines courses' : 'Prochains matchs'),
       !individuel && prochains.length ? boutonCalendrierEquipe(id, nomEdf(id)) : null,
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => (e.type === 'match'
@@ -221,6 +190,7 @@ function ficheAthlete(ctx, id) {
     action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 dernières courses', tuilesPlaces(a.rangs), a.phrase) : null,
+      classementsCourts(ctx, [id]),
       titre2('Prochaines courses'),
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => ligneCompacte(e, nomEtVille(e),
         `${heureOuRien(e)}${e.en_france ? 'En France' : nomPays(e.pays)}${tvTexte(e) ? ' · ' + tvTexte(e) : ''}`, lienFiche('epreuve', e.id)))) : vide('Pas de course à venir publiée.'),

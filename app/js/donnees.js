@@ -43,7 +43,22 @@ export async function chargerSport(sport) {
   return { evenements: tableau(d.evenements), analyses: tableau(a.analyses) };
 }
 
-export const chargerClassement = (chemin) => json(chemin);
+const texteCourt = (v, max = 80) => (typeof v === 'string' && v.length <= max ? v : null);
+const nombre = (v, max) => (typeof v === 'number' && v >= 0 && v <= max ? v : null);
+/** Classement d'une compétition ; chaque ligne est contrôlée, une ligne sans rang, sans nom ou sans points est écartée. */
+export async function chargerClassement(chemin) {
+  const d = await json(chemin);
+  return {
+    collecteLe: /^\d{4}-\d{2}-\d{2}T[\d:]{8}Z$/.test(d.collecte_le || '') ? d.collecte_le : null,
+    enRetard: d.en_retard === true,
+    tableaux: tableau(d.tableaux).slice(0, 12).filter(Boolean).map((t) => ({
+      titre: texteCourt(t.titre) || 'Classement',
+      lignes: tableau(t.lignes).slice(0, 60).filter(Boolean).map((l) => ({ rang: nombre(l.rang, 300), nom: texteCourt(l.nom), points: nombre(l.points, 5000),
+        equipe: texteCourt(l.equipe), nation: /^[A-Z]{3}$/.test(l.nation || '') ? l.nation : null, joues: nombre(l.joues, 300) }))
+        .filter((l) => l.rang !== null && l.nom && l.points !== null),
+    })).filter((t) => t.lignes.length),
+  };
+}
 
 const CATEGORIES = new Set(['senior', 'junior']);
 const NIVEAUX = new Set(['international', 'national']);

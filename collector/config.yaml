@@ -80,9 +80,9 @@ competitions:
     # Étape 15 : le foot se limite à la première division (Ligue 1) et aux coupes où jouent ses clubs.
     # Ligue des champions, Europa League et Coupe de France : seulement les matchs d'un club de Ligue 1.
   - {id: ligue_des_champions, nom: Ligue des champions, sport: foot, genre: hommes, espn: soccer/uefa.champions,
-     seulement_clubs_de_espn: soccer/fra.1}
+     seulement_clubs_de_espn: soccer/fra.1, classement: true}
   - {id: europa_league, nom: Ligue Europa, sport: foot, genre: hommes, espn: soccer/uefa.europa,
-     seulement_clubs_de_espn: soccer/fra.1}
+     seulement_clubs_de_espn: soccer/fra.1, classement: true}
   - {id: coupe_de_france, nom: Coupe de France, sport: foot, genre: hommes, espn: soccer/fra.coupe_de_france,
      seulement_clubs_de_espn: soccer/fra.1}
   - id: starligue
@@ -91,35 +91,37 @@ competitions:
     genre: hommes
     thesportsdb_nom: French LNH Division 1
     ffhb: {type: national, nom: DAIKIN STARLIGUE}
+    classement: true
   - id: lbe
     nom: Ligue Butagaz Énergie
     sport: hand
     genre: femmes
     thesportsdb_nom: French Ligue Butagaz Energie  # à vérifier
     ffhb: {type: national, nom: LIGUE BUTAGAZ ENERGIE}
-  - {id: proligue, nom: Proligue, sport: hand, genre: hommes, ffhb: {type: national, nom: PROLIGUE}}
-  - {id: d2f, nom: D2 féminine, sport: hand, genre: femmes, ffhb: {type: national, nom: D2 FEMININE}}
+    classement: true
+  - {id: proligue, nom: Proligue, sport: hand, genre: hommes, ffhb: {type: national, nom: PROLIGUE}, classement: true}
+  - {id: d2f, nom: D2 féminine, sport: hand, genre: femmes, ffhb: {type: national, nom: D2 FEMININE}, classement: true}
   # Hand amateur : seulement les poules où joue un club de la zone locale (ffhb_zone).
   - {id: n1m_hand, nom: Nationale 1 masculine, sport: hand, genre: hommes, niveau: amateur, ffhb_local: true,
-     ffhb: {type: national, nom: NATIONALE 1 MASCULINE}}
+     ffhb: {type: national, nom: NATIONALE 1 MASCULINE}, classement: true}
   - {id: n1f_hand, nom: Nationale 1 féminine, sport: hand, genre: femmes, niveau: amateur, ffhb_local: true,
-     ffhb: {type: national, nom: NATIONALE 1 FEMININE}}
+     ffhb: {type: national, nom: NATIONALE 1 FEMININE}, classement: true}
   - {id: n2m_hand, nom: Nationale 2 masculine, sport: hand, genre: hommes, niveau: amateur, ffhb_local: true,
-     ffhb: {type: national, nom: NATIONALE 2 MASCULINE}}
+     ffhb: {type: national, nom: NATIONALE 2 MASCULINE}, classement: true}
   - {id: n2f_hand, nom: Nationale 2 féminine, sport: hand, genre: femmes, niveau: amateur, ffhb_local: true,
-     ffhb: {type: national, nom: NATIONALE 2 FEMININE}}
+     ffhb: {type: national, nom: NATIONALE 2 FEMININE}, classement: true}
   - {id: n3m_hand, nom: Nationale 3 masculine, sport: hand, genre: hommes, niveau: amateur, ffhb_local: true,
-     ffhb: {type: national, nom: NATIONALE 3 MASCULINE}}
+     ffhb: {type: national, nom: NATIONALE 3 MASCULINE}, classement: true}
   - {id: n3f_hand_sud, nom: Nationale 3 féminine (Région Sud), sport: hand, genre: femmes, niveau: amateur,
-     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: NATIONALE 3 FEMININ TERRITORIAL}}
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: NATIONALE 3 FEMININ TERRITORIAL}, classement: true}
   - {id: prenat_m_sud, nom: Pré-nationale masculine (Région Sud), sport: hand, genre: hommes, niveau: amateur,
-     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: PRE NATIONALE MASCULIN}}
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: PRE NATIONALE MASCULIN}, classement: true}
   - {id: prenat_f_sud, nom: Pré-nationale féminine (Région Sud), sport: hand, genre: femmes, niveau: amateur,
-     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: PRE NATIONALE FEMININ}}
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: PRE NATIONALE FEMININ}, classement: true}
   - {id: excellence_m_sud, nom: Excellence masculine (Région Sud), sport: hand, genre: hommes, niveau: amateur,
-     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: EXCELLENCE TERRITORIAL MASCULIN}}
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: EXCELLENCE TERRITORIAL MASCULIN}, classement: true}
   - {id: honneur_m_sud, nom: Honneur masculin (Région Sud), sport: hand, genre: hommes, niveau: amateur,
-     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: HONNEUR TERRITORIAL MASCULIN}}
+     ffhb_local: true, ffhb: {type: regional, ligue: ligue-region-sud-10, nom: HONNEUR TERRITORIAL MASCULIN}, classement: true}
   # Hockey : site officiel de la FFHG (bloc ffhg, numéro de type de compétition) ; TheSportsDB en secours.
   - id: magnus
     nom: Ligue Magnus
@@ -132,19 +134,19 @@ competitions:
   - {id: d1_hockey, nom: Division 1 de hockey, sport: hockey, genre: hommes, niveau: amateur,
      ffhg: {type: 2}, classement: true}
   - {id: elite_f_hockey, nom: Championnat de France féminin Élite, sport: hockey, genre: femmes,
-     ffhg: {type: 8}}
+     ffhg: {type: 8}, classement: true}
 
   # --- Équipes de France (sports d'équipe) ----------------------------------
   # L'équipe « France » est repérée automatiquement dans ces compétitions (et dans le Six Nations).
   - {id: nations_league, nom: Ligue des nations, sport: foot, genre: hommes,
      thesportsdb_nom: UEFA Nations League, thesportsdb_pays: null,
-     espn: soccer/uefa.nations, espn_france_seulement: true}
+     espn: soccer/uefa.nations, espn_france_seulement: true, classement: true}
   - {id: foot_amicaux, nom: Matchs internationaux, sport: foot, genre: hommes,
      thesportsdb_nom: International Friendlies, thesportsdb_pays: null,
      espn: soccer/fifa.friendly, espn_france_seulement: true}  # à vérifier
   - {id: nations_league_f, nom: Ligue des nations féminine, sport: foot, genre: femmes,
      thesportsdb_nom: UEFA Womens Nations League, thesportsdb_pays: null,
-     espn: soccer/uefa.w.nations, espn_france_seulement: true}  # à vérifier
+     espn: soccer/uefa.w.nations, espn_france_seulement: true, classement: true}  # à vérifier
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
      thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
      thesportsdb_saison: annuelle,
@@ -157,17 +159,17 @@ competitions:
      thesportsdb_nom: IIHF World Championship, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
   - {id: coupe_monde_rugby, nom: Coupe du monde de rugby, sport: rugby, genre: hommes,
      thesportsdb_nom: Rugby World Cup, thesportsdb_pays: null, thesportsdb_saison: annuelle,
-     espn: rugby/164205, espn_france_seulement: true}  # à vérifier
+     espn: rugby/164205, espn_france_seulement: true, classement: true}  # à vérifier
 
   # --- Rugby ---------------------------------------------------------------
   - {id: top14, nom: Top 14, sport: rugby, genre: hommes, thesportsdb_nom: French Top 14,
-     espn: rugby/270559}
+     espn: rugby/270559, classement: true, espn_classement: central}
   - {id: champions_cup, nom: Champions Cup, sport: rugby, genre: hommes,
      thesportsdb_nom: European Rugby Champions Cup, thesportsdb_pays: null,
-     espn: rugby/271937, seulement_clubs_de_espn: rugby/270559}  # seulement les matchs d'un club de Top 14
+     espn: rugby/271937, seulement_clubs_de_espn: rugby/270559, classement: true}  # seulement les matchs d'un club de Top 14
   - {id: six_nations, nom: Tournoi des Six Nations, sport: rugby, genre: hommes,
      thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null, thesportsdb_saison: annuelle,
-     espn: rugby/180659, selections: true}
+     espn: rugby/180659, selections: true, classement: true}
   - {id: six_nations_f, nom: Six Nations féminin, sport: rugby, genre: femmes,
      thesportsdb_nom: Womens Six Nations Championship, thesportsdb_pays: null}  # à vérifier
 
