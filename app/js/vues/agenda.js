@@ -1,18 +1,17 @@
-// Agenda (premier écran) : ce qui arrive, dans une liste continue, un mois à la fois. « Mes favoris » par défaut, « Tout » pour le reste (avec filtres).
+// Agenda (premier écran) : ce qui arrive, dans une liste continue, un mois à la fois. « Mes favoris » par défaut, un sport ou tous mes sports avec « + ».
 import { h, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estAVenir, nomSuivi, jourAffiche } from '../modele.js';
 import { listeLignes, ligneEvenement, vide } from '../composants.js';
-import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
+import { F, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
-const F = nouveauxFiltres();
 
 export function rendre(ctx) {
-  const filtres = enTeteFavoris(ctx, F, { avecLieu: true });
-  const favoris = vueCourante(ctx, F) === 'favoris';
-  const evts = tousLesEvenements().filter((e) => estAVenir(e) && (favoris ? dansMesFavoris(e) : garder(e, F, { avecLieu: true })));
+  const filtres = enTete(ctx, { avecLieu: true });
+  const favoris = vueCourante(ctx) === 'favoris';
+  const evts = tousLesEvenements().filter((e) => estAVenir(e) && (favoris ? dansMesFavoris(e) : garder(e, { avecLieu: true })));
   const moisDe = (e) => cleMois(jourAffiche(e));
   const mois = [...new Set(evts.map(moisDe))].sort();
-  const nbMois = nombreDeMois(evts, mois, moisDe, F);
+  const nbMois = nombreDeMois(evts, mois, moisDe, F.mois.agenda);
   const visibles = new Set(mois.slice(0, nbMois));
   const suivant = mois[nbMois];
   const seul = favoris ? favoriChoisi() : null;
@@ -30,7 +29,7 @@ export function rendre(ctx) {
       listeLignes(montres, (e) => ligneEvenement(e, { pour: favoris ? pourFavori(e) : null })),
       favoris ? autresFavoris(ctx, evts, montres, (e) => ligneEvenement(e, { pour: pourFavori(e) }),
         { titre: 'Plus tard, pour vos autres favoris', sans: 'Pas encore de date publiée' }) : null,
-      prochain ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois += 1; ctx.rendre(); },
+      prochain ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois.agenda += 1; ctx.rendre(); },
         texte: 'Voir l’agenda ' + (/^[aeiou]/.test(libelle) ? 'd’' : 'de ') + libelle }) : null,
       seul ? lienFicheChoisie() : null,
     ]);

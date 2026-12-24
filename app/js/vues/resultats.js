@@ -1,12 +1,11 @@
 // Résultats : ce qui est passé, présenté comme l'Agenda.
 //   « Mes favoris » (par défaut) : tous les résultats de mes favoris, du plus récent au plus ancien, un mois à la fois ;
-//   « Tout » : la dernière journée de chaque compétition, avec un lien vers sa fiche pour tout voir.
+//   un sport ou tous mes sports : la dernière journée de chaque compétition, avec un lien vers sa fiche pour tout voir.
 import { h, icone, date, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estResultat, competition, nomSuivi } from '../modele.js';
 import { ligneScore, ligneEpreuveResultat, listeLignes, coeur, vide, lienFiche } from '../composants.js';
-import { enTeteFavoris, vueCourante, garder, nouveauxFiltres, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
+import { F, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
-const F = nouveauxFiltres();
 const NB_PAR_COMPETITION = 3;
 
 const ligneResultat = (e, options) => (e.type === 'match' ? ligneScore(e, options) : ligneEpreuveResultat(e, options));
@@ -17,7 +16,7 @@ function mesResultats(ctx) {
   if (!evts.length) return vide(!ETAT.parSport.size ? 'Chargement des résultats…' : `Pas de résultat sur les 6 derniers mois : ${seul ? nomSuivi(seul) : 'vos favoris'}.`, lienFicheChoisie());
   const moisDe = (e) => cleMois(date(e.debut));
   const mois = [...new Set(evts.map(moisDe))];
-  const nbMois = nombreDeMois(evts, mois, moisDe, F);
+  const nbMois = nombreDeMois(evts, mois, moisDe, F.mois.resultats);
   const visibles = new Set(mois.slice(0, nbMois));
   const suivant = evts.find((e) => moisDe(e) === mois[nbMois]);
   const libelle = suivant ? nomMois(date(suivant.debut)) : '';
@@ -26,14 +25,14 @@ function mesResultats(ctx) {
     listeLignes(montres, (e) => ligneResultat(e, { pour: pourFavori(e) })),
     autresFavoris(ctx, evts, montres, (e) => ligneResultat(e, { pour: pourFavori(e) }),
       { titre: 'Avant, pour vos autres favoris', sans: 'Pas de résultat publié sur les 6 derniers mois' }),
-    suivant ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois += 1; ctx.rendre(); },
+    suivant ? h('button', { type: 'button', class: 'bouton-plus', onclick: () => { F.mois.resultats += 1; ctx.rendre(); },
       texte: 'Voir les résultats ' + (/^[aeiou]/.test(libelle) ? 'd’' : 'de ') + libelle }) : null,
     lienFicheChoisie(),
   ]);
 }
 
 function parCompetition(ctx) {
-  const res = tousLesEvenements().filter((e) => estResultat(e) && garder(e, F, { avecLieu: false })).reverse();
+  const res = tousLesEvenements().filter((e) => estResultat(e) && garder(e, { avecLieu: false })).reverse();
   const parComp = new Map();
   for (const e of res) {
     if (!parComp.has(e.competition_id)) parComp.set(e.competition_id, []);
@@ -59,8 +58,8 @@ function parCompetition(ctx) {
 }
 
 export function rendre(ctx) {
-  const filtres = enTeteFavoris(ctx, F, { avecLieu: false });
-  if (vueCourante(ctx, F) === 'favoris') return { titre: 'Résultats', filtres, contenu: mesResultats(ctx) };
+  const filtres = enTete(ctx, { avecLieu: false });
+  if (vueCourante(ctx) === 'favoris') return { titre: 'Résultats', filtres, contenu: mesResultats(ctx) };
   return { titre: 'Résultats', filtres, contenu: h('div', {}, [
     invitation(ctx),
     h('p', { class: 'aide marge', texte: 'La dernière journée de chaque compétition. Touchez une compétition pour tout voir.' }),

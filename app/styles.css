@@ -152,9 +152,6 @@ ul, ol { padding: 0; list-style: none; }
   border: 1.5px solid var(--ink); background: transparent; font-weight: 600; font-size: 15px;
 }
 .puce.actif { background: var(--ink); color: var(--bg); }
-.puce-plus { border-style: dashed; }
-.sous-puces { margin-top: 6px; }
-.puce.petite { min-height: 36px; padding: 0 10px; font-size: 14px; border-width: 1px; }
 .bascule { margin-top: 8px; min-height: 44px; padding: 0 12px; border: 1px dashed var(--ink); background: transparent; font-size: 14px; font-weight: 600; text-align: left; }
 .bascule[aria-pressed='true'] { border-style: solid; }
 
@@ -173,20 +170,27 @@ ul, ol { padding: 0; list-style: none; }
 .resume-fleche { position: absolute; right: 15px; bottom: 12px; color: var(--muted); }
 .liens-favori { display: flex; flex-direction: column; margin-top: 8px; }
 .filtres-ligne { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-.filtres-haut { display: flex; gap: 8px; }
-.filtres-haut .segment { flex: 1; }
-.filtres-haut .bouton-filtrer:only-child { flex: 1; justify-content: center; }
-.filtres-haut .seg { font-size: 15px; min-height: 44px; }
-.filtres-haut .seg.actif[aria-pressed='true']:first-child { background: var(--accent); color: var(--sur-accent); }
-.filtres-haut .seg.actif:first-child .ico { fill: currentColor; }
-.bouton-filtrer { min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; font-weight: 600; font-size: 15px; }
-.rangee-favoris { margin-top: 8px; }
-.rangee-favoris .puce { min-height: 44px; }
-.rangee-favoris .puce span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rangee { display: flex; gap: 8px; }
+.rangee .puces { flex: 1; min-width: 0; margin: 0 0 0 -16px; padding: 0 28px 0 16px; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.rangee .puce { min-height: 44px; }
+.rangee .puce span { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rangee .puce.actif { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+.rangee .puce-favoris.actif .ico { fill: currentColor; }
+.bouton-autre { flex: none; width: 48px; min-height: 44px; display: grid; place-items: center; border: 1.5px solid var(--ink); border-radius: 2px; background: transparent; }
+.bouton-filtrer { border-style: dashed; }
+.grille-choix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.tuile-choix {
+  min-height: 50px; padding: 4px 12px; display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--ink); border-radius: 2px;
+  background: transparent; color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.15; text-align: left; text-decoration: none;
+}
+.tuile-choix.actif { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
+.tuile-choix.tirets { border-style: dashed; }
+.autre-chose > .tuile-choix { margin-top: 8px; }
+.autre-chose .sous-titre-famille { margin-top: 18px; }
+@media (min-width: 600px) { .grille-choix { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .filtres-actifs { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink2); }
 .lien-effacer { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); font-weight: 700; font-size: 14px; }
 .zone-filtres { margin-bottom: 18px; }
-.zone-filtres .puces { flex-wrap: wrap; margin: 0; padding: 0; }
 .segment { display: flex; border: 1.5px solid var(--ink); border-radius: 2px; }
 .seg {
   flex: 1; min-height: 40px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;

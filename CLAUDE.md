@@ -19,7 +19,7 @@
 Pour chaque événement, l'appli indique les **chaînes TV** : gratuites ou payantes, avec un lien « Regarder ».
 
 **Filtres disponibles :**
-- Hommes / Femmes / Tous ;
+- Hommes, Femmes ou les deux ;
 - En France / À l'étranger pour les épreuves ;
 - sport ou famille de sports.
 
@@ -57,7 +57,7 @@ L'utilisateur choisit ses **favoris** (équipes, athlètes, compétitions). Ils 
 | **Tout tourne autour des favoris** (23/12/2026, étape 17) | Demande du propriétaire (« ça devient une usine à gaz »). Un **cœur** à côté de chaque équipe, compétition et athlète classé ; un seul mot, « **Mes favoris** » (plus de « suivis » à l'écran ; `#suivis`, `suivis` et `basculerSuivi` restent les noms du code). Retirer un favori affiche « Annuler ». **Agenda et Résultats ont le même haut** : « Mes favoris » (par défaut dès qu'on en a un) ou « Tout » ; les filtres sont dans une fenêtre « Filtrer », seulement dans « Tout ». Résultats « Mes favoris » = du plus récent au plus ancien, un mois à la fois. **Un seul favori à la fois** (étape 18, demande du propriétaire) : rangée « Tous · Rapaces de Gap · … » sous « Mes favoris », choix commun à l'Agenda et aux Résultats, gardé en mémoire seulement (`favoriChoisi` dans `filtres.js`) ; noms courts `nomCourtSuivi`. **Ne plus ajouter de sport ni de source** tant que le propriétaire ne le demande pas |
 | Ajouter à mon agenda (23/12/2026, étape 19) | Lien « Ajouter » sous l'heure de chaque événement à venir, bouton sur la fiche d'une épreuve. Le robot prépare **un petit fichier `.ics` par événement** (`collector/agenda.py` → `data/agenda/<id>.ics`) : heure exacte, chaînes TV, rappel 1 h avant ; sans heure publiée = journée entière. Une fois ajouté, l'événement **ne se met pas à jour** tout seul (écrit dans la description). **iPhone, appli installée** : la fenêtre interne affiche une page blanche (vu par le propriétaire le 23/12) → `agendaIphone()` ouvre le fichier dans Safari (`x-safari-https:`, non documenté par Apple) ou le partage |
 | Suivre dans mon calendrier (23/12/2026, étape 23) | Choix du propriétaire. Sur la fiche d'une **équipe** (clubs, sélections, équipes de France des sports collectifs) : abonnement à un calendrier `data/agenda/equipes/<id>.ics` (`ecrire_equipes`, `matchs_par_equipe`), relu par le téléphone : matchs à venir, scores, « Reporté : ». Apple : lien `webcal://` ; Google : **seulement depuis un ordinateur** (adresse à copier). Pas de bouton sans match à venir, ni pour les athlètes et les compétitions |
-| Mes favoris et listes (24/12/2026) | « Mes favoris » = **une carte par favori** (forme, prochain, dernier, cœur pour retirer), ceux qui jouent bientôt d'abord, puis sports, thème, données. **Sans favori**, Agenda et Résultats montrent tout, avec une invitation : **jamais de page vide** ; les boutons « Mes favoris / Tout » arrivent avec le premier favori, et le premier cœur touché ne change pas la liste affichée (`changerEcran`). Les anciens liens `#favori-<id>` mènent à la fiche |
+| Mes favoris et listes (24/12/2026) | « Mes favoris » = **une carte par favori** (forme, prochain, dernier, cœur pour retirer), ceux qui jouent bientôt d'abord, puis sports, thème, données. **Sans favori**, Agenda et Résultats montrent tout, avec une invitation : **jamais de page vide** ; le bouton « Mes favoris » arrive avec le premier favori, et le premier cœur touché ne change pas la liste affichée (`changerEcran`). Les anciens liens `#favori-<id>` mènent à la fiche |
 | Résultats « Tous » / un sport (18/12/2026) | **La dernière journée de chaque compétition** (3 lignes au plus depuis le 23/12, lien vers la fiche pour tout voir). Championnats amateurs : seulement les matchs des clubs suivis. (Avant : 74 écrans de téléphone) |
 | Équipes masculines et féminines (18/12/2026) | Un club a souvent le même nom pour les deux : l'identifiant d'une équipe **féminine finit par `-f`** (`foot:marseille-f`). Les anciens suivis qui ne désignaient qu'une équipe féminine sont convertis une fois au démarrage |
 | Équipes réserves (18/12/2026) | Hand amateur (FFHB) : un club présent dans deux championnats du même genre a deux équipes ; celle du plus bas niveau devient « Gap Handball 2 » (`numeroter_reserves`, ordre de `config.yaml`) |
@@ -67,6 +67,7 @@ L'utilisateur choisit ses **favoris** (équipes, athlètes, compétitions). Ils 
 | Matchs périmés (21/12/2026) | Un match « à venir » vieux de plus de 3 jours (score jamais publié) est **écarté** par `build.py` (`JOURS_PERIME`), compté dans le journal |
 | Chaînes TV (21/12/2026) | Tant que `confirme` est faux, une ligne « Programme TV à vérifier auprès de la chaîne » est affichée, une seule fois en bas de page (étape 17) |
 | Première division seulement (21/12/2026, étape 15) | Choix du propriétaire pour le **foot et le rugby** : **Ligue 1** et **Top 14**, plus les coupes où jouent leurs clubs (Ligue des champions, Ligue Europa, Coupe de France ; Champions Cup de rugby), **seulement les matchs d'un club de première division** (`seulement_clubs_de_espn` dans `config.yaml`). **Retirés** : Ligue 2, Arkema Première Ligue, Pro D2, Élite 1 féminine. Gardées : les équipes nationales (Ligue des nations H et F, matchs amicaux, Coupe du monde et Six Nations de rugby). Classement de la Ligue 1 (ESPN, saison en cours) ; pas de classement du Top 14 (ESPN ne donne qu'une saison ancienne). Droits TV des coupes non vérifiés (« à vérifier ») |
+| **Bandeau du haut** (24/12/2026, étape 24) | Choix du propriétaire (« on s'y perd entre tout et tous ») : **une seule rangée**, commune à l'Agenda et aux Résultats : « ♥ Mes favoris », un bouton par favori, et un « **+** » toujours visible à droite → fenêtre « Voir autre chose » (un sport, plusieurs sports, ajouter un favori). Un sport choisi se place en premier avec une croix, suivi de « Filtrer » (Hommes / Femmes, France / Étranger, amateurs). **Ne plus écrire « Tout » ni « Tous » seuls** à l'écran : dire « Mes favoris », « Tous mes sports » |
 | Architecture des données | Registre `collector/sports.yaml`, **un fichier par sport** et un petit `index.json`. L'appli ne charge que les sports affichés |
 
 ## Organisation
@@ -88,7 +89,7 @@ app/                 PWA statique (HTML/CSS/JS sans compilation), publiée telle
   js/modele.js         ce qui se déduit des données : suivis concernés, équipes de France, analyse des athlètes
   js/preferences.js    localStorage contrôlé (sports, favoris, thème)
   js/composants.js     cœurs, lignes d'agenda, chaînes TV, podium, tuiles de forme, feuilles
-  js/vues/             agenda, resultats, suivis, fiches, bienvenue, filtres (haut « Mes favoris / Tout » et fenêtre « Filtrer »), choisir (fenêtres de choix)
+  js/vues/             agenda, resultats, suivis, fiches, bienvenue, filtres (rangée du haut, fenêtres « Voir autre chose » et « Filtrer »), choisir (fenêtres de choix)
   polices/             Barlow et Barlow Condensed (licence OFL), hébergées ici
   icones/              icône « JC » (192, 512, apple-touch, favicon)
   data/              JSON générés par le collecteur (ne pas modifier à la main)
@@ -131,7 +132,7 @@ python collector/build.py            # collecte -> app/data/*.json
 python collector/build.py --offline  # utilise les fausses données de test (sans Internet), datées du 22/12/2026 (DATE_HORS_LIGNE)
 python -m pytest collector/tests
 python -m http.server -d app 8000    # puis ouvrir http://localhost:8000
-node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 269 contrôles (lancer d'abord build.py --offline)
+node outils/verifier_appli.js        # vérifie l'appli (Playwright, horloge figée au 19/12/2026) : 284 contrôles (lancer d'abord build.py --offline)
 node outils/verifier_en_ligne.js https://jcdejoannis-cpu.github.io/jayclem-sports/   # appli publiée : 55 contrôles
 ```
 Clés facultatives, à mettre dans des variables d'environnement et **jamais** dans le code : `FOOTBALL_DATA_KEY`, `THESPORTSDB_KEY`.
@@ -201,10 +202,9 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - le bouton retour est toujours présent ;
   - chaque fiche a une adresse qu'on peut partager (`#competition-<id>`…).
 - **Filtres :**
-  - ils sont rangés dans la fenêtre « Filtrer » de « Tout » ; le choix en cours est rappelé sous les boutons, avec « Effacer » ;
+  - le bouton « + » choisit le sport ; « Filtrer » apparaît quand un sport est choisi ; le filtre en cours est rappelé sous la rangée, avec « Effacer » ;
   - ce sont des icônes SVG dessinées sur mesure, **toujours accompagnées d'un texte** ;
-  - le sport, avec un bouton « + » ;
-  - Hommes / Femmes / Tous ;
+  - Hommes et femmes / Hommes / Femmes ;
   - En France / À l'étranger, pour les épreuves.
 - **Listes :** une seule liste continue, **sans bandeau** (choix du propriétaire, 24/12) : la date est dans la case de chaque ligne ; aujourd'hui en couleur, « ce soir » à partir de 18 h.
 - **Une ligne par match :**
@@ -467,7 +467,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
 - [x] Étape 24 : 3 onglets, sans ville, une seule présentation (24/12/2026, demande du propriétaire : « on s'y perd ») — cache `jayclem-v18`,
-  216 tests, 269 contrôles navigateur
+  216 tests, 284 contrôles navigateur
+  - bandeau du haut refait dans la même proposition (n°31) : une seule rangée et « + »
   - l'ancienne adresse `#accueil` ouvre l'Agenda (`manifest.json` garde `start_url: ./#accueil` : ne pas changer, les applis installées s'en servent)
   - la publication `villes.json` et `cities.yaml` restent : le robot s'en sert pour rattacher les clubs à leur ville (« à Rouen », recherche « Gap »)
 - [x] Étape 22 : retours du propriétaire sur son iPhone (23/12/2026) — cache `jayclem-v16`, 213 tests, 252 contrôles navigateur

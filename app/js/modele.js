@@ -214,7 +214,7 @@ export const clubsSansCalendrier = () => (ETAT.index.clubs || []).filter((c) => 
 
 export const NOM_LIEN_CLUB = { site: 'Site du club', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', helloasso: 'Page HelloAsso', scorenco: 'Page Score’n’co' };
 
-/** Match amateur : gardé dans « Tout » seulement si je le suis (sinon : bouton « Championnats amateurs » des filtres). */
+/** Match amateur : gardé hors des favoris seulement si je le suis (sinon : bouton « Championnats amateurs » des filtres). */
 export function amateurUtile(e) {
   return e.type !== 'match' || e.niveau !== 'amateur' || ETAT.prefs.suivis.some((id) => concerne(id, e));
 }

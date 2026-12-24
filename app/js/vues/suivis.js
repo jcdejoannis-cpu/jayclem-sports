@@ -106,7 +106,7 @@ export function rendre(ctx) {
       h('div', { class: 'ajouts', role: 'group', 'aria-label': 'Ajouter un favori' }, [boutonAjout('Une équipe', () => choisirEquipe(ctx)), boutonAjout('Une équipe de France', () => choisirEquipeDeFrance(ctx), 'france'),
         boutonAjout('Un athlète', () => choisirAthlete(ctx)), boutonAjout('Une compétition', () => choisirCompetition(ctx))]),
       blocFavoris(ctx)]),
-    h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Ils apparaissent dans « Tout », dans l’Agenda et les Résultats.' }), grilleSports(ctx)]),
+    h('section', { class: 'bloc' }, [titre2('Mes sports'), h('p', { class: 'aide', texte: 'Pour les voir en entier : bouton « + » de l’Agenda ou des Résultats.' }), grilleSports(ctx)]),
     h('section', { class: 'bloc' }, [titre2('Affichage'), segment('Thème', [{ id: 'sombre', label: 'Sombre', icone: 'lune' }, { id: 'clair', label: 'Clair', icone: 'soleil' }],
       p.theme, (t) => ctx.majPrefs({ theme: t }), 'segment-large')]),
     h('section', { class: 'bloc' }, [titre2('Mes données'),

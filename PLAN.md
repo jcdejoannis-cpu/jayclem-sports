@@ -219,6 +219,7 @@ Chaque étape comporte sa vérification de sécurité.
     - reste, si demandé : la même chose pour une compétition (F1, MotoGP).
 25. ✅ **3 onglets, sans ville, une seule présentation** (24/12, demande du propriétaire) : Accueil supprimé, Agenda en premier écran, cartes dans « Mes favoris » ;
     plus de GPS ni de ville ; listes sans bandeau, avec la date et l'heure dans la case ; sans favori, tout est montré.
+    En haut de l'Agenda et des Résultats : une seule rangée (« Mes favoris », chaque favori, puis « + » pour voir un sport ou ajouter un favori).
 
 ## 5. Questions ouvertes
 

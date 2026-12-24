@@ -79,9 +79,9 @@ async function page(nav, options, prefs) {
       ok(titre && !/introuvable/i.test(titre), `#${e} s'affiche (« ${titre.trim()} »)`);
     }
     await p.goto(BASE + '#agenda'); await attendre(p);
-    await p.getByRole('button', { name: /^Tout/ }).click(); await attendre(p);
+    await p.getByRole('button', { name: 'Voir autre chose' }).click(); await p.getByRole('button', { name: 'Tous mes sports', exact: true }).click(); await attendre(p);
     ok(await p.locator('.coeur').count() > 0, 'des cœurs pour choisir ses favoris');
-    ok(await p.locator('.ligne').count() > 0, `l'Agenda « Tout » contient des matchs ou épreuves (${await p.locator('.ligne').count()})`);
+    ok(await p.locator('.ligne').count() > 0, `l'Agenda « Tous mes sports » contient des matchs ou épreuves (${await p.locator('.ligne').count()})`);
     ok(p.erreurs.length === 0, 'aucune erreur ni blocage de sécurité' + (p.erreurs.length ? ' : ' + p.erreurs.slice(0, 3).join(' | ') : ''));
     const ailleurs = p.requetes.filter((u) => !u.startsWith(ORIGINE));
     ok(ailleurs.length === 0, 'aucune requête vers un autre site' + (ailleurs.length ? ' : ' + ailleurs.slice(0, 3).join(' ') : ''));
