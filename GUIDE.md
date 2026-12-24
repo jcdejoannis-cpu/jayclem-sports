@@ -27,7 +27,29 @@ Ce guide est écrit pour quelqu'un qui ne code pas. Chaque étape se fait dans l
 - **Android** : ouvrir l'adresse dans **Chrome** → menu **⋮** → **Installer l'application** (ou « Ajouter à l'écran d'accueil »).
 - **Ordinateur** : dans Chrome ou Edge, cliquer sur l'icône d'installation à droite de la barre d'adresse.
 
-Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
+L'appli l'explique aussi elle-même, dans **Mes favoris → Installer l'appli**.
+
+Pour la famille et les amis : **Mes favoris → Partager l'appli → Envoyer à un ami**, ou copier ce message :
+
+> Voici JayClem Sports, une appli gratuite et sans compte pour suivre les matchs, les résultats et les chaînes TV de tes équipes.
+> https://jcdejoannis-cpu.github.io/jayclem-sports/
+> 1. Installe-la d'abord. iPhone : ouvre le lien dans Safari, bouton Partager, « Sur l'écran d'accueil ». Android : ouvre-le dans Chrome, menu ⋮, « Installer l'application ».
+> 2. Ouvre l'appli et touche le cœur de tes équipes.
+> Les horaires et les chaînes peuvent changer. Dis-moi si quelque chose ne va pas !
+
+Sur iPhone, il faut installer **avant** de choisir ses favoris : Safari et l'appli installée ne partagent pas leur mémoire.
+
+## 2 ter. Verrouiller la version principale (une seule fois, 2 minutes)
+But : que personne, même par erreur, ne puisse modifier l'appli sans passer par une proposition que vous fusionnez.
+1. Sur un ordinateur, ouvrir https://github.com/jcdejoannis-cpu/jayclem-sports/settings/rules/new?target=branch
+2. **Ruleset Name** : écrire `Protéger main`.
+3. **Enforcement status** : choisir **Active** (au lieu de Disabled).
+4. **Target branches** → **Add target** → **Include default branch**.
+5. Dans la liste des règles, laisser cochés **Restrict deletions** et **Block force pushes**, et cocher **Require a pull request before merging**.
+   Laisser **Required approvals** à **0** (sinon vous ne pourriez plus fusionner seul).
+6. Tout en bas : **Create**.
+
+Le robot et les fusions continuent comme avant.
 
 ## 2 bis. S'en servir (à envoyer à la famille et aux amis)
 1. **Au premier lancement**, l'appli s'ouvre sur « Mes favoris » : cherchez vos équipes et touchez leur cœur, puis touchez « Agenda ».

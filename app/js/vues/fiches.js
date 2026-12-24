@@ -5,8 +5,9 @@ import {
   ETAT, tousLesEvenements, estAVenir, estResultat, competition, nomSport, nomLongSport, estEquipe, estEdf, partiesEdf, nomEdf,
   equipeParId, athleteParId, LIBELLE_CATEGORIE_ATHLETE, LIBELLE_NIVEAU, clubDeEquipe, NOM_LIEN_CLUB, analyseEquipe, analyseAthlete, concerne, personnes, idAthlete, noteAncienne, rang, libelleDiscipline, libelleCategorie, motEtapes, GENRE_EDF,
 } from '../modele.js';
-import { ACTIONS, chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, boutonCalendrierEquipe, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
+import { chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segment, boutonFavori, boutonCalendrierEquipe, coeur, lienAgenda, lienFiche, ligneEvenement, ligneScore, ligneEpreuveResultat } from '../composants.js';
 import { RUBRIQUE, classementComplet, classementsCourts } from './classements.js';
+import { partager } from './partage.js';
 
 const NOM_ONGLET = { agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes favoris' };
 
@@ -50,18 +51,7 @@ function plusDeResultats(ctx, id, total, pas = 10, texte = 'Voir plus de résult
   return total > n ? h('button', { type: 'button', class: 'bouton-plus', texte, onclick: () => { nbResultats.set(id, n + pas); ctx.rendre(); } }) : null;
 }
 
-/** « Partager » : la fenêtre de partage du téléphone, sinon l'adresse est copiée. Seule l'adresse de la fiche est partagée. */
-async function partagerFiche(hash) {
-  const url = location.origin + location.pathname + hash;
-  try {
-    if (navigator.share) { await navigator.share({ title: document.title, url }); return; }
-    await navigator.clipboard.writeText(url);
-    ACTIONS.annoncer('Adresse copiée : vous pouvez la coller dans un message.');
-  } catch (e) {
-    if (e.name !== 'AbortError') ACTIONS.annoncer('Partage impossible sur cet appareil.');
-  }
-}
-const partage = (hash) => h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'bouton-cadre', onclick: () => partagerFiche(hash), texte: 'Partager cette fiche' }));
+const partage = (hash) => h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'bouton-cadre', onclick: () => partager(document.title, location.origin + location.pathname + hash), texte: 'Partager cette fiche' }));
 
 // ---------------------------------------------------------------- compétition
 function ficheCompetition(ctx, id) {

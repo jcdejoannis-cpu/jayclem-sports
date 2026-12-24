@@ -350,6 +350,8 @@ table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 60
   min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px dashed var(--ink); border-radius: 2px;
   background: transparent; font-weight: 600; font-size: 15px; text-decoration: none;
 }
+.etapes-installer { list-style: decimal; margin: 8px 0 0; padding-left: 22px; line-height: 1.5; }
+.etapes-installer li { margin-top: 4px; }
 .ajouts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .sous-titre-famille { margin: 14px 0 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink2); }
 .liste-suivis { margin-top: 4px; }
