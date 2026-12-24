@@ -72,7 +72,8 @@ Le robot et les fusions continuent comme avant.
      **Se désabonner** (ou Supprimer le calendrier).
    - Android : l'abonnement se fait une seule fois **depuis un ordinateur**, dans Google Agenda ; les matchs arrivent ensuite sur le téléphone.
      Pour arrêter : Google Agenda sur ordinateur → paramètres de cet agenda → **Se désabonner**.
-5. **Chaînes TV** : elles viennent d'un tableau par compétition, pas du programme du jour. À vérifier auprès de la chaîne.
+5. **Chaînes TV** : elles viennent d'un tableau par compétition, vérifié le 24/12/2026, pas du programme du jour. « Certains matchs » : la chaîne n'en montre qu'une partie,
+   regarde son programme. « À vérifier » : les droits ne sont pas confirmés. Ce tableau est à revoir chaque été.
 
 Vos choix restent sur votre téléphone. Il n'y a ni compte, ni publicité, ni suivi. Si vous changez de téléphone, il faut refaire vos choix.
 

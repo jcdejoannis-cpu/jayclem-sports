@@ -19,12 +19,15 @@ export function coeur(id, nom) {
 }
 
 // ---- Chaînes TV : nom, pastille Gratuit / Payant écrite en texte, lien « Regarder » ----
-export function chaines(tv) {
+const partiel = (c, type) => (c.partiel === true ? h('span', { class: 'acces', texte: type === 'match' ? 'certains matchs' : 'certaines courses' }) : null);
+
+export function chaines(tv, type) {
   if (!tv || !tv.length) return h('p', { class: 'tv-vide', texte: 'Pas de diffusion TV connue' });
   const liste = h('ul', { class: 'tv', 'aria-label': 'Où regarder' }, tv.map((c) => h('li', { class: 'tv-ligne' }, [
     h('span', { class: 'tv-nom', texte: c.chaine }),
     h('span', { class: 'pastille ' + (c.acces === 'gratuit' ? 'gratuit' : c.acces === 'payant' ? 'payant' : 'inconnu'),
       texte: c.acces === 'gratuit' ? 'Gratuit' : c.acces === 'payant' ? 'Payant' : 'Accès ?' }),
+    partiel(c, type),
     lienExterne(c.url, 'Regarder', 'regarder', `Regarder sur ${c.chaine} (nouvel onglet)`) || h('span', { class: 'regarder-vide' }),
   ])));
   // Une seule mention par match (et non une pastille par chaîne) tant que les chaînes ne sont pas confirmées.
@@ -32,7 +35,7 @@ export function chaines(tv) {
 }
 
 /** Chaînes d'une ligne de liste, sur une seule ligne, les gratuites d'abord (la mention « à vérifier » est en bas de page). */
-export function chainesCourtes(tv) {
+export function chainesCourtes(tv, type) {
   if (!tv || !tv.length) return null;
   const ordre = { gratuit: 0, payant: 1 };
   const tri = [...tv].sort((a, b) => (ordre[a.acces] ?? 2) - (ordre[b.acces] ?? 2));
@@ -40,6 +43,7 @@ export function chainesCourtes(tv) {
     lienExterne(c.url, c.chaine, 'tv-lien', `Regarder sur ${c.chaine} (nouvel onglet)`) || h('span', { class: 'tv-nom', texte: c.chaine }),
     h('span', { class: 'acces acces-' + (c.acces === 'gratuit' || c.acces === 'payant' ? c.acces : 'inconnu'),
       texte: c.acces === 'gratuit' ? 'Gratuit' : c.acces === 'payant' ? 'Payant' : 'Accès ?' }),
+    partiel(c, type),
   ])));
 }
 
@@ -178,7 +182,7 @@ export function ligneEvenement(e, { pour, sport = true, actions } = {}) {
     if (!e.date_confirmee) corps.push(h('p', { class: 'a-confirmer', texte: 'Date à confirmer' }));
     if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
   }
-  corps.push(chainesCourtes(e.tv), actions || null);
+  corps.push(chainesCourtes(e.tv, e.type), actions || null);
   return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEvenement(e, sport), actions ? null : boutonVoir(e)]), h('div', { class: 'ligne-corps' }, corps)]);
 }
 

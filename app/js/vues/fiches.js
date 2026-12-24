@@ -249,7 +249,7 @@ function ficheEpreuve(ctx, id) {
         ]);
       })) : null,
       arret ? null : titre2('Où regarder'),
-      arret ? null : chaines(e.tv),
+      arret ? null : chaines(e.tv, e.type),
       h('p', { class: 'meta' }, [h('a', { href: lienFiche('competition', e.competition_id), class: 'lien-comp', texte: e.competition })]),
       partage('#epreuve-' + id),
     ]),

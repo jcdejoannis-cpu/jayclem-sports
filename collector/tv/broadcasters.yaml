@@ -1,94 +1,96 @@
-# Chaînes par compétition (plusieurs possibles). Pour chacune :
-#   chaine, acces (gratuit | payant | inconnu), url (site officiel en https, ou null), confirme.
-# « confirme: false » = à vérifier chaque saison : les droits TV changent souvent.
+# Chaînes par compétition, vérifiées compétition par compétition le 24/12/2026 (à refaire chaque été : les droits changent).
+#   chaine, acces (gratuit | payant | inconnu), url (site officiel en https, ou null)
+#   confirme: true   annonce de la ligue ou du diffuseur, ou plusieurs sources concordantes cette saison
+#   jusqu_au         dernier jour couvert : après cette date, le robot remet tout seul « à vérifier » (obligatoire avec confirme: true)
+#   partiel: true    la chaîne ne montre qu'une partie des matchs ou des courses ; l'appli l'écrit
+#   jour / noms      la chaîne n'apparaît que ce jour de la semaine (heure de Paris), ou pour ces épreuves
+# Une chaîne non retrouvée cette saison est retirée plutôt que laissée « à vérifier » : mieux vaut rien qu'une fausse chaîne.
 # Sécurité : seuls les sites listés ici sont autorisés comme liens dans l'appli.
-ligue1:
-  - {chaine: Ligue 1+, acces: payant, url: "https://www.ligue1plus.fr/", confirme: false}
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-# Coupes (étape 15). Droits TV 2026-27 non vérifiés : à confirmer par le propriétaire.
-ligue_des_champions:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-europa_league:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-coupe_de_france:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-starligue:
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-  - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: false}
-lbe:
-  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
-  - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: false}
-magnus:
-  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
-  - {chaine: Ligue Magnus TV, acces: payant, url: null, confirme: false}
 
-# --- Équipes de France ---
-nations_league:
-  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
+# --- Football ---
+ligue1:  # 306 matchs sur Ligue 1+ ; beIN Sports n'a pas renouvelé son match du samedi
+  - {chaine: Ligue 1+, acces: payant, url: "https://www.ligue1plus.fr/", confirme: true, jusqu_au: "2027-06-30"}
+ligue_des_champions:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2027-06-30"}
+europa_league:
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2027-06-30"}
+coupe_de_france:  # beIN : tous les matchs dès les 32es ; France Télévisions : quelques affiches (accord FFF 2026-2031)
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: true, jusqu_au: "2027-06-30"}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-06-30", partiel: true}
+nations_league:  # droits des Bleus : TF1 jusqu'en 2028
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: true, jusqu_au: "2028-06-30"}
 foot_amicaux:
-  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
-nations_league_f:
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: true, jusqu_au: "2028-06-30"}
+nations_league_f:  # partage avec M6 non précisé
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-mondial_hand:
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
+
+# --- Handball ---
+starligue:  # LNH, 20/08/2026 : trois affiches par journée sur beIN Sports, les cinq autres sur HandballTV
+  - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: true, jusqu_au: "2027-06-30", partiel: true}
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: true, jusqu_au: "2027-06-30", partiel: true}
+lbe:
+  - {chaine: HandballTV, acces: payant, url: "https://www.handballtv.fr/", confirme: true, jusqu_au: "2027-06-30"}
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: true, jusqu_au: "2027-06-30", partiel: true}
+mondial_hand:  # janvier 2027 : TF1 n'a pas renouvelé ses droits ; aucune chaîne gratuite annoncée au 24/12/2026 (à revoir)
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: true, jusqu_au: "2027-02-01"}
 mondial_hand_f:
   - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
+
+# --- Hockey sur glace ---
+magnus:  # tous les matchs sur magnus.tv ; Sport en France : une affiche chaque vendredi (FFHG, 11/09/2026)
+  - {chaine: Magnus.tv, acces: payant, url: "https://magnus.tv/", confirme: true, jusqu_au: "2027-06-30"}
+  - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: true, jusqu_au: "2027-03-07", partiel: true, jour: vendredi}
 mondial_hockey:
   - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
-coupe_monde_rugby:
-  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: false}
 
 # --- Rugby ---
 top14:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2027-06-30"}
 champions_cup:
-  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: false}
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-six_nations:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: beIN Sports, acces: payant, url: "https://www.beinsports.com/fr-fr/", confirme: true, jusqu_au: "2027-06-30"}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-06-30", partiel: true}
+six_nations:  # France Télévisions, 13/12/2026 : les 15 matchs, plus aucun sur TF1
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-06-30"}
 six_nations_f:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-06-30"}
+coupe_monde_rugby:
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: true, jusqu_au: "2027-12-31"}
 
 # --- Cyclisme ---
 cyclisme_worldtour:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-monuments:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false, partiel: true}
+monuments:  # France Télévisions : seulement les courses de l'organisateur du Tour de France
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
-grands_tours:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
-cyclisme_mondiaux:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
-cyclocross_cdm:
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
-vtt_cdm:
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false, noms: [Paris-Roubaix, Liège-Bastogne-Liège]}
+grands_tours:  # Giro et Vuelta : jamais sur France Télévisions
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2030-12-31", noms: [Tour de France]}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-12-31"}
+cyclisme_mondiaux:  # Haute-Savoie 2027 : toutes les disciplines sur France Télévisions
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-12-31"}
 vtt_mondiaux:
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-12-31"}
+cyclocross_cdm:  # diffuseurs listés par l'UCI pour la France
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-02-28"}
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: true, jusqu_au: "2027-02-28", partiel: true}
+vtt_cdm:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 
 # --- Ski ---
-ski_alpin_cdm:
-  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
-ski_alpin_mondiaux:
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
+ski_alpin_cdm:  # l'accord de L'Équipe pour le ski s'est arrêté au printemps 2026 : plus de chaîne gratuite
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-04-30"}
+ski_alpin_mondiaux:  # droits 2027 pas encore annoncés en France
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 biathlon_cdm:
-  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: true, jusqu_au: "2027-04-30"}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-04-30"}
 biathlon_mondiaux:
-  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
-
+  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: true, jusqu_au: "2027-04-30"}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-04-30"}
 fond_cdm:
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-04-30"}
 saut_cdm:
-  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-04-30"}
 combine_cdm:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 nordique_mondiaux:
@@ -102,28 +104,21 @@ natation_europe:
 natation_jo:
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
 
-# --- Sport automobile ---
+# --- Sport automobile et moto : Canal+ jusqu'en 2029 (F1, MotoGP) et 2030 (rallye) ---
 f1:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2029-12-31"}
 wrc:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-  - {chaine: WRC+, acces: payant, url: "https://www.wrc.com/", confirme: false}
-
-# --- Moto ---
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2030-12-31"}
 motogp:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-  - {chaine: MotoGP VideoPass, acces: payant, url: "https://www.motogp.com/", confirme: false}
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2029-12-31"}
 moto2:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2029-12-31"}
 moto3:
-  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: false}
-
-# --- Motocross ---
-mxgp:
-  - {chaine: MXGP-TV, acces: payant, url: "https://www.mxgp-tv.com/", confirme: false}
-  - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: false}
+  - {chaine: Canal+, acces: payant, url: "https://www.canalplus.com/", confirme: true, jusqu_au: "2029-12-31"}
+mxgp:  # plateforme officielle du championnat
+  - {chaine: MXGP-TV, acces: payant, url: "https://www.mxgp-tv.com/", confirme: true, jusqu_au: "2027-12-31"}
 mx2:
-  - {chaine: MXGP-TV, acces: payant, url: "https://www.mxgp-tv.com/", confirme: false}
+  - {chaine: MXGP-TV, acces: payant, url: "https://www.mxgp-tv.com/", confirme: true, jusqu_au: "2027-12-31"}
 elite_mx1:
   - {chaine: Sport en France, acces: gratuit, url: "https://www.sportenfrance.com/", confirme: false}
 elite_mx2:

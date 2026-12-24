@@ -21,8 +21,8 @@ def test_match_valide_normalise_la_date():
     m = validate.match(match_valide())
     assert m["debut"] == "2026-12-19T19:30:00Z"
     assert m["tv"] == [
-        {"chaine": "Sport en France", "acces": "gratuit", "url": "https://www.sportenfrance.com/", "confirme": False},
-        {"chaine": "Ligue Magnus TV", "acces": "payant", "url": None, "confirme": False},
+        {"chaine": "Sport en France", "acces": "gratuit", "url": "https://www.sportenfrance.com/", "confirme": False, "partiel": False},
+        {"chaine": "Ligue Magnus TV", "acces": "payant", "url": None, "confirme": False, "partiel": False},
     ]
 
 

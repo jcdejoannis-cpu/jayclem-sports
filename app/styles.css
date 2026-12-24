@@ -256,7 +256,7 @@ ul, ol { padding: 0; list-style: none; }
 .tv-vide { font-size: 13px; color: var(--muted); margin-top: 8px; }
 
 .tv-courte { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 2px; font-size: 14px; }
-.tv-courte li { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; }
+.tv-courte li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 32px; white-space: nowrap; }
 .tv-lien { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; }
 .acces { font-size: 13px; color: var(--muted); }
 .acces-gratuit { padding: 0 5px; font-weight: 700; background: var(--ink); color: var(--bg); }

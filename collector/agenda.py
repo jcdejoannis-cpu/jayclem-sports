@@ -65,7 +65,8 @@ def _description(e: dict) -> str:
     lignes += [f"{s['nom']} : {_date(s['date']).astimezone(PARIS):%d/%m à %H h %M}" for s in seances]
     if e.get("tv"):
         acces = {"gratuit": " (gratuit)", "payant": " (payant)"}
-        lignes.append("TV : " + ", ".join(c["chaine"] + acces.get(c["acces"], "") for c in e["tv"])
+        partiel = ", certains matchs" if e["type"] == "match" else ", certaines courses"
+        lignes.append("TV : " + " ; ".join(c["chaine"] + acces.get(c["acces"], "") + (partiel if c.get("partiel") else "") for c in e["tv"])
                       + ("" if all(c.get("confirme") for c in e["tv"]) else ", à vérifier auprès de la chaîne"))
     lignes.append("L'horaire peut changer : vérifiez dans JayClem Sports.")
     return "\n".join(lignes)

@@ -68,6 +68,7 @@ L'utilisateur choisit ses **favoris** (équipes, athlètes, compétitions). Ils 
 | Championnats amateurs (21/12/2026) | Même règle dans l'**Agenda** et les **Résultats** : seuls les matchs de mes favoris ; bouton « Championnats amateurs » dans les filtres pour tout voir (`amateurUtile` dans `modele.js`) |
 | Matchs périmés (21/12/2026) | Un match « à venir » vieux de plus de 3 jours (score jamais publié) est **écarté** par `build.py` (`JOURS_PERIME`), compté dans le journal |
 | Chaînes TV (21/12/2026) | Tant que `confirme` est faux, une ligne « Programme TV à vérifier auprès de la chaîne » est affichée, une seule fois en bas de page (étape 17) |
+| Chaînes TV vérifiées (24/12/2026, étape 34) | Tableau par compétition, vérifié pour la saison. Chaîne non retrouvée = retirée. « Certains matchs » quand la diffusion est partielle. Pas de guide TV match par match : aucun n'autorise clairement la réutilisation de ses grilles |
 | Première division seulement (21/12/2026, étape 15) | Choix du propriétaire pour le **foot et le rugby** : **Ligue 1** et **Top 14**, plus les coupes où jouent leurs clubs (Ligue des champions, Ligue Europa, Coupe de France ; Champions Cup de rugby), **seulement les matchs d'un club de première division** (`seulement_clubs_de_espn` dans `config.yaml`). **Retirés** : Ligue 2, Arkema Première Ligue, Pro D2, Élite 1 féminine. Gardées : les équipes nationales (Ligue des nations H et F, matchs amicaux, Coupe du monde et Six Nations de rugby). Classement de la Ligue 1 (ESPN, saison en cours) ; pas de classement du Top 14 (ESPN ne donne qu'une saison ancienne). Droits TV des coupes non vérifiés (« à vérifier ») |
 | **Bandeau du haut** (24/12/2026, étape 24) | Choix du propriétaire (« on s'y perd entre tout et tous ») : **une seule rangée**, commune à l'Agenda et aux Résultats : « ♥ Mes favoris », un bouton par favori, et un « **+** » toujours visible à droite → fenêtre « Voir autre chose » (un sport, plusieurs sports, ajouter un favori). Un sport choisi se place en premier avec une croix, suivi de « Filtrer » (Hommes / Femmes, France / Étranger, amateurs). **Ne plus écrire « Tout » ni « Tous » seuls** à l'écran : dire « Mes favoris », « Tous les sports » |
 | **Bouton « + » en haut** (24/12/2026, étape 25) | Choix du propriétaire : dans l'Agenda et les Résultats, « + » est **à côté du choix sombre / clair** (`boutonAutre()` dans `filtres.js`, clé `bouton` rendue par la vue) ; la rangée des favoris prend toute la largeur |
@@ -356,7 +357,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   secours donne moins de matchs que la publication précédente, les deux sont réunis (matchs frais d'abord, sans doublon), et le
   classement déjà publié est repris (`precedent/competitions/`). Vécu : la FFHG a répondu 403, TheSportsDB a remplacé 264 matchs de
   Ligue Magnus par 17. Ces refus passagers (401, 403) touchent les adresses du robot : **ne jamais les contourner**, attendre le passage suivant.
-- **Chaînes TV :** `collector/tv/broadcasters.yaml`, où tout est marqué `confirme: false` tant que ce n'est pas vérifié.
+- **Chaînes TV :** `collector/tv/broadcasters.yaml` : `confirme` + `jusqu_au` (ensuite « à vérifier » tout seul), `partiel`, `jour`, `noms`. **À revérifier chaque été.**
 
 ## Format des données
 Un fichier par sport : `app/data/sports/<sport>.json` ; sommaire dans `app/data/index.json`.
@@ -369,7 +370,7 @@ Un fichier par sport : `app/data/sports/<sport>.json` ; sommaire dans `app/data/
 - `domicile`, `exterieur`, `ville_domicile`, `ville_exterieur`, `lieu` ;
 - `statut` (a_venir | en_cours | termine | reporte | annule) ;
 - `score_domicile`, `score_exterieur` ;
-- **`tv`** : une liste de `{chaine, acces (gratuit | payant | inconnu), url (https ou null), confirme}` ;
+- **`tv`** : une liste de `{chaine, acces (gratuit | payant | inconnu), url (https ou null), confirme, partiel}` ;
 - `source`.
 
 Chaque événement a un champ **`type`** = `match` ou `epreuve` (validé par `validate.evenement()`).
@@ -482,6 +483,13 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 34 : chaînes TV vérifiées (24/12/2026, demande du propriétaire) — cache `jayclem-v27`, 284 tests, 393 contrôles navigateur
+  - 976 rendez-vous à venir sur 1 078 ont des chaînes confirmées (0 avant). Fausses chaînes retirées : TF1 (Mondial de hand), L'Équipe (ski alpin, motocross),
+    beIN Sports (Ligue 1, Ligue des champions), France TV (Giro, Vuelta), Sport en France (hand féminin ; hockey : le vendredi seulement)
+  - sources : recherches web du 24/12 (annonces des ligues et diffuseurs), page de l'UCI lue directement ; les autres pages n'étaient pas accessibles d'ici
+  - chaînes toujours recalculées par `build.py` (`chaines_evenement()`), même pour un événement repris de la collecte précédente
+  - dates corrigées : Tour de France dès le 02/07/2027, Mondiaux de cyclisme sur route du 29/08 au 05/09 (et non fin septembre)
+  - [ ] à revoir début janvier : une chaîne gratuite pour les Bleus au Mondial de hand (13/01) ? Droits des Mondiaux de ski (février) ?
 - [x] Étape 33 : heures du saut à ski et du combiné nordique (24/12/2026) — 278 tests, 392 contrôles navigateur ; robot seulement, `sw.js` inchangé
   - la page de la FIS donne l'heure trop tard ; `fis_programme.py` la lit dans le PDF « Event Program » de l'étape (60 jours à l'avance, 25 PDF au plus par collecte).
     Heure de la page toujours prioritaire ; doute, fuseau inconnu ou programme vide (Lake Placid) : pas d'heure, jamais devinée
@@ -554,7 +562,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
     compétition par 20 lignes (Ligue 1 : 19 écrans → 7), « Ce soir » seulement à partir de 18 h, mode d'emploi dans `GUIDE.md`
   - [x] 16 branches fusionnées supprimées par le propriétaire (23/12)
   - [ ] reste (propriétaire) : support GitHub (SECURITE.md, point 1) ; `main` verrouillée le 24/12
-  - [ ] reste : chaînes TV jamais confirmées (`confirme: false` partout)
+  - [x] chaînes TV vérifiées à l'étape 34
 - [x] Filet de sécurité renforcé (23/12/2026) : hockey et natation, voir « collecte précédente » — 207 tests
 - [ ] **Données réelles maigres avec la clé gratuite TheSportsDB** (ex. 34 matchs de foot au 17/12, presque tous passés)
   - [x] choix du propriétaire (17/12) : **football-data.org gratuit** pour la Ligue 1 — lecteur « complet », 102 tests
