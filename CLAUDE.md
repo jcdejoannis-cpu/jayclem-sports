@@ -484,7 +484,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 25 : classements (24/12/2026) — 1re proposition : affichage, sports d'équipe et bouton « + » en haut ; cache `jayclem-v19`, 232 tests, 303 contrôles navigateur
   - vérifié sur les vraies données du 24/12 : noms identiques aux matchs dans les 13 classements lus ; nombre de victoires recompté avec nos résultats
   - [x] 2e proposition : biathlon, ski alpin, fond, saut, combiné, cyclocross ; cache `jayclem-v21`, 252 tests, 321 contrôles navigateur ; vérifié sur les vraies sources du 24/12 (12 tableaux lus)
-  - [ ] contrôle en ligne des versions v20 et v21 à faire après leur publication
+  - [x] contrôle en ligne de la v21 (24/12, 10 h 40 ; v20 publiée avec elle) : 26 classements, 12 tableaux individuels identiques aux sites officiels, favoris gardés, premier lancement, 353 calendriers justes, 0 rejet, robot 27 min
 - [x] Étape 24 : 3 onglets, sans ville, une seule présentation (24/12/2026, demande du propriétaire : « on s'y perd ») — cache `jayclem-v18`,
   216 tests, 284 contrôles navigateur
   - bandeau du haut refait dans la même proposition (n°31) : une seule rangée et « + »
