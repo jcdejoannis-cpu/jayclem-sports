@@ -16,7 +16,7 @@ async function json(chemin) {
 const tableau = (v) => (Array.isArray(v) ? v : []);
 
 export async function chargerIndex() {
-  const [index, villes] = await Promise.all([json('index.json'), json('villes.json').catch(() => [])]);
+  const index = await json('index.json');
   return {
     genereLe: typeof index.genere_le === 'string' ? index.genere_le : null,
     agenda: Number.isInteger(index.agenda),  // fichiers « Ajouter à mon agenda » publiés (absent d'anciennes données en cache)
@@ -30,7 +30,6 @@ export async function chargerIndex() {
     clubs: tableau(index.clubs).filter((c) => c && typeof c.nom === 'string' && typeof c.sport === 'string' && typeof c.ville === 'string')
       .map((c) => ({ ...c, equipes: tableau(c.equipes).filter((e) => typeof e === 'string'), liens: tableau(c.liens).filter((l) => l && typeof l.type === 'string' && typeof l.url === 'string') })),
     sources: tableau(index.sources),
-    villes: tableau(villes).filter((v) => v && typeof v.nom === 'string' && Number.isFinite(v.lat) && Number.isFinite(v.lon)),
   };
 }
 

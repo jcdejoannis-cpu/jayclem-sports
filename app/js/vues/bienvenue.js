@@ -1,14 +1,12 @@
 // Premier lancement : un seul écran, une seule question (« Quelles équipes aimez-vous ? »).
-// Une recherche unique (équipe, équipe de France, athlète, compétition) et quelques propositions près de chez soi.
+// Une recherche unique (équipe, équipe de France, athlète, compétition) et quelques propositions.
 import { nomPays } from '../pays.js';
 import { h, icone } from '../outils.js';
-import { ETAT, nomSport, nomLongSport, nomEdf, nomSuivi, suiviConnu, sportDuSuivi, estEquipe, cherche, GENRE_EDF, procheDeMesVilles,
+import { ETAT, nomSport, nomLongSport, nomEdf, nomSuivi, suiviConnu, sportDuSuivi, estEquipe, cherche, GENRE_EDF,
   athletesDuSport, sportsAvecAthletes, assurerAthletes } from '../modele.js';
-import { choisirVille } from './choisir.js';
 
 const MAX_SAISIE = 40;
 const MAX_RESULTATS = 20;
-const MAX_PROCHES = 8;
 const EDF_PROPOSEES = ['edf-foot-h', 'edf-rugby-h', 'edf-hand-h', 'edf-hand-f', 'edf-biathlon-f'];
 const COMPETITIONS_PROPOSEES = ['ligue1', 'top14', 'f1', 'motogp'];
 
@@ -19,11 +17,8 @@ const ligneCompetition = (c) => ({ id: 'comp:' + c.id, nom: c.nom, detail: detai
 const ligneAthlete = (a) => ({ id: a.id, nom: a.nom, detail: detail(nomSport(a.sport), nomPays(a.nation)) });
 
 function propositions() {
-  const proches = ETAT.index.equipes.map((e) => ({ e, p: procheDeMesVilles(e.ville) })).filter((x) => x.p)
-    .sort((a, b) => a.p.km - b.p.km || a.e.nom.localeCompare(b.e.nom, 'fr')).slice(0, MAX_PROCHES).map((x) => ligneEquipe(x.e));
   const dansLOrdre = (ids, liste) => ids.map((id) => liste.find((x) => x.id === id)).filter(Boolean);
   return [
-    { proche: true, items: proches },
     { titre: 'Équipes de France', items: dansLOrdre(EDF_PROPOSEES, ETAT.index.equipesDeFrance).map(ligneEdf) },
     { titre: 'Grandes compétitions', items: dansLOrdre(COMPETITIONS_PROPOSEES, ETAT.index.competitions).map(ligneCompetition) },
   ];
@@ -56,10 +51,8 @@ function creer(ctx) {
     const sports = ctx.prefs.bienvenueFaite ? ctx.prefs.sports
       : [...new Set([...ctx.prefs.sports, ...ctx.prefs.suivis.map(sportDuSuivi).filter((s) => ETAT.index.sports.some((x) => x.id === s))])];
     ctx.majPrefs({ bienvenueFaite: true, sports });
-    ctx.aller('#accueil');
+    ctx.aller('#agenda');
   };
-  const changerVille = () => choisirVille(ctx, { titre: 'Ma ville', choisir: (nom) =>
-    ctx.majPrefs({ villes: ctx.prefs.bienvenueFaite ? [nom, ...ctx.prefs.villes].slice(0, 6) : [nom] }) });
   const ligne = (x) => {
     const on = ctx.prefs.suivis.includes(x.id);
     return h('li', {}, h('button', { type: 'button', class: 'coche-ligne', role: 'checkbox', 'aria-checked': on ? 'true' : 'false', 'data-favori': x.id, onclick: () => ctx.basculerSuivi(x.id, { discret: true }) }, [
@@ -68,7 +61,7 @@ function creer(ctx) {
       h('span', { class: 'coche' + (on ? ' actif' : '') }, on ? icone('coche', 18) : null),
     ]));
   };
-  const groupe = (tete, items, vide) => h('section', { class: 'bloc' }, [tete, items.length ? h('ul', { class: 'liste-coches' }, items.map(ligne)) : h('p', { class: 'aide', texte: vide })]);
+  const groupe = (titre, items) => h('section', { class: 'bloc' }, [h('h2', { class: 'titre-2', texte: titre }), h('ul', { class: 'liste-coches' }, items.map(ligne))]);
 
   const champ = h('input', { type: 'search', class: 'champ', 'aria-label': 'Chercher une équipe, un athlète ou une compétition', placeholder: 'Équipe, athlète, compétition…', maxlength: MAX_SAISIE, autocomplete: 'off', spellcheck: 'false' });
   const zone = h('div', {});
@@ -85,16 +78,13 @@ function creer(ctx) {
       zone.replaceChildren(h('ul', { class: 'liste-coches' }, r.map(ligne)));
       return;
     }
-    etat.textContent = '';
+    etat.textContent = 'Tapez le nom d’un club ou d’une ville, par exemple « Gap ».';
     const groupes = propositions();
     const proposes = new Set(groupes.flatMap((g) => g.items.map((x) => x.id)));
     const autres = ctx.prefs.suivis.filter((id) => !proposes.has(id) && suiviConnu(id)).map((id) => ({ id, nom: nomSuivi(id), detail: nomLongSport(sportDuSuivi(id)) }));
-    const titre = (texte) => h('h2', { class: 'titre-2', texte });
     zone.replaceChildren(...[
-      autres.length ? groupe(titre('Déjà choisis'), autres) : null,
-      ...groupes.map((g) => (g.proche ? groupe(h('div', { class: 'titre-action' }, [titre(`Près de ${ctx.prefs.villes[0]}`),
-        h('button', { type: 'button', class: 'lien-effacer', onclick: changerVille, texte: 'Changer de ville' })]), g.items, 'Pas d’équipe connue près de cette ville. Cherchez-en une ci-dessus.')
-        : g.items.length ? groupe(titre(g.titre), g.items) : null)),
+      autres.length ? groupe('Déjà choisis', autres) : null,
+      ...groupes.map((g) => (g.items.length ? groupe(g.titre, g.items) : null)),
     ].filter(Boolean));
   };
   let listesDemandees = false;

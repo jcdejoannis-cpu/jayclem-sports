@@ -21,8 +21,8 @@ Elle affiche :
   - Hommes / Femmes / Tous ;
   - Domicile / Extérieur pour les sports d'équipe ;
   - En France / À l'étranger pour les épreuves.
-- **Les clubs pros et locaux d'une ville.** La ville vient du GPS, avec Gap par défaut, et on peut garder plusieurs villes favorites.
-- **Une page d'accueil personnelle** avec mes villes, mes sports, mes équipes et mes athlètes favoris. Elle est enregistrée sur le téléphone, sans compte.
+- **Les clubs pros et locaux d'une ville.** On les trouve en tapant le nom de la ville dans la recherche (plus de GPS ni de réglage de ville depuis le 24/12).
+- **Mes favoris** : mes sports, mes équipes, mes athlètes et mes compétitions, montrés en premier partout. La liste est enregistrée sur le téléphone, sans compte.
 
 L'utilisateur ne code pas : tout est expliqué en français simple. Le nom **JayClem Sports** a été choisi le 16/12. Aucune appli homonyme n'a été trouvée, mais il faudra vérifier la marque avant une diffusion large.
 
@@ -34,15 +34,15 @@ L'utilisateur ne code pas : tout est expliqué en français simple. Le nom **Jay
 | Collecte toutes les 3 h par GitHub Actions, qui produit des fichiers JSON publiés sur GitHub Pages | C'est gratuit, les clés d'accès restent secrètes, et les sites des fédérations bloquent les appels directs depuis un navigateur. |
 | Données gratuites d'abord ; API-Sports (payant) prêt mais désactivé | Aucun coût au départ. Passer au payant ne demande qu'un réglage dans `config.yaml` et l'ajout d'une clé secrète. |
 | Pas de compte ; les favoris restent sur le téléphone | C'est plus simple, et aucune donnée personnelle n'est stockée sur un serveur. |
-| Position GPS traitée uniquement sur le téléphone ; Gap par défaut | Cela protège la vie privée ; Gap est la ville de l'utilisateur. |
+| Ni position GPS ni ville enregistrée (24/12/2026) | Moins de réglages et moins de données personnelles ; la recherche trouve les clubs par ville. |
 | Réseaux sociaux : un simple lien « Voir les actus du club », sans lecture automatique | Il faut être connecté pour les lire, les conditions de Meta et de X l'interdisent, et le texte libre est peu fiable. |
 | Design A2 « Panneau de score » : mode sombre, cases pour les heures et les scores, accent rouge brique | Choisi par l'utilisateur parmi 4 maquettes. |
 | Analyse automatique calculée sans IA | Elle est gratuite, prévisible et vérifiable par des tests. |
 | Matchs à venir sans limite de date ; résultats sur 6 mois (183 jours) | Demande de l'utilisateur. |
 | Chaînes TV sous forme de liste, chacune avec gratuit/payant et un lien https | Un match peut passer sur plusieurs chaînes (demande de l'utilisateur). |
 | Registre `sports.yaml`, un fichier de données par sport et un petit `index.json` | Avec 9 sports, l'appli ne charge que ce qu'on suit et reste légère. |
-| 4 onglets (Accueil, Agenda, Résultats, Mes favoris) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
-| Premier lancement en 3 écrans qu'on peut passer : villes, sports, à suivre | La page d'accueil est personnalisée dès le départ. |
+| 3 onglets (Agenda, Résultats, Mes favoris ; Accueil supprimé le 24/12) ; le classement passe dans des fiches | Le parcours reste fluide malgré le nombre de sports. |
+| Premier lancement en une question qu'on peut passer | L'appli est personnalisée dès le départ. |
 | Modèle de données `Evenement` avec un type `match` ou `epreuve` | Une épreuve n'a ni domicile ni extérieur : elle a des étapes et un classement. |
 | Épreuves : filtre En France / À l'étranger, résultats « podium + Français », athlètes favoris | Choix de l'utilisateur. |
 | Ski : alpin et biathlon d'abord, puis nordique et freestyle | Choix de l'utilisateur, pour une première version plus légère. |
@@ -59,10 +59,9 @@ PLAN.md                   ce plan
 GUIDE.md                  guide pour non-codeur : GitHub, Pages, partage, API-Sports (étape 5)
 app/                      PWA en HTML/CSS/JS sans compilation
   index.html, styles.css, app.js
-  routeur (#accueil, #agenda, #resultats, #suivis, #competition-<id>, #equipe-<id>, #athlete-<id>)
-  preferences.js          villes, sports, suivis et thème dans localStorage (chaque valeur est contrôlée à la lecture)
+  routeur (#agenda, #resultats, #suivis, #competition-<id>, #equipe-<id>, #athlete-<id>)
+  preferences.js          sports, suivis et thème dans localStorage (chaque valeur est contrôlée à la lecture)
   chargement.js           charge index.json, puis seulement les sports affichés
-  geo.js                  GPS, puis ville la plus proche calculée localement
   manifest.json           nom « JayClem Sports », nom court « JayClem »
   sw.js                   fonctionnement hors ligne
   data/index.json         liste des sports, équipes et athlètes connus, dates, tailles
@@ -145,7 +144,7 @@ Chaque étape comporte sa vérification de sécurité.
     - recherche de `innerHTML` et `eval` ;
     - vérification des dépendances (`pip-audit`) ;
     - vérification de la CSP ;
-    - aucune coordonnée GPS envoyée sur le réseau ;
+    - aucune demande de position, aucune préférence envoyée sur le réseau ;
     - accessibilité et contrastes (Lighthouse) ;
     - tests Playwright sur iPhone, Android et ordinateur.
     - ajouté le 18/12 : tests « accès et saisies » (toutes les requêtes en lecture sur le même site, rien de personnel dans les adresses, adresses piégées sans effet) ; e-mail effacé de l'historique ; clé inutile retirée du robot.
@@ -214,10 +213,13 @@ Chaque étape comporte sa vérification de sécurité.
 22. ✅ **Audit avant partage aux amis** (23/12) : données fraîches dès l'ouverture, textes plus clairs, « Partager cette fiche », mode d'emploi.
     *Sécurité :* rapport refait dans `SECURITE.md` (0 critique, 0 élevée) ; il reste à verrouiller `main`.
 23. ✅ **Retours iPhone** (23/12) : « Ajouter » n'ouvre plus de page blanche (confirmé sur le téléphone du propriétaire) ; chaque favori est toujours visible
-    dans l'Accueil, l'Agenda et les Résultats.
+    dans l'Agenda et les Résultats.
 24. ✅ **« Suivre dans mon calendrier »** (23/12, choix du propriétaire) : un calendrier par équipe, relu tout seul par le téléphone (horaires, scores, reports).
     *Sécurité :* calendriers publics, identiques pour tous, sans donnée personnelle ; textes validés puis échappés ; adresse toujours sur notre site.
     - reste, si demandé : la même chose pour une compétition (F1, MotoGP).
+25. ✅ **3 onglets, sans ville, une seule présentation** (24/12, demande du propriétaire) : Accueil supprimé, Agenda en premier écran, cartes dans « Mes favoris » ;
+    plus de GPS ni de ville ; listes sans bandeau, avec la date et l'heure dans la case ; sans favori, tout est montré.
+    En haut de l'Agenda et des Résultats : une seule rangée (« Mes favoris », chaque favori, puis « + » pour voir un sport ou ajouter un favori).
 
 ## 5. Questions ouvertes
 

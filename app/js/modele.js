@@ -202,56 +202,22 @@ export function sportsUtiles(prefs = ETAT.prefs) {
   return [...s].filter((x) => sport(x));
 }
 
-// ---- Lieu par rapport à mes villes ----
-export function cotesDansMesVilles(e) {
-  const v = new Set(ETAT.prefs.villes);
-  return { dom: v.has(e.ville_domicile), ext: v.has(e.ville_exterieur) };
-}
-
-/** Distance en km entre deux points {lat, lon} (calcul sur le téléphone). */
-export function distanceKm(a, b) {
-  const r = Math.PI / 180;
-  const x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(x));
-}
-
-/** Une ville connue est-elle dans le rayon choisi autour d'une de mes villes ?
- *  Renvoie { ville, km } (ma ville la plus proche) ou null. Ma ville elle-même : km = 0. */
+// ---- Clubs locaux ----
 /** Club local d'une équipe (collector/clubs.yaml), d'après le sport et le nom de l'équipe. */
 export function clubDeEquipe(sport, nom) {
   return (ETAT.index.clubs || []).find((c) => c.sport === sport && c.equipes.includes(nom)) || null;
 }
 
-/** Clubs locaux de mes villes et de leurs environs (rayon choisi), les plus proches d'abord. */
-export function clubsPresDeMoi() {
-  return (ETAT.index.clubs || []).map((c) => ({ club: c, proche: procheDeMesVilles(c.ville) })).filter((x) => x.proche)
-    .sort((a, b) => a.proche.km - b.proche.km || a.club.nom.localeCompare(b.club.nom, 'fr'));
-}
+/** Clubs locaux dont on n'a pas le calendrier : seulement un lien vers leurs actualités (recherche d'une équipe). */
+export const clubsSansCalendrier = () => (ETAT.index.clubs || []).filter((c) => c.liens.length
+  && !c.equipes.some((n) => equipeParId(idEquipe(c.sport, n)) || equipeParId(idEquipe(c.sport, n, 'femmes'))));
 
 export const NOM_LIEN_CLUB = { site: 'Site du club', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', helloasso: 'Page HelloAsso', scorenco: 'Page Score’n’co' };
 
-/** Match amateur : gardé seulement si un des deux clubs est près de chez moi (ou suivi). */
+/** Match amateur : gardé hors des favoris seulement si je le suis (sinon : bouton « Championnats amateurs » des filtres). */
 export function amateurUtile(e) {
-  if (e.type !== 'match' || e.niveau !== 'amateur') return true;
-  if (ETAT.prefs.suivis.some((id) => concerne(id, e))) return true;
-  return Boolean(procheDeMesVilles(e.ville_domicile) || procheDeMesVilles(e.ville_exterieur));
+  return e.type !== 'match' || e.niveau !== 'amateur' || ETAT.prefs.suivis.some((id) => concerne(id, e));
 }
-
-export function procheDeMesVilles(nomVille) {
-  if (!nomVille) return null;
-  const mes = ETAT.prefs.villes;
-  if (mes.includes(nomVille)) return { ville: nomVille, km: 0 };
-  const rayon = ETAT.prefs.rayon || 0;
-  const lieu = ETAT.index.villes.find((v) => v.nom === nomVille);
-  if (!rayon || !lieu) return null;
-  const proches = ETAT.index.villes.filter((v) => mes.includes(v.nom)).map((v) => ({ ville: v.nom, km: distanceKm(v, lieu) }))
-    .sort((a, b) => a.km - b.km);
-  return proches.length && proches[0].km <= rayon ? proches[0] : null;
-}
-
-/** Texte « à 60 km de Gap », « à 35 km d’Embrun » (arrondi à 5 km, au moins 5 km). */
-const de = (ville) => (/^[aeiouyàâéèêîôû]/i.test(ville) ? `d’${ville}` : `de ${ville}`);   // « d’Embrun », « de Gap »
-export const texteDistance = (p) => `à ${Math.max(5, Math.round(p.km / 5) * 5)} km ${de(p.ville)}`;
 
 // ---- Analyse ----
 /** Analyse calculée par le collecteur pour une équipe (forme, phrase…). */

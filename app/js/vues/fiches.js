@@ -10,7 +10,7 @@ import { ACTIONS, chaines, podium, tuilesForme, tuilesPlaces, titre2, vide, segm
 
 const ONGLET = { competition: 'calendrier' };
 const classements = new Map(); // chemin -> données | 'erreur' | 'charge'
-const NOM_ONGLET = { accueil: 'Accueil', agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes favoris' };
+const NOM_ONGLET = { agenda: 'Agenda', resultats: 'Résultats', suivis: 'Mes favoris' };
 
 function tete(surTitre, titre, sous, extra) {
   return h('div', { class: 'fiche-tete' }, [
@@ -82,7 +82,7 @@ function ficheCompetition(ctx, id) {
   let corps;
   if (onglet === 'calendrier') {
     const a = evts.filter(estAVenir);
-    corps = a.length ? h('div', {}, [h('ul', { class: 'lignes' }, a.slice(0, nbResultats.get('cal:' + id) || PAS_COMPETITION).map((e) => ligneEvenement(e, { caseJour: true }))),
+    corps = a.length ? h('div', {}, [h('ul', { class: 'lignes' }, a.slice(0, nbResultats.get('cal:' + id) || PAS_COMPETITION).map((e) => ligneEvenement(e, { sport: false }))),
       plusDeResultats(ctx, 'cal:' + id, a.length, PAS_COMPETITION, 'Voir la suite du calendrier')]) : vide('Pas de date à venir publiée.');
   } else if (onglet === 'resultats') {
     const r = evts.filter(estResultat).reverse();
@@ -304,7 +304,7 @@ export function rendre(ctx, genre, id, dernierOnglet) {
   if (!vue) {
     return { titre: 'Introuvable', retourLabel, tete: tete(null, 'Fiche introuvable', null),
       contenu: vide(ETAT.parSport.size ? 'Cette fiche n’existe pas ou plus (les résultats sont gardés 6 mois).' : 'Chargement…',
-        h('a', { href: '#accueil', class: 'bouton-plein', texte: 'Retour à l’accueil' })) };
+        h('a', { href: '#agenda', class: 'bouton-plein', texte: 'Voir l’agenda' })) };
   }
   return { ...vue, titre: vue.titreDoc, retourLabel };
 }

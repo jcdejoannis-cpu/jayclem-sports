@@ -62,7 +62,6 @@ const FUSEAU = 'Europe/Paris';
 const fmt = (o) => new Intl.DateTimeFormat('fr-FR', { timeZone: FUSEAU, ...o });
 const F_JOUR = fmt({ year: 'numeric', month: '2-digit', day: '2-digit' });
 const F_HEURE = fmt({ hour: '2-digit', minute: '2-digit' });
-const F_LONG = fmt({ weekday: 'long', day: 'numeric', month: 'long' });
 const F_COURT = fmt({ weekday: 'short', day: 'numeric' });
 const F_COURT_MOIS = fmt({ weekday: 'short', day: 'numeric', month: 'short' });
 const F_JOUR_MOIS = fmt({ day: 'numeric', month: 'short' });
@@ -81,13 +80,6 @@ export const heure = (d) => F_HEURE.format(d);
 export const sansHeure = (iso) => /T00:00:00Z$/.test(iso);
 
 const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-export function titreJour(d, maintenant) {
-  const k = cleJour(d);
-  if (k === cleJour(maintenant)) return "Aujourd'hui, " + F_LONG.format(d);
-  const demain = new Date(maintenant.getTime() + 864e5);
-  if (k === cleJour(demain)) return 'Demain, ' + F_LONG.format(d);
-  return maj(F_LONG.format(d));
-}
 export function jourCourt(d, maintenant) {
   if (cleJour(d) === cleJour(maintenant)) return 'auj.';
   const memeMois = cleMois(d) === cleMois(maintenant) || Math.abs(d - maintenant) < 20 * 864e5;

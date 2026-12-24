@@ -1,7 +1,7 @@
 // Morceaux d'interface réutilisés par tous les écrans (style A2 « Panneau de score »).
 import { nomPays } from './pays.js';
-import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourCourt, titreJour, cleJour } from './outils.js';
-import { ETAT, nomSport, estEquipe, idEquipe, cotesDansMesVilles, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi } from './modele.js';
+import { h, icone, lienExterne, date, heure, sansHeure, plageDates, jourCourt, cleJour } from './outils.js';
+import { ETAT, nomSport, idEquipe, libelleDiscipline, motEtapes, rang, formeTexte, nomSuivi, jourAffiche, ficheDuSuivi } from './modele.js';
 import { idValide } from './preferences.js';
 
 export const lienFiche = (genre, id) => `#${genre}-${encodeURIComponent(id)}`;
@@ -121,27 +121,36 @@ function nomEquipe(e, nom) {
   return h('a', { href: lienFiche('equipe', idDansMatch(e, nom)), class: 'equipe' }, [nom, f]);
 }
 
-/** Une ligne d'agenda : un match (heure en case) ou une épreuve (dates en case). */
-export function ligneEvenement(e, { pour, caseJour, sport } = {}) {
+/** Une de mes équipes joue-t-elle chez elle ? (rien si aucune, ou si les deux sont dans mes favoris) */
+function coteFavori(e) {
+  const [dom, ext] = [e.domicile, e.exterieur].map((nom) => ETAT.prefs.suivis.includes(idDansMatch(e, nom)));
+  return dom === ext ? null : dom ? 'Domicile' : 'Extérieur';
+}
+
+/** Case de gauche d'un événement à venir : le jour (« lun. 28 », « ce soir », « 12–14 mars »), puis l'heure si elle est publiée. */
+function caseEvenement(e, sport) {
   const d = date(e.debut);
-  const auj = cleJour(d) === cleJour(ETAT.maintenant);
-  let boite;
-  if (caseJour) boite = e.type === 'epreuve' && e.fin ? plageDates(e.debut, e.fin, ETAT.maintenant) : jourCourt(d, ETAT.maintenant);
-  else if (e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d)) boite = plageDates(e.debut, e.fin, ETAT.maintenant);
-  else boite = sansHeure(e.debut) ? jourCourt(d, ETAT.maintenant) : heure(d);
-  const enCours = e.statut === 'en_cours';
-  const caseEl = h('div', { class: 'case' + (boite.length > 6 ? ' case-petite' : '') + (auj && caseJour ? ' case-auj' : '') }, [
-    h('span', { class: 'case-txt', texte: boite }),
-    !estEquipe(e.sport) || pour || sport ? h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 18)) : null,
+  const auj = cleJour(jourAffiche(e)) === cleJour(ETAT.maintenant);
+  const plusieursJours = e.type === 'epreuve' && e.fin && cleJour(date(e.fin)) !== cleJour(d);
+  const h1 = plusieursJours || sansHeure(e.debut) ? null : heure(d);
+  const jour = plusieursJours ? plageDates(e.debut, e.fin, ETAT.maintenant) : auj && h1 && h1 >= '18' ? 'ce soir' : jourCourt(d, ETAT.maintenant);
+  return h('div', { class: 'case case-petite' + (auj ? ' case-auj' : '') }, [
+    h('span', { class: 'case-jour', texte: jour }),
+    h1 ? h('span', { class: 'case-txt', texte: h1 }) : null,
+    sport ? h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 18)) : null,
   ]);
+}
+
+/** Une ligne d'agenda : un match ou une épreuve. `pour` : le favori concerné ; `sport` : montrer l'icône du sport. */
+export function ligneEvenement(e, { pour, sport = true } = {}) {
+  const enCours = e.statut === 'en_cours';
   const corps = [];
   if (pour) corps.push(h('p', { class: 'pour', texte: pour }));
   if (enCours) corps.push(h('p', { class: 'direct', texte: 'En cours' }));
   if (e.statut === 'reporte' || e.statut === 'annule') corps.push(h('p', { class: 'direct', texte: e.statut === 'reporte' ? 'Reporté' : 'Annulé' }));
   if (e.type === 'match') {
     corps.push(h('div', { class: 'equipes' }, [e.domicile, e.exterieur].map((nom) => h('p', { class: 'nom-coeur' }, [nomEquipe(e, nom), coeur(idDansMatch(e, nom), nom)]))));
-    const { dom, ext } = cotesDansMesVilles(e);
-    corps.push(h('p', { class: 'meta' }, [lienCompetition(e), dom ? ' · Domicile' : ext ? ' · Extérieur' : e.ville_domicile ? ` · à ${e.ville_domicile}` : '']));
+    corps.push(h('p', { class: 'meta' }, [lienCompetition(e), coteFavori(e) ? ` · ${coteFavori(e)}` : e.ville_domicile ? ` · à ${e.ville_domicile}` : '']));
   } else {
     corps.push(h('div', { class: 'equipes' }, [
       h('p', { class: 'nom-coeur' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), coeur('comp:' + e.competition_id, e.competition)]),
@@ -152,26 +161,11 @@ export function ligneEvenement(e, { pour, caseJour, sport } = {}) {
     if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
   }
   corps.push(chainesCourtes(e.tv));
-  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEl, lienAgenda(e)]), h('div', { class: 'ligne-corps' }, corps)]);
+  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEvenement(e, sport), lienAgenda(e)]), h('div', { class: 'ligne-corps' }, corps)]);
 }
 
-/** Liste groupée par journée, avec un bandeau par jour. `ligne` dessine un événement. */
-export function parJours(evenements, ligne = (e) => ligneEvenement(e)) {
-  const groupes = new Map();
-  for (const e of evenements) {
-    const k = cleJour(jourAffiche(e));
-    if (!groupes.has(k)) groupes.set(k, []);
-    groupes.get(k).push(e);
-  }
-  return [...groupes.values()].map((evts) => {
-    const d = jourAffiche(evts[0]);
-    const auj = cleJour(d) === cleJour(ETAT.maintenant);
-    return h('section', { class: 'jour', 'aria-label': titreJour(d, ETAT.maintenant) }, [
-      h('h3', { class: 'bandeau' }, [titreJour(d, ETAT.maintenant), auj && evts.some((e) => e.statut !== 'termine' && !sansHeure(e.debut) && heure(date(e.debut)) >= '18') ? h('span', { class: 'etiquette', texte: 'Ce soir' }) : null]),
-      h('ul', { class: 'lignes' }, evts.map(ligne)),
-    ]);
-  });
-}
+/** Une liste continue : chaque ligne porte sa date (plus de bandeau par jour depuis l'étape 24). */
+export const listeLignes = (evenements, ligne = (e) => ligneEvenement(e)) => h('ul', { class: 'lignes' }, evenements.map(ligne));
 
 // ---- Forme : tuiles V / N / D ou places ----
 export function tuilesForme(forme) {
@@ -183,17 +177,17 @@ export function tuilesPlaces(rangs) {
     rangs.map((r) => h('span', { class: 'tuile ' + (r <= 3 ? 'tuile-V' : 'tuile-N'), 'aria-hidden': 'true', texte: rang(r) })));
 }
 
-/** Case de gauche d'un résultat : la date, ou le sport quand un bandeau donne déjà le jour. */
-const caseResultat = (e, sansJour) => h('div', { class: 'case case-petite' }, [
-  sansJour ? null : h('span', { class: 'case-txt', texte: jourCourt(date(e.debut), ETAT.maintenant) }),
-  h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, sansJour ? 22 : 18)),
+/** Case de gauche d'un résultat : la date et le sport. */
+const caseResultat = (e) => h('div', { class: 'case case-petite' }, [
+  h('span', { class: 'case-jour', texte: jourCourt(date(e.debut), ETAT.maintenant) }),
+  h('span', { class: 'case-sport', title: nomSport(e.sport) }, icone(e.sport, 18)),
 ]);
 
 /** Résultat d'un match : équipes et score en cases. */
-export function ligneScore(e, { sansJour, pour } = {}) {
+export function ligneScore(e, { pour } = {}) {
   const gagne = (a, b) => (a > b ? ' gagnant' : '');
   return h('li', { class: 'ligne' }, [
-    caseResultat(e, sansJour),
+    caseResultat(e),
     h('div', { class: 'ligne-corps' }, [
       pour ? h('p', { class: 'pour', texte: pour }) : null,
       h('div', { class: 'score' }, [
@@ -206,10 +200,10 @@ export function ligneScore(e, { sansJour, pour } = {}) {
 }
 
 /** Résultat d'une épreuve : podium en 3 cases puis « Français : … ». */
-export function ligneEpreuveResultat(e, { sansJour, pour } = {}) {
+export function ligneEpreuveResultat(e, { pour } = {}) {
   const r = e.resultat || { podium: [], francais: [] };
   return h('li', { class: 'ligne' }, [
-    caseResultat(e, sansJour),
+    caseResultat(e),
     h('div', { class: 'ligne-corps' }, [
       pour ? h('p', { class: 'pour', texte: pour }) : null,
       h('div', { class: 'equipes' }, h('p', { class: 'nom-coeur' }, [h('a', { href: lienFiche('epreuve', e.id), class: 'equipe', texte: e.nom }), coeur('comp:' + e.competition_id, e.competition)])),
