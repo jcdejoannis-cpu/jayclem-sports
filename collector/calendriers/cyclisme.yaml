@@ -5,6 +5,6 @@ epreuves:
   - {nom: Paris-Roubaix, competition_id: monuments, debut: "2027-04-11", ville: Roubaix, pays: FRA, date_a_confirmer: true}
   - {nom: Liège-Bastogne-Liège, competition_id: monuments, debut: "2027-04-25", ville: Liège, pays: BEL, date_a_confirmer: true}
   - {nom: Tour d'Italie, competition_id: grands_tours, debut: "2027-05-08", fin: "2027-05-30", pays: ITA, date_a_confirmer: true}
-  - {nom: Tour de France, competition_id: grands_tours, debut: "2027-07-03", fin: "2027-07-25", ville: Édimbourg, pays: GBR, date_a_confirmer: true}
+  - {nom: Tour de France, competition_id: grands_tours, debut: "2027-07-02", fin: "2027-07-25", ville: Édimbourg, pays: GBR}
   - {nom: Tour d'Espagne, competition_id: grands_tours, debut: "2027-08-21", fin: "2027-09-12", pays: ESP, date_a_confirmer: true}
-  - {nom: Championnats du monde sur route, competition_id: cyclisme_mondiaux, genre: mixte, debut: "2027-09-19", fin: "2027-09-26", ville: Haute-Savoie, pays: FRA, date_a_confirmer: true}
+  - {nom: Championnats du monde sur route, competition_id: cyclisme_mondiaux, genre: mixte, debut: "2027-08-29", fin: "2027-09-05", ville: Haute-Savoie, pays: FRA}  # courses élites (UCI : Mondiaux du 24/08 au 05/09)

@@ -24,6 +24,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -104,8 +105,22 @@ def genre_equipe(nom: str | None) -> str | None:
     return None
 
 
-def chaines_competition(diffuseurs: dict, comp_id: str) -> list[dict]:
-    return [dict(c) for c in diffuseurs.get(comp_id) or []]
+JOURS_SEMAINE = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+
+
+def chaines_evenement(diffuseurs: dict, comp_id: str, nom: str | None, debut: str) -> list[dict]:
+    """Chaînes d'un match ou d'une épreuve, d'après tv/broadcasters.yaml : une chaîne limitée à un jour (« jour ») ou à
+    certaines épreuves (« noms ») n'apparaît que là ; passé « jusqu_au », les droits redeviennent « à vérifier »."""
+    try:
+        quand = datetime.fromisoformat(str(debut).replace("Z", "+00:00"))
+    except ValueError:
+        return []  # date illisible : l'événement sera rejeté par validate.py
+    # Sans heure publiée (minuit pile) ou sans fuseau, le jour est déjà le bon
+    jour = quand.astimezone(ZoneInfo("Europe/Paris")) if quand.tzinfo and (quand.hour or quand.minute) else quand
+    return [{"chaine": c.get("chaine"), "acces": c.get("acces", "inconnu"), "url": c.get("url"), "partiel": c.get("partiel") is True,
+             "confirme": c.get("confirme") is True and f"{jour:%Y-%m-%d}" <= str(c.get("jusqu_au") or "")}
+            for c in diffuseurs.get(comp_id) or []
+            if c.get("jour") in (None, JOURS_SEMAINE[jour.weekday()]) and (not c.get("noms") or nom in c["noms"])]
 
 
 def hotes_autorises(diffuseurs: dict) -> set[str]:
@@ -237,8 +252,8 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                         brut["ville_exterieur"] = brut.get("ville_exterieur") or resolveur.ville(brut.get("exterieur"))
                         brut["genre"] = (genre_equipe(brut.get("domicile")) or genre_equipe(brut.get("exterieur"))
                                          or brut.get("genre") or comp.get("genre"))
-                    if not brut.get("tv"):
-                        brut["tv"] = chaines_competition(diffuseurs, comp["id"])
+                    # Toujours recalculées : un événement repris de la collecte précédente aurait sinon ses anciennes chaînes
+                    brut["tv"] = chaines_evenement(diffuseurs, comp["id"], brut.get("nom"), brut.get("debut"))
                     e = validate.evenement(brut, sites)
                 except validate.DonneeInvalide as exc:
                     rejets += 1

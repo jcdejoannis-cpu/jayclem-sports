@@ -210,7 +210,12 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.locator('.filtres-actifs').getByText('Femmes').count() === 1, 'le filtre choisi est rappelé en haut de la liste');
     await p.getByRole('button', { name: 'Effacer' }).click(); await attendre(p);
     ok(await p.locator('.filtres-actifs').count() === 0, '« Effacer » retire les filtres');
-    ok(await p.locator('.tv-note').count() === 1, '« Programme TV à vérifier » une seule fois par page');
+    ok(await p.locator('.tv-note').count() === 0 && await p.locator('.tv-courte').count() > 0, 'chaînes toutes confirmées : pas de « à vérifier »');
+    await p.goto(BASE + '#competition-monuments'); await attendre(p);
+    ok(await p.locator('.tv-note').count() === 1, '« Programme TV à vérifier » une seule fois par page, seulement si une chaîne n’est pas confirmée');
+    await p.goto(BASE + '#competition-cyclocross_cdm'); await attendre(p);
+    ok(await p.locator('.tv-courte').getByText('certaines courses').count() > 0, 'chaîne qui ne montre qu’une partie de la compétition : « certaines courses »');
+    await p.goto(BASE + '#agenda'); await attendre(p);
     // Étapes 24 et 31 : 4 onglets ; l'ancienne adresse de l'Accueil (encore celle des applis installées) ouvre l'Agenda
     await p.goto(BASE + '#accueil'); await attendre(p);
     ok((await p.locator('a.onglet').allTextContents()).map((t) => t.trim()).join('|') === 'Agenda|Programme|Résultats|Mes favoris', 'quatre onglets : Agenda, Programme, Résultats, Mes favoris');
@@ -853,7 +858,6 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#agenda'); await attendre(p); await afficher(p, 'Tous les sports');
     ok(await p.getByText('Frontignan Thau Handball N3').count() === 0, 'Agenda : un match amateur est caché par défaut');
     ok(await p.getByText('Gap Handball').count() > 0, 'Agenda : le match amateur de mon club favori reste affiché');
-    ok(await p.locator('.tv-note').count() > 0, 'Agenda : « Programme TV à vérifier » quand les chaînes ne sont pas confirmées');
     await filtrer(p, /amateurs : masqués/);
     ok(await p.getByText('Frontignan Thau Handball N3').count() > 0, 'le bouton « Championnats amateurs » les affiche');
     await p.goto(BASE + '#suivis'); await attendre(p);

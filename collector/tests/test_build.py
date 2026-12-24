@@ -48,10 +48,10 @@ def test_doublon_entre_sources_supprime():
 def test_plusieurs_chaines_avec_liens():
     d = construire()
     l1 = next(m for m in d["matchs"] if m["competition_id"] == "ligue1")
-    assert [c["chaine"] for c in l1["tv"]] == ["Ligue 1+", "beIN Sports"]
+    assert [c["chaine"] for c in l1["tv"]] == ["Ligue 1+"] and l1["tv"][0]["confirme"] is True
     assert all(c["url"].startswith("https://") for c in l1["tv"])
     magnus = next(m for m in d["matchs"] if m["competition_id"] == "magnus")
-    assert any(c["url"] is None for c in magnus["tv"])  # chaîne sans site : pas de lien
+    assert magnus["tv"][0]["chaine"] == "Magnus.tv"
 
 
 def test_matchs_a_venir_sans_limite_et_resultats_sur_6_mois():
@@ -171,7 +171,7 @@ def test_epreuves_de_toutes_les_sources():
     assert any(e["discipline"] == "biathlon_relais_mixte" and e["genre"] == "mixte" for e in bornand)
     roubaix = next(e for e in epreuves if e["nom"] == "Paris-Roubaix")
     assert roubaix["date_confirmee"] is False and roubaix["en_france"]
-    assert [c["chaine"] for c in roubaix["tv"]] == ["France TV", "Eurosport"]
+    assert [c["chaine"] for c in roubaix["tv"]] == ["Eurosport", "France TV"]
 
 
 def test_epreuve_ancienne_ecartee_mais_longue_epreuve_gardee_jusqu_a_sa_fin():

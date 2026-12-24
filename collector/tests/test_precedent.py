@@ -85,7 +85,8 @@ def test_source_de_secours_trop_maigre_completee(tmp_path):
     fichier = dossier / "sports" / "hockey.json"
     data = json.loads(fichier.read_text())
     modele = next(e for e in data["evenements"] if e["competition_id"] == "magnus" and e["statut"] == "a_venir")
-    anciens = [{**modele, "id": f"ffhg:{i}", "source": "ffhg", "debut": f"2027-01-{i:02d}T19:00:00Z"} for i in range(1, 21)]
+    anciens = [{**modele, "id": f"ffhg:{i}", "source": "ffhg", "debut": f"2027-01-{i:02d}T19:00:00Z",
+                "tv": [{"chaine": "Ancienne chaîne", "acces": "gratuit", "url": None}]} for i in range(1, 21)]
     data["evenements"] += anciens
     fichier.write_text(json.dumps(data))
     classement = {"competition_id": "magnus", "saison": "2026-2027", "source": "ffhg",
@@ -95,6 +96,7 @@ def test_source_de_secours_trop_maigre_completee(tmp_path):
     d = construire([PrincipaleEnPanne(hors_ligne=True, fixtures=fixtures), TheSportsDB(hors_ligne=True, fixtures=fixtures), Precedent(dossier), Calendrier()])
     magnus = [m for m in d["matchs"] if m["competition_id"] == "magnus"]
     assert {e["id"] for e in anciens} <= {m["id"] for m in magnus}              # rien n'est perdu
+    assert not any(c["chaine"] == "Ancienne chaîne" for m in magnus for c in m["tv"])  # chaînes remises à jour
     assert any(m["source"] == "thesportsdb" for m in magnus)                     # les matchs frais du secours sont gardés
     assert len({(m["debut"][:10], m["domicile"]) for m in magnus}) == len(magnus)  # sans doublon
     assert d["classements"]["magnus"]["tableaux"][0]["lignes"][0]["nom"] == "Dragons de Rouen"

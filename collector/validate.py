@@ -157,6 +157,7 @@ def chaines(tv, hotes_autorises: set[str] | None = None) -> list[dict]:
             "acces": enum(c.get("acces", "inconnu"), ACCES_TV, "tv.acces"),
             "url": url,
             "confirme": c.get("confirme") is True,
+            "partiel": c.get("partiel") is True,  # la chaîne ne montre qu'une partie de la compétition
         })
     return propres
 
