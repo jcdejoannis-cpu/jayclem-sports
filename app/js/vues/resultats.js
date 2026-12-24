@@ -1,10 +1,11 @@
 // Résultats : ce qui est passé, présenté comme l'Agenda.
-//   « Mes favoris » (par défaut) : tous les résultats de mes favoris, du plus récent au plus ancien, un mois à la fois ;
+//   « Mes favoris » (par défaut) : un petit classement par compétition de mes équipes, puis tous les résultats de mes favoris, du plus récent au plus ancien, un mois à la fois ;
 //   un sport ou tous mes sports : la dernière journée de chaque compétition, avec un lien vers sa fiche pour tout voir.
 import { h, icone, date, cleMois, nomMois } from '../outils.js';
 import { ETAT, tousLesEvenements, estResultat, competition, nomSuivi } from '../modele.js';
 import { ligneScore, ligneEpreuveResultat, listeLignes, coeur, vide, lienFiche } from '../composants.js';
-import { F, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
+import { classementsCourts } from './classements.js';
+import { F, boutonAutre, enTete, vueCourante, garder, pourFavori, invitation, rienDansTout, favoriChoisi, dansMesFavoris, nombreDeMois, lienFicheChoisie, autresFavoris } from './filtres.js';
 
 const NB_PAR_COMPETITION = 3;
 
@@ -13,7 +14,8 @@ const ligneResultat = (e, options) => (e.type === 'match' ? ligneScore(e, option
 function mesResultats(ctx) {
   const evts = tousLesEvenements().filter((e) => estResultat(e) && dansMesFavoris(e)).reverse();
   const seul = favoriChoisi();
-  if (!evts.length) return vide(!ETAT.parSport.size ? 'Chargement des résultats…' : `Pas de résultat sur les 6 derniers mois : ${seul ? nomSuivi(seul) : 'vos favoris'}.`, lienFicheChoisie());
+  const classements = classementsCourts(ctx, seul ? [seul] : ctx.prefs.suivis);
+  if (!evts.length) return h('div', {}, [classements, vide(!ETAT.parSport.size ? 'Chargement des résultats…' : `Pas de résultat sur les 6 derniers mois : ${seul ? nomSuivi(seul) : 'vos favoris'}.`, lienFicheChoisie())]);
   const moisDe = (e) => cleMois(date(e.debut));
   const mois = [...new Set(evts.map(moisDe))];
   const nbMois = nombreDeMois(evts, mois, moisDe, F.mois.resultats);
@@ -22,6 +24,8 @@ function mesResultats(ctx) {
   const libelle = suivant ? nomMois(date(suivant.debut)) : '';
   const montres = evts.filter((e) => visibles.has(moisDe(e)));
   return h('div', {}, [
+    classements,
+    classements ? h('h2', { class: 'titre-liste titre-resultats', texte: 'Derniers résultats' }) : null,
     listeLignes(montres, (e) => ligneResultat(e, { pour: pourFavori(e) })),
     autresFavoris(ctx, evts, montres, (e) => ligneResultat(e, { pour: pourFavori(e) }),
       { titre: 'Avant, pour vos autres favoris', sans: 'Pas de résultat publié sur les 6 derniers mois' }),
@@ -52,15 +56,15 @@ function parCompetition(ctx) {
       h('div', { class: 'tete-competition' }, [h('h3', { class: 'titre-liste' }, h('a', { href: lienFiche('competition', id), texte: nom })), coeur('comp:' + id, nom)]),
       h('ul', { class: 'lignes' }, montres.map((e) => ligneResultat(e))),
       h('a', { href: lienFiche('competition', id), class: 'lien-suite' },
-        [journee.length > montres.length ? `Voir les ${journee.length - montres.length} autres et tous les résultats` : 'Tous les résultats et le classement', icone('suite', 16)]),
+        [journee.length > montres.length ? `Voir les ${journee.length - montres.length} autres et tous les résultats` : c && c.classement ? 'Tous les résultats et le classement' : 'Tous les résultats', icone('suite', 16)]),
     ]);
   }));
 }
 
 export function rendre(ctx) {
   const filtres = enTete(ctx, { avecLieu: false });
-  if (vueCourante(ctx) === 'favoris') return { titre: 'Résultats', filtres, contenu: mesResultats(ctx) };
-  return { titre: 'Résultats', filtres, contenu: h('div', {}, [
+  if (vueCourante(ctx) === 'favoris') return { titre: 'Résultats', bouton: boutonAutre(ctx), filtres, contenu: mesResultats(ctx) };
+  return { titre: 'Résultats', bouton: boutonAutre(ctx), filtres, contenu: h('div', {}, [
     invitation(ctx),
     h('p', { class: 'aide marge', texte: 'La dernière journée de chaque compétition. Touchez une compétition pour tout voir.' }),
     parCompetition(ctx),

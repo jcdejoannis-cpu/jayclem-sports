@@ -30,11 +30,13 @@ PARIS = ZoneInfo("Europe/Paris")
 MAX_PHASES = 12
 PAR_PAGE = 1000
 MAX_EQUIPES_CLASSEMENT = 60
+MAX_TABLEAUX = 6             # tableaux gardés par compétition
 
 # Noms déjà utilisés dans l'appli (TheSportsDB) : les suivis existants gardent le même identifiant.
 NOMS = {
     "Anglet Hormadi": "Hormadi Anglet",
     "Pionniers de Chamonix": "Pionniers de Chamonix Mont-Blanc",
+    "Tou": "Tours",  # abrégé dans les matchs, en entier dans le classement
 }
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$")
 
@@ -133,7 +135,8 @@ class FFHG(Fournisseur):
         if ident in self._noms:
             return self._noms[ident]
         brut = complet or court
-        return joli_nom(brut) if brut else None
+        nom = joli_nom(brut) if brut else None
+        return NOMS.get(nom, nom)
 
     def _match(self, r: dict, competition: dict) -> dict | None:
         ident = _entier(r.get("id"))
@@ -184,29 +187,49 @@ class FFHG(Fournisseur):
 
     # --- Classement -------------------------------------------------------------
     def classements(self, competition: dict) -> dict | None:
-        """Classement de la dernière phase lue qui en publie un (saison régulière en cours, en général)."""
+        """Classement de chaque phase de la dernière saison qui en publie un (ex. poules A et B). Une phase plus récente
+        entre les mêmes équipes (ex. poule de maintien) passe avant la précédente."""
         phases = self._phases.get(competition["id"]) or []
-        for phase_id, titre, saison in reversed(phases):
+        tableaux: list[dict] = []
+        saison = phases[-1][2] if phases else None
+        echecs = 0
+        for phase_id, titre, annee in reversed(phases):
+            if annee != saison and tableaux:
+                break
             try:
-                data = self._get("get_classementsphase", phase_id=phase_id)
+                nouveaux = self._tableaux_phase(phase_id, titre)
             except SourceIndisponible:
+                echecs += 1
                 continue
-            positions = (data or {}).get("positions") if isinstance(data, dict) else None
-            if not positions:
+            if not nouveaux:
                 continue
-            lignes = []
-            for p in positions[:MAX_EQUIPES_CLASSEMENT]:
-                if not isinstance(p, dict):
-                    continue
-                equipe = p.get("equipe") if isinstance(p.get("equipe"), dict) else {}
-                nom = self._noms.get(_entier(equipe.get("id"))) or (
-                    joli_nom(str(equipe.get("nom_court"))) if equipe.get("nom_court") else None)
-                v = sum(_entier(p.get(k)) or 0 for k in ("nombre_victoire", "nombre_vprl"))
-                d = sum(_entier(p.get(k)) or 0 for k in ("nombre_defaite", "nombre_dprl"))
-                if nom and _entier(p.get("position")) and _entier(p.get("nombre_point")) is not None:
-                    lignes.append({"rang": _entier(p["position"]), "nom": nom, "nation": None,
-                                   "equipe": f"{v} V · {d} D", "points": _entier(p["nombre_point"])})
-            if lignes:
-                return {"competition_id": competition["id"], "saison": saison,
-                        "tableaux": [{"titre": titre, "lignes": lignes}]}
-        return None
+            saison = annee
+            deja = {l["nom"] for t in tableaux for l in t["lignes"]}
+            place = len(tableaux) if deja & {l["nom"] for t in nouveaux for l in t["lignes"]} else 0
+            tableaux[place:place] = nouveaux
+        if echecs and not tableaux:
+            raise SourceIndisponible(f"{self.nom} : classement de {competition['id']} indisponible")
+        return {"competition_id": competition["id"], "saison": saison, "tableaux": tableaux[:MAX_TABLEAUX]} if tableaux else None
+
+    def _tableaux_phase(self, phase_id: int, titre: str) -> list[dict]:
+        """Un tableau par poule : la fédération renvoie un classement seul, ou une liste quand la phase a plusieurs poules."""
+        data = self._get("get_classementsphase", phase_id=phase_id)
+        poules = [self._lignes(p.get("positions")) for p in (data if isinstance(data, list) else [data]) if isinstance(p, dict)]
+        poules = [lignes for lignes in poules if lignes]
+        return [{"titre": titre if len(poules) == 1 else f"{titre[:50]}, poule {n}", "lignes": lignes} for n, lignes in enumerate(poules, 1)]
+
+    def _lignes(self, positions) -> list[dict]:
+        lignes = []
+        for p in positions[:MAX_EQUIPES_CLASSEMENT] if isinstance(positions, list) else []:
+            if not isinstance(p, dict):
+                return []
+            equipe = p.get("equipe") if isinstance(p.get("equipe"), dict) else {}
+            nom = self._noms.get(_entier(equipe.get("id"))) or (
+                joli_nom(str(equipe.get("nom_court"))) if equipe.get("nom_court") else None)
+            v = sum(_entier(p.get(k)) or 0 for k in ("nombre_victoire", "nombre_vprl"))
+            d = sum(_entier(p.get(k)) or 0 for k in ("nombre_defaite", "nombre_dprl"))
+            if not nom or not _entier(p.get("position")) or _entier(p.get("nombre_point")) is None:
+                return []  # une ligne illisible : pas de classement plutôt qu'un classement à trous
+            lignes.append({"rang": _entier(p["position"]), "nom": nom, "nation": None, "joues": v + d,
+                           "equipe": f"{v} V · {d} D", "points": _entier(p["nombre_point"])})
+        return lignes if any(l["joues"] for l in lignes) else []

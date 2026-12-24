@@ -142,6 +142,7 @@ class FFHB(Fournisseur):
         self._pages: dict[str, tuple[str, str]] = {}
         self._saison: str | None = None
         self.sans_date = 0
+        self._tableaux: dict[str, list[dict]] = {}  # compétition -> un tableau de classement par poule lue
         # Fournis par build.construire() : ville d'une équipe d'après son nom, villes connues, réglages.
         self.ville_de = lambda nom: None
         self.villes: list[dict] = []
@@ -218,6 +219,7 @@ class FFHB(Fournisseur):
             poules = self._poules_locales(page, poules, competition["id"])
         evenements: list[dict] = []
         self.sans_date = 0
+        self._tableaux[competition["id"]] = []
         for poule in poules[:MAX_POULES]:
             evenements += self._matchs_poule(base, poule, competition)
         if self.sans_date:
@@ -238,16 +240,49 @@ class FFHB(Fournisseur):
         journees = liste(poule.get("journees"))
         numeros = sorted({int(j["journee_numero"]) for j in journees
                           if isinstance(j, dict) and str(j.get("journee_numero", "")).isdigit()})
-        resultat = []
+        resultat, tableau = [], None
         for numero in numeros[:MAX_JOURNEES]:
             chemin = f"{base}poule-{poule['ext_pouleId']}/journee-{numero}/"
-            liste_rencontres = (blocs(self._page(chemin)[0]).get("competitions---rencontre-list") or [{}])[0]
+            page = blocs(self._page(chemin)[0])
+            liste_rencontres = (page.get("competitions---rencontre-list") or [{}])[0]
+            tableau = tableau or self._tableau(page, poule)  # la page de chaque journée porte aussi le classement actuel de la poule
             for r in liste(liste_rencontres.get("rencontres")):
                 if isinstance(r, dict):
                     match = self._match(r, competition)
                     if match:
                         resultat.append(match)
+        if tableau:
+            self._tableaux[competition["id"]].append(tableau)
         return resultat
+
+    # --- Classement ----------------------------------------------------------
+    @staticmethod
+    def _tableau(page: dict, poule: dict) -> dict | None:
+        """Classement d'une poule ; None si personne n'a joué ou si le bloc ne concerne pas cette poule."""
+        lignes = []
+        bloc = (page.get("competitions---mini-classement-or-ads") or [{}])[0]
+        for l in liste(bloc.get("classements")):
+            if not isinstance(l, dict) or str(l.get("pouleId")) != str(poule.get("id")):
+                return None
+            rang, points, v, n, d = (_score(l.get(k)) for k in ("place", "point", "gagne", "nul", "perdu"))
+            nom = joli_nom(str(l.get("equipe_libelle") or ""))
+            if not nom or None in (rang, points, v, n, d):
+                return None  # une ligne illisible : pas de classement plutôt qu'un classement à trous
+            lignes.append({"rang": rang, "nom": nom, "nation": None, "equipe": f"{v} V · {n} N · {d} D",
+                           "joues": _score(l.get("joue")) or v + n + d, "points": points})
+        if not any(l["joues"] for l in lignes):
+            return None
+        titre = re.sub(r"\s+", " ", str(poule.get("libelle") or "")).strip()
+        return {"titre": titre.capitalize()[:60] if re.match(r"(?i)poule\b", titre) else "Saison régulière",
+                "lignes": sorted(lignes, key=lambda l: l["rang"])}
+
+    def classements(self, competition: dict) -> dict | None:
+        """Classement de chaque poule lue par evenements() : aucune page de plus n'est demandée au site."""
+        tableaux = self._tableaux.get(competition["id"])
+        if not tableaux:
+            return None
+        m = re.match(r"saison-(\d{4}-\d{4})", self.saison())
+        return {"competition_id": competition["id"], "saison": m.group(1), "tableaux": tableaux}
 
     def _match(self, r: dict, competition: dict) -> dict | None:
         dom, ext = str(r.get("equipe1Libelle") or ""), str(r.get("equipe2Libelle") or "")

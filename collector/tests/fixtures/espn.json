@@ -22,14 +22,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Vannes"
+         "displayName": "Vannes",
+         "id": "90001"
         },
         "score": "38"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Bayonne"
+         "displayName": "Bayonne",
+         "id": "90002"
         },
         "score": "22"
        }
@@ -57,14 +59,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Castres Olympique"
+         "displayName": "Castres Olympique",
+         "id": "90003"
         },
         "score": "18"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Lyon"
+         "displayName": "Lyon",
+         "id": "90004"
         },
         "score": "20"
        }
@@ -92,14 +96,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Pau"
+         "displayName": "Pau",
+         "id": "90005"
         },
         "score": "45"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Stade Francais Paris"
+         "displayName": "Stade Francais Paris",
+         "id": "90006"
         },
         "score": "9"
        }
@@ -127,14 +133,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Toulon"
+         "displayName": "Toulon",
+         "id": "90007"
         },
         "score": "20"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Bordeaux Begles"
+         "displayName": "Bordeaux Begles",
+         "id": "90008"
         },
         "score": "6"
        }
@@ -162,14 +170,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Lyon"
+         "displayName": "Lyon",
+         "id": "90004"
         },
         "score": "0"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Toulon"
+         "displayName": "Toulon",
+         "id": "90007"
         },
         "score": "0"
        }
@@ -197,14 +207,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "La Rochelle"
+         "displayName": "La Rochelle",
+         "id": "90009"
         },
         "score": "0"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Pau"
+         "displayName": "Pau",
+         "id": "90005"
         },
         "score": "0"
        }
@@ -232,14 +244,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Bordeaux Begles"
+         "displayName": "Bordeaux Begles",
+         "id": "90008"
         },
         "score": "0"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Perpignan"
+         "displayName": "Perpignan",
+         "id": "90010"
         },
         "score": "0"
        }
@@ -267,14 +281,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Clermont Auvergne"
+         "displayName": "Clermont Auvergne",
+         "id": "90011"
         },
         "score": "0"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Vannes"
+         "displayName": "Vannes",
+         "id": "90001"
         },
         "score": "0"
        }
@@ -302,14 +318,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "Lyon"
+         "displayName": "Lyon",
+         "id": "90004"
         },
         "score": "0"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Racing 92"
+         "displayName": "Racing 92",
+         "id": "90012"
         },
         "score": "0"
        }
@@ -337,14 +355,16 @@
        {
         "homeAway": "home",
         "team": {
-         "displayName": "<script>alert(1)</script>"
+         "displayName": "<script>alert(1)</script>",
+         "id": "90013"
         },
         "score": "0"
        },
        {
         "homeAway": "away",
         "team": {
-         "displayName": "Racing 92"
+         "displayName": "Racing 92",
+         "id": "90012"
         },
         "score": "0"
        }
@@ -1121,6 +1141,961 @@
     ]
    },
    "n'importe quoi"
+  ]
+ },
+ "espn:rugby/270559:classement-central": {
+  "id": "0",
+  "name": "overall",
+  "standings": [
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90005?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 1.0
+       },
+       {
+        "name": "points",
+        "value": 40.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 9.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 2.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90002?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 3.0
+       },
+       {
+        "name": "points",
+        "value": 36.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 7.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 4.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90008?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 4.0
+       },
+       {
+        "name": "points",
+        "value": 34.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 6.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 5.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90003?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 5.0
+       },
+       {
+        "name": "points",
+        "value": 32.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 5.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 6.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90011?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 6.0
+       },
+       {
+        "name": "points",
+        "value": 30.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 4.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 7.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90009?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 7.0
+       },
+       {
+        "name": "points",
+        "value": 28.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 3.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 8.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90004?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 8.0
+       },
+       {
+        "name": "points",
+        "value": 26.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 2.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 9.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90010?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 9.0
+       },
+       {
+        "name": "points",
+        "value": 24.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 1.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 10.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90012?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 10.0
+       },
+       {
+        "name": "points",
+        "value": 22.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 0.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 11.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90006?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 11.0
+       },
+       {
+        "name": "points",
+        "value": 20.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 0.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 11.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90007?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 12.0
+       },
+       {
+        "name": "points",
+        "value": 18.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 0.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 11.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "team": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/rugby/leagues/270559/seasons/2027/teams/90001?lang=en"
+    },
+    "records": [
+     {
+      "name": "overall",
+      "stats": [
+       {
+        "name": "rank",
+        "value": 13.0
+       },
+       {
+        "name": "points",
+        "value": 16.0
+       },
+       {
+        "name": "gamesWon",
+        "value": 0.0
+       },
+       {
+        "name": "gamesDrawn",
+        "value": 0.0
+       },
+       {
+        "name": "gamesLost",
+        "value": 11.0
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "espn:rugby/271937:classement": {
+  "children": [
+   {
+    "name": "Pool 1",
+    "standings": {
+     "seasonDisplayName": "2026-27",
+     "entries": [
+      {
+       "team": {
+        "displayName": "Leinster"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 1.0
+        },
+        {
+         "name": "points",
+         "value": 10.0
+        },
+        {
+         "name": "gamesWon",
+         "value": 2.0
+        },
+        {
+         "name": "gamesDrawn",
+         "value": 0.0
+        },
+        {
+         "name": "gamesLost",
+         "value": 0.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Saracens"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 2.0
+        },
+        {
+         "name": "points",
+         "value": 0.0
+        },
+        {
+         "name": "gamesWon",
+         "value": 0.0
+        },
+        {
+         "name": "gamesDrawn",
+         "value": 0.0
+        },
+        {
+         "name": "gamesLost",
+         "value": 2.0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "Pool 2",
+    "standings": {
+     "seasonDisplayName": "2026-27",
+     "entries": [
+      {
+       "team": {
+        "displayName": "Munster"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 1.0
+        },
+        {
+         "name": "points",
+         "value": 10.0
+        },
+        {
+         "name": "gamesWon",
+         "value": 2.0
+        },
+        {
+         "name": "gamesDrawn",
+         "value": 0.0
+        },
+        {
+         "name": "gamesLost",
+         "value": 0.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Pau"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 2.0
+        },
+        {
+         "name": "points",
+         "value": 5.0
+        },
+        {
+         "name": "gamesWon",
+         "value": 1.0
+        },
+        {
+         "name": "gamesDrawn",
+         "value": 0.0
+        },
+        {
+         "name": "gamesLost",
+         "value": 1.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Bulls"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 3.0
+        },
+        {
+         "name": "points",
+         "value": 0.0
+        },
+        {
+         "name": "gamesWon",
+         "value": 0.0
+        },
+        {
+         "name": "gamesDrawn",
+         "value": 0.0
+        },
+        {
+         "name": "gamesLost",
+         "value": 2.0
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "espn:soccer/uefa.champions:classement": {
+  "children": [
+   {
+    "name": "League Phase",
+    "standings": {
+     "seasonDisplayName": "2026-27 UEFA Champions League",
+     "entries": [
+      {
+       "team": {
+        "displayName": "Arsenal"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 1.0
+        },
+        {
+         "name": "points",
+         "value": 18.0
+        },
+        {
+         "name": "wins",
+         "value": 6.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 0.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Real Madrid"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 2.0
+        },
+        {
+         "name": "points",
+         "value": 15.0
+        },
+        {
+         "name": "wins",
+         "value": 5.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 1.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Bayern Munich"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 3.0
+        },
+        {
+         "name": "points",
+         "value": 12.0
+        },
+        {
+         "name": "wins",
+         "value": 4.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 2.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Paris Saint-Germain"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 4.0
+        },
+        {
+         "name": "points",
+         "value": 9.0
+        },
+        {
+         "name": "wins",
+         "value": 3.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 3.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Internazionale"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 5.0
+        },
+        {
+         "name": "points",
+         "value": 6.0
+        },
+        {
+         "name": "wins",
+         "value": 2.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 4.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "AS Monaco"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 6.0
+        },
+        {
+         "name": "points",
+         "value": 3.0
+        },
+        {
+         "name": "wins",
+         "value": 1.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 5.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Benfica"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 7.0
+        },
+        {
+         "name": "points",
+         "value": 0.0
+        },
+        {
+         "name": "wins",
+         "value": 0.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 6.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Celtic"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 8.0
+        },
+        {
+         "name": "points",
+         "value": 0.0
+        },
+        {
+         "name": "wins",
+         "value": 0.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 6.0
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "espn:soccer/uefa.nations:classement": {
+  "children": [
+   {
+    "name": "Group A1",
+    "standings": {
+     "seasonDisplayName": "2026-27 UEFA Nations League",
+     "entries": [
+      {
+       "team": {
+        "displayName": "France"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 1.0
+        },
+        {
+         "name": "points",
+         "value": 13.0
+        },
+        {
+         "name": "wins",
+         "value": 4.0
+        },
+        {
+         "name": "ties",
+         "value": 1.0
+        },
+        {
+         "name": "losses",
+         "value": 1.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Italy"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 2.0
+        },
+        {
+         "name": "points",
+         "value": 10.0
+        },
+        {
+         "name": "wins",
+         "value": 3.0
+        },
+        {
+         "name": "ties",
+         "value": 1.0
+        },
+        {
+         "name": "losses",
+         "value": 2.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Belgium"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 3.0
+        },
+        {
+         "name": "points",
+         "value": 6.0
+        },
+        {
+         "name": "wins",
+         "value": 2.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 4.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Türkiye"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 4.0
+        },
+        {
+         "name": "points",
+         "value": 3.0
+        },
+        {
+         "name": "wins",
+         "value": 1.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 5.0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "name": "Group A2",
+    "standings": {
+     "seasonDisplayName": "2026-27 UEFA Nations League",
+     "entries": [
+      {
+       "team": {
+        "displayName": "Spain"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 1.0
+        },
+        {
+         "name": "points",
+         "value": 15.0
+        },
+        {
+         "name": "wins",
+         "value": 5.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 1.0
+        }
+       ]
+      },
+      {
+       "team": {
+        "displayName": "Germany"
+       },
+       "stats": [
+        {
+         "name": "rank",
+         "value": 2.0
+        },
+        {
+         "name": "points",
+         "value": 6.0
+        },
+        {
+         "name": "wins",
+         "value": 2.0
+        },
+        {
+         "name": "ties",
+         "value": 0.0
+        },
+        {
+         "name": "losses",
+         "value": 4.0
+        }
+       ]
+      }
+     ]
+    }
+   }
   ]
  }
 }

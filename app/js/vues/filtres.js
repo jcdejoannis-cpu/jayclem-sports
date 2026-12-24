@@ -1,5 +1,5 @@
-// Haut de l'Agenda et des Résultats : une seule rangée. « Mes favoris », puis un bouton par favori, et « + » pour voir autre chose
-// (un sport, tous mes sports, ou ajouter un favori). Le choix est commun aux deux onglets. « Filtrer » n'apparaît que hors des favoris.
+// Haut de l'Agenda et des Résultats : une seule rangée (« Mes favoris », puis un bouton par favori), et « + » à côté du titre pour voir
+// autre chose (un sport, tous mes sports, ou ajouter un favori). Le choix est commun aux deux onglets. « Filtrer » n'apparaît que hors des favoris.
 import { h, icone } from '../outils.js';
 import { ETAT, sport, nomCourtSport, nomLongSport, estEquipe, concerne, familles, amateurUtile, tousLesEvenements,
   suivisDe, nomSuivi, nomCourtSuivi, suiviConnu, sportDuSuivi, estEdf, personnes, idAthlete, rang } from '../modele.js';
@@ -79,7 +79,7 @@ function sportChoisi() {
   return fa ? { nom: fa.nom, ico: fa.icone } : { nom: nomLongSport(F.sport), ico: F.sport };
 }
 
-/** La rangée du haut : ce qu'on regarde est toujours en couleur, et « + » reste visible à droite. */
+/** La rangée du haut : ce qu'on regarde est toujours en couleur. */
 export function enTete(ctx, { avecLieu }) {
   const vue = vueCourante(ctx);
   const aDesFavoris = ctx.prefs.suivis.length > 0;
@@ -111,12 +111,14 @@ export function enTete(ctx, { avecLieu }) {
   });
   const actifs = vue === 'sports' ? filtresActifs(avecLieu) : [];
   return h('div', { class: 'filtres' }, [
-    h('div', { class: 'rangee' }, [rangee,
-      h('button', { type: 'button', class: 'bouton-autre', 'aria-haspopup': 'dialog', 'aria-label': 'Voir autre chose', onclick: () => voirAutreChose(ctx) }, icone('plus', 22))]),
+    h('div', { class: 'rangee' }, rangee),
     actifs.length ? h('p', { class: 'filtres-actifs' }, [h('span', { texte: actifs.join(' · ') }),
       h('button', { type: 'button', class: 'lien-effacer', onclick: () => { Object.assign(F, SANS_FILTRE); ctx.rendre(); }, texte: 'Effacer' })]) : null,
   ]);
 }
+
+/** « + », tout en haut à côté du thème, dans l'Agenda et les Résultats. */
+export const boutonAutre = (ctx) => h('button', { type: 'button', class: 'bouton-icone cadre bouton-autre', 'aria-haspopup': 'dialog', 'aria-label': 'Voir autre chose', onclick: () => voirAutreChose(ctx) }, icone('plus', 22));
 
 /** « + » : un sport, plusieurs sports à la fois, ou un nouveau favori. */
 function voirAutreChose(ctx) {

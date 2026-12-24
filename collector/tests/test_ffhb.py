@@ -128,3 +128,31 @@ def test_club_ville_ou_sport_inconnus_refuses():
         validate.club(_club(sport="curling"), VILLES)
     clubs = build.clubs_valides([_club(ville="Atlantis"), _club()], [{"nom": "Gap"}])
     assert [c["nom"] for c in clubs] == ["Gap Handball"]  # le club invalide est écarté, les autres restent
+
+
+def test_classement_de_la_poule_sans_page_de_plus():
+    d = construire()
+    tableaux = d["classements"]["n3m_hand"]["tableaux"]
+    assert [t["titre"] for t in tableaux] == ["Poule 8"] and d["classements"]["n3m_hand"]["saison"] == "2026-2027"
+    gap = [l for l in tableaux[0]["lignes"] if l["nom"] == "Gap Handball"][0]
+    assert (gap["rang"], gap["points"], gap["joues"], gap["equipe"]) == (8, 20, 10, "5 V · 0 N · 5 D")
+    assert "starligue" not in d["classements"]   # pas de bloc classement dans la page : rien, et la collecte continue
+
+
+def test_classement_illisible_ou_d_une_autre_poule_ignore():
+    ligne = {"pouleId": "7", "place": "1", "point": "3", "joue": "1", "gagne": "1", "nul": "0", "perdu": "0", "equipe_libelle": "GAP HANDBALL"}
+    page = lambda *l: {"competitions---mini-classement-or-ads": [{"classements": list(l)}]}
+    poule = {"id": "7", "libelle": "POULE 2"}
+    assert FFHB._tableau(page(ligne), poule)["titre"] == "Poule 2"
+    assert FFHB._tableau(page(ligne), {"id": "8"}) is None
+    assert FFHB._tableau(page(ligne, dict(ligne, point="?")), poule) is None        # une ligne illisible : pas de classement à trous
+    assert FFHB._tableau(page(dict(ligne, joue="0", gagne="0")), poule) is None      # championnat pas commencé
+    assert FFHB._tableau({}, poule) is None
+
+
+def test_reserve_renommee_aussi_dans_le_classement():
+    def match(comp):
+        return {"type": "match", "source": "ffhb", "sport": "hand", "genre": "hommes", "competition_id": comp, "domicile": "Gap Handball", "exterieur": "Autre " + comp}
+    classements = {c: {"tableaux": [{"lignes": [{"nom": "Gap Handball"}, {"nom": "Autre"}]}]} for c in ("haut", "bas")}
+    build.numeroter_reserves([match("haut"), match("bas")], [{"id": "haut"}, {"id": "bas"}], classements)
+    assert [classements[c]["tableaux"][0]["lignes"][0]["nom"] for c in ("haut", "bas")] == ["Gap Handball", "Gap Handball 2"]

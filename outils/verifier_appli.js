@@ -339,7 +339,8 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#agenda'); await attendre(p);
     const plus = p.getByRole('button', { name: 'Voir autre chose', exact: true });
     const dansEcran = () => plus.evaluate((b) => { const x = b.getBoundingClientRect(); return x.left >= 0 && x.right <= innerWidth && x.width >= 44 && x.height >= 44; });
-    ok(await dansEcran(), '« + » visible à droite, assez grand pour le doigt');
+    ok(await dansEcran(), '« + » visible en haut, assez grand pour le doigt');
+    ok(await p.evaluate(() => { const [a, b] = document.querySelectorAll('.entete-boutons button'); const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return a.classList.contains('bouton-autre') && Math.abs(x.top - y.top) < 1 && y.left - x.right > 0 && y.left - x.right < 16; }), '« + » juste à côté du choix sombre / clair');
     await p.locator('.rangee .puces').evaluate((x) => { x.scrollLeft = 9999; }); await p.waitForTimeout(100);
     ok(await dansEcran(), '« + » reste en place quand on fait défiler les favoris');
     await voir(p, 'Football');
@@ -559,7 +560,7 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await cartes.filter({ hasText: 'Camille Roussel' }).locator('.tuile').count() > 0, 'Mes favoris : la forme de l’athlète favorite (places des dernières courses)');
     await cartes.filter({ hasText: 'Rapaces' }).locator('a').click(); await attendre(p);
     ok(decodeURIComponent(new URL(p.url()).hash) === '#equipe-hockey:rapaces-de-gap' && await p.locator('h1').textContent() === 'Rapaces de Gap', 'toucher une carte ouvre la fiche du favori');
-    ok(await p.getByRole('link', { name: /^Classement : / }).count() > 0, 'fiche équipe : lien vers le classement de sa compétition');
+    ok(await p.locator('.carte-classement tr.mien').filter({ hasText: 'Rapaces de Gap' }).count() === 1, 'fiche équipe : petit classement de sa compétition, l’équipe en couleur');
     for (const [lien, titre] of [['favori-hockey:rapaces-de-gap', 'Rapaces de Gap'], ['favori-biathlon:camille-roussel', 'Camille Roussel'], ['favori-tous', 'Mes favoris']]) {
       await p.goto(BASE + '#' + lien); await attendre(p);
       ok(await p.locator('h1').textContent() === titre, `ancien lien partagé #${lien} : mène à « ${titre} »`);
@@ -609,6 +610,69 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await vide.goto(BASE + '#resultats'); await attendre(vide);
     ok(await vide.locator('.bloc-competition').count() > 0, 'sans favori : Résultats s’ouvre sur « Tous mes sports », pas sur une page vide');
     await vide.context().close();
+  }
+
+  console.log('6 undecies. Classements : petit classement dans les Résultats, classement complet dans la fiche');
+  {
+    const suivis = ['hockey:rapaces-de-gap', 'hockey:dragons-de-rouen', 'rugby:section-paloise', 'hand:gap-handball', 'comp:f1', 'comp:motogp'];
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, sports: ['hockey', 'rugby', 'hand', 'f1', 'moto'], suivis });
+    const favori = async (id) => { await p.locator(`.rangee [data-favori="${id}"]`).click(); await attendre(p); };
+    const cartes = p.locator('.carte-classement');
+    const titres = async () => (await cartes.locator('h2').allTextContents()).join('|');
+    await p.goto(BASE + '#resultats'); await attendre(p); await attendre(p);
+    ok(await titres() === 'Ligue Magnus|Top 14|Champions Cup · Poule 2|Nationale 3 masculine|Championnat du monde de F1 · Pilotes', `Mes favoris : un petit classement par compétition (${await titres()})`);
+    ok(await cartes.first().locator('tr.mien').count() === 2, 'deux favoris dans la même compétition : un seul classement, les deux en couleur');
+    ok(await p.locator('.classements-courts').evaluate((x) => x.scrollWidth > x.clientWidth) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la rangée glisse, la page ne déborde pas');
+    await p.locator('.classements-courts').evaluate((x) => { x.scrollLeft = 300; }); await attendre(p);
+    await p.locator('.ligne .coeur:not(.actif)').first().click(); await attendre(p);
+    ok(await p.locator('.classements-courts').evaluate((x) => x.scrollLeft > 200), 'un cœur touché : la rangée de classements garde sa position');
+    await favori('rugby:section-paloise');
+    ok(await titres() === 'Top 14|Champions Cup · Poule 2' && await p.getByRole('heading', { name: 'Derniers résultats' }).count() === 1, 'une équipe dans deux compétitions : ses deux classements, puis ses résultats');
+    await favori('hand:gap-handball');
+    const lignes = await cartes.locator('tbody tr').evaluateAll((l) => l.map((x) => ({ rang: x.querySelector('.pos').textContent, mien: x.className === 'mien' })));
+    ok(lignes.map((l) => l.rang).join() === '6,7,8,9,10' && lignes[2].mien, 'cinq lignes, mon équipe au milieu');
+    await favori('comp:f1');
+    ok(await cartes.count() === 1 && await cartes.locator('tbody tr .pos').first().textContent() === '1' && await cartes.locator('tr.mien').count() === 0, 'une compétition favorite : ses premiers');
+    await favori('comp:motogp');
+    ok(await cartes.count() === 0 && await p.getByText('Classement', { exact: false }).count() === 0, 'pas de classement publié : rien n’est affiché, ni cadre ni message');
+    await favori('hockey:rapaces-de-gap');
+    await p.getByRole('link', { name: 'Classement complet : Ligue Magnus' }).count().then(async (n) => { if (!n) await favori('hand:gap-handball'); });
+    await p.locator('.carte-classement .lien-suite').first().click(); await attendre(p); await attendre(p);
+    ok(await p.locator('.segment button[aria-pressed="true"], .segment .actif').first().textContent() === 'Classement' && await p.locator('section.classement tr.mien').count() >= 1
+      && await p.locator('section.classement tbody tr').count() > 5, '« Classement complet » ouvre le classement entier, mon équipe en couleur');
+    ok((await p.locator('section.classement thead th').allTextContents()).join('|') === 'Pos.|Équipe|J|Pts', 'colonnes : position, équipe, matchs joués, points');
+    await p.goto(BASE + '#competition-motogp'); await attendre(p);
+    ok((await p.locator('.segment-large button').allTextContents()).join('|') === 'Calendrier|Résultats' && await p.locator('.ligne').count() > 0, 'compétition sans classement : la rubrique n’est pas proposée, et la fiche n’est pas vide');
+    const barre = await p.locator('#nav').boundingBox();
+    ok(Math.abs(barre.y + barre.height - p.viewportSize().height) < 2, 'téléphone : les 3 onglets sont en bas de l’écran');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+
+    // Première, dernière place, et données inattendues : contrôlées dans l'appli elle-même.
+    const essais = await p.evaluate(async () => {
+      const { fenetre } = await import('./js/vues/classements.js');
+      const l = (n) => Array.from({ length: n }, (_, i) => i + 1);
+      const f = (n, ...miens) => fenetre(l(n), (x) => miens.includes(x)).join();
+      return [f(12, 1), f(12, 12), f(12, 6), f(4, 4), f(12), f(12, 3, 6), f(12, 2, 11), f(0)];
+    });
+    ok(JSON.stringify(essais) === JSON.stringify(['1,2,3,4,5', '8,9,10,11,12', '4,5,6,7,8', '1,2,3,4', '1,2,3,4,5', '2,3,4,5,6', '1,2,3,4,5', '']), 'première place, dernière place, petite poule : toujours cinq lignes au plus');
+    const piege = await page(nav, { ...devices['iPhone 13'], serviceWorkers: 'block' }, { ...PREFS, suivis: ['hockey:rapaces-de-gap'] });
+    const magnus = JSON.parse(fs.readFileSync(path.join(RACINE, 'data/competitions/magnus.json'), 'utf8'));
+    magnus.collecte_le = '2026-12-10T08:00:00Z';
+    magnus.tableaux[0].lignes = [{ rang: 1, nom: '<img src=x onerror=alert(1)>', points: 3 }, { rang: 'x', nom: 'Sans rang', points: 1 }, null, { rang: 2, nom: 'Rapaces de Gap', points: 2 }];
+    await piege.route('**/data/competitions/magnus.json', (r) => r.fulfill({ json: magnus }));
+    await piege.goto(BASE + '#competition-magnus'); await attendre(piege);
+    await piege.getByRole('button', { name: 'Classement', exact: true }).click(); await attendre(piege);
+    ok(await piege.locator('main img').count() === 0 && await piege.locator('section.classement tbody tr').count() === 2, 'classement piégé : écrit en texte, les lignes illisibles sont écartées');
+    ok(await piege.getByText('la source ne répond plus depuis').count() === 1, 'classement repris d’une ancienne publication : sa date est écrite');
+    magnus.collecte_le = '2026-12-19T08:00:00Z'; magnus.en_retard = true;
+    await piege.reload(); await attendre(piege);
+    await piege.getByRole('button', { name: 'Classement', exact: true }).click(); await attendre(piege);
+    ok(await piege.getByText('Les tout derniers matchs n’y sont pas encore.').count() === 1, 'classement en retard d’une journée : c’est écrit');
+    const sans = await page(nav, { ...devices['iPhone 13'], serviceWorkers: 'block' }, { ...PREFS, suivis: ['hockey:rapaces-de-gap'] });
+    await sans.route('**/data/competitions/*.json', (r) => r.abort());
+    await sans.goto(BASE + '#resultats'); await attendre(sans); await attendre(sans);
+    ok(await sans.locator('.carte-classement').count() === 0 && await sans.locator('.ligne').count() > 0, 'classement impossible à charger : les résultats restent affichés, sans cadre vide');
+    for (const x of [p, piege, sans]) await x.context().close();
   }
 
   console.log('6 sexies. Cyclocross (sources UCI) : courses à venir et classement des 30 premiers');

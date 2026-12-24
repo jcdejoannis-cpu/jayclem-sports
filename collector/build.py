@@ -137,22 +137,28 @@ def _date(iso: str) -> datetime:
 
 
 JOURS_PERIME = timedelta(days=3)  # un match « à venir » plus vieux que cela est écarté
+CLASSEMENT_PERIME = timedelta(days=21)  # un classement repris de la publication précédente disparaît au bout de 3 semaines de panne
 
 
-def _ajouter_classement(fournisseur, comp: dict, etiquette: str, classements: dict) -> int:
-    """Demande le classement à une source ; renvoie 1 s'il est rejeté par la validation, sinon 0. Une panne ne bloque rien."""
+def _ajouter_classement(fournisseur, comp: dict, etiquette: str, classements: dict, en_panne: set, maintenant: datetime) -> int:
+    """Demande le classement à une source ; renvoie 1 s'il est rejeté par la validation, sinon 0. Une panne ne bloque rien :
+    la compétition est notée dans en_panne, et le dernier classement publié (avec sa date) est repris par Precedent."""
     try:
         brut = fournisseur.classements(comp)
     except SourceIndisponible as exc:
         log.warning("%s", exc)
+        en_panne.add(comp["id"])
         return 0
     if not brut:
         return 0
     try:
-        classements[comp["id"]] = validate.classement(brut)
+        propre = validate.classement({"collecte_le": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), **brut})
     except validate.DonneeInvalide as exc:
         log.warning("Classement rejeté (%s) : %s", etiquette, exc)
+        en_panne.add(comp["id"])
         return 1
+    if maintenant - _date(propre["collecte_le"]) <= CLASSEMENT_PERIME:
+        classements[comp["id"]] = propre
     return 0
 
 
@@ -171,6 +177,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
 
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
     perimes = 0
+    classements_en_panne: set[str] = set()
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
     principale_en_panne = set()  # la source « complète » a refusé : une source de secours ne donne souvent que quelques matchs
     completes = {}  # compétitions déjà fournies en entier par une source « complète » (ex. football-data)
@@ -179,7 +186,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
             etiquette = f"{fournisseur.nom}/{comp['id']}"
             if isinstance(fournisseur, Precedent):
                 fournisseur.a_reprendre = en_panne - fournies
-                fournisseur.en_panne = en_panne
+                fournisseur.en_panne = en_panne | classements_en_panne
                 # source de secours trop maigre : ses matchs (plus frais) passent d'abord, les autres sont repris de la publication précédente
                 fournisseur.a_completer = {c: n for c, n in Counter(e["competition_id"] for e in evenements).items() if c in principale_en_panne}
             if isinstance(fournisseur, Calendrier):
@@ -189,7 +196,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                     log.info("%s sauté : compétition déjà fournie en entier par une autre source", etiquette)
                     completes[comp["id"]] = False
                 if comp.get("classement") and comp["id"] not in classements:  # les matchs viennent d'ailleurs, le classement peut venir de cette source
-                    _ajouter_classement(fournisseur, comp, etiquette, classements)
+                    rejets += _ajouter_classement(fournisseur, comp, etiquette, classements, classements_en_panne, maintenant)
                 continue
             try:
                 bruts = fournisseur.evenements(comp, a_venir, config["jours_resultats"])
@@ -209,7 +216,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                 if utile and getattr(fournisseur, "complet", False):
                     completes[comp["id"]] = True
             if comp.get("classement") and comp["id"] not in classements:
-                rejets += _ajouter_classement(fournisseur, comp, etiquette, classements)
+                rejets += _ajouter_classement(fournisseur, comp, etiquette, classements, classements_en_panne, maintenant)
             for brut in bruts:
                 try:
                     brut = dict(brut)
@@ -243,7 +250,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
     if perimes:
         log.info("%d matchs « à venir » dont la date est passée depuis plus de 3 jours écartés", perimes)
     evenements.sort(key=lambda e: e["debut"])
-    renommees = numeroter_reserves(evenements, config["competitions"])
+    renommees = numeroter_reserves(evenements, config["competitions"], classements)
     if renommees:
         log.info("%d équipes réserves renommées (« … 2 ») pour ne pas les mélanger avec l'équipe 1", renommees)
     matchs = [e for e in evenements if e["type"] == "match"]
@@ -276,10 +283,10 @@ def id_equipe(sport: str, nom: str, genre: str | None) -> str:
 _FINIT_PAR_NUMERO = re.compile(r"\s\d{1,2}$")
 
 
-def numeroter_reserves(evenements: list[dict], competitions: list[dict]) -> int:
+def numeroter_reserves(evenements: list[dict], competitions: list[dict], classements: dict | None = None) -> int:
     """Hand amateur (FFHB) : un club qui joue dans deux championnats du même genre y a deux équipes (l'équipe 1 et la
     réserve), mais la FFHB leur donne le même nom. L'équipe du championnat le plus haut (premier dans config.yaml) garde
-    le nom ; les autres deviennent « Gap Handball 2 », « … 3 ». Renvoie le nombre d'équipes renommées."""
+    le nom ; les autres deviennent « Gap Handball 2 », « … 3 », dans les matchs comme dans les classements. Renvoie le nombre d'équipes renommées."""
     ordre = {c["id"]: i for i, c in enumerate(competitions)}
     niveaux: dict[tuple, set] = {}
     for e in evenements:
@@ -296,6 +303,11 @@ def numeroter_reserves(evenements: list[dict], competitions: list[dict]) -> int:
         if e["type"] == "match" and e["source"] == "ffhb":
             for cote in ("domicile", "exterieur"):
                 e[cote] = noms.get((e["sport"], e["genre"], e[cote], e["competition_id"]), e[cote])
+    for (_, _, nom, comp), nouveau in noms.items():
+        for t in ((classements or {}).get(comp) or {}).get("tableaux", []):
+            for l in t["lignes"]:
+                if l["nom"] == nom:
+                    l["nom"] = nouveau
     return len(noms)
 
 
