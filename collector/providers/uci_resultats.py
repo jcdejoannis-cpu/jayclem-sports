@@ -7,6 +7,7 @@ Deux adresses publiques, gratuites et sans clé (robots.txt : tout autorisé) :
         POST /iframe/Races/                                   courses d'une compétition (Élite hommes, Juniors femmes…)
         POST /iframe/Events/                                  classement(s) d'une course
         POST /iframe/Results/                                 lignes du classement
+        POST /iframe/ObjectRankings/                          classement général d'une Coupe du monde (bloc `classements`)
   - calendrier (www.uci.org/api/calendar/upcoming?discipline=CRO ou MTB, le calendrier du site de l'UCI) : courses
     à venir. Pour la route, les courses à venir viennent du calendrier de référence (calendriers/cyclisme.yaml).
 
@@ -28,7 +29,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from .athletes_uci import date_net, nom_uci
-from .base import Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents
+from .base import Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents, tableau_general
 
 log = logging.getLogger("collecteur")
 
@@ -120,6 +121,7 @@ class UCIResultats(Fournisseur):
         self.precedent = precedent
         self._deja: dict[str, dict] | None = None   # id d'épreuve -> résultat publié la fois précédente
         self._saisons: dict[int, list[int]] = {}
+        self._noms_saisons: dict[int, str] = {}      # 472 -> « 2027 »
         self._competitions: dict[tuple[int, int], list[dict]] = {}
         self._calendriers: dict[int, list[dict]] = {}
         self._courses_lues = 0
@@ -154,8 +156,41 @@ class UCIResultats(Fournisseur):
             debut, fin = date_net(s.get("StartDate")), date_net(s.get("EndDate"))
             if debut and fin and debut <= self.maintenant and fin >= debut_fenetre:
                 utiles.append(int(s["Id"]))
+                self._noms_saisons[int(s["Id"])] = str(s.get("Name") or s.get("Year") or "en cours")[:12]
         self._saisons[discipline] = utiles[:2]
         return self._saisons[discipline]
+
+    def classements(self, competition: dict) -> dict | None:
+        """Classement général d'une Coupe du monde (`uci: {classements: {femmes: 415, hommes: 414}}`) : la saison en cours, ou celle qui vient de finir."""
+        reglage = competition.get("uci") or {}
+        numeros = reglage.get("classements") or {}
+        if not numeros:
+            return None
+        discipline = int(reglage["discipline"])
+        for saison in self._saisons_utiles(discipline, 180):
+            tableaux = [tableau_general(titre, self._general(discipline, saison, int(numeros[genre]), categorie), self.nom)
+                        for titre, genre, categorie in (("Femmes", "femmes", 23), ("Hommes", "hommes", 22)) if genre in numeros]
+            tableaux = [t for t in tableaux if t]
+            if tableaux:
+                return {"competition_id": competition["id"], "saison": self._noms_saisons.get(saison, "en cours"), "tableaux": tableaux}
+        return None
+
+    def _general(self, discipline: int, saison: int, numero: int, categorie: int) -> list[dict]:
+        donnees = {"rankingId": numero, "disciplineId": discipline, "rankingTypeId": 1, "take": 300, "skip": 0, "page": 1, "pageSize": 300}
+        for i, (champ, valeur) in enumerate({"RaceTypeId": 0, "CategoryId": categorie, "SeasonId": saison, "MomentId": 0}.items()):
+            donnees[f"filter[filters][{i}][field]"] = champ
+            donnees[f"filter[filters][{i}][value]"] = valeur
+        page = self._post("ObjectRankings/", donnees, f"general-{numero}-{saison}")
+        data = page.get("data") if isinstance(page, dict) else None
+        if not isinstance(data, list):
+            raise SourceIndisponible("uci : classement général inattendu")
+        lignes = []
+        for x in data:
+            x = x if isinstance(x, dict) else {}
+            rang, points = x.get("Rank"), x.get("Points")
+            lignes.append({"rang": rang if isinstance(rang, int) and rang > 0 else None, "nom": nom_uci(x.get("IndividualFullName") or x.get("DisplayName")),
+                           "nation": str(x.get("NationName") or "").strip() or None, "points": points if isinstance(points, (int, float)) else None})
+        return lignes
 
     def _competitions_saison(self, discipline: int, saison: int) -> list[dict]:
         cle = (discipline, saison)

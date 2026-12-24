@@ -195,7 +195,7 @@ ul, ol { padding: 0; list-style: none; }
 }
 .seg + .seg { border-left: 1px solid var(--rule); }
 .seg.actif { background: var(--ink); color: var(--bg); }
-.segment-large .seg { font-size: 15px; }
+.segment-large .seg { font-size: 15px; min-height: 44px; }
 @media (min-width: 600px) { .filtres-ligne { flex-direction: row; } .filtres-ligne .segment { flex: 1; } }
 
 /* ---------- Journées et lignes ---------- */
@@ -335,7 +335,10 @@ table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 60
 .tableau-court tr:last-child td { border-bottom: 0; }
 .tableau-court .pos { width: 34px; }
 .tableau-court .nombre { white-space: nowrap; }
+.tableau-court tr.fr .tableau-nom, .tableau-court tr.fr .pos { color: var(--ink); }
 .tableau-court tr.mien { background: var(--bg); }
+.titre-groupe { display: block; margin-top: 2px; font-size: 15px; color: var(--ink2); }
+.choix-genre { margin: 16px 0 12px; }
 .note-classement { margin-top: 4px; font-size: 13px; color: var(--ink2); }
 .unite { font-weight: 500; font-size: 13px; }
 .titre-resultats { margin-top: 24px; }

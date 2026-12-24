@@ -4702,5 +4702,75 @@
     ]
    }
   ]
+ },
+ "uci:general-415-472": {
+  "data": [
+   {
+    "ObjectId": 1,
+    "Rank": 1,
+    "UciId": 10000000001,
+    "DisplayName": "EXEMPLE Sara",
+    "IndividualFullName": "EXEMPLE Sara",
+    "TeamName": "EQUIPE FICTIVE",
+    "NationName": "ITA       ",
+    "BirthDate": "/Date(755478000000)/",
+    "Ages": 34,
+    "Points": 175.0
+   },
+   {
+    "ObjectId": 1,
+    "Rank": 2,
+    "UciId": 10000000002,
+    "DisplayName": "VAN DER TEST Lucinda",
+    "IndividualFullName": "VAN DER TEST Lucinda",
+    "TeamName": "EQUIPE FICTIVE",
+    "NationName": "NED       ",
+    "BirthDate": "/Date(755478000000)/",
+    "Ages": 34,
+    "Points": 117.0
+   },
+   {
+    "ObjectId": 1,
+    "Rank": 3,
+    "UciId": 10000000003,
+    "DisplayName": "FICTIVE Hélène",
+    "IndividualFullName": "FICTIVE Hélène",
+    "TeamName": "EQUIPE FICTIVE",
+    "NationName": "FRA       ",
+    "BirthDate": "/Date(755478000000)/",
+    "Ages": 34,
+    "Points": 90.0
+   }
+  ],
+  "total": 3
+ },
+ "uci:general-414-472": {
+  "data": [
+   {
+    "ObjectId": 1,
+    "Rank": 1,
+    "UciId": 10000000001,
+    "DisplayName": "TEST Michael",
+    "IndividualFullName": "TEST Michael",
+    "TeamName": "EQUIPE FICTIVE",
+    "NationName": "BEL       ",
+    "BirthDate": "/Date(755478000000)/",
+    "Ages": 34,
+    "Points": 130.0
+   },
+   {
+    "ObjectId": 1,
+    "Rank": 1,
+    "UciId": 10000000001,
+    "DisplayName": "FICTIF Julien",
+    "IndividualFullName": "FICTIF Julien",
+    "TeamName": "EQUIPE FICTIVE",
+    "NationName": "FRA       ",
+    "BirthDate": "/Date(755478000000)/",
+    "Ages": 34,
+    "Points": 130.0
+   }
+  ],
+  "total": 2
  }
 }

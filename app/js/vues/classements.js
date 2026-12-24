@@ -3,7 +3,7 @@
 import { h, icone, date, jourCourt } from '../outils.js';
 import { chargerClassement } from '../donnees.js';
 import { ETAT, tousLesEvenements, competition, estEquipe, estEdf, partiesEdf, equipeParId, genreAthlete, idEquipe, idAthlete, concerne, sportDuSuivi, nomSport } from '../modele.js';
-import { lienFiche, vide } from '../composants.js';
+import { lienFiche, vide, segment } from '../composants.js';
 
 const LIGNES_COURTES = 5;
 const JOURS_FRAIS = 2;          // au-delà, la date du classement est écrite (source en panne)
@@ -11,6 +11,9 @@ const lus = new Map();          // chemin -> données | 'charge' | 'erreur'
 const RANGEE = { cle: '', defilement: 0 };  // position de la rangée de petits classements, gardée quand l'écran est redessiné
 /** Rubrique ouverte dans la fiche d'une compétition (« Classement complet » ouvre directement le classement). */
 export const RUBRIQUE = { competition: 'calendrier' };
+const TABLEAU = new Map();      // compétition -> « Femmes » ou « Hommes », le dernier choix
+const FEMMES_HOMMES = { Femmes: 'f', Hommes: 'h' };
+const separe = (d) => d.tableaux.length === 2 && d.tableaux.every((t) => FEMMES_HOMMES[t.titre]);
 
 /** Classement d'une compétition : données, 'charge' (en cours) ou 'erreur'. Chargé à la première demande, puis l'écran est redessiné. */
 function lire(ctx, c) {
@@ -61,15 +64,25 @@ function tableau(c, lignes, { suivis, court = false }) {
   ]);
 }
 
-/** Classement complet, pour la fiche de la compétition ; les tableaux (poules) où j'ai un favori passent devant. */
+/** L'équipe de France d'un sport individuel que je suis, pour ce tableau : ses meilleurs classés (« edf-biathlon-f » et le tableau Femmes). */
+const francaisSuivis = (c, d, t, ids) => !estEquipe(c.sport) && ids.some((id) => estEdf(id) && partiesEdf(id).sport === c.sport
+  && (partiesEdf(id).g === FEMMES_HOMMES[t.titre] || (partiesEdf(id).g === 'm' && t === d.tableaux[0])));
+
+/** Classement complet, pour la fiche de la compétition ; les tableaux (poules) où j'ai un favori passent devant. Femmes et hommes : deux boutons. */
 export function classementComplet(ctx, c) {
   const d = lire(ctx, c);
   if (d === 'charge') return vide('Chargement du classement…');
   if (d === 'erreur' || !d.tableaux.length) return vide('Classement indisponible pour le moment.');
   const { suivis } = ctx.prefs;
   const mien = (t) => t.lignes.some((l) => estSuivie(c, l, suivis));
-  const ordre = [...d.tableaux].sort((a, b) => mien(b) - mien(a));
-  return h('div', {}, [fraicheur(d), ordre.map((t) => h('section', { class: 'classement' }, [h('h2', { class: 'titre-3', texte: t.titre }), tableau(c, t.lignes, { suivis })]))]);
+  let ordre = [...d.tableaux].sort((a, b) => mien(b) - mien(a));
+  let choix = null;
+  if (separe(d)) {
+    const t = d.tableaux.find((x) => x.titre === TABLEAU.get(c.id)) || d.tableaux.find(mien) || d.tableaux.find((x) => francaisSuivis(c, d, x, suivis)) || d.tableaux[0];
+    choix = segment('Femmes ou hommes', d.tableaux.map((x) => ({ id: x.titre, label: x.titre, icone: x.titre === 'Femmes' ? 'femme' : 'homme' })), t.titre, (v) => { TABLEAU.set(c.id, v); ctx.rendre(); }, 'segment-large choix-genre');
+    ordre = [t];
+  }
+  return h('div', {}, [choix, fraicheur(d), ordre.map((t) => h('section', { class: 'classement' }, [h('h2', { class: 'titre-3' + (choix ? ' lecture-seule' : ''), texte: t.titre }), tableau(c, t.lignes, { suivis })]))]);
 }
 
 /** Les 5 lignes à montrer : autour de la première ligne suivie, en gardant si possible les autres ; sinon les 5 premières. */
@@ -92,8 +105,8 @@ function competitionsClassees(ids) {
     const sport = sportDuSuivi(id);
     if (equipeParId(id) || (estEdf(id) && estEquipe(partiesEdf(id).sport))) {
       for (const e of tousLesEvenements()) if (e.sport === sport && concerne(id, e)) ajouter(e.competition_id, id);
-    } else if (!estEdf(id)) {
-      // Un athlète : tous les classements de son sport ; ceux où il n'est pas sont écartés à la lecture.
+    } else {
+      // Un athlète (ou l'équipe de France d'un sport individuel) : tous les classements de son sport ; ceux où il n'est pas sont écartés à la lecture.
       for (const c of ETAT.index.competitions) if (c.sport === sport && c.classement) ajouter(c.id, id);
     }
   }
@@ -102,12 +115,16 @@ function competitionsClassees(ids) {
 
 function carte(ctx, c, d, t, qui) {
   const plusieurs = d.tableaux.length > 1;
-  const lignes = fenetre(t.lignes, (l) => estSuivie(c, l, qui));
+  const suivie = (l) => estSuivie(c, l, qui);
+  // L'équipe de France d'un sport individuel : ses 5 mieux classés, avec leur vraie place.
+  const francais = !t.lignes.some(suivie) && francaisSuivis(c, d, t, qui);
+  const lignes = francais ? t.lignes.filter((l) => l.nation === 'FRA').slice(0, LIGNES_COURTES) : fenetre(t.lignes, suivie);
+  const titre = francais ? (t.titre === 'Femmes' ? 'Françaises' : 'Français') : t.titre;
   return h('section', { class: 'carte-classement' }, [
-    h('h2', { class: 'titre-3', texte: plusieurs ? `${c.nom} · ${t.titre}` : c.nom }),
+    h('h2', { class: 'titre-3' }, plusieurs ? [c.nom, h('span', { class: 'lecture-seule', texte: ' · ' }), h('span', { class: 'titre-groupe', texte: titre })] : c.nom),
     fraicheur(d),
     tableau(c, lignes, { suivis: ctx.prefs.suivis, court: true }),
-    t.lignes.length > lignes.length || plusieurs ? h('a', { href: lienFiche('competition', c.id), class: 'lien-suite', onclick: () => { RUBRIQUE.competition = 'classement'; }, 'aria-label': `Classement complet : ${c.nom}` }, ['Classement complet', icone('suite', 16)]) : null,
+    t.lignes.length > lignes.length || plusieurs ? h('a', { href: lienFiche('competition', c.id), class: 'lien-suite', onclick: () => { RUBRIQUE.competition = 'classement'; TABLEAU.set(c.id, t.titre); }, 'aria-label': `Classement complet : ${c.nom}` }, ['Classement complet', icone('suite', 16)]) : null,
   ]);
 }
 
@@ -121,9 +138,9 @@ export function classementsCourts(ctx, ids) {
     }
     if (typeof d === 'string') continue;
     const suiviComp = qui.includes('comp:' + c.id);
-    const avecMoi = d.tableaux.filter((t) => t.lignes.some((l) => estSuivie(c, l, qui)));
-    // Une compétition suivie sans équipe à moi : son premier tableau (les 5 premiers).
-    const montres = avecMoi.length ? avecMoi : suiviComp ? d.tableaux.slice(0, 1) : [];
+    const avecMoi = d.tableaux.filter((t) => t.lignes.some((l) => estSuivie(c, l, qui) || (l.nation === 'FRA' && francaisSuivis(c, d, t, qui))));
+    // Une compétition suivie sans équipe à moi : son premier tableau (les 5 premiers) ; femmes et hommes : toujours les deux.
+    const montres = suiviComp && separe(d) ? d.tableaux : avecMoi.length ? avecMoi : suiviComp ? d.tableaux.slice(0, 1) : [];
     for (const t of montres) cartes.push(carte(ctx, c, d, t, qui));
   }
   if (!cartes.length) return null;

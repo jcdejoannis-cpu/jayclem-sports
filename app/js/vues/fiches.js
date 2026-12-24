@@ -153,7 +153,7 @@ function ficheEdf(ctx, id) {
     action: boutonFavori(id),
     contenu: h('div', {}, [
       a ? blocAnalyse('Les 3 derniers matchs', tuilesForme(a.forme), a.phrase) : null,
-      individuel ? null : classementsCourts(ctx, [id]),
+      classementsCourts(ctx, [id]),
       titre2(individuel ? 'Prochaines courses' : 'Prochains matchs'),
       !individuel && prochains.length ? boutonCalendrierEquipe(id, nomEdf(id)) : null,
       prochains.length ? h('ul', { class: 'compactes' }, prochains.map((e) => (e.type === 'match'

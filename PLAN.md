@@ -220,10 +220,11 @@ Chaque étape comporte sa vérification de sécurité.
 25. ✅ **3 onglets, sans ville, une seule présentation** (24/12, demande du propriétaire) : Accueil supprimé, Agenda en premier écran, cartes dans « Mes favoris » ;
     plus de GPS ni de ville ; listes sans bandeau, avec la date et l'heure dans la case ; sans favori, tout est montré.
     En haut de l'Agenda et des Résultats : une seule rangée (« Mes favoris », chaque favori, puis « + » pour voir un sport ou ajouter un favori).
-26. 🔄 **Classements** (24/12, demande du propriétaire) : petit classement de ses équipes en haut des Résultats, classement entier dans les fiches ; onglet masqué
-    s'il n'y a rien. D'abord les sports d'équipe (hand jusqu'à Gap Handball, Top 14, coupes d'Europe, Ligue des nations, hockey féminin), puis biathlon, ski, cyclocross.
+26. ✅ **Classements** (24/12, demande du propriétaire) : petit classement de ses équipes en haut des Résultats, classement entier dans les fiches ; onglet masqué
+    s'il n'y a rien. D'abord les sports d'équipe (hand jusqu'à Gap Handball, Top 14, coupes d'Europe, Ligue des nations, hockey féminin), puis les Coupes du monde de biathlon, ski et cyclocross
+    (boutons Femmes / Hommes, 30 premiers et tous les Français). Rien de gratuit pour la moto, le motocross, le rallye et le VTT.
     Bouton « + » déplacé en haut, à côté du choix sombre / clair.
-    *Sécurité :* classements contrôlés par le robot puis par l'appli, écrits en texte seul ; aucun nouveau site, aucune clé.
+    *Sécurité :* classements contrôlés par le robot puis par l'appli, écrits en texte seul ; aucun nouveau site, aucune clé ; ni date de naissance ni licence publiées.
 27. ✅ **Mes favoris simplifié** (24/12, demande du propriétaire) : plus de choix des sports ; premier écran fusionné avec cet onglet ; une seule recherche.
     *Sécurité :* encore moins de données gardées (favoris et thème) ; ce qui est tapé reste sur le téléphone, limité à 40 caractères.
 

@@ -143,6 +143,8 @@ par ligne (voir CLAUDE.md).
     publié, daté, 3 semaines au plus. Les favoris ne quittent pas le téléphone : le fichier lu est le même pour tous.
 32. **Mes favoris simplifié (24/12)** : le téléphone ne garde plus que les favoris et le thème ; l'ancien choix des sports est effacé à l'ouverture (testé).
     Recherche unique : 40 caractères au plus, comparée sur le téléphone aux listes publiques, jamais envoyée (testé avec une saisie piégée).
+33. **Classements individuels (24/12)** : mêmes sites que les résultats (IBU, FIS, UCI), aucune clé. Ces sites donnent aussi date de naissance, âge et numéro
+    de licence : seuls la place, le nom, le pays et les points sont publiés (vérifié par un test). Page qui change, nom piégé ou ligne illisible : refusés (testé).
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |
