@@ -487,6 +487,8 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
   - `prefs.programme` : 100 au plus, `{id, sport, date, fin, nom}` contrôlés champ par champ ; ses sports sont chargés par `chargerUtiles()`
   - `retrouver()` : par identifiant, sinon même nom aux mêmes dates (« Manche 5 – Koksijde » → un résultat par catégorie) ; `actualiser()` suit les dates déplacées
   - plus publié par la source : la ligne reste, avec une mention ; jamais effacée en silence avant sa date
+  - [x] contrôlée en ligne (24/12, 15 h 48, avec l'étape 30) : 29 fichiers identiques au dépôt, parcours « À voir » simulé sur iPhone, Android, 320 px et ordinateur, 61 contrôles, 415 courses, 0 rejet, robot 27 min
+  - [ ] « À voir » puis « Mon calendrier » à essayer par le propriétaire sur son iPhone
 - [x] Étape 30 : lignes plus claires (24/12/2026, demande du propriétaire) — cache `jayclem-v25`, 259 tests, 365 contrôles navigateur
   - **mois toujours écrit** (`jourEtMois()`, `outils.js`), sur une 2e ligne dans les cases ; année ajoutée au-delà de 300 jours. Avant : caché à moins de 20 jours
   - **nom du sport** (`nomDuSport()`, `.nom-sport`, couleur `--sport`, une seule pour tous les sports) sous les équipes, la course et sur les cartes ; pas dans une fiche
