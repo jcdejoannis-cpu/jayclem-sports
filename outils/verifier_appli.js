@@ -792,6 +792,41 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.context().close();
   }
 
+  console.log('6 duodecies. Classements individuels : biathlon, ski, cyclocross');
+  {
+    const suivis = ['biathlon:camille-roussel', 'ski_alpin:alexis-fictif', 'edf-ski_alpin-f', 'comp:cyclocross_cdm', 'biathlon:anna-inconnue', 'comp:f1'];
+    const p = await page(nav, devices['iPhone 13'], { ...PREFS, suivis });
+    const cartes = p.locator('.carte-classement');
+    const titres = async () => (await cartes.locator('h2').allTextContents()).join('|');
+    const noms = (x) => x.locator('.tableau-nom').evaluateAll((l) => l.map((y) => y.firstChild.textContent));
+    await p.goto(BASE + '#resultats'); await attendre(p); await attendre(p);
+    ok(await titres() === ['Coupe du monde de biathlon · Femmes', 'Coupe du monde de ski alpin · Françaises', 'Coupe du monde de ski alpin · Hommes', 'Coupe du monde de cyclocross · Femmes', 'Coupe du monde de cyclocross · Hommes', 'Championnat du monde de F1 · Pilotes'].join('|'), `Mes favoris : une carte par classement (${await titres()})`);
+    ok(await cartes.first().locator('tr.mien').count() === 1 && (await noms(cartes.first())).join() === 'Ingrid Lundberg,Anna Keller,Camille Roussel,Léa Boyer,Elin Nordin', 'athlète favorite : cinq lignes, elle est au milieu et en couleur');
+    ok((await noms(cartes.nth(1))).join() === 'Léa Essai,Romane Mirande' && (await cartes.nth(1).locator('.pos').allTextContents()).join() === '1,3', 'équipe de France d’un sport individuel : ses mieux classées, avec leur vraie place');
+    ok((await cartes.nth(2).locator('.pos').allTextContents()).pop() === '57', 'athlète loin au classement : sa vraie place');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la page ne déborde pas');
+    await cartes.nth(2).locator('.lien-suite').click(); await attendre(p); await attendre(p);
+    const choix = p.getByRole('group', { name: 'Femmes ou hommes' });
+    ok(await choix.locator('.actif').textContent() === 'Hommes' && await p.locator('section.classement').count() === 1 && await p.locator('section.classement tr.mien').count() === 1, '« Classement complet » : le tableau Hommes, mon athlète en couleur');
+    await choix.getByRole('button', { name: 'Femmes' }).focus(); await p.keyboard.press('Enter'); await attendre(p);
+    ok(await p.locator('section.classement h2').textContent() === 'Femmes' && (await noms(p.locator('section.classement'))).includes('Maria Rosa D\'Exemple'), 'bouton « Femmes », au clavier : l’autre tableau');
+    ok((await choix.locator('button').evaluateAll((l) => l.map((x) => x.getBoundingClientRect().height))).every((x) => x >= 44), 'boutons assez grands pour le doigt');
+    await p.goto(BASE + '#competition-biathlon_cdm'); await attendre(p); await attendre(p);
+    ok(await choix.locator('.actif').textContent() === 'Femmes' && await p.locator('section.classement tbody tr').count() === 31, 'biathlon : s’ouvre sur le tableau de ma favorite, 30 premières et les Françaises');
+    await p.goto(BASE + '#competition-saut_cdm'); await attendre(p); await attendre(p);
+    ok(await choix.count() === 0 && await p.locator('section.classement').count() === 1, 'un seul tableau publié : pas de bouton inutile');
+    await p.goto(BASE + '#competition-f1'); await attendre(p); await attendre(p);
+    ok(await choix.count() === 0 && await p.locator('section.classement').count() === 2, 'F1 : pilotes et constructeurs l’un sous l’autre, comme avant');
+    await p.goto(BASE + '#athlete-biathlon:camille-roussel'); await attendre(p); await attendre(p);
+    ok(await cartes.count() === 1 && await cartes.locator('tr.mien').count() === 1, 'fiche d’une athlète : son classement');
+    await p.goto(BASE + '#equipe-edf-biathlon-f'); await attendre(p); await attendre(p);
+    ok(await titres() === 'Coupe du monde de biathlon · Françaises' && await cartes.locator('tbody tr').count() === 3, 'fiche de l’équipe de France : les Françaises au classement');
+    await p.goto(BASE + '#athlete-ski_nordique:richard-jouve'); await attendre(p); await attendre(p);
+    ok(await cartes.count() === 0, 'athlète absent du classement : rien n’est affiché');
+    ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
+    await p.context().close();
+  }
+
   console.log('6 undecies. Contenus 2027 (étape 16) : Six Nations, natation');
   {
     const p = await page(nav, devices['iPhone 13'], PREFS);

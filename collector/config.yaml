@@ -197,7 +197,7 @@ competitions:
   # morceau du nom anglais et pays éventuel.
   - {id: cyclocross_cdm, nom: Coupe du monde de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: coupe_du_monde, source: uci,
-     uci: {discipline: 3, classe: CDM, nom: Cyclo-cross World Cup}}
+     uci: {discipline: 3, classe: CDM, nom: Cyclo-cross World Cup, classements: {femmes: 415, hommes: 414}}, classement: true}
   - {id: cyclocross_mondiaux, nom: Championnats du monde de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: mondiaux, source: uci,
      uci: {discipline: 3, classe: CM, nom: Cyclo-cross World Championships}}
@@ -220,23 +220,23 @@ competitions:
   # --- Ski alpin (épreuves) : source officielle de la FIS (providers/fis_resultats.py) ------------
   # `fis:` = secteurs (AL alpin, CC fond, JP saut, NK combiné) et catégorie FIS (WC Coupe du monde, WSC Mondiaux).
   - {id: ski_alpin_cdm, nom: Coupe du monde de ski alpin, sport: ski_alpin, type: epreuve, genre: mixte,
-     discipline: alpin, categorie: coupe_du_monde, fis: {secteurs: [AL], categorie: WC}}
+     discipline: alpin, categorie: coupe_du_monde, fis: {secteurs: [AL], categorie: WC}, classement: true}
   - {id: ski_alpin_mondiaux, nom: Mondiaux de ski alpin, sport: ski_alpin, type: epreuve, genre: mixte,
      discipline: alpin, categorie: mondiaux, fis: {secteurs: [AL], categorie: WSC}}
 
   # --- Ski nordique (épreuves) : fond, saut, combiné ; FIS -------------------------
   - {id: fond_cdm, nom: Coupe du monde de ski de fond, sport: ski_nordique, type: epreuve, genre: mixte,
-     discipline: fond, categorie: coupe_du_monde, fis: {secteurs: [CC], categorie: WC}}
+     discipline: fond, categorie: coupe_du_monde, fis: {secteurs: [CC], categorie: WC}, classement: true}
   - {id: saut_cdm, nom: Coupe du monde de saut à ski, sport: ski_nordique, type: epreuve, genre: mixte,
-     discipline: saut, categorie: coupe_du_monde, fis: {secteurs: [JP], categorie: WC}}
+     discipline: saut, categorie: coupe_du_monde, fis: {secteurs: [JP], categorie: WC}, classement: true}
   - {id: combine_cdm, nom: Coupe du monde de combiné nordique, sport: ski_nordique, type: epreuve, genre: mixte,
-     discipline: combine_nordique, categorie: coupe_du_monde, fis: {secteurs: [NK], categorie: WC}}
+     discipline: combine_nordique, categorie: coupe_du_monde, fis: {secteurs: [NK], categorie: WC}, classement: true}
   - {id: nordique_mondiaux, nom: Mondiaux de ski nordique, sport: ski_nordique, type: epreuve, genre: mixte,
      discipline: fond, categorie: mondiaux, fis: {secteurs: [CC, JP, NK], categorie: WSC}}
 
   # --- Biathlon (épreuves) : IBU ----------------------------------------------------
-  - {id: biathlon_cdm, nom: Coupe du monde de biathlon, sport: biathlon, type: epreuve, genre: hommes,
-     discipline: biathlon, categorie: coupe_du_monde, source: ibu}
+  - {id: biathlon_cdm, nom: Coupe du monde de biathlon, sport: biathlon, type: epreuve, genre: mixte,
+     discipline: biathlon, categorie: coupe_du_monde, source: ibu, classement: true}
   - {id: biathlon_mondiaux, nom: Mondiaux de biathlon, sport: biathlon, type: epreuve, genre: mixte,
      discipline: biathlon, categorie: mondiaux, source: ibu}
 

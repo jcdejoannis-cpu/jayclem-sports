@@ -4,6 +4,7 @@ Ce n'est pas une API : on lit trois sortes de pages publiques (robots.txt de la 
     calendar-results.html?sectorcode=AL&seasoncode=2027&categorycode=WC   -> les étapes (eventid) de la saison
     event-details.html?sectorcode=AL&eventid=…                             -> les courses (raceid, date, discipline, genre)
     results.html?sectorcode=AL&raceid=…                                    -> le classement (tableau « events-info-results »)
+    cup-standings.html?sectorcode=AL&seasoncode=2027&cupcode=WC&gendercode=W -> le classement général de la Coupe du monde
 
 Bloc `fis:` d'une compétition dans config.yaml : {secteurs: [AL], categorie: WC}.
     AL ski alpin, CC ski de fond, JP saut à ski, NK combiné nordique ; WC Coupe du monde, WSC Mondiaux.
@@ -23,7 +24,7 @@ from pathlib import Path
 
 from .athletes_uci import nom_uci
 from .base import (Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents,
-                   statut_par_dates)
+                   statut_par_dates, tableau_general)
 
 log = logging.getLogger("collecteur")
 
@@ -58,6 +59,11 @@ _ISO = re.compile(r'data-iso-date="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}
 _LIGNE = re.compile(r'<a class="table-row"[^>]*>(.*?)</a>', re.S)
 _DIV = re.compile(r'<div class="([^"]*)"[^>]*>\s*([^<]*?)\s*</div>')
 _NOM = re.compile(r'athlete-name">\s*([^<]{1,100}?)\s*</div>')
+_COUREUR = '<(?:a|div) class="table-row\\s+reset-padding"'  # le leader, avec son dossard, est un <div> ; les autres un <a>
+_LIGNE_GENERAL = re.compile(rf'{_COUREUR}[^>]*>(.*?)(?={_COUREUR}|$)', re.S)
+_NOM_GENERAL = re.compile(r'justify-left bold align-xs-top">(.*?)</div>', re.S)
+_GENERAL = re.compile(r'>ALL</div>(.*?)(?:>[A-Z]{2,4}</div>|$)', re.S)  # la colonne « Overall », avant celles des disciplines
+_VALEUR = re.compile(r'justify-right bold">([^<]*)</div>')
 _TEMPS = re.compile(r"^[+-]?\d{1,3}(:\d{2}){0,2}(\.\d{1,3})?$")
 
 
@@ -115,6 +121,23 @@ class FISResultats(Fournisseur):
         if self._deja is None:  # « ski » : fichier d'avant la séparation des sports
             self._deja = resultats_precedents(self.precedent, ("ski_alpin", "ski_nordique", "ski"), "fis:")
         return self._deja
+
+    # --- Classement général -------------------------------------------------------
+    def classements(self, competition: dict) -> dict | None:
+        """Coupe du monde : femmes et hommes, saison en cours (rien avant la première course)."""
+        regle = competition.get("fis")
+        if not isinstance(regle, dict) or regle.get("categorie") != "WC":
+            return None
+        saison, tableaux = saisons(self.maintenant)[-1], []
+        for secteur in regle.get("secteurs") or []:
+            if secteur not in SECTEURS:
+                continue
+            for titre, code in (("Femmes", "W"), ("Hommes", "M")):
+                page = self._page(f"{SECTEURS[secteur]}/cup-standings.html?sectorcode={secteur}&seasoncode={saison}&cupcode=WC"
+                                  f"&disciplinecode=ALL&gendercode={code}")
+                tableaux.append(tableau_general(titre, lignes_general(page), self.nom))
+        tableaux = [t for t in tableaux if t]
+        return {"competition_id": competition["id"], "saison": f"{saison - 1}-{saison % 100:02d}", "tableaux": tableaux} if tableaux else None
 
     # --- Épreuves -----------------------------------------------------------------
     def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
@@ -217,6 +240,23 @@ class FISResultats(Fournisseur):
             log.info("%s", exc)
             return None
         return podium_et_francais(lignes_resultats(page, points=secteur == "JP"))
+
+
+def lignes_general(page: str) -> list[dict]:
+    """Classement général : place, nom, nation et points de la colonne « Overall ». Les coureurs sans place ni point sont ignorés."""
+    lignes = []
+    for bloc in _LIGNE_GENERAL.findall(page):
+        general = _GENERAL.search(bloc)
+        valeurs = [re.sub(r"[\s'’]", "", html.unescape(v)) for v in _VALEUR.findall(general.group(1))] if general else []
+        if len(valeurs) >= 2 and not valeurs[0] and not re.search(r"\d", valeurs[1]):
+            continue  # classé dans une discipline (meilleur sauteur…), pas au général
+        nom = _NOM_GENERAL.search(bloc)
+        nation = _NATION.search(bloc)
+        texte = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", nom.group(1))).split()) if nom else ""
+        chiffres = len(valeurs) >= 2 and valeurs[0].isdigit() and re.fullmatch(r"\d+(\.\d+)?", valeurs[1])
+        lignes.append({"rang": int(valeurs[0]) if chiffres else None, "nom": nom_uci(texte), "nation": nation.group(1) if nation else None,
+                       "points": float(valeurs[1]) if chiffres else None})
+    return lignes
 
 
 def lignes_resultats(page: str, points: bool = False) -> list[dict]:

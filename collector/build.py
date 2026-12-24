@@ -509,24 +509,33 @@ def collecter_athletes(sources: list, reglages: dict | None, maintenant: datetim
     return {"par_sport": par_sport, "collecte_le": collecte_le, "sources": etat, "rejets": rejets}
 
 
-def ajouter_athletes_des_resultats(par_sport: dict[str, list[dict]], evenements: list[dict]) -> int:
+def ajouter_athletes_des_resultats(par_sport: dict[str, list[dict]], evenements: list[dict], classements: dict | None = None,
+                                   competitions: list[dict] | None = None) -> int:
     """Biathlon, saut, combiné : pas de liste officielle des étrangers. Les athlètes classés dans les 30 premiers d'une
-    course individuelle de la saison rejoignent la liste du sport (fichier athletes/<sport>.json, chargé à la demande).
+    course individuelle de la saison, et ceux du classement général d'une Coupe du monde, rejoignent la liste du sport (fichier athletes/<sport>.json, chargé à la demande).
     Revalidés comme toute donnée ; un athlète déjà connu (liste officielle) n'est pas doublé."""
-    ajoutes = 0
+    lots = []  # (sport, genre, discipline, lignes)
     for e in evenements:
         r = e.get("resultat") if e["type"] == "epreuve" else None
         nom_course = validate.sans_accents(e.get("nom", "")).lower()
         if (not r or e["sport"] not in SPORTS_ATHLETES_DES_RESULTATS or e["genre"] not in ("hommes", "femmes")
                 or "relais" in nom_course or "equipes" in nom_course):
             continue
-        liste = par_sport.setdefault(e["sport"], [])
+        lots.append((e["sport"], e["genre"], e["discipline"], r.get("classement") or []))
+    for c in competitions or []:
+        if c["sport"] in SPORTS_ATHLETES_DES_RESULTATS:
+            for t in ((classements or {}).get(c["id"]) or {}).get("tableaux", []):
+                if t["titre"] in ("Femmes", "Hommes"):
+                    lots.append((c["sport"], t["titre"].lower(), c["discipline"], t["lignes"]))
+    ajoutes = 0
+    for sport, genre, discipline, lignes in lots:
+        liste = par_sport.setdefault(sport, [])
         connus = {a["id"] for a in liste}
-        for ligne in r.get("classement") or []:
+        for ligne in lignes:
             try:
-                a = validate.athlete({"sport": e["sport"], "nom": ligne.get("nom"), "nation": ligne.get("nation"),
-                                      "genre": e["genre"], "categorie": "senior", "niveau": "international",
-                                      "disciplines": [e["discipline"]]})
+                a = validate.athlete({"sport": sport, "nom": ligne.get("nom"), "nation": ligne.get("nation"),
+                                      "genre": genre, "categorie": "senior", "niveau": "international",
+                                      "disciplines": [discipline]})
             except validate.DonneeInvalide:
                 continue
             if a["id"] not in connus:
@@ -561,7 +570,7 @@ def ecrire(donnees: dict, villes: list[dict], config: dict, dossier: Path = SORT
     """Écrit tous les fichiers de app/data et renvoie le contenu de index.json."""
     genere = donnees["genere_le"]
     athletes = donnees.setdefault("athletes", {})
-    ajouter_athletes_des_resultats(athletes.setdefault("par_sport", {}), donnees["evenements"])
+    ajouter_athletes_des_resultats(athletes.setdefault("par_sport", {}), donnees["evenements"], donnees["classements"], config["competitions"])
     for ancien in ("matchs.json", "analyses.json"):  # ancien format (un seul gros fichier)
         (dossier / ancien).unlink(missing_ok=True)
     for sous_dossier in ("sports", "analyses", "athletes"):  # sports disparus (ex. « ski » et « cyclisme », étape 13)

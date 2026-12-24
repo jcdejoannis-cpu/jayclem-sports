@@ -34,7 +34,7 @@ Pour la famille et les amis : il suffit de leur **envoyer l'adresse**.
    Pour trouver les clubs près de chez vous, tapez le nom de la ville (« Gap », « Embrun »…).
 2. **Le cœur** à côté d'une équipe, d'un athlète ou d'une compétition l'ajoute à « Mes favoris ». Le toucher encore l'enlève.
 3. **Agenda** (premier écran) et **Résultats** montrent vos favoris. Les boutons du haut n'en gardent qu'un seul.
-   Dans les Résultats, un **petit classement** de vos équipes s'affiche en premier ; « Classement complet » ouvre le tableau entier.
+   Dans les Résultats, un **petit classement** de vos équipes et de vos athlètes (biathlon, ski, cyclocross, F1) s'affiche en premier ; « Classement complet » ouvre le tableau entier.
    Le bouton **+**, en haut à côté du soleil ou de la lune, montre autre chose : un sport entier, tous les sports, ou l'ajout d'un favori. La **croix** ramène à vos favoris.
    Sans favori, tout est montré. **Mes favoris** résume chacun d'eux : forme, prochain match, dernier résultat.
 4. **« Ajouter »**, sous la date d'un match, le met dans le calendrier du téléphone.

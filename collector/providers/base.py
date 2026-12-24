@@ -176,6 +176,21 @@ def podium_et_francais(lignes: list[dict]) -> dict | None:
     return {"podium": propres[:3], "classement": classement, "francais": francais, "leader": None}
 
 
+def tableau_general(titre: str, lignes: list[dict], source: str) -> dict | None:
+    """Classement général d'une Coupe du monde : les 30 premiers et tous les Français (30 de plus au maximum), avec leur vraie place.
+
+    lignes : [{"rang", "nom", "nation", "points"}, ...]. None si personne n'est classé. Une ligne illisible : pas de classement
+    plutôt qu'un classement à trous (le dernier publié est alors repris)."""
+    for l in lignes:
+        if not isinstance(l.get("rang"), int) or not l.get("nom") or not l.get("nation") or not isinstance(l.get("points"), (int, float)):
+            raise SourceIndisponible(f"{source} : classement illisible ({titre})")
+    ordre = sorted(lignes, key=lambda l: l["rang"])
+    francais = [l for l in ordre[TAILLE_CLASSEMENT:] if l["nation"] == "FRA"][:30]
+    gardees = [{"rang": l["rang"], "nom": l["nom"], "nation": l["nation"], "equipe": None, "points": l["points"]}
+               for l in ordre[:TAILLE_CLASSEMENT] + francais]
+    return {"titre": titre, "lignes": gardees} if gardees else None
+
+
 def statut_par_dates(debut: datetime | None, fin: datetime | None, maintenant: datetime) -> str:
     """Statut d'une épreuve d'après ses dates (une épreuve sans heure de fin dure la journée)."""
     if debut is None:

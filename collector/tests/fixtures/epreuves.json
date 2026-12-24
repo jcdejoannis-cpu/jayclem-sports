@@ -707,5 +707,400 @@
     "strResult": "+41.0"
    }
   ]
+ },
+ "ibu:CupResults?CupId=BT2627SWRLCP__SWTS": {
+  "CupName": "World Cup Total Score",
+  "Rows": [
+   {
+    "Rank": "1",
+    "ResultOrder": 1,
+    "IBUId": "BTNOR22602199101",
+    "Name": "LUNDBERG Ingrid",
+    "FamilyName": "LUNDBERG",
+    "GivenName": "Ingrid",
+    "Nat": "NOR",
+    "Score": "431",
+    "Bibs": null
+   },
+   {
+    "Rank": "2",
+    "ResultOrder": 2,
+    "IBUId": "BTGER22602199201",
+    "Name": "KELLER Anna",
+    "FamilyName": "KELLER",
+    "GivenName": "Anna",
+    "Nat": "GER",
+    "Score": "389",
+    "Bibs": null
+   },
+   {
+    "Rank": "3",
+    "ResultOrder": 3,
+    "IBUId": "BTFRA22602199301",
+    "Name": "ROUSSEL Camille",
+    "FamilyName": "ROUSSEL",
+    "GivenName": "Camille",
+    "Nat": "FRA",
+    "Score": "380",
+    "Bibs": null
+   },
+   {
+    "Rank": "4",
+    "ResultOrder": 4,
+    "IBUId": "BTFRA22602199401",
+    "Name": "BOYER Léa",
+    "FamilyName": "BOYER",
+    "GivenName": "Léa",
+    "Nat": "FRA",
+    "Score": "305",
+    "Bibs": null
+   },
+   {
+    "Rank": "4",
+    "ResultOrder": 5,
+    "IBUId": "BTSWE22602199501",
+    "Name": "NORDIN Elin",
+    "FamilyName": "NORDIN",
+    "GivenName": "Elin",
+    "Nat": "SWE",
+    "Score": "305",
+    "Bibs": null
+   },
+   {
+    "Rank": "6",
+    "ResultOrder": 6,
+    "IBUId": "BTITA22602199601",
+    "Name": "TESTA Biathlete",
+    "FamilyName": "TESTA",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "270",
+    "Bibs": null
+   },
+   {
+    "Rank": "7",
+    "ResultOrder": 7,
+    "IBUId": "BTSUI22602199701",
+    "Name": "TESTB Biathlete",
+    "FamilyName": "TESTB",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "265",
+    "Bibs": null
+   },
+   {
+    "Rank": "8",
+    "ResultOrder": 8,
+    "IBUId": "BTAUT22602199801",
+    "Name": "TESTC Biathlete",
+    "FamilyName": "TESTC",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "260",
+    "Bibs": null
+   },
+   {
+    "Rank": "9",
+    "ResultOrder": 9,
+    "IBUId": "BTITA22602199901",
+    "Name": "TESTD Biathlete",
+    "FamilyName": "TESTD",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "255",
+    "Bibs": null
+   },
+   {
+    "Rank": "10",
+    "ResultOrder": 10,
+    "IBUId": "BTSUI22602199001",
+    "Name": "TESTE Biathlete",
+    "FamilyName": "TESTE",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "250",
+    "Bibs": null
+   },
+   {
+    "Rank": "11",
+    "ResultOrder": 11,
+    "IBUId": "BTAUT22602199101",
+    "Name": "TESTF Biathlete",
+    "FamilyName": "TESTF",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "245",
+    "Bibs": null
+   },
+   {
+    "Rank": "12",
+    "ResultOrder": 12,
+    "IBUId": "BTITA22602199201",
+    "Name": "TESTG Biathlete",
+    "FamilyName": "TESTG",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "240",
+    "Bibs": null
+   },
+   {
+    "Rank": "13",
+    "ResultOrder": 13,
+    "IBUId": "BTSUI22602199301",
+    "Name": "TESTH Biathlete",
+    "FamilyName": "TESTH",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "235",
+    "Bibs": null
+   },
+   {
+    "Rank": "14",
+    "ResultOrder": 14,
+    "IBUId": "BTAUT22602199401",
+    "Name": "TESTI Biathlete",
+    "FamilyName": "TESTI",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "230",
+    "Bibs": null
+   },
+   {
+    "Rank": "15",
+    "ResultOrder": 15,
+    "IBUId": "BTITA22602199501",
+    "Name": "TESTJ Biathlete",
+    "FamilyName": "TESTJ",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "225",
+    "Bibs": null
+   },
+   {
+    "Rank": "16",
+    "ResultOrder": 16,
+    "IBUId": "BTSUI22602199601",
+    "Name": "TESTK Biathlete",
+    "FamilyName": "TESTK",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "220",
+    "Bibs": null
+   },
+   {
+    "Rank": "17",
+    "ResultOrder": 17,
+    "IBUId": "BTAUT22602199701",
+    "Name": "TESTL Biathlete",
+    "FamilyName": "TESTL",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "215",
+    "Bibs": null
+   },
+   {
+    "Rank": "18",
+    "ResultOrder": 18,
+    "IBUId": "BTITA22602199801",
+    "Name": "TESTM Biathlete",
+    "FamilyName": "TESTM",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "210",
+    "Bibs": null
+   },
+   {
+    "Rank": "19",
+    "ResultOrder": 19,
+    "IBUId": "BTSUI22602199901",
+    "Name": "TESTN Biathlete",
+    "FamilyName": "TESTN",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "205",
+    "Bibs": null
+   },
+   {
+    "Rank": "20",
+    "ResultOrder": 20,
+    "IBUId": "BTAUT22602199001",
+    "Name": "TESTO Biathlete",
+    "FamilyName": "TESTO",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "200",
+    "Bibs": null
+   },
+   {
+    "Rank": "21",
+    "ResultOrder": 21,
+    "IBUId": "BTITA22602199101",
+    "Name": "TESTP Biathlete",
+    "FamilyName": "TESTP",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "195",
+    "Bibs": null
+   },
+   {
+    "Rank": "22",
+    "ResultOrder": 22,
+    "IBUId": "BTSUI22602199201",
+    "Name": "TESTQ Biathlete",
+    "FamilyName": "TESTQ",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "190",
+    "Bibs": null
+   },
+   {
+    "Rank": "23",
+    "ResultOrder": 23,
+    "IBUId": "BTAUT22602199301",
+    "Name": "TESTR Biathlete",
+    "FamilyName": "TESTR",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "185",
+    "Bibs": null
+   },
+   {
+    "Rank": "24",
+    "ResultOrder": 24,
+    "IBUId": "BTITA22602199401",
+    "Name": "TESTS Biathlete",
+    "FamilyName": "TESTS",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "180",
+    "Bibs": null
+   },
+   {
+    "Rank": "25",
+    "ResultOrder": 25,
+    "IBUId": "BTSUI22602199501",
+    "Name": "TESTT Biathlete",
+    "FamilyName": "TESTT",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "175",
+    "Bibs": null
+   },
+   {
+    "Rank": "26",
+    "ResultOrder": 26,
+    "IBUId": "BTAUT22602199601",
+    "Name": "TESTU Biathlete",
+    "FamilyName": "TESTU",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "170",
+    "Bibs": null
+   },
+   {
+    "Rank": "27",
+    "ResultOrder": 27,
+    "IBUId": "BTITA22602199701",
+    "Name": "TESTV Biathlete",
+    "FamilyName": "TESTV",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "165",
+    "Bibs": null
+   },
+   {
+    "Rank": "28",
+    "ResultOrder": 28,
+    "IBUId": "BTSUI22602199801",
+    "Name": "TESTW Biathlete",
+    "FamilyName": "TESTW",
+    "GivenName": "Biathlete",
+    "Nat": "SUI",
+    "Score": "160",
+    "Bibs": null
+   },
+   {
+    "Rank": "29",
+    "ResultOrder": 29,
+    "IBUId": "BTAUT22602199901",
+    "Name": "TESTX Biathlete",
+    "FamilyName": "TESTX",
+    "GivenName": "Biathlete",
+    "Nat": "AUT",
+    "Score": "155",
+    "Bibs": null
+   },
+   {
+    "Rank": "30",
+    "ResultOrder": 30,
+    "IBUId": "BTITA22602199001",
+    "Name": "TESTY Biathlete",
+    "FamilyName": "TESTY",
+    "GivenName": "Biathlete",
+    "Nat": "ITA",
+    "Score": "150",
+    "Bibs": null
+   },
+   {
+    "Rank": "38",
+    "ResultOrder": 31,
+    "IBUId": "BTSWE22602199101",
+    "Name": "ALPIN Zoé",
+    "FamilyName": "ALPIN",
+    "GivenName": "Zoé",
+    "Nat": "SWE",
+    "Score": "20",
+    "Bibs": null
+   },
+   {
+    "Rank": "41",
+    "ResultOrder": 32,
+    "IBUId": "BTFRA22602199201",
+    "Name": "FICTIVE Camille",
+    "FamilyName": "FICTIVE",
+    "GivenName": "Camille",
+    "Nat": "FRA",
+    "Score": "17",
+    "Bibs": null
+   }
+  ]
+ },
+ "ibu:CupResults?CupId=BT2627SWRLCP__SMTS": {
+  "CupName": "World Cup Total Score",
+  "Rows": [
+   {
+    "Rank": "1",
+    "ResultOrder": 1,
+    "IBUId": "BTNOR12602199101",
+    "Name": "SOLBERG Erik",
+    "FamilyName": "SOLBERG",
+    "GivenName": "Erik",
+    "Nat": "NOR",
+    "Score": "451",
+    "Bibs": null
+   },
+   {
+    "Rank": "2",
+    "ResultOrder": 2,
+    "IBUId": "BTFRA12602199201",
+    "Name": "MARCHAND Hugo",
+    "FamilyName": "MARCHAND",
+    "GivenName": "Hugo",
+    "Nat": "FRA",
+    "Score": "425",
+    "Bibs": null
+   },
+   {
+    "Rank": "3",
+    "ResultOrder": 3,
+    "IBUId": "BTSUI12602199301",
+    "Name": "BRUNNER Simon",
+    "FamilyName": "BRUNNER",
+    "GivenName": "Simon",
+    "Nat": "SUI",
+    "Score": "300",
+    "Bibs": null
+   }
+  ]
  }
 }

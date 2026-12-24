@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 from .athletes_commun import nom_propre
 from .athletes_uci import nom_uci
-from .base import Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais, statut_par_dates
+from .base import Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais, statut_par_dates, tableau_general
 
 BASE = "https://biathlonresults.com/modules/sportapi/api/"
 MAX_RESULTATS = 60  # requêtes « résultats » au plus par collecte
@@ -26,6 +26,7 @@ DISCIPLINES = {  # DisciplineId IBU -> (discipline, nom affiché)
     "RL": ("biathlon_relais", "Relais"),
     "SR": ("biathlon_simple_mixte", "Relais simple mixte"),
 }
+CLASSEMENTS = (("Femmes", "SWTS"), ("Hommes", "SMTS"))  # « World Cup Total Score »
 GENRES = {"SW": ("femmes", "femmes"), "SM": ("hommes", "hommes"), "MX": ("mixte", "mixte")}
 
 
@@ -151,6 +152,27 @@ class IBUBiathlon(Fournisseur):
                            "ecart": ecart_court(r.get("TotalTime") if rang == 1 else r.get("Behind"))})
         self._resultats[race_id] = podium_et_francais(lignes)
         return self._resultats[race_id]
+
+    def classements(self, competition: dict) -> dict | None:
+        """Classement général de la Coupe du monde, femmes et hommes, de la saison en cours (rien avant la première course)."""
+        if competition.get("source") != "ibu" or competition.get("categorie") != "coupe_du_monde":
+            return None
+        debut = self.maintenant.year if self.maintenant.month >= 7 else self.maintenant.year - 1
+        tableaux = []
+        for titre, code in CLASSEMENTS:
+            page = self._get("CupResults", {"CupId": f"BT{saison_ibu(debut)}SWRLCP__{code}"})
+            lignes = page.get("Rows") if isinstance(page, dict) else None
+            if lignes is not None and not isinstance(lignes, list):
+                raise SourceIndisponible(f"{self.nom} : classement inattendu")
+            propres = []
+            for r in lignes or []:
+                r = r if isinstance(r, dict) else {}
+                rang, points = str(r.get("Rank") or ""), str(r.get("Score") or "")
+                propres.append({"rang": int(rang) if rang.isdigit() else None, "nom": nom_ibu(r), "nation": r.get("Nat"),
+                                "points": int(points) if points.isdigit() else None})
+            tableaux.append(tableau_general(titre, propres, self.nom))
+        tableaux = [t for t in tableaux if t]
+        return {"competition_id": competition["id"], "saison": f"{debut}-{(debut + 1) % 100:02d}", "tableaux": tableaux} if tableaux else None
 
     def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
         if competition.get("source") != "ibu":

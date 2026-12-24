@@ -146,7 +146,7 @@ def test_classement_porte_les_noms_des_matchs():
     """Sinon l'équipe favorite ne serait pas retrouvée dans le classement."""
     d = construire()
     for comp, c in d["classements"].items():
-        if comp in ("f1", "magnus", "ligue1"):  # fausses données volontairement partielles, ou pilotes
+        if comp in ("f1", "magnus", "ligue1") or comp.endswith("_cdm"):  # fausses données volontairement partielles, ou athlètes
             continue
         classes = {l["nom"] for t in c["tableaux"] for l in t["lignes"]}
         joueurs = {n for m in _de(d, comp) for n in (m["domicile"], m["exterieur"])}
