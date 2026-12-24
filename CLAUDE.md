@@ -481,12 +481,19 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 32 : courses par équipes du ski (24/12/2026) — 261 tests, 392 contrôles navigateur ; robot seulement, `sw.js` inchangé
+  - cause : la FIS écrit une ligne par nation (`table-row_theme_main`) puis une par équipier (`…_additional`) ; `lignes_resultats()` ne lisait que les lignes simples.
+    5 courses sans classement, une vingtaine à venir (relais, saut par équipes, combinés, Mondiaux)
+  - noms des nations en français, numéro gardé (« Suède 1 », `nom_equipe_nationale()`, `pays.py`), relais du biathlon compris ; `est_nation()` : jamais prises pour des athlètes
+  - comparé aux vraies pages : 10 courses par équipes, 19 individuelles inchangées. Les équipiers ne sont pas gardés (choix : ne pas alourdir)
 - [x] Étape 31 : « Mon programme » (24/12/2026, demande du propriétaire) — cache `jayclem-v26`, 259 tests, 392 contrôles navigateur ; `vues/programme.js`
   - 4e onglet (Agenda, **Programme**, Résultats, Mes favoris) ; bouton **« À voir »** (`boutonVoir()`) sous la date, à la place de « Ajouter » : Agenda, fiches, fiche d'une course
   - dans Programme : « Mon calendrier » (`lienAgenda()`, même solution iPhone), « Retirer », puis « Déjà passés » avec le résultat pendant 7 jours
   - `prefs.programme` : 100 au plus, `{id, sport, date, fin, nom}` contrôlés champ par champ ; ses sports sont chargés par `chargerUtiles()`
   - `retrouver()` : par identifiant, sinon même nom aux mêmes dates (« Manche 5 – Koksijde » → un résultat par catégorie) ; `actualiser()` suit les dates déplacées
   - plus publié par la source : la ligne reste, avec une mention ; jamais effacée en silence avant sa date
+  - [x] contrôlée en ligne (24/12, 15 h 48, avec l'étape 30) : 29 fichiers identiques au dépôt, parcours « À voir » simulé sur iPhone, Android, 320 px et ordinateur, 61 contrôles, 415 courses, 0 rejet, robot 27 min
+  - [x] « À voir » puis « Mon calendrier » validés par le propriétaire sur son iPhone (24/12)
 - [x] Étape 30 : lignes plus claires (24/12/2026, demande du propriétaire) — cache `jayclem-v25`, 259 tests, 365 contrôles navigateur
   - **mois toujours écrit** (`jourEtMois()`, `outils.js`), sur une 2e ligne dans les cases ; année ajoutée au-delà de 300 jours. Avant : caché à moins de 20 jours
   - **nom du sport** (`nomDuSport()`, `.nom-sport`, couleur `--sport`, une seule pour tous les sports) sous les équipes, la course et sur les cartes ; pas dans une fiche

@@ -27,6 +27,7 @@ from pathlib import Path
 from .athletes_uci import nom_uci
 from .base import (Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents,
                    statut_par_dates, tableau_general)
+from .pays import nom_equipe_nationale
 
 log = logging.getLogger("collecteur")
 
@@ -59,7 +60,9 @@ _COURSE_DEBUT = '<div class="table-row reset-padding '
 _RACEID = re.compile(r'results\.html\?sectorcode=[A-Z]{2}&amp;raceid=(\d{1,9})')
 _ISO = re.compile(r'data-iso-date="(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})"')
 _JOUR = re.compile(r'data-date="(\d{4}-\d{2}-\d{2})"')
-_LIGNE = re.compile(r'<a class="table-row"[^>]*>(.*?)</a>', re.S)
+# Une ligne par coureur ; dans une course par équipes, une ligne par nation (« table-row_theme_main ») puis une par équipier
+# (« table-row_theme_additional »), sans place : seules les nations sont lues.
+_LIGNE = re.compile(r'<a class="table-row( table-row_theme_main[^"]*)?"[^>]*>(.*?)</a>', re.S)
 _DIV = re.compile(r'<div class="([^"]*)"[^>]*>\s*([^<]*?)\s*</div>')
 _NOM = re.compile(r'athlete-name">\s*([^<]{1,100}?)\s*</div>')
 _COUREUR = '<(?:a|div) class="table-row\\s+reset-padding"'  # le leader, avec son dossard, est un <div> ; les autres un <a>
@@ -68,6 +71,7 @@ _NOM_GENERAL = re.compile(r'justify-left bold align-xs-top">(.*?)</div>', re.S)
 _GENERAL = re.compile(r'>ALL</div>(.*?)(?:>[A-Z]{2,4}</div>|$)', re.S)  # la colonne « Overall », avant celles des disciplines
 _VALEUR = re.compile(r'justify-right bold">([^<]*)</div>')
 _TEMPS = re.compile(r"^[+-]?\d{1,3}(:\d{2}){0,2}(\.\d{1,3})?$")
+_POINTS = re.compile(r"^\d{1,4}(\.\d)?$")  # saut : « 299.5 », et « 1012.4 » pour une équipe
 
 
 def date_course(bloc: str) -> datetime | None:
@@ -286,18 +290,21 @@ def lignes_resultats(page: str, points: bool = False) -> list[dict]:
     if debut < 0:
         return []
     lignes = []
-    for bloc in _LIGNE.findall(page[debut:]):
+    for equipe, bloc in _LIGNE.findall(page[debut:]):
         divs = _DIV.findall(bloc)
         if not divs or not divs[0][1].isdigit():
             continue  # abandon, disqualification : pas de rang
         nom = _NOM.search(bloc)
         brut = nom.group(1) if nom else next((v for c, v in divs if "justify-left bold" in c and re.search(r"[A-Za-z]", v)), "")
+        brut = html.unescape(brut)
         nation = _NATION.search(bloc)
-        total = next((v for c, v in divs if "blue" in c and _TEMPS.match(v)), None)
+        total = next((v for c, v in divs if "blue" in c and (_POINTS if points else _TEMPS).match(v)), None)
+        if equipe and not total:  # combiné alpin par équipes : le temps du vainqueur n'est pas en bleu
+            total = next((v for _, v in divs if ":" in v and _TEMPS.match(v)), None)
         ecart = next((v for c, v in divs if v.startswith("+") and _TEMPS.match(v)), None)
         valeur = ecart or total
         if valeur and points and not ecart:
             valeur = f"{valeur} pts"
-        lignes.append({"rang": int(divs[0][1]), "nom": nom_uci(html.unescape(brut)),
+        lignes.append({"rang": int(divs[0][1]), "nom": nom_equipe_nationale(brut) if equipe else nom_uci(brut),
                        "nation": nation.group(1) if nation else None, "ecart": ecart_court(valeur)})
     return lignes

@@ -16,6 +16,9 @@ def test_noms_des_selections_en_francais():
     assert pays.nom_selection("Netherlands") == "Pays-Bas"
     assert pays.nom_selection("Spain Women") == "Espagne"
     assert pays.nom_selection("Wales") == "Pays de Galles"
+    noms = {"SWEDEN 1": "Suède 1", "UNITED STATES OF AMERICA  2": "États-Unis 2", "P.R. CHINA": "Chine", "Bulgaria": "Bulgarie", "France": "France", "FIS 1": "FIS 1"}
+    assert {n: pays.nom_equipe_nationale(n) for n in noms} == noms  # inconnu : gardé tel quel
+    assert all(pays.est_nation(n) for n in ("Suède 1", "Norway", "Kazakhstan 2", "FRA")) and not any(pays.est_nation(n) for n in ("Camille Roussel", None, ""))
     assert pays.nom_selection("Olympique Lyonnais") == "Olympique Lyonnais"  # un club n'est pas traduit
 
 

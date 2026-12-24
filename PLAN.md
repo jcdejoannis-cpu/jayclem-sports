@@ -237,6 +237,7 @@ Chaque étape comporte sa vérification de sécurité.
     *Sécurité :* images et tracés faits ici, aucune ressource extérieure ; contrastes vérifiés dans les deux modes.
 31. ✅ **Lignes plus claires** (24/12, demande du propriétaire) : dessins de sport pleins et plus parlants, nom du sport en bleu, mois toujours écrit, plus d'idées à ajouter dès qu'on a un favori.
 32. ✅ **« Mon programme »** (24/12, demande du propriétaire) : 4e onglet avec seulement les matchs et courses choisis par « À voir » ; « Mon calendrier » et « Retirer » sur chaque ligne.
+33. ✅ **Courses par équipes du ski** (24/12) : classements des relais et des épreuves par équipes, pays en français (biathlon compris).
 
 ## 5. Questions ouvertes
 

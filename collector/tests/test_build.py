@@ -239,5 +239,5 @@ def test_meme_nom_dans_l_annee_une_source_ou_deux():
 
 def test_un_pays_de_relais_n_est_pas_un_athlete():
     relais = {"type": "epreuve", "sport": "biathlon", "resultat": {"leader": None, "francais": [{"nom": "Camille Roussel", "nation": "FRA"}],
-              "podium": [{"nom": "Norway", "nation": "NOR"}, {"nom": "France", "nation": "FRA"}]}}
+              "podium": [{"nom": "Norway", "nation": "NOR"}, {"nom": "France 1", "nation": "FRA"}, {"nom": "Suède 2", "nation": "SWE"}]}}
     assert [a["nom"] for a in build.athletes_connus([relais], {})] == ["Camille Roussel"]

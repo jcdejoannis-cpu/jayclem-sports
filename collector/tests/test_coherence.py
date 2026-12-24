@@ -22,7 +22,7 @@ def test_relais_une_ligne_par_nation():
         {"Rank": "2", "Name": "SIMON Julia", "Nat": "FRA", "IsTeam": False, "Leg": 3},
     ]}})
     r = f._resultat("R1")
-    assert [p["nom"] for p in r["podium"]] == ["Norway", "France"]
+    assert [p["nom"] for p in r["podium"]] == ["Norvège", "France"]
     assert [p["nom"] for p in r["francais"]] == ["France"]  # plus de relayeuse en double
 
 
