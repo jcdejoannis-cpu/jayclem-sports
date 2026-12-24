@@ -47,12 +47,13 @@ export function chainesCourtes(tv, type) {
   ])));
 }
 
-// ---- « À voir » : met le match ou la course dans « Mon programme » (vues/programme.js), ou l'en retire ----
-export function boutonVoir(e, { court = true } = {}) {
+// ---- « Ajouter à mon programme » : met le match ou la course dans « Mon programme » (vues/programme.js), ou l'en retire ----
+export function boutonVoir(e, { grand = false } = {}) {
   const on = ETAT.prefs.programme.some((x) => x.id === e.id);
   if (!estAVenir(e) || (e.statut === 'reporte' && !on)) return null;
-  return h('button', { type: 'button', class: (court ? 'bouton-voir' : 'bouton-cadre bouton-voir-large') + (on ? ' actif' : ''), 'aria-pressed': on ? 'true' : 'false',
-    'aria-label': `À voir : ${nomEvenement(e)}`, 'data-voir': e.id, onclick: () => ACTIONS.basculerProgramme(e) }, [icone(on ? 'coche' : 'plus', court ? 14 : 20), h('span', { texte: 'À voir' })]);
+  const texte = on ? 'Dans mon programme' : 'Ajouter à mon programme';
+  return h('button', { type: 'button', class: (grand ? 'bouton-cadre bouton-voir-large' : 'bouton-voir') + (on ? ' actif' : ''),
+    'aria-label': `${texte} : ${nomEvenement(e)}${on ? '. Toucher pour le retirer' : ''}`, 'data-voir': e.id, onclick: () => ACTIONS.basculerProgramme(e) }, [icone(on ? 'coche' : 'plus', grand ? 20 : 16), h('span', { texte })]);
 }
 
 // ---- « Mon calendrier » (dans « Mon programme ») : le fichier de calendrier préparé par le robot (collector/agenda.py) ----
@@ -160,7 +161,7 @@ export function caseEvenement(e, sport) {
 }
 
 /** Une ligne d'agenda : un match ou une épreuve. `pour` : le favori concerné ; `sport` : montrer le dessin et le nom du sport (inutile dans une fiche) ;
- *  `actions` : les boutons de « Mon programme », à la place de « À voir ». */
+ *  `actions` : les boutons de « Mon programme », à la place de « Ajouter à mon programme ». */
 export function ligneEvenement(e, { pour, sport = true, actions } = {}) {
   const enCours = e.statut === 'en_cours';
   const corps = [];
@@ -182,8 +183,8 @@ export function ligneEvenement(e, { pour, sport = true, actions } = {}) {
     if (!e.date_confirmee) corps.push(h('p', { class: 'a-confirmer', texte: 'Date à confirmer' }));
     if (e.etapes && e.etapes.length > 1) corps.push(h('p', { class: 'meta', texte: `${e.etapes.length} ${motEtapes(e.sport)}` }));
   }
-  corps.push(chainesCourtes(e.tv, e.type), actions || null);
-  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [h('div', { class: 'ligne-gauche' }, [caseEvenement(e, sport), actions ? null : boutonVoir(e)]), h('div', { class: 'ligne-corps' }, corps)]);
+  corps.push(chainesCourtes(e.tv, e.type), actions || boutonVoir(e));
+  return h('li', { class: 'ligne' + (enCours ? ' ligne-direct' : '') }, [caseEvenement(e, sport), h('div', { class: 'ligne-corps' }, corps)]);
 }
 
 /** Une liste continue : chaque ligne porte sa date (plus de bandeau par jour depuis l'étape 24). */

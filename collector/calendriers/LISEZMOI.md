@@ -10,7 +10,6 @@ Règles :
   « date à confirmer » ;
 - ne jamais inventer : une épreuve dont on ne connaît pas la date n'est pas ajoutée.
 
-Toutes les entrées actuelles ont été saisies le 16/12/2026 à partir du rythme habituel des
-saisons ; elles sont donc **à confirmer** avec les calendriers officiels (UCI, FIS, World Aquatics).
-Cyclocross : aucune entrée, les dates viennent de l'UCI.
+Moto et motocross : à refaire chaque année (novembre-décembre), aucune source gratuite complète.
+Cyclisme sur route : simple secours, les dates viennent de l'UCI (comme le cyclocross et le VTT, sans entrée).
 Natation : entrées de secours `seulement_si_absente: true`, ignorées dès que World Aquatics donne le championnat.

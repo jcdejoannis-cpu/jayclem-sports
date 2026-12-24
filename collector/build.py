@@ -120,7 +120,7 @@ def chaines_evenement(diffuseurs: dict, comp_id: str, nom: str | None, debut: st
     return [{"chaine": c.get("chaine"), "acces": c.get("acces", "inconnu"), "url": c.get("url"), "partiel": c.get("partiel") is True,
              "confirme": c.get("confirme") is True and f"{jour:%Y-%m-%d}" <= str(c.get("jusqu_au") or "")}
             for c in diffuseurs.get(comp_id) or []
-            if c.get("jour") in (None, JOURS_SEMAINE[jour.weekday()]) and (not c.get("noms") or nom in c["noms"])]
+            if c.get("jour") in (None, JOURS_SEMAINE[jour.weekday()]) and (not c.get("noms") or str(nom).split(" · ")[0] in c["noms"])]  # « Paris-Roubaix · Élite femmes »
 
 
 def hotes_autorises(diffuseurs: dict) -> set[str]:

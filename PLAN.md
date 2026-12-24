@@ -240,6 +240,7 @@ Chaque étape comporte sa vérification de sécurité.
 33. ✅ **Courses par équipes du ski** (24/12) : classements des relais et des épreuves par équipes, pays en français (biathlon compris).
 34. ✅ **Heures du saut et du combiné nordique** (24/12) : lues dans le programme officiel de la FIS, Tournée des 4 Tremplins comprise.
 35. ✅ **Chaînes TV vérifiées** (24/12) : tableau revu compétition par compétition, fausses chaînes retirées, « certains matchs » écrit.
+36. ✅ **Appli qui dure** (24/12) : bouton « Ajouter à mon programme » ; cyclisme sur route et Mondiaux de hand automatiques chaque année ; avertissement si les données sont vieilles.
 
 ## 5. Questions ouvertes
 

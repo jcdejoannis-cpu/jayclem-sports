@@ -94,6 +94,7 @@ export const jourCourt = (d, maintenant) => jourEtMois(d, maintenant).filter(Boo
 export const titreMois = (d) => maj(F_MOIS.format(d));
 export const nomMois = (d) => fmt({ month: 'long' }).format(d);
 export const dateMaj = (iso) => F_MAJ.format(new Date(iso));
+export const dateAvecAnnee = (iso) => fmt({ day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 
 /** « 12–14 mars » pour une épreuve de plusieurs jours, sinon le jour court. */
 export function plageDates(debutIso, finIso, maintenant) {

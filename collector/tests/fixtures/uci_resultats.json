@@ -4772,5 +4772,229 @@
    }
   ],
   "total": 2
- }
+ },
+ "uci:calendrier-ROA": {
+  "items": [
+   {
+    "month": 3,
+    "year": 2027,
+    "items": [
+     {
+      "day": 20,
+      "items": [
+       {
+        "name": "Milano Sanremo Women",
+        "colourCode": "road",
+        "venue": "Sanremo",
+        "country": "ITA",
+        "dates": "20 Mar 2027",
+        "detailsLink": {
+         "title": "Milano Sanremo Women",
+         "url": "/competition-details/2027/ROA/970001",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Milano-Sanremo",
+        "colourCode": "road",
+        "venue": "Sanremo",
+        "country": "ITA",
+        "dates": "20 Mar 2027",
+        "detailsLink": {
+         "title": "Milano-Sanremo",
+         "url": "/competition-details/2027/ROA/970002",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Ronde van Vlaanderen",
+        "colourCode": "road",
+        "venue": "Markt",
+        "country": "BEL",
+        "dates": "04 Apr 2027",
+        "detailsLink": {
+         "title": "Ronde van Vlaanderen",
+         "url": "/competition-details/2027/ROA/970003",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Dwars door Vlaanderen",
+        "colourCode": "road",
+        "venue": "Lieu",
+        "country": "BEL",
+        "dates": "31 Mar 2027",
+        "detailsLink": {
+         "title": "Dwars door Vlaanderen",
+         "url": "/competition-details/2027/ROA/970004",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Paris-Roubaix Hauts-de-France",
+        "colourCode": "road",
+        "venue": "Vélodrome ",
+        "country": "FRA",
+        "dates": "11 Apr 2027",
+        "detailsLink": {
+         "title": "Paris-Roubaix Hauts-de-France",
+         "url": "/competition-details/2027/ROA/970005",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Paris-Roubaix Espoirs",
+        "colourCode": "road",
+        "venue": "Lieu",
+        "country": "FRA",
+        "dates": "11 Apr 2027",
+        "detailsLink": {
+         "title": "Paris-Roubaix Espoirs",
+         "url": "/competition-details/2027/ROA/970006",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Liège-Bastogne-Liège",
+        "colourCode": "road",
+        "venue": "Bastogne",
+        "country": "BEL",
+        "dates": "17 Apr 2027",
+        "detailsLink": {
+         "title": "Liège-Bastogne-Liège",
+         "url": "/competition-details/2027/ROA/970007",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Liège-Bastogne-Liège",
+        "colourCode": "road",
+        "venue": "Liège",
+        "country": "BEL",
+        "dates": "25 Apr 2027",
+        "detailsLink": {
+         "title": "Liège-Bastogne-Liège",
+         "url": "/competition-details/2027/ROA/970008",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Giro d'Italia",
+        "colourCode": "road",
+        "venue": "Italia",
+        "country": "ITA",
+        "dates": "08 May - 30 May 2027",
+        "detailsLink": {
+         "title": "Giro d'Italia",
+         "url": "/competition-details/2027/ROA/970009",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Giro d'Italia Women",
+        "colourCode": "road",
+        "venue": "Italia",
+        "country": "ITA",
+        "dates": "29 May - 06 Jun 2027",
+        "detailsLink": {
+         "title": "Giro d'Italia Women",
+         "url": "/competition-details/2027/ROA/970010",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Tour de France",
+        "colourCode": "road",
+        "venue": "A DEFINIR",
+        "country": "FRA",
+        "dates": "02 Jul - 25 Jul 2027",
+        "detailsLink": {
+         "title": "Tour de France",
+         "url": "/competition-details/2027/ROA/970011",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Critérium International d'après Tour de France de Dijon",
+        "colourCode": "road",
+        "venue": "Lieu",
+        "country": "FRA",
+        "dates": "29 Jul 2027",
+        "detailsLink": {
+         "title": "Critérium International d'après Tour de France de Dijon",
+         "url": "/competition-details/2027/ROA/970012",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "2027 UCI Cycling World Championships - Road",
+        "colourCode": "road",
+        "venue": "Haute-Savoie - Sallanches / Annecy",
+        "country": "FRA",
+        "dates": "24 Aug - 05 Sep 2027",
+        "detailsLink": {
+         "title": "2027 UCI Cycling World Championships - Road",
+         "url": "/competition-details/2027/ROA/970013",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "La Vuelta Ciclista a España",
+        "colourCode": "road",
+        "venue": "Madrid",
+        "country": "ESP",
+        "dates": "04 Sep - 26 Sep 2027",
+        "detailsLink": {
+         "title": "La Vuelta Ciclista a España",
+         "url": "/competition-details/2027/ROA/970014",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       },
+       {
+        "name": "Giro d'Italia",
+        "colourCode": "road",
+        "venue": "Italia",
+        "country": "ITA",
+        "dates": "08 May - 30 May 2027",
+        "detailsLink": {
+         "title": "Giro d'Italia",
+         "url": "/competition-details/2027/ROA/970009",
+         "isExternal": false
+        },
+        "isUciEvent": false
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "uci:/competition-details/2027/ROA/970001": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.WWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970002": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970003": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970004": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970005": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970006": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.2U - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970007": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.2U - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970008": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970009": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;2.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970010": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;2.WWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970011": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;2.UWT - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970012": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;1.2 - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970013": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;CM - 1 day - UCI&quot;}}\">",
+ "uci:/competition-details/2027/ROA/970014": "<div data-component=\"CompetitionDetailsModule\" data-props=\"{&quot;competitionDetails&quot;:{&quot;name&quot;:&quot;X&quot;,&quot;competitionClass&quot;:&quot;2.UWT - 1 day - UCI&quot;}}\">"
 }

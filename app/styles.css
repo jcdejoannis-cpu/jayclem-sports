@@ -291,11 +291,9 @@ ul, ol { padding: 0; list-style: none; }
 .tuile-D { background: transparent; color: var(--ink); }
 .tuile-N { background: var(--ink); color: var(--bg); }
 
-.ligne-gauche { width: 64px; flex: none; align-self: start; display: flex; flex-direction: column; }
-.ligne-gauche .case { align-self: stretch; }
 .bouton-voir {
-  min-height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-  font-size: 13px; font-weight: 700; color: var(--ink2);
+  min-height: 44px; padding: 0 8px 0 0; border: 0; background: transparent; display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+  margin-bottom: -8px; font-size: 14px; font-weight: 700; color: var(--ink2);
 }
 .bouton-voir.actif, .bouton-voir-large.actif { color: var(--accent); }
 .bouton-voir-large.actif { border-color: var(--accent); }
@@ -414,6 +412,7 @@ table.tableau th.nombre { font-family: inherit; font-size: 13px; font-weight: 60
 /* États vides, pied */
 .vide { padding: 28px 0 8px; color: var(--ink2); display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .pied { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+.perime { margin: 12px 0 4px; padding: 10px 12px; background: var(--panel); border-left: 4px solid var(--alerte); font-size: 14px; font-weight: 600; line-height: 1.4; }
 .alerte { margin-top: 6px; color: var(--alerte); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }

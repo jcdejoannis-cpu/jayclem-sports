@@ -64,7 +64,7 @@ monuments:  # France Télévisions : seulement les courses de l'organisateur du 
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false, noms: [Paris-Roubaix, Liège-Bastogne-Liège]}
 grands_tours:  # Giro et Vuelta : jamais sur France Télévisions
-  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2030-12-31", noms: [Tour de France]}
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2030-12-31", noms: [Tour de France, Tour de France Femmes]}
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-12-31"}
 cyclisme_mondiaux:  # Haute-Savoie 2027 : toutes les disciplines sur France Télévisions
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-12-31"}

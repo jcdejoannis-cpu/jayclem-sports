@@ -1,10 +1,12 @@
-# Cyclisme sur route — saison 2027. Dates à confirmer avec le calendrier officiel de l'UCI.
+# Cyclisme sur route : simple secours depuis le 24/12/2026. Les dates (hommes et femmes) viennent du calendrier officiel de l'UCI,
+# chaque année ; ces entrées ne servent que s'il n'a rien donné (seulement_si_absente). Dates 2027 relevées sur ce calendrier.
 epreuves:
-  - {nom: Milan-San Remo, competition_id: monuments, debut: "2027-03-20", ville: Sanremo, pays: ITA, date_a_confirmer: true}
-  - {nom: Tour des Flandres, competition_id: monuments, debut: "2027-04-04", ville: Audenarde, pays: BEL, date_a_confirmer: true}
-  - {nom: Paris-Roubaix, competition_id: monuments, debut: "2027-04-11", ville: Roubaix, pays: FRA, date_a_confirmer: true}
-  - {nom: Liège-Bastogne-Liège, competition_id: monuments, debut: "2027-04-25", ville: Liège, pays: BEL, date_a_confirmer: true}
-  - {nom: Tour d'Italie, competition_id: grands_tours, debut: "2027-05-08", fin: "2027-05-30", pays: ITA, date_a_confirmer: true}
-  - {nom: Tour de France, competition_id: grands_tours, debut: "2027-07-02", fin: "2027-07-25", ville: Édimbourg, pays: GBR}
-  - {nom: Tour d'Espagne, competition_id: grands_tours, debut: "2027-08-21", fin: "2027-09-12", pays: ESP, date_a_confirmer: true}
-  - {nom: Championnats du monde sur route, competition_id: cyclisme_mondiaux, genre: mixte, debut: "2027-08-29", fin: "2027-09-05", ville: Haute-Savoie, pays: FRA}  # courses élites (UCI : Mondiaux du 24/08 au 05/09)
+  - {nom: Milan-San Remo, competition_id: monuments, debut: "2027-03-20", ville: Sanremo, pays: ITA, seulement_si_absente: true}
+  - {nom: Tour des Flandres, competition_id: monuments, debut: "2027-04-04", ville: Audenarde, pays: BEL, seulement_si_absente: true}
+  - {nom: Paris-Roubaix, competition_id: monuments, debut: "2027-04-11", ville: Roubaix, pays: FRA, seulement_si_absente: true}
+  - {nom: Liège-Bastogne-Liège, competition_id: monuments, debut: "2027-04-25", ville: Liège, pays: BEL, seulement_si_absente: true}
+  - {nom: Tour de Lombardie, competition_id: monuments, debut: "2027-10-09", pays: ITA, seulement_si_absente: true}
+  - {nom: Tour d'Italie, competition_id: grands_tours, debut: "2027-05-08", fin: "2027-05-30", pays: ITA, seulement_si_absente: true}
+  - {nom: Tour de France, competition_id: grands_tours, debut: "2027-07-02", fin: "2027-07-25", pays: FRA, seulement_si_absente: true}
+  - {nom: Tour d'Espagne, competition_id: grands_tours, debut: "2027-09-04", fin: "2027-09-26", pays: ESP, seulement_si_absente: true}
+  - {nom: Mondiaux de cyclisme sur route, competition_id: cyclisme_mondiaux, genre: mixte, debut: "2027-08-24", fin: "2027-09-05", ville: Haute-Savoie, pays: FRA, seulement_si_absente: true}
