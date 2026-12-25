@@ -159,6 +159,8 @@ par ligne (voir CLAUDE.md).
 40. **Chaînes TV (24/12)** : tableau relu à la main, aucune nouvelle source ni clé. Les liens restent limités aux sites de ce tableau, en HTTPS (testé).
 41. **Calendrier route de l'UCI (24/12)** : même site officiel, sans clé. Les pages de détail ne sont lues que sur `www.uci.org`, à une adresse de forme fixe,
     taille et nombre limités ; un lien vers un autre site est refusé (testé). Édition du Mondial de hand : même règle sur `www.ihf.info`.
+42. **Heures du cyclocross (25/12)** : même site officiel de l'UCI, sans clé. La page est cherchée à une adresse de forme fixe sur `www.uci.org`, taille limitée ;
+    seules des dates, des heures et des catégories connues en sont tirées, jamais de texte libre ni de lien (testé).
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

@@ -1,0 +1,9 @@
+# Cyclocross — heures de départ des élites quand l'UCI ne les publie pas (championnats de France et du monde).
+# La Coupe du monde n'est PAS ici : ses heures viennent du site de l'UCI (providers/uci_resultats.py). Heure = heure française.
+# France 2027 (Quelneuc) : programme de la FFC repris par Ouest-France, DirectVelo et CyclismActu, vérifié le 25/12/2026.
+# Mondiaux 2027 (Ostende) : cyclocross24.com et cyclingflash.com concordent, vérifié le 25/12/2026 ; pas encore sur le site de l'UCI.
+horaires:
+  - {competition_id: cyclocross_france, jour: "2027-01-10", heure: "14:25", categorie: Women Elite}
+  - {competition_id: cyclocross_france, jour: "2027-01-10", heure: "15:50", categorie: Men Elite}
+  - {competition_id: cyclocross_mondiaux, jour: "2027-01-30", heure: "15:10", categorie: Women Elite}
+  - {competition_id: cyclocross_mondiaux, jour: "2027-01-31", heure: "15:10", categorie: Men Elite}

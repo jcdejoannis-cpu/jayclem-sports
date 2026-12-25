@@ -73,6 +73,9 @@ vtt_mondiaux:
 cyclocross_cdm:  # diffuseurs listés par l'UCI pour la France
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-02-28"}
   - {chaine: L'Équipe, acces: gratuit, url: "https://www.lequipe.fr/", confirme: true, jusqu_au: "2027-02-28", partiel: true}
+cyclocross_france:  # courses élites, communiqué d'organisation 2027 (Ouest-France, 25/12/2026)
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: true, jusqu_au: "2027-01-31"}
+  - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: true, jusqu_au: "2027-01-31"}
 vtt_cdm:
   - {chaine: Eurosport, acces: payant, url: "https://www.eurosport.fr/", confirme: false}
 

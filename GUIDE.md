@@ -110,7 +110,7 @@ Autre clé possible plus tard, à ranger de la même façon : `THESPORTSDB_KEY` 
 - **Le robot s'arrête après 60 jours** sans modification du dépôt (règle de GitHub). Un mail prévient : il suffit de
   cliquer sur **Enable workflow** dans l'onglet Actions. Fusionner une proposition au moins tous les deux mois évite cet arrêt.
 - **« Ces données datent du… »** en haut de l'appli : téléphone hors connexion, ou robot arrêté depuis plus de 2 jours.
-- **Une fois par an**, demander à Claude : les calendriers rallye, moto et motocross (novembre-décembre) et les chaînes TV (juillet-août). Le reste suit tout seul.
+- **Une fois par an**, demander à Claude : les calendriers rallye, moto et motocross (novembre-décembre), les heures des championnats de cyclocross (décembre) et les chaînes TV (juillet-août). Le reste suit tout seul.
 - **Dates « à confirmer »** : certaines épreuves viennent d'un calendrier saisi à la main ; elles sont signalées dans l'appli.
 
 ## 5. Vérifier en local (pour Claude)

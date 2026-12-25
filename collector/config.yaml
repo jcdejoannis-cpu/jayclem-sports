@@ -196,7 +196,8 @@ competitions:
   # morceau du nom anglais et pays éventuel.
   - {id: cyclocross_cdm, nom: Coupe du monde de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: coupe_du_monde, source: uci,
-     uci: {discipline: 3, classe: CDM, nom: Cyclo-cross World Cup, classements: {femmes: 415, hommes: 414}}, classement: true}
+     uci: {discipline: 3, classe: CDM, nom: Cyclo-cross World Cup, horaires: uci-cyclo-cross-world-cup,
+           classements: {femmes: 415, hommes: 414}}, classement: true}
   - {id: cyclocross_mondiaux, nom: Championnats du monde de cyclocross, sport: cyclocross, type: epreuve, genre: mixte,
      discipline: cyclocross, categorie: mondiaux, source: uci,
      uci: {discipline: 3, classe: CM, nom: Cyclo-cross World Championships}}

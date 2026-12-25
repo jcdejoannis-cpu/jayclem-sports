@@ -69,7 +69,7 @@ def test_mondiaux_france_et_europe():
     f = lecteur()
     mondiaux = epreuves("cyclocross_mondiaux", f)
     assert [(e["debut"], e["fin"], e["ville"]) for e in mondiaux] == [
-        ("2027-01-30T00:00:00Z", "2027-01-31T00:00:00Z", "Hippodrome Fictif")]
+        ("2027-01-30T14:10:00Z", None, "Hippodrome Fictif"), ("2027-01-31T14:10:00Z", None, "Hippodrome Fictif")]  # heures : calendriers/cyclocross.yaml
     france = epreuves("cyclocross_france", f)
     assert len(france) == 1 and france[0]["pays"] == "FRA" and france[0]["categorie"] == "championnat_france"
     # Europe : seuls les championnats d'Europe (pas les panaméricains) ; le nom piégé fait rejeter la course.
