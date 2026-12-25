@@ -243,7 +243,8 @@ Chaque étape comporte sa vérification de sécurité.
 36. ✅ **Appli qui dure** (24/12) : bouton « Ajouter à mon programme » ; cyclisme sur route et Mondiaux de hand automatiques chaque année ; avertissement si les données sont vieilles.
 37. ✅ **Motocross 2027 complété** (25/12) : les 20 Grands Prix du Mondial ; entretien mensuel programmé.
 38. ✅ **Rallye et moto soignés** (25/12) : noms français, villes, rallyes sur 4 jours. ⏳ Podiums des rallyes : aucune source gratuite trouvée, Wikipédia à étudier.
-39. ✅ **Heures du cyclocross** (25/12) : Coupe du monde (site de l'UCI), championnats de France et du monde. ⏳ Moto, motocross, VTT et route encore sans heure.
+39. ✅ **Heures du cyclocross** (25/12) : Coupe du monde (site de l'UCI), championnats de France et du monde. ⏳ Motocross, VTT et route encore sans heure.
+40. ✅ **Heures de la moto** (25/12) : 22 Grands Prix MotoGP, 14 en Moto2 et Moto3. ⏳ Moto2 et Moto3 sur 8 Grands Prix, Sprint du samedi.
 
 ## 5. Questions ouvertes
 

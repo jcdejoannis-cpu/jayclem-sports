@@ -25,6 +25,7 @@ import logging
 import os
 import time
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from typing import Any
 
 import requests
@@ -211,6 +212,12 @@ def lire_date(valeur) -> datetime | None:
     except ValueError:
         return None
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def heure_utc(jour: str, heures: int, minutes: int, fuseau: ZoneInfo) -> str:
+    """("2026-12-26", 13, 40, Paris) -> "2026-12-26T12:40:00Z"."""
+    local = datetime.strptime(jour, "%Y-%m-%d").replace(hour=heures, minute=minutes, tzinfo=fuseau)
+    return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def ecart_court(valeur) -> str | None:

@@ -1,27 +1,52 @@
 # Moto GP — saison 2027 : calendrier officiel publié par MotoGP le 25/09/2026 (22 Grands Prix).
 # Date = dimanche de course. Une ligne donne 3 épreuves : MotoGP, Moto2 et Moto3 (champ « competitions »).
-# « date_a_confirmer » : dates qui diffèrent selon les sources (Portugal, Malaisie, Indonésie, Valence).
+# « heures » : départ de chaque catégorie à l'heure du circuit (« fuseau »), communiqué de MotoGP du 11/12/2026 (motogp.com), relu
+#   dans la presse le 25/12/2026. Ordinaire : Moto3 12:00, Moto2 13:20, MotoGP 15:00. Huit Grands Prix ont une autre heure pour MotoGP ;
+#   leurs heures Moto2 et Moto3 n'étaient pas publiées : à compléter, sinon l'appli n'affiche que la date.
+#   Une heure donnée par TheSportsDB passe toujours devant celle-ci (changement de dernière minute).
 # « alias » : mots qui reconnaissent la course dans les noms anglais de TheSportsDB (voir providers/calendrier.py, habiller).
 epreuves:
-  - {nom: "Grand Prix de Thaïlande", competitions: [motogp, moto2, moto3], debut: "2027-03-07", ville: "Buriram", pays: THA, date_a_confirmer: false, alias: [thailand]}
-  - {nom: "Grand Prix du Qatar", competitions: [motogp, moto2, moto3], debut: "2027-03-14", ville: "Lusail", pays: QAT, date_a_confirmer: false, alias: [qatar]}
-  - {nom: "Grand Prix du Brésil", competitions: [motogp, moto2, moto3], debut: "2027-04-04", ville: "Goiânia", pays: BRA, date_a_confirmer: false, alias: [brazil, brazilian, brasil]}
-  - {nom: "Grand Prix d'Argentine", competitions: [motogp, moto2, moto3], debut: "2027-04-11", ville: "Buenos Aires", pays: ARG, date_a_confirmer: false, alias: [argentina, argentine]}
-  - {nom: "Grand Prix des Amériques", competitions: [motogp, moto2, moto3], debut: "2027-04-25", ville: "Austin", pays: USA, date_a_confirmer: false, alias: [americas, usa, united states]}
-  - {nom: "Grand Prix d'Espagne", competitions: [motogp, moto2, moto3], debut: "2027-05-09", ville: "Jerez", pays: ESP, date_a_confirmer: false, alias: [spain, spanish, espana]}
-  - {nom: "Grand Prix de France", competitions: [motogp, moto2, moto3], debut: "2027-05-16", ville: "Le Mans", pays: FRA, date_a_confirmer: false, alias: [france, french]}
-  - {nom: "Grand Prix d'Italie", competitions: [motogp, moto2, moto3], debut: "2027-05-30", ville: "Mugello", pays: ITA, date_a_confirmer: false, alias: [italy, italian, italia, ditalia]}
-  - {nom: "Grand Prix de Catalogne", competitions: [motogp, moto2, moto3], debut: "2027-06-13", ville: "Barcelone", pays: ESP, date_a_confirmer: false, alias: [catalan, catalunya, catalonia]}
-  - {nom: "Grand Prix des Pays-Bas", competitions: [motogp, moto2, moto3], debut: "2027-06-27", ville: "Assen", pays: NED, date_a_confirmer: false, alias: [dutch, netherlands, assen]}
-  - {nom: "Grand Prix d'Allemagne", competitions: [motogp, moto2, moto3], debut: "2027-07-11", ville: "Sachsenring", pays: GER, date_a_confirmer: false, alias: [german, germany, deutschland]}
-  - {nom: "Grand Prix de Tchéquie", competitions: [motogp, moto2, moto3], debut: "2027-07-18", ville: "Brno", pays: CZE, date_a_confirmer: false, alias: [czechia, czech]}
-  - {nom: "Grand Prix de Grande-Bretagne", competitions: [motogp, moto2, moto3], debut: "2027-08-15", ville: "Silverstone", pays: GBR, date_a_confirmer: false, alias: [british, great britain]}
-  - {nom: "Grand Prix d'Autriche", competitions: [motogp, moto2, moto3], debut: "2027-08-29", ville: "Spielberg", pays: AUT, date_a_confirmer: false, alias: [austria, austrian, osterreich]}
-  - {nom: "Grand Prix de Saint-Marin", competitions: [motogp, moto2, moto3], debut: "2027-09-12", ville: "Misano", pays: ITA, date_a_confirmer: false, alias: [san marino]}
-  - {nom: "Grand Prix d'Aragon", competitions: [motogp, moto2, moto3], debut: "2027-09-19", ville: "Alcañiz", pays: ESP, date_a_confirmer: false, alias: [aragon]}
-  - {nom: "Grand Prix du Portugal", competitions: [motogp, moto2, moto3], debut: "2027-10-03", ville: "Portimão", pays: POR, date_a_confirmer: true, alias: [portugal, portuguese]}
-  - {nom: "Grand Prix du Japon", competitions: [motogp, moto2, moto3], debut: "2027-10-17", ville: "Motegi", pays: JPN, date_a_confirmer: false, alias: [japan, japanese]}
-  - {nom: "Grand Prix de Malaisie", competitions: [motogp, moto2, moto3], debut: "2027-10-24", ville: "Sepang", pays: MAS, date_a_confirmer: true, alias: [malaysia, malaysian]}
-  - {nom: "Grand Prix d'Indonésie", competitions: [motogp, moto2, moto3], debut: "2027-10-31", ville: "Mandalika", pays: INA, date_a_confirmer: true, alias: [indonesia, indonesian]}
-  - {nom: "Grand Prix d'Australie", competitions: [motogp, moto2, moto3], debut: "2027-11-14", ville: "Adélaïde", pays: AUS, date_a_confirmer: false, alias: [australia, australian]}
-  - {nom: "Grand Prix de Valence", competitions: [motogp, moto2, moto3], debut: "2027-11-28", ville: "Cheste", pays: ESP, date_a_confirmer: true, alias: [valencia, valenciana]}
+  - {nom: "Grand Prix de Thaïlande", competitions: [motogp, moto2, moto3], debut: "2027-03-07", ville: "Buriram", pays: THA, date_a_confirmer: false,
+     fuseau: Asia/Bangkok, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [thailand]}
+  - {nom: "Grand Prix du Qatar", competitions: [motogp, moto2, moto3], debut: "2027-03-14", ville: "Lusail", pays: QAT, date_a_confirmer: false,
+     fuseau: Asia/Qatar, heures: {motogp: "20:00"}, alias: [qatar]}
+  - {nom: "Grand Prix du Brésil", competitions: [motogp, moto2, moto3], debut: "2027-04-04", ville: "Goiânia", pays: BRA, date_a_confirmer: false,
+     fuseau: America/Sao_Paulo, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [brazil, brazilian, brasil]}
+  - {nom: "Grand Prix d'Argentine", competitions: [motogp, moto2, moto3], debut: "2027-04-11", ville: "Buenos Aires", pays: ARG, date_a_confirmer: false,
+     fuseau: America/Argentina/Buenos_Aires, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [argentina, argentine]}
+  - {nom: "Grand Prix des Amériques", competitions: [motogp, moto2, moto3], debut: "2027-04-25", ville: "Austin", pays: USA, date_a_confirmer: false,
+     fuseau: America/Chicago, heures: {motogp: "14:00"}, alias: [americas, usa, united states]}
+  - {nom: "Grand Prix d'Espagne", competitions: [motogp, moto2, moto3], debut: "2027-05-09", ville: "Jerez", pays: ESP, date_a_confirmer: false,
+     fuseau: Europe/Madrid, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [spain, spanish, espana]}
+  - {nom: "Grand Prix de France", competitions: [motogp, moto2, moto3], debut: "2027-05-16", ville: "Le Mans", pays: FRA, date_a_confirmer: false,
+     fuseau: Europe/Paris, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [france, french]}
+  - {nom: "Grand Prix d'Italie", competitions: [motogp, moto2, moto3], debut: "2027-05-30", ville: "Mugello", pays: ITA, date_a_confirmer: false,
+     fuseau: Europe/Rome, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [italy, italian, italia, ditalia]}
+  - {nom: "Grand Prix de Catalogne", competitions: [motogp, moto2, moto3], debut: "2027-06-13", ville: "Barcelone", pays: ESP, date_a_confirmer: false,
+     fuseau: Europe/Madrid, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [catalan, catalunya, catalonia]}
+  - {nom: "Grand Prix des Pays-Bas", competitions: [motogp, moto2, moto3], debut: "2027-06-27", ville: "Assen", pays: NED, date_a_confirmer: false,
+     fuseau: Europe/Amsterdam, heures: {motogp: "16:00"}, alias: [dutch, netherlands, assen]}
+  - {nom: "Grand Prix d'Allemagne", competitions: [motogp, moto2, moto3], debut: "2027-07-11", ville: "Sachsenring", pays: GER, date_a_confirmer: false,
+     fuseau: Europe/Berlin, heures: {motogp: "14:00"}, alias: [german, germany, deutschland]}
+  - {nom: "Grand Prix de Tchéquie", competitions: [motogp, moto2, moto3], debut: "2027-07-18", ville: "Brno", pays: CZE, date_a_confirmer: false,
+     fuseau: Europe/Prague, heures: {motogp: "16:00"}, alias: [czechia, czech]}
+  - {nom: "Grand Prix de Grande-Bretagne", competitions: [motogp, moto2, moto3], debut: "2027-08-15", ville: "Silverstone", pays: GBR, date_a_confirmer: false,
+     fuseau: Europe/London, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [british, great britain]}
+  - {nom: "Grand Prix d'Autriche", competitions: [motogp, moto2, moto3], debut: "2027-08-29", ville: "Spielberg", pays: AUT, date_a_confirmer: false,
+     fuseau: Europe/Vienna, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [austria, austrian, osterreich]}
+  - {nom: "Grand Prix de Saint-Marin", competitions: [motogp, moto2, moto3], debut: "2027-09-12", ville: "Misano", pays: ITA, date_a_confirmer: false,
+     fuseau: Europe/Rome, heures: {motogp: "14:00"}, alias: [san marino]}
+  - {nom: "Grand Prix d'Aragon", competitions: [motogp, moto2, moto3], debut: "2027-09-19", ville: "Alcañiz", pays: ESP, date_a_confirmer: false,
+     fuseau: Europe/Madrid, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [aragon]}
+  - {nom: "Grand Prix du Portugal", competitions: [motogp, moto2, moto3], debut: "2027-10-03", ville: "Portimão", pays: POR, date_a_confirmer: false,
+     fuseau: Europe/Lisbon, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [portugal, portuguese]}
+  - {nom: "Grand Prix du Japon", competitions: [motogp, moto2, moto3], debut: "2027-10-17", ville: "Motegi", pays: JPN, date_a_confirmer: false,
+     fuseau: Asia/Tokyo, heures: {motogp: "14:00"}, alias: [japan, japanese]}
+  - {nom: "Grand Prix de Malaisie", competitions: [motogp, moto2, moto3], debut: "2027-10-24", ville: "Sepang", pays: MAS, date_a_confirmer: false,
+     fuseau: Asia/Kuala_Lumpur, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [malaysia, malaysian]}
+  - {nom: "Grand Prix d'Indonésie", competitions: [motogp, moto2, moto3], debut: "2027-10-31", ville: "Mandalika", pays: INA, date_a_confirmer: false,
+     fuseau: Asia/Makassar, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [indonesia, indonesian]}
+  - {nom: "Grand Prix d'Australie", competitions: [motogp, moto2, moto3], debut: "2027-11-14", ville: "Adélaïde", pays: AUS, date_a_confirmer: false,
+     fuseau: Australia/Adelaide, heures: {motogp: "16:30"}, alias: [australia, australian]}
+  - {nom: "Grand Prix de Valence", competitions: [motogp, moto2, moto3], debut: "2027-11-28", ville: "Cheste", pays: ESP, date_a_confirmer: false,
+     fuseau: Europe/Madrid, heures: {motogp: "15:00", moto2: "13:20", moto3: "12:00"}, alias: [valencia, valenciana]}
