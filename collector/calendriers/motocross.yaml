@@ -1,10 +1,12 @@
 # Motocross — saison 2027. Tout est provisoire : dates « à confirmer ».
-# Mondial MXGP et MX2 : calendrier provisoire de la FIM (septembre et octobre 2026). Le GP du 12 septembre
-# n'a pas encore de pays ; la Suisse n'a pas encore de circuit. Une ligne = une course MXGP et une course MX2.
+# Mondial MXGP et MX2 : calendrier provisoire de la FIM, mis à jour en novembre 2026 : les 20 Grands Prix (revu le 25/12/2026).
+# Une ligne = une course MXGP et une course MX2.
 # Championnat de France Élite (24MX Tour) : calendrier prévisionnel FFM du 5 novembre 2026, sous réserve.
 epreuves:
-  - {nom: "Grand Prix d'Andalousie", competitions: [mxgp, mx2], debut: "2027-02-28", pays: ESP, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Andalousie", competitions: [mxgp, mx2], debut: "2027-02-28", ville: "Almonte", pays: ESP, date_a_confirmer: true}
   - {nom: "Grand Prix d'Argentine", competitions: [mxgp, mx2], debut: "2027-03-14", ville: "Bariloche", pays: ARG, date_a_confirmer: true}
+  - {nom: "Grand Prix d'Italie", competitions: [mxgp, mx2], debut: "2027-03-28", ville: "Montevarchi", pays: ITA, date_a_confirmer: true}
+  - {nom: "Grand Prix de Sardaigne", competitions: [mxgp, mx2], debut: "2027-04-04", ville: "Riola Sardo", pays: ITA, date_a_confirmer: true}
   - {nom: "Grand Prix d'Estrémadure", competitions: [mxgp, mx2], debut: "2027-04-18", ville: "Mérida", pays: ESP, date_a_confirmer: true}
   - {nom: "Grand Prix du Trentin", competitions: [mxgp, mx2], debut: "2027-04-25", ville: "Pietramurata", pays: ITA, date_a_confirmer: true}
   - {nom: "Grand Prix de Chine", competitions: [mxgp, mx2], debut: "2027-05-02", ville: "Shanghai", pays: CHN, date_a_confirmer: true}
@@ -18,8 +20,9 @@ epreuves:
   - {nom: "Grand Prix de Suède", competitions: [mxgp, mx2], debut: "2027-08-15", ville: "Uddevalla", pays: SWE, date_a_confirmer: true}
   - {nom: "Grand Prix des Pays-Bas", competitions: [mxgp, mx2], debut: "2027-08-22", ville: "Arnhem", pays: NED, date_a_confirmer: true}
   - {nom: "Grand Prix de Turquie", competitions: [mxgp, mx2], debut: "2027-09-05", ville: "Afyonkarahisar", pays: TUR, date_a_confirmer: true}
+  - {nom: "Grand Prix de Ziyang", competitions: [mxgp, mx2], debut: "2027-09-12", ville: "Ziyang", pays: CHN, date_a_confirmer: true}
   - {nom: "Grand Prix d'Australie", competitions: [mxgp, mx2], debut: "2027-09-19", ville: "Darwin", pays: AUS, date_a_confirmer: true}
-  - {nom: "Grand Prix de Suisse", competitions: [mxgp, mx2], debut: "2027-10-03", pays: SUI, date_a_confirmer: true}
+  - {nom: "Grand Prix de Suisse", competitions: [mxgp, mx2], debut: "2027-10-03", ville: "Payerne", pays: SUI, date_a_confirmer: true}
   - {nom: "Élite — Lacapelle-Marival", competitions: [elite_mx1, elite_mx2], debut: "2027-02-20", fin: "2027-02-21", ville: "Lacapelle-Marival", pays: FRA, date_a_confirmer: true}
   - {nom: "Élite — Castelnau-de-Lévis", competitions: [elite_mx1, elite_mx2], debut: "2027-03-06", fin: "2027-03-07", ville: "Castelnau-de-Lévis", pays: FRA, date_a_confirmer: true}
   - {nom: "Élite — Romagné", competitions: [elite_mx1, elite_mx2], debut: "2027-03-20", fin: "2027-03-21", ville: "Romagné", pays: FRA, date_a_confirmer: true}

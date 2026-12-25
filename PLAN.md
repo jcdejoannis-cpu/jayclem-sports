@@ -241,6 +241,7 @@ Chaque étape comporte sa vérification de sécurité.
 34. ✅ **Heures du saut et du combiné nordique** (24/12) : lues dans le programme officiel de la FIS, Tournée des 4 Tremplins comprise.
 35. ✅ **Chaînes TV vérifiées** (24/12) : tableau revu compétition par compétition, fausses chaînes retirées, « certains matchs » écrit.
 36. ✅ **Appli qui dure** (24/12) : bouton « Ajouter à mon programme » ; cyclisme sur route et Mondiaux de hand automatiques chaque année ; avertissement si les données sont vieilles.
+37. ✅ **Motocross 2027 complété** (25/12) : les 20 Grands Prix du Mondial ; entretien mensuel programmé.
 
 ## 5. Questions ouvertes
 

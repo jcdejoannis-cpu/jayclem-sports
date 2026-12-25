@@ -28,6 +28,9 @@ def test_motocross_mondial_et_championnat_de_france():
     assert {e["discipline"] for e in cross} == {"mxgp", "mx2", "elite_mx1", "elite_mx2"}
     elite = [e for e in cross if e["categorie"] == "championnat_france"]
     assert elite and all(e["en_france"] for e in elite)
+    for comp in ("mxgp", "mx2"):  # 20 Grands Prix au calendrier 2027, un seul par week-end, tous avec leur circuit
+        gp = [e for e in cross if e["discipline"] == comp and e["source"] == "calendrier" and e["debut"] >= "2027"]
+        assert len(gp) == len({e["debut"] for e in gp}) == 20 and all(e["ville"] for e in gp)
 
 
 def test_meme_grand_prix_de_deux_sources_garde_une_seule_ligne():
