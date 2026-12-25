@@ -35,12 +35,12 @@ def test_les_quinze_rallyes_avec_leurs_jours_et_leur_ville():
     assert monte_carlo["id"] == "tsdb:7101"  # l'identifiant de la source est gardé : « Mon programme » le retrouve
 
 
-def test_speciales_essais_et_sprints_ecartes():
+def test_speciales_et_essais_ecartes():
     noms = ["WRC Rallye Monte-Carlo SS14", "WRC Rallye Monte-Carlo Shakedown", "WRC Rallye Monte-Carlo "]
     rallyes = _collecte("wrc", [_course(str(i), n, "2027-01-24", pays="Monaco") for i, n in enumerate(noms)], JANVIER)
     assert [e["id"] for e in rallyes if e["source"] == "thesportsdb"] == ["tsdb:2"]
     assert len([e for e in rallyes if e["nom"] == "Rallye Monte-Carlo"]) == 1
-    seances = ["Thailand Practice", "Thailand Free Practice 2", "Thailand Qualifying 1", "Thailand Sprint Race", "Buriram Test 1"]
+    seances = ["Thailand Practice", "Thailand Free Practice 2", "Thailand Qualifying 1", "Thailand Sprint Qualifying", "Buriram Test 1"]
     motos = _collecte("motogp", [_course(str(i), n, "2027-03-07") for i, n in enumerate([*seances, "Thailand GP"])])
     assert [e["id"] for e in motos if e["source"] == "thesportsdb"] == ["tsdb:5"]
 

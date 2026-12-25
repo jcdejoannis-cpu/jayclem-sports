@@ -156,8 +156,8 @@ def test_calendrier_reference_valide_entierement():
         for brut in cal.evenements(comp, None, 183):
             validate.epreuve(brut)
             total += 1
-    # une entrée « competitions: [motogp, moto2, moto3] » donne une épreuve par catégorie
-    attendu = sum(len(e.get("competitions") or [None]) for e in cal.entrees)
+    # une entrée « competitions: [motogp, moto2, moto3] » donne une épreuve par catégorie, plus le Sprint du samedi
+    attendu = sum(len(e.get("competitions") or [None]) + ("sprint" in (e.get("heures") or {})) for e in cal.entrees)
     assert total == attendu > len(cal.entrees) > 0
 
 

@@ -53,7 +53,7 @@ from providers.uci_resultats import UCIResultats  # noqa: E402
 from providers.fis_resultats import FISResultats  # noqa: E402
 from providers.jolpica_f1 import JolpicaF1  # noqa: E402
 from providers.world_aquatics import WorldAquatics  # noqa: E402
-from providers.thesportsdb import TheSportsDB  # noqa: E402
+from providers.thesportsdb import TheSportsDB, est_sprint  # noqa: E402
 
 SORTIE = ICI.parent / "app" / "data"
 FIXTURES = ICI / "tests" / "fixtures"
@@ -137,9 +137,9 @@ def cles_doublon(e: dict) -> list[str]:
         cles = [f"id|{e['id']}", f"{e['competition_id']}|{e['genre']}|{e['discipline']}|{jour}|{nom}"]
         if validate.REGISTRE[e["sport"]].get("edf") == "pilotes":
             # Sport mécanique : une seule course par championnat et par semaine, même si deux sources
-            # l'appellent différemment (« Grand Prix of France » / « Grand Prix de France »).
+            # l'appellent différemment (« Grand Prix of France » / « Grand Prix de France »). Le Sprint du samedi compte à part.
             annee, semaine, _ = _date(e["debut"]).isocalendar()
-            cles.append(f"{e['competition_id']}|{e['discipline']}|{annee}-S{semaine}")
+            cles.append(f"{e['competition_id']}|{e['discipline']}|{annee}-S{semaine}" + ("|sprint" if est_sprint(e["nom"]) else ""))
         return cles
     dom = e["ville_domicile"] or validate.sans_accents(e["domicile"])
     ext = e["ville_exterieur"] or validate.sans_accents(e["exterieur"])
@@ -202,6 +202,9 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
     vus_annee: dict[str, set[str]] = {}  # clé annuelle -> sources qui l'ont déjà donnée
     perimes = 0
     calendrier = next((f for f in fournisseurs if isinstance(f, Calendrier)), None)
+    for f in fournisseurs:
+        if calendrier and isinstance(f, TheSportsDB):  # moto : retrouver les courses passées que la source ne liste plus
+            f.jours_de_course = {c["id"]: calendrier.jours_de_course(c["id"]) for c in config["competitions"] if c["sport"] == "moto"}
     classements_en_panne: set[str] = set()
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
     principale_en_panne = set()  # la source « complète » a refusé : une source de secours ne donne souvent que quelques matchs

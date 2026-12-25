@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import timedelta
 
 from . import pays
 from .base import (Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais,
@@ -16,6 +17,8 @@ BASE = "https://www.thesportsdb.com/api/v1/json/{cle}/"
 SPORT_TSDB = {"foot": "Soccer", "hand": "Handball", "hockey": "Ice Hockey", "rugby": "Rugby",
               "cyclisme_route": "Cycling", "ski_alpin": "Skiing", "rallye": "Motorsport", "f1": "Motorsport",
               "moto": "Motorsport", "motocross": "Motorsport"}
+MAX_PILOTES = 80  # fiches de pilotes lues par collecte (nationalité), chacune une seule fois
+MAX_JOURS = 45  # moto : jours de course passés relus par championnat (la clé gratuite ne liste que les 15 premières courses et la dernière)
 MAX_RESULTATS_PAR_COMPETITION = 40  # nombre max de requêtes « résultats » par compétition et par collecte
 
 # Discipline de ski déduite du nom de l'épreuve (l'ordre compte : « géant » avant « slalom »).
@@ -25,6 +28,7 @@ _DISCIPLINES_SKI = [("geant", "geant"), ("giant", "geant"), ("super g", "super_g
 # Sports mécaniques : TheSportsDB liste aussi les séances (« Monte-Carlo SS14 », « Thailand Practice », « Buriram Test 1 »).
 _MECANIQUES = {"rallye", "moto", "motocross"}
 _SEANCE = re.compile(r"(?<![a-z0-9])(ss ?\d+|shakedown|practice|qualif\w*|test|sprint|warm ?up)(?![a-z0-9])")
+
 _FEMMES = re.compile(r"(?<![a-z])(women|womens|ladies|dames|femmes|feminin\w*)(?![a-z])")
 _MIXTE = re.compile(r"(?<![a-z])(mixed|mixte)(?![a-z])")
 _HOMMES = re.compile(r"(?<![a-z])(men|mens|hommes|masculin\w*)(?![a-z])")
@@ -33,6 +37,12 @@ _HOMMES = re.compile(r"(?<![a-z])(men|mens|hommes|masculin\w*)(?![a-z])")
 def _simple(s: str) -> str:
     s = unicodedata.normalize("NFD", (s or "").lower().replace("'", ""))
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def est_sprint(nom: str | None) -> bool:
+    """Course Sprint du samedi (« France Sprint Race »), mais pas ses qualifications (« Sprint Qualifying »)."""
+    n = _simple(nom or "")
+    return bool(re.search(r"(?<![a-z])sprint(?![a-z])", n)) and not _SEANCE.search(n.replace("sprint", " "))
 
 
 def genre_epreuve(nom: str | None, defaut: str) -> str:
@@ -113,6 +123,8 @@ class TheSportsDB(Fournisseur):
         self.base = BASE.format(cle=self.cle("THESPORTSDB_KEY") or "123")  # clé gratuite publique (documentation officielle)
         self.fixtures = fixtures or {}
         self._ligues: dict[str, str] = {}
+        self._nations: dict[str, str | None] = {}  # pilote -> nation
+        self.jours_de_course: dict[str, set[str]] = {}  # rempli par build.py : championnat -> jours de course de nos calendriers
         self._noms: dict[str, list[str]] = {}  # noms des ligues lues, pour le journal
 
     def _get(self, endpoint: str, params: dict) -> dict:
@@ -155,6 +167,7 @@ class TheSportsDB(Fournisseur):
             return []
         evenements = self._evenements_bruts(competition)
         if competition.get("type") == "epreuve":
+            evenements += self._jours_manquants(competition, evenements, jours_resultats)
             return self._epreuves(competition, evenements, jours_resultats)
         return self._matchs(competition, evenements)
 
@@ -183,13 +196,44 @@ class TheSportsDB(Fournisseur):
                 uniques.append(ev)
         return uniques
 
+    def _jours_manquants(self, competition: dict, deja: list[dict], jours_resultats: int) -> list[dict]:
+        """Courses passées de nos calendriers que les listes de la source ne donnent plus : demandées jour par jour, sinon leur
+        podium disparaîtrait de l'appli."""
+        plancher = (self.maintenant - timedelta(days=jours_resultats)).strftime("%Y-%m-%d")
+        connus = {(debut_depuis(e) or "")[:10] for e in deja if not _SEANCE.search(_simple(str(e.get("strEvent")))) or est_sprint(str(e.get("strEvent")))}
+        jours = sorted((j for j in self.jours_de_course.get(competition["id"], ()) if plancher <= j <= self.maintenant.strftime("%Y-%m-%d")
+                        and j not in connus), reverse=True)
+        trouves, echecs = [], 0
+        for jour in jours[:MAX_JOURS]:
+            try:
+                trouves += [e for e in self._get("eventsday.php", {"d": jour, "l": self.id_ligue(competition)}).get("events") or [] if isinstance(e, dict)]
+            except SourceIndisponible:
+                echecs += 1
+                if echecs == 3:  # source en panne : inutile d'insister
+                    break
+        return trouves
+
+    def _nation(self, id_pilote) -> str | None:
+        """Nationalité d'un pilote, lue sur sa fiche. Le pays donné avec un résultat est celui de la COURSE, pas du pilote."""
+        cle = str(id_pilote or "")
+        if not re.fullmatch(r"\d{1,12}", cle):
+            return None
+        if cle not in self._nations and len(self._nations) < MAX_PILOTES:
+            try:
+                fiches = self._get("lookupplayer.php", {"id": cle}).get("players") or [{}]
+                self._nations[cle] = pays.code(fiches[0].get("strNationality"))
+            except (SourceIndisponible, AttributeError):
+                self._nations[cle] = None
+        return self._nations.get(cle)
+
     def _epreuves(self, competition: dict, evenements: list[dict], jours_resultats: int) -> list[dict]:
         resultat, requetes_resultats = [], 0
         for ev in sorted(evenements, key=lambda e: debut_depuis(e) or "", reverse=True):
             debut_iso = debut_depuis(ev)
             debut = lire_date(debut_iso)
             nom = ev.get("strEvent")
-            if competition["sport"] in _MECANIQUES and _SEANCE.search(_simple(str(nom))):
+            if (competition["sport"] in _MECANIQUES and _SEANCE.search(_simple(str(nom)))
+                    and not (competition["id"] == "motogp" and est_sprint(str(nom)))):  # le Sprint de MotoGP a son podium et ses points
                 continue  # une ligne par week-end : une séance prendrait la place du Grand Prix ou du rallye
             statut = statut_depuis(ev) if ev.get("strStatus") or ev.get("strPostponed") == "yes" else None
             statut = statut or statut_par_dates(debut, None, self.maintenant)
@@ -238,7 +282,7 @@ class TheSportsDB(Fournisseur):
             except ValueError:
                 continue
             lignes.append({"rang": rang, "nom": r.get("strPlayer"),
-                           "nation": pays.code(r.get("strCountry") or r.get("strNationality")),
+                           "nation": self._nation(r.get("idPlayer")),
                            "ecart": ecart_court(r.get("strResult"))})
         return podium_et_francais(lignes)
 

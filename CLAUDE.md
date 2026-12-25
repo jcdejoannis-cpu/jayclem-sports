@@ -280,6 +280,9 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
     ville seulement si même saison), après `validate.py`. Identifiant, heure et podium de la source gardés ; un rallye prend ses 4 jours.
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
+- **Sprint de MotoGP et podiums moto** (25/12/2026) : `est_sprint` (`thesportsdb.py`) laisse passer le Sprint, jamais ses qualifications ; clé de doublon à part (`build.py`).
+  TheSportsDB met dans chaque résultat le pays de la COURSE, pas celui du pilote : la nation vient de la fiche du pilote (`lookupplayer`, 80 au plus par collecte).
+  La clé gratuite ne liste que les 15 premières courses et la dernière : `_jours_manquants` redemande les jours de course passés de nos calendriers (`eventsday`).
 - **Heures de la moto** (25/12/2026) : saisies dans `calendriers/moto.yaml` à l'heure du circuit, converties par `heure_utc` (`base.py`). Posées sur une
   course de TheSportsDB seulement si elle est le même jour et sans heure (`Calendrier.habiller`) ; heure inconnue = date seule, jamais devinée.
 - **Heures de départ du cyclocross** (25/12/2026, `uci_resultats.py`) : page `www.uci.org/competition-hub/<saison>-uci-cyclo-cross-world-cup/<id>`,
@@ -498,9 +501,10 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 40 : Sprint du samedi en MotoGP (25/12/2026) : 22 lignes « Grand Prix … · Sprint » avec leur heure, podiums compris ; nationalité des pilotes corrigée ; courses passées retrouvées jour par jour — 338 tests, 410 contrôles, cache inchangé (`v28`)
+  - [ ] à contrôler en ligne : podiums 2027 après le premier week-end (6 et 7/03)
 - [x] Étape 39 : heures de départ de la moto (25/12/2026) : 22 Grands Prix MotoGP, 14 en Moto2 et Moto3, à l'heure française ; dates du Portugal, de Malaisie, d'Indonésie et de Valence confirmées — 326 tests, 410 contrôles, cache inchangé (`v28`)
   - [ ] heures Moto2 et Moto3 à compléter dans `moto.yaml` pour les 8 exceptions (Qatar, Austin, Assen, Sachsenring, Brno, Misano, Motegi, Adélaïde), dès que MotoGP les publie
-  - [ ] Sprint du samedi non affiché (proposé au propriétaire)
 - [x] Étape 38 : heures de départ du cyclocross (25/12/2026, signalé par le propriétaire) : une ligne élites femmes et une ligne élites hommes par manche, à leur heure ; France et Mondiaux aussi ; chaînes du championnat de France — 309 tests, 410 contrôles, cache inchangé (`v28`) — en ligne et vérifié le 25/12
   - [ ] à contrôler en ligne le jour d'une manche : « à venir » puis « en cours », aucune ligne double ni perdue
   - [ ] encore sans heure (relevé du 25/12) : VTT, cyclisme sur route, motocross, Mondiaux nordiques, une partie du saut et du combiné (pas encore publiées par la FIS) ; rallyes sur 4 jours
