@@ -161,6 +161,7 @@ par ligne (voir CLAUDE.md).
     taille et nombre limités ; un lien vers un autre site est refusé (testé). Édition du Mondial de hand : même règle sur `www.ihf.info`.
 42. **Heures du cyclocross (25/12)** : même site officiel de l'UCI, sans clé. La page est cherchée à une adresse de forme fixe sur `www.uci.org`, taille limitée ;
     seules des dates, des heures et des catégories connues en sont tirées, jamais de texte libre ni de lien (testé).
+43. **Heures de la moto (25/12)** : saisies à la main, aucun nouveau site. Une heure ou un fuseau mal écrits font échouer les tests ; une heure inconnue n'est pas inventée.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

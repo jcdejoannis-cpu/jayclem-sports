@@ -39,7 +39,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 from .athletes_uci import date_net, nom_uci
-from .base import Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents, tableau_general
+from .base import Fournisseur, SourceIndisponible, ecart_court, heure_utc, podium_et_francais, resultats_precedents, tableau_general
 from .precedent import Precedent
 
 log = logging.getLogger("collecteur")
@@ -116,12 +116,6 @@ def dates_calendrier(texte) -> tuple[str, str | None] | None:
         return datetime(int(a1), MOIS[m1.lower()], int(j1)).strftime("%Y-%m-%dT00:00:00Z"), None
     except (KeyError, ValueError, TypeError):
         return None
-
-
-def heure_utc(jour: str, heures: int, minutes: int, fuseau: ZoneInfo) -> str:
-    """("2026-12-26", 13, 40, Paris) -> "2026-12-26T12:40:00Z"."""
-    local = datetime.strptime(jour, "%Y-%m-%d").replace(hour=heures, minute=minutes, tzinfo=fuseau)
-    return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def lire_horaires(page: str) -> dict[tuple[str, str], str]:
