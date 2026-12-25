@@ -22,6 +22,9 @@ MAX_RESULTATS_PAR_COMPETITION = 40  # nombre max de requêtes « résultats » p
 _DISCIPLINES_SKI = [("geant", "geant"), ("giant", "geant"), ("super g", "super_g"), ("super-g", "super_g"),
                     ("downhill", "descente"), ("descente", "descente"), ("combin", "combine"),
                     ("parallel", "parallele"), ("slalom", "slalom")]
+# Sports mécaniques : TheSportsDB liste aussi les séances (« Monte-Carlo SS14 », « Thailand Practice », « Buriram Test 1 »).
+_MECANIQUES = {"rallye", "moto", "motocross"}
+_SEANCE = re.compile(r"(?<![a-z0-9])(ss ?\d+|shakedown|practice|qualif\w*|test|sprint|warm ?up)(?![a-z0-9])")
 _FEMMES = re.compile(r"(?<![a-z])(women|womens|ladies|dames|femmes|feminin\w*)(?![a-z])")
 _MIXTE = re.compile(r"(?<![a-z])(mixed|mixte)(?![a-z])")
 _HOMMES = re.compile(r"(?<![a-z])(men|mens|hommes|masculin\w*)(?![a-z])")
@@ -186,8 +189,8 @@ class TheSportsDB(Fournisseur):
             debut_iso = debut_depuis(ev)
             debut = lire_date(debut_iso)
             nom = ev.get("strEvent")
-            if competition["sport"] == "moto" and "sprint" in str(nom).lower():
-                continue  # une ligne par week-end : la course sprint du samedi prenait la place du Grand Prix
+            if competition["sport"] in _MECANIQUES and _SEANCE.search(_simple(str(nom))):
+                continue  # une ligne par week-end : une séance prendrait la place du Grand Prix ou du rallye
             statut = statut_depuis(ev) if ev.get("strStatus") or ev.get("strPostponed") == "yes" else None
             statut = statut or statut_par_dates(debut, None, self.maintenant)
             classement = None

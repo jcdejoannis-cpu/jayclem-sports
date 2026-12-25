@@ -10,6 +10,7 @@ Règles :
   « date à confirmer » ;
 - ne jamais inventer : une épreuve dont on ne connaît pas la date n'est pas ajoutée.
 
-Moto et motocross : à refaire chaque année (novembre-décembre), aucune source gratuite complète.
+Rallye, moto et motocross : à refaire chaque année (novembre-décembre), aucune source gratuite complète. `alias` = mots anglais, sans accent,
+qui reconnaissent la course dans TheSportsDB ; notre nom, notre ville et notre pays remplacent alors les siens.
 Cyclisme sur route : simple secours, les dates viennent de l'UCI (comme le cyclocross et le VTT, sans entrée).
 Natation : entrées de secours `seulement_si_absente: true`, ignorées dès que World Aquatics donne le championnat.

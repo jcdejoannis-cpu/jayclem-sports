@@ -270,10 +270,12 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
 - **Entretien, une fois par an** : tout le reste suit les saisons tout seul.
   - **entretien mensuel** (depuis le 25/12/2026) : une tâche planifiée se réveille le 3 de chaque mois dans la discussion Claude « Entretien JayClem Sports » (à ne pas archiver) : contrôle du robot, des données, de la sécurité, travail de saison, puis une proposition si besoin ;
-  - novembre-décembre : `calendriers/moto.yaml` (MotoGP) et `motocross.yaml` (MXGP, Élite) de l'année suivante : aucune source gratuite complète (TheSportsDB s'arrête à 15 courses) ;
+  - novembre-décembre : `calendriers/rallye.yaml` (WRC), `moto.yaml` (MotoGP) et `motocross.yaml` (MXGP, Élite) de l'année suivante, avec les `alias` : aucune source gratuite complète (TheSportsDB s'arrête à 15 courses, sans ville) ;
   - juillet-août : `tv/broadcasters.yaml` (`jusqu_au` dépassé = « à vérifier » tout seul) et noms des championnats régionaux de hand (`config.yaml`) ;
   - **robot arrêté par GitHub après 60 jours sans modification du dépôt** : fusionner une proposition, ou « Enable workflow ». Ne pas contourner cette règle par une activité artificielle.
   - appli : au-delà de 2 jours sans données fraîches, un avertissement daté s'affiche en haut (`JOURS_ANCIEN`).
+  - **sports mécaniques** : `Calendrier.habiller` pose nom français, pays et ville sur la course de la source (même semaine, sinon mot du champ `alias` ;
+    ville seulement si même saison), après `validate.py`. Identifiant, heure et podium de la source gardés ; un rallye prend ses 4 jours.
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
 - **Cyclocross, UCI** (18/12/2026, `providers/uci_resultats.py`, gratuit, sans clé, robots.txt de uci.org : tout autorisé) :
@@ -489,6 +491,9 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 37 : rallye et moto soignés (25/12/2026) : `calendriers/rallye.yaml` (15 rallyes, 4 jours, ville de base : Monte-Carlo à Gap), noms français et villes posés sur les courses de TheSportsDB (`Calendrier.habiller`, champ `alias`), séances et spéciales écartées — 300 tests, 410 contrôles, cache inchangé (`v28`)
+  - [ ] à contrôler en ligne : les 15 rallyes, puis « en cours » du 21 au 24/01 pour le Monte-Carlo
+  - [ ] pas de podium de rallye : ni TheSportsDB (réponse vide) ni ESPN (pas de WRC) ; piste à étudier avec l'accord du propriétaire : Wikipédia (réseau à ouvrir), aussi pour les classements MotoGP et WRC
 - [x] Étape 36 : motocross 2027 complété (25/12/2026) : 3 Grands Prix manquaient (Montevarchi, Riola Sardo, Ziyang), circuits d'Almonte et de Payerne ajoutés ; 20 Grands Prix. Trouvé par le premier entretien mensuel. Cache inchangé (`v28`)
 - [x] Étape 35 : bouton « Ajouter à mon programme » et appli qui dure (24/12/2026, demandes du propriétaire) — cache `jayclem-v28`, 287 tests, 410 contrôles navigateur
   - bouton sous le match (il était sous la date, « À voir ») ; il devient « Dans mon programme »

@@ -1,0 +1,20 @@
+# Rallye WRC — saison 2027 : calendrier publié par la FIA le 08/10/2026 (15 manches), vérifié le 25/12/2026.
+# Dates = du jeudi au dimanche. Ville = base du rallye (parc d'assistance), pas toujours celle du nom : Monte-Carlo est basé à Gap.
+# « alias » : mots qui reconnaissent la course dans les noms anglais de TheSportsDB (voir providers/calendrier.py, habiller).
+# Arabie saoudite : 24-27 ou 25-28 novembre selon les sources.
+epreuves:
+  - {nom: "Rallye Monte-Carlo", competition_id: wrc, debut: "2027-01-21", fin: "2027-01-24", ville: "Gap", pays: FRA, date_a_confirmer: false, alias: [monte-carlo, monte carlo]}
+  - {nom: "Rallye de Suède", competition_id: wrc, debut: "2027-02-18", fin: "2027-02-21", ville: "Umeå", pays: SWE, date_a_confirmer: false, alias: [sweden]}
+  - {nom: "Safari Rallye du Kenya", competition_id: wrc, debut: "2027-03-18", fin: "2027-03-21", ville: "Naivasha", pays: KEN, date_a_confirmer: false, alias: [kenya, safari]}
+  - {nom: "Rallye de Croatie", competition_id: wrc, debut: "2027-04-08", fin: "2027-04-11", ville: "Rijeka", pays: CRO, date_a_confirmer: false, alias: [croatia]}
+  - {nom: "Rallye des Îles Canaries", competition_id: wrc, debut: "2027-05-06", fin: "2027-05-09", ville: "Las Palmas", pays: ESP, date_a_confirmer: false, alias: [canarias, canary]}
+  - {nom: "Rallye du Japon", competition_id: wrc, debut: "2027-06-03", fin: "2027-06-06", ville: "Toyota", pays: JPN, date_a_confirmer: false, alias: [japan]}
+  - {nom: "Rallye de l'Acropole", competition_id: wrc, debut: "2027-06-24", fin: "2027-06-27", ville: "Loutraki", pays: GRE, date_a_confirmer: false, alias: [acropolis, greece]}
+  - {nom: "Rallye d'Italie", competition_id: wrc, debut: "2027-07-08", fin: "2027-07-11", ville: "Rome", pays: ITA, date_a_confirmer: false, alias: [ditalia, italia, italy]}
+  - {nom: "Rallye d'Estonie", competition_id: wrc, debut: "2027-07-22", fin: "2027-07-25", ville: "Tartu", pays: EST, date_a_confirmer: false, alias: [estonia]}
+  - {nom: "Rallye de Finlande", competition_id: wrc, debut: "2027-07-29", fin: "2027-08-01", ville: "Jyväskylä", pays: FIN, date_a_confirmer: false, alias: [finland]}
+  - {nom: "Rallye des États-Unis", competition_id: wrc, debut: "2027-08-26", fin: "2027-08-29", ville: "Knoxville", pays: USA, date_a_confirmer: false, alias: [us, usa, united states]}
+  - {nom: "Rallye d'Écosse", competition_id: wrc, debut: "2027-09-30", fin: "2027-10-03", ville: "Aberdeen", pays: GBR, date_a_confirmer: false, alias: [scotland]}
+  - {nom: "Rallye du Paraguay", competition_id: wrc, debut: "2027-10-21", fin: "2027-10-24", ville: "Encarnación", pays: PAR, date_a_confirmer: false, alias: [paraguay]}
+  - {nom: "Rallye du Chili", competition_id: wrc, debut: "2027-11-04", fin: "2027-11-07", ville: "Concepción", pays: CHI, date_a_confirmer: false, alias: [chile]}
+  - {nom: "Rallye d'Arabie saoudite", competition_id: wrc, debut: "2027-11-25", fin: "2027-11-28", ville: "Djeddah", pays: KSA, date_a_confirmer: true, alias: [saudi]}

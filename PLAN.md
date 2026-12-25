@@ -242,6 +242,7 @@ Chaque étape comporte sa vérification de sécurité.
 35. ✅ **Chaînes TV vérifiées** (24/12) : tableau revu compétition par compétition, fausses chaînes retirées, « certains matchs » écrit.
 36. ✅ **Appli qui dure** (24/12) : bouton « Ajouter à mon programme » ; cyclisme sur route et Mondiaux de hand automatiques chaque année ; avertissement si les données sont vieilles.
 37. ✅ **Motocross 2027 complété** (25/12) : les 20 Grands Prix du Mondial ; entretien mensuel programmé.
+38. ✅ **Rallye et moto soignés** (25/12) : noms français, villes, rallyes sur 4 jours. ⏳ Podiums des rallyes : aucune source gratuite trouvée, Wikipédia à étudier.
 
 ## 5. Questions ouvertes
 

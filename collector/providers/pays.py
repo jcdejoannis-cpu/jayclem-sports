@@ -63,6 +63,9 @@ _PAYS = {
     "CHI": ["chile", "chili", "chilean", "chl"],
     "THA": ["thailand", "thailande", "thai"],
     "KAZ": ["kazakhstan"],
+    "PAR": ["paraguay"],
+    "MAS": ["malaysia", "malaisie"],
+    "INA": ["indonesia", "indonesie"],
 }
 
 _INDEX = {}
