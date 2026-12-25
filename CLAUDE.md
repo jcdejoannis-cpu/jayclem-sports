@@ -269,6 +269,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
 - **biathlonresults.com** (API de l'IBU, non documentée, peut changer) : biathlon — courses, résultats.
   **Le 17/12/2026, elle répond 401 (authentification exigée)** : biathlon sans données réelles tant qu'une autre source n'est pas trouvée.
 - **Entretien, une fois par an** : tout le reste suit les saisons tout seul.
+  - **entretien mensuel** (depuis le 25/12/2026) : une tâche planifiée se réveille le 3 de chaque mois dans la discussion Claude « Entretien JayClem Sports » (à ne pas archiver) : contrôle du robot, des données, de la sécurité, travail de saison, puis une proposition si besoin ;
   - novembre-décembre : `calendriers/moto.yaml` (MotoGP) et `motocross.yaml` (MXGP, Élite) de l'année suivante : aucune source gratuite complète (TheSportsDB s'arrête à 15 courses) ;
   - juillet-août : `tv/broadcasters.yaml` (`jusqu_au` dépassé = « à vérifier » tout seul) et noms des championnats régionaux de hand (`config.yaml`) ;
   - **robot arrêté par GitHub après 60 jours sans modification du dépôt** : fusionner une proposition, ou « Enable workflow ». Ne pas contourner cette règle par une activité artificielle.
@@ -488,6 +489,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 36 : motocross 2027 complété (25/12/2026) : 3 Grands Prix manquaient (Montevarchi, Riola Sardo, Ziyang), circuits d'Almonte et de Payerne ajoutés ; 20 Grands Prix. Trouvé par le premier entretien mensuel. Cache inchangé (`v28`)
 - [x] Étape 35 : bouton « Ajouter à mon programme » et appli qui dure (24/12/2026, demandes du propriétaire) — cache `jayclem-v28`, 287 tests, 410 contrôles navigateur
   - bouton sous le match (il était sous la date, « À voir ») ; il devient « Dans mon programme »
   - audit « dans un an » : robot lancé sur les vraies sources à d'autres dates (déc. 2025, juil. et déc. 2027) : ski, biathlon, foot, rugby, hockey, natation trouvent la bonne saison
@@ -506,7 +508,7 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
     Heure de la page toujours prioritaire ; doute, fuseau inconnu ou programme vide (Lake Placid) : pas d'heure, jamais devinée
   - fiabilité : 38 courses passées sur 38 identiques à la page officielle. Combiné : heure du premier départ (saut ou ski)
   - **dépendance `pypdf`** (accord du propriétaire, 24/12), version 7.4.2 : la 6.17.0 avait des failles connues (pip-audit)
-  - [ ] à contrôler en ligne : les 8 heures de la Tournée des 4 Tremplins (dès le 28/12)
+  - [x] contrôlée en ligne (24/12, 19 h 02) : les 8 heures de la Tournée des 4 Tremplins, et toutes les courses de janvier
 - [x] Étape 32 : courses par équipes du ski (24/12/2026) — 261 tests, 392 contrôles navigateur ; robot seulement, `sw.js` inchangé
   - cause : la FIS écrit une ligne par nation (`table-row_theme_main`) puis une par équipier (`…_additional`) ; `lignes_resultats()` ne lisait que les lignes simples.
     5 courses sans classement, une vingtaine à venir (relais, saut par équipes, combinés, Mondiaux)
