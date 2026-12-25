@@ -201,6 +201,7 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
     etat_sources, evenements, vus, rejets, classements = [], [], set(), 0, {}
     vus_annee: dict[str, set[str]] = {}  # clé annuelle -> sources qui l'ont déjà donnée
     perimes = 0
+    calendrier = next((f for f in fournisseurs if isinstance(f, Calendrier)), None)
     classements_en_panne: set[str] = set()
     en_panne, fournies = set(), set()  # pour le filet « collecte précédente »
     principale_en_panne = set()  # la source « complète » a refusé : une source de secours ne donne souvent que quelques matchs
@@ -255,6 +256,9 @@ def construire(fournisseurs: list, config: dict, villes: list[dict], diffuseurs:
                     # Toujours recalculées : un événement repris de la collecte précédente aurait sinon ses anciennes chaînes
                     brut["tv"] = chaines_evenement(diffuseurs, comp["id"], brut.get("nom"), brut.get("debut"))
                     e = validate.evenement(brut, sites)
+                    if calendrier and fournisseur is not calendrier and validate.REGISTRE[e["sport"]].get("edf") == "pilotes":
+                        # noms français et villes de nos calendriers, seulement après le contrôle de ce qu'a envoyé la source
+                        e = validate.evenement(calendrier.habiller(e), sites)
                 except validate.DonneeInvalide as exc:
                     rejets += 1
                     log.warning("Événement rejeté (%s) : %s", etiquette, exc)

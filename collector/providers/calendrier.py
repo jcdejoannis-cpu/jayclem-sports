@@ -6,21 +6,23 @@ si une source en ligne a déjà donné la même épreuve, la version en ligne es
 Une date non encore officielle est marquée « date_a_confirmer: true » ; l'appli l'affiche.
 Une entrée peut viser une compétition (competition_id) ou plusieurs (competitions: [motogp, moto2, moto3]) :
 elle donne alors une épreuve par compétition (chaque catégorie a sa course et son podium).
+« alias: [thailand] » : mots anglais qui reconnaissent la course dans une source en ligne (sports mécaniques, voir habiller).
 « seulement_si_absente: true » : entrée ignorée si une autre source a déjà donné cette compétition pour la même année.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import yaml
 
 from .base import Fournisseur, lire_date, statut_par_dates
+from .thesportsdb import _simple
 
 DOSSIER = Path(__file__).resolve().parent.parent / "calendriers"
 
 
 def _slug(s: str) -> str:
-    import re
     import unicodedata
     s = unicodedata.normalize("NFD", (s or "").lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
@@ -38,6 +40,38 @@ class Calendrier(Fournisseur):
             with open(fichier, encoding="utf-8") as f:
                 contenu = yaml.safe_load(f) or {}
             self.entrees += [e for e in contenu.get("epreuves") or [] if isinstance(e, dict)]
+
+    def _entree(self, e: dict) -> tuple[dict | None, bool]:
+        """Entrée du calendrier qui décrit cette course, et si elle vaut pour la même saison : d'abord la même semaine
+        (une seule course par championnat et par semaine), sinon un mot du nom (course déplacée, ou autre saison)."""
+        quand, nom = lire_date(e["debut"]), f" {_simple(e['nom'])} "
+        entrees = [x for x in self.entrees if x.get("alias")
+                   and (x.get("competition_id") == e["competition_id"] or e["competition_id"] in (x.get("competitions") or []))]
+        for x in entrees:
+            if lire_date(str(x["debut"])).isocalendar()[:2] == quand.isocalendar()[:2]:
+                return x, True
+        for x in entrees:
+            if any(re.search(rf"(?<![a-z]){re.escape(_simple(a))}(?![a-z])", nom) for a in x["alias"]):
+                return x, str(x["debut"])[:4] == e["debut"][:4]
+        return None, False
+
+    def habiller(self, e: dict) -> dict:
+        """Course déjà validée, venue d'une source en ligne (« WRC Rally dItalia », sans ville) : nom français et pays d'après
+        ce calendrier, et la ville si c'est la même saison (un circuit peut changer d'une année à l'autre). L'identifiant,
+        l'heure et le podium restent ceux de la source. Un rallye prend aussi son premier et son dernier jour."""
+        x, meme_saison = self._entree(e)
+        if not x:
+            return e
+        e = {**e, "nom": x["nom"], "pays": x["pays"]}
+        if not meme_saison:
+            return e
+        e["ville"] = x.get("ville") or e.get("ville")
+        debut, fin = lire_date(str(x["debut"])), lire_date(str(x.get("fin") or ""))
+        if fin and debut.isocalendar()[:2] == lire_date(e["debut"]).isocalendar()[:2]:
+            e.update(debut=str(x["debut"]), fin=str(x["fin"]), date_confirmee=not x.get("date_a_confirmer", False))
+            if e["statut"] not in ("annule", "reporte"):
+                e["statut"] = "termine" if e.get("resultat") else statut_par_dates(debut, fin.replace(hour=23, minute=59), self.maintenant)
+        return e
 
     def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
         epreuves = []
