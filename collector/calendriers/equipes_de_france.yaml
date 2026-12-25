@@ -1,0 +1,27 @@
+# Matchs des équipes de France saisis à la main, quand aucune source gratuite n'est fiable. Un match à la main = un match vérifié.
+# Rugby 2026 : TheSportsDB donne deux scores faux (Fidji, Japon) et ESPN n'a pas ces compétitions. Scores relus le 25/12/2026 dans au moins
+#   deux sources par match (FFR, CNews, Rugbyscope, RugbyPass, allblacks.com, Eurosport, itsrugby, Ultimate Rugby).
+# debut : heure UTC, ou le jour seul si l'heure n'est pas vérifiée. score : [domicile, exterieur], absent pour un match à venir.
+matchs:
+  # Championnat des Nations 2026, gagné par la France (prochaine édition : 2028)
+  - {competition_id: championnat_nations, debut: "2026-07-04", domicile: Nouvelle-Zélande, exterieur: France, score: [34, 32]}
+  - {competition_id: championnat_nations, debut: "2026-07-11", domicile: Australie, exterieur: France, score: [26, 42]}
+  - {competition_id: championnat_nations, debut: "2026-07-18", domicile: Japon, exterieur: France, score: [15, 42]}
+  - {competition_id: championnat_nations, debut: "2026-11-07", domicile: France, exterieur: Fidji, score: [54, 17]}
+  - {competition_id: championnat_nations, debut: "2026-11-13", domicile: France, exterieur: Afrique du Sud, score: [21, 19]}
+  - {competition_id: championnat_nations, debut: "2026-11-21", domicile: France, exterieur: Argentine, score: [45, 17]}
+  - {competition_id: championnat_nations, debut: "2026-11-29", domicile: France, exterieur: Afrique du Sud, score: [40, 34]}
+  # WXV Global Series 2026 (femmes)
+  - {competition_id: wxv_f, debut: "2026-09-12", domicile: France, exterieur: Nouvelle-Zélande, score: [14, 28]}
+  - {competition_id: wxv_f, debut: "2026-09-19", domicile: France, exterieur: Australie, score: [29, 26]}
+  - {competition_id: wxv_f, debut: "2026-09-26", domicile: France, exterieur: Canada, score: [21, 5]}
+  - {competition_id: wxv_f, debut: "2026-10-17", domicile: Nouvelle-Zélande, exterieur: France, score: [81, 12]}
+  - {competition_id: wxv_f, debut: "2026-10-24", domicile: Nouvelle-Zélande, exterieur: France, score: [31, 12]}
+  - {competition_id: wxv_f, debut: "2026-10-31", domicile: Nouvelle-Zélande, exterieur: France, score: [36, 7]}
+  # Tournoi des Six Nations féminin 2027 : dates officielles (sixnationsrugby.com, 13/05/2026). Heures différentes selon les sites : jour seul.
+  # Sans score : si TheSportsDB publie le Tournoi, ses matchs (heures, scores) remplacent ceux-ci. Sinon, ajouter les scores à la main.
+  - {competition_id: six_nations_f, debut: "2027-04-10", domicile: Italie, exterieur: France}
+  - {competition_id: six_nations_f, debut: "2027-04-17", domicile: Irlande, exterieur: France}
+  - {competition_id: six_nations_f, debut: "2027-04-24", domicile: France, exterieur: Écosse}
+  - {competition_id: six_nations_f, debut: "2027-05-08", domicile: France, exterieur: Pays de Galles}
+  - {competition_id: six_nations_f, debut: "2027-05-15", domicile: Angleterre, exterieur: France}

@@ -50,7 +50,9 @@ class Precedent(Fournisseur):
         maigre = self.a_completer.get(competition["id"])
         if competition["id"] not in self.a_reprendre and maigre is None:
             return []
-        repris = [dict(e) for e in self._charger(competition["sport"]) if e.get("competition_id") == competition["id"]]
+        # nos calendriers saisis à la main sont toujours là : reprendre l'ancienne version annulerait une correction
+        repris = [dict(e) for e in self._charger(competition["sport"])
+                  if e.get("competition_id") == competition["id"] and e.get("source") != "calendrier"]
         if maigre is not None and len(repris) <= maigre:
             return []  # la source de secours en donne au moins autant
         if repris:

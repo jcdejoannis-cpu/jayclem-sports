@@ -53,16 +53,20 @@ class Calendrier(Fournisseur):
         super().__init__(*args, **kwargs)
         self.deja: set[tuple[str, str]] = set()  # rempli par build.py : (compétition, année) déjà fournies
         self.entrees: list[dict] = []
+        self.jours_passes: list[dict] = []  # jours de course d'une saison finie, sans épreuve à afficher
+        self.matchs: list[dict] = []  # matchs d'équipes de France vérifiés à la main
         for fichier in sorted(dossier.glob("*.yaml")):
             with open(fichier, encoding="utf-8") as f:
                 contenu = yaml.safe_load(f) or {}
             self.entrees += [e for e in contenu.get("epreuves") or [] if isinstance(e, dict)]
+            self.jours_passes += contenu.get("jours_passes") or []
+            self.matchs += [m for m in contenu.get("matchs") or [] if isinstance(m, dict)]
 
     def jours_de_course(self, competition_id: str) -> set[str]:
         """Jours des courses d'un championnat, Sprints compris (« 2027-05-15 », « 2027-05-16 »)."""
-        entrees = [x for x in self.entrees if competition_id in (x.get("competitions") or [])]
-        return {str(x["debut"])[:10] for x in entrees} | {_depart(x, "sprint")[0] for x in entrees
-                                                         if competition_id == "motogp" and (x.get("heures") or {}).get("sprint")}
+        dimanches = {str(x["debut"])[:10] for x in self.entrees if competition_id in (x.get("competitions") or [])}
+        dimanches |= {j for x in self.jours_passes if competition_id in x["competitions"] for j in x["jours"]}
+        return dimanches | {_depart({"debut": j}, "sprint")[0] for j in dimanches if competition_id == "motogp"}
 
     def _entree(self, e: dict) -> tuple[dict | None, bool]:
         """Entrée du calendrier qui décrit cette course, et si elle vaut pour la même saison : d'abord la même semaine
@@ -103,6 +107,8 @@ class Calendrier(Fournisseur):
         return e
 
     def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
+        if competition.get("type") != "epreuve":
+            return self._matchs(competition)
         epreuves = []
         for e in self.entrees:
             plusieurs = competition["id"] in (e.get("competitions") or [])
@@ -142,3 +148,20 @@ class Calendrier(Fournisseur):
                 epreuves.append({**epreuves[-1], "id": f"{epreuves[-1]['id']}:sprint", "nom": f"{e.get('nom')}{SPRINT}", "debut": samedi,
                                  "statut": statut_par_dates(lire_date(samedi), None, self.maintenant)})
         return epreuves
+
+    def _matchs(self, competition: dict) -> list[dict]:
+        """Matchs saisis à la main (« matchs: » dans equipes_de_france.yaml). Avec un score : terminé ; sinon, à venir."""
+        matchs = []
+        for m in self.matchs:
+            if m.get("competition_id") != competition["id"]:
+                continue
+            score = m.get("score") or [None, None]
+            matchs.append({
+                "id": f"cal:{_slug(m['domicile'] + '-' + m['exterieur'])}:{str(m['debut'])[:10].replace('-', '')}:{competition['id']}",
+                "type": "match", "sport": competition["sport"], "niveau": "pro", "genre": competition.get("genre", "hommes"),
+                "competition": competition["nom"], "competition_id": competition["id"], "debut": str(m["debut"]),
+                "domicile": m["domicile"], "exterieur": m["exterieur"], "ville_domicile": None, "ville_exterieur": None, "lieu": m.get("lieu"),
+                "statut": "termine" if m.get("score") else "a_venir", "score_domicile": score[0], "score_exterieur": score[1],
+                "tv": [], "source": self.nom,
+            })
+        return matchs

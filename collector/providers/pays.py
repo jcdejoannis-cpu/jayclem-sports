@@ -10,7 +10,7 @@ _PAYS = {
     "FRA": ["france", "french", "francais", "francaise"],
     "MON": ["monaco", "monegasque"],
     "BEL": ["belgium", "belgique", "belgian", "belge"],
-    "NED": ["netherlands", "holland", "pays-bas", "dutch", "neerlandais"],
+    "NED": ["netherlands", "the netherlands", "holland", "pays-bas", "dutch", "neerlandais"],
     "LUX": ["luxembourg", "luxembourgish", "luxembourgeois"],
     "GER": ["germany", "allemagne", "german", "allemand", "deu"],
     "AUT": ["austria", "autriche", "austrian", "autrichien"],
@@ -120,6 +120,16 @@ _SELECTIONS_FR = {
     "ecuador": "Équateur", "singapore": "Singapour", "azerbaijan": "Azerbaïdjan", "thailand": "Thaïlande", "monaco": "Monaco",  # FIS
     "great britain": "Grande-Bretagne", "people's republic of china": "Chine",  # relais de natation
     "korea": "Corée du Sud", "kenya": "Kenya", "cameroun": "Cameroun", "belarus": "Biélorussie",
+    # football (ESPN)
+    "albania": "Albanie", "armenia": "Arménie", "cyprus": "Chypre", "malta": "Malte", "gibraltar": "Gibraltar", "san marino": "Saint-Marin",
+    "bosnia-herzegovina": "Bosnie-Herzégovine", "jamaica": "Jamaïque", "haiti": "Haïti", "panama": "Panama", "costa rica": "Costa Rica",
+    "honduras": "Honduras", "el salvador": "Salvador", "guatemala": "Guatemala", "curaçao": "Curaçao", "curacao": "Curaçao",
+    "trinidad and tobago": "Trinité-et-Tobago", "dominican republic": "République dominicaine", "bolivia": "Bolivie", "ghana": "Ghana",
+    "mali": "Mali", "burkina faso": "Burkina Faso", "benin": "Bénin", "togo": "Togo", "gabon": "Gabon", "gambia": "Gambie", "zambia": "Zambie",
+    "tanzania": "Tanzanie", "uganda": "Ouganda", "malawi": "Malawi", "madagascar": "Madagascar", "comoros": "Comores", "mauritania": "Mauritanie",
+    "namibia": "Namibie", "zimbabwe": "Zimbabwe", "congo dr": "RD Congo", "equatorial guinea": "Guinée équatoriale", "indonesia": "Indonésie",
+    "malaysia": "Malaisie", "philippines": "Philippines", "vietnam": "Viêt Nam", "north korea": "Corée du Nord", "lebanon": "Liban", "oman": "Oman",
+    "syria": "Syrie", "papua new guinea": "Papouasie-Nouvelle-Guinée", "hong kong": "Hong Kong",
 }
 _SUFFIXE_FEMININ = re.compile(r"\s+(women|w|ladies|femmes)$")
 

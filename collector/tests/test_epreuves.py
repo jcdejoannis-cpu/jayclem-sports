@@ -152,7 +152,7 @@ def test_calendrier_reference_valide_entierement():
     cal = build.Calendrier()
     cal.maintenant = MAINTENANT
     total = 0
-    for comp in config["competitions"]:
+    for comp in [c for c in config["competitions"] if c.get("type") == "epreuve"]:  # les matchs à la main : test_equipes_france.py
         for brut in cal.evenements(comp, None, 183):
             validate.epreuve(brut)
             total += 1
@@ -204,7 +204,7 @@ def test_trop_de_requetes_pause_puis_un_seul_nouvel_essai(monkeypatch):
 
     f = base.Fournisseur(session=Session([429, 200]))
     assert f.get_json("https://exemple.test/a") == {"ok": True}
-    assert base.ATTENTE_MAX_429 in pauses  # Retry-After de 999 s ramené à 60 s
+    assert base.ATTENTE_MAX_429 in pauses  # Retry-After de 999 s ramené à 120 s
     f = base.Fournisseur(session=Session([429, 429, 429, 200]))
     assert f.get_json("https://exemple.test/c") == {"ok": True}  # réussit au 4e essai
     f = base.Fournisseur(session=Session([429] * 4))
@@ -212,7 +212,7 @@ def test_trop_de_requetes_pause_puis_un_seul_nouvel_essai(monkeypatch):
     with pytest.raises(base.SourceIndisponible, match="HTTPError 429"):
         f.get_json("https://exemple.test/b")
     assert len(appels) == 4  # jamais plus de 4 essais par adresse
-    assert pauses[-3:] == [60, 60, 60]  # Retry-After de 999 s ramené au plafond
+    assert pauses[-3:] == [120, 120, 120]  # Retry-After de 999 s ramené au plafond
     assert base.Fournisseur._pause_429(None, 1) == 20 and base.Fournisseur._pause_429(None, 2) == 40
     # budget épuisé : plus de nouvel essai, la source est déclarée en panne tout de suite
     f = base.Fournisseur(session=Session([429, 200]))

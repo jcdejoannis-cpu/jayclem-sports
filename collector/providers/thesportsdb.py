@@ -7,18 +7,27 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from datetime import timedelta
+from pathlib import Path
+
+import yaml
 
 from . import pays
 from .base import (Fournisseur, SourceIndisponible, ecart_court, lire_date, podium_et_francais,
                    statut_par_dates)
+from .precedent import Precedent
 
 BASE = "https://www.thesportsdb.com/api/v1/json/{cle}/"
 SPORT_TSDB = {"foot": "Soccer", "hand": "Handball", "hockey": "Ice Hockey", "rugby": "Rugby",
               "cyclisme_route": "Cycling", "ski_alpin": "Skiing", "rallye": "Motorsport", "f1": "Motorsport",
               "moto": "Motorsport", "motocross": "Motorsport"}
-MAX_PILOTES = 80  # fiches de pilotes lues par collecte (nationalité), chacune une seule fois
-MAX_JOURS = 45  # moto : jours de course passés relus par championnat (la clé gratuite ne liste que les 15 premières courses et la dernière)
+# La clé gratuite bloque 120 s au-delà de 13 pages par minute (mesuré le 25/12/2026) : ce qui est fini et déjà publié n'est
+# jamais redemandé (« mémoire »), et le rattrapage est étalé sur plusieurs collectes.
+MAX_PILOTES = 12  # fiches de pilotes absents de pilotes.yaml lues par collecte (nationalité), chacune une seule fois
+MAX_JOURS = 15  # moto : jours de course passés relus par collecte (la clé gratuite ne liste que les 15 premières courses et la dernière)
+JOURS_DEFINITIF = 4  # un résultat plus ancien ne change plus (déclassements compris)
+PILOTES = Path(__file__).resolve().parent.parent / "pilotes.yaml"
 MAX_RESULTATS_PAR_COMPETITION = 40  # nombre max de requêtes « résultats » par compétition et par collecte
 
 # Discipline de ski déduite du nom de l'épreuve (l'ordre compte : « géant » avant « slalom »).
@@ -116,14 +125,18 @@ def nom_pour_journal(valeur) -> str:
 
 class TheSportsDB(Fournisseur):
     nom = "thesportsdb"
-    delai = 2.5  # clé gratuite : environ 30 requêtes par minute au plus ; on en fait 24
+    delai = 6.5  # mesuré le 25/12/2026 : la clé gratuite bloque 120 s au-delà de 13 nouvelles pages par minute ; à 6,5 s, jamais
 
-    def __init__(self, *args, fixtures: dict | None = None, **kwargs):
+    def __init__(self, *args, fixtures: dict | None = None, precedent: str | Path | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.base = BASE.format(cle=self.cle("THESPORTSDB_KEY") or "123")  # clé gratuite publique (documentation officielle)
         self.fixtures = fixtures or {}
         self._ligues: dict[str, str] = {}
-        self._nations: dict[str, str | None] = {}  # pilote -> nation
+        self._publie = Precedent(precedent)  # la publication d'avant (revalidée par build.py)
+        connus = yaml.safe_load(PILOTES.read_text(encoding="utf-8"))["pilotes"] if PILOTES.is_file() else {}
+        self._nations: dict[str, str | None] = {str(i): nation for i, (_, nation) in connus.items()}  # pilote -> nation
+        self._nation_du_nom: dict[str, str] = {_simple(nom): nation for nom, nation in connus.values()}
+        self._fiches_lues = self._jours_demandes = 0
         self.jours_de_course: dict[str, set[str]] = {}  # rempli par build.py : championnat -> jours de course de nos calendriers
         self._noms: dict[str, list[str]] = {}  # noms des ligues lues, pour le journal
 
@@ -165,19 +178,40 @@ class TheSportsDB(Fournisseur):
     def evenements(self, competition: dict, jours_a_venir: int, jours_resultats: int) -> list[dict]:
         if not competition.get("thesportsdb_nom") and not competition.get("thesportsdb_id"):
             return []
-        evenements = self._evenements_bruts(competition)
+        memoire = self._memoire(competition)
+        evenements = self._evenements_bruts(competition, memoire)
         if competition.get("type") == "epreuve":
-            evenements += self._jours_manquants(competition, evenements, jours_resultats)
-            return self._epreuves(competition, evenements, jours_resultats)
-        return self._matchs(competition, evenements)
+            evenements += self._jours_manquants(competition, evenements, jours_resultats, memoire)
+            lus = self._epreuves(competition, evenements, jours_resultats, memoire)
+        else:
+            lus = self._matchs(competition, evenements)
+        deja = {e["id"] for e in lus}
+        return lus + [e for ident, e in memoire.items() if ident not in deja]
 
-    def _evenements_bruts(self, competition: dict) -> list[dict]:
+    def _memoire(self, competition: dict) -> dict[str, dict]:
+        """Épreuves et matchs finis, déjà publiés et complets, par identifiant : inutile de les redemander à la source.
+        Seulement là où les listes de la source sont coupées : moto, et compétitions lues tour par tour."""
+        if competition["sport"] != "moto" and not competition.get("thesportsdb_tours"):
+            return {}
+        limite = (self.maintenant - timedelta(days=JOURS_DEFINITIF)).strftime("%Y-%m-%d")
+        return {e["id"]: dict(e) for e in self._publie._charger(competition["sport"])
+                if e.get("competition_id") == competition["id"] and str(e.get("id")).startswith("tsdb:") and e.get("statut") == "termine"
+                and str(e.get("debut")) < limite and (e.get("type") == "match" or self._podium_sur(e.get("resultat")))}
+
+    def _podium_sur(self, resultat) -> bool:
+        """Podium complet, avec une nation pour chacun, et la même que dans pilotes.yaml (avant le 25/12/2026, c'était celle de la course)."""
+        lignes = (resultat.get("podium") or []) + (resultat.get("classement") or []) if isinstance(resultat, dict) else []
+        return len(lignes) >= 3 and all(isinstance(x, dict) and x.get("nation") and
+                                        self._nation_du_nom.get(_simple(str(x.get("nom"))), x["nation"]) == x["nation"] for x in lignes)
+
+    def _evenements_bruts(self, competition: dict, memoire: dict) -> list[dict]:
         id_ligue = self.id_ligue(competition)
         evenements = []
         # Saison complète (en cours + précédente) pour aller aussi loin que possible
         # dans le futur et couvrir 6 mois de résultats ; puis les listes « prochains » /
         # « derniers », plus fraîches. Une requête en échec n'annule pas les autres.
-        requetes = [("eventsseason.php", {"id": id_ligue, "s": sz}) for sz in saisons(self.maintenant, competition.get("thesportsdb_saison") == "annuelle")]
+        lues = saisons(self.maintenant, competition.get("thesportsdb_saison") == "annuelle")
+        requetes = [("eventsseason.php", {"id": id_ligue, "s": sz}) for sz in lues]
         requetes += [("eventsnextleague.php", {"id": id_ligue}), ("eventspastleague.php", {"id": id_ligue})]
         echecs = 0
         for endpoint, params in requetes:
@@ -187,7 +221,18 @@ class TheSportsDB(Fournisseur):
                 echecs += 1
                 continue
             evenements += data.get("events") or []
-        if echecs == len(requetes):
+        # Dernier match publié vieux de plus de 10 jours : le tournoi est fini et déjà en mémoire, on ne relit pas ses tours.
+        fini = max((e["debut"][:10] for e in memoire.values()), default="9") < (self.maintenant - timedelta(days=10)).strftime("%Y-%m-%d")
+        for saison in lues if competition.get("thesportsdb_tours") and not fini else []:
+            for tour in competition["thesportsdb_tours"]:
+                try:
+                    lot = self._get("eventsround.php", {"id": id_ligue, "r": str(tour), "s": saison}).get("events") or []
+                except SourceIndisponible:
+                    continue
+                evenements += lot
+                if not lot and tour == competition["thesportsdb_tours"][0]:  # pas d'édition cette année-là : une seule question posée
+                    break
+        if echecs == len(requetes) and not evenements:
             raise SourceIndisponible(f"{self.nom} : aucune réponse pour {competition['nom']}")
         uniques, vus = [], set()
         for ev in evenements:
@@ -196,15 +241,19 @@ class TheSportsDB(Fournisseur):
                 uniques.append(ev)
         return uniques
 
-    def _jours_manquants(self, competition: dict, deja: list[dict], jours_resultats: int) -> list[dict]:
+    def _jours_manquants(self, competition: dict, deja: list[dict], jours_resultats: int, memoire: dict) -> list[dict]:
         """Courses passées de nos calendriers que les listes de la source ne donnent plus : demandées jour par jour, sinon leur
         podium disparaîtrait de l'appli."""
         plancher = (self.maintenant - timedelta(days=jours_resultats)).strftime("%Y-%m-%d")
         connus = {(debut_depuis(e) or "")[:10] for e in deja if not _SEANCE.search(_simple(str(e.get("strEvent")))) or est_sprint(str(e.get("strEvent")))}
+        connus |= {e["debut"][:10] for e in memoire.values()}
         jours = sorted((j for j in self.jours_de_course.get(competition["id"], ()) if plancher <= j <= self.maintenant.strftime("%Y-%m-%d")
                         and j not in connus), reverse=True)
         trouves, echecs = [], 0
-        for jour in jours[:MAX_JOURS]:
+        for jour in jours:
+            if self._jours_demandes >= MAX_JOURS:
+                break  # la suite à la prochaine collecte
+            self._jours_demandes += 1
             try:
                 trouves += [e for e in self._get("eventsday.php", {"d": jour, "l": self.id_ligue(competition)}).get("events") or [] if isinstance(e, dict)]
             except SourceIndisponible:
@@ -218,7 +267,8 @@ class TheSportsDB(Fournisseur):
         cle = str(id_pilote or "")
         if not re.fullmatch(r"\d{1,12}", cle):
             return None
-        if cle not in self._nations and len(self._nations) < MAX_PILOTES:
+        if cle not in self._nations and self._fiches_lues < MAX_PILOTES:
+            self._fiches_lues += 1
             try:
                 fiches = self._get("lookupplayer.php", {"id": cle}).get("players") or [{}]
                 self._nations[cle] = pays.code(fiches[0].get("strNationality"))
@@ -226,7 +276,7 @@ class TheSportsDB(Fournisseur):
                 self._nations[cle] = None
         return self._nations.get(cle)
 
-    def _epreuves(self, competition: dict, evenements: list[dict], jours_resultats: int) -> list[dict]:
+    def _epreuves(self, competition: dict, evenements: list[dict], jours_resultats: int, memoire: dict) -> list[dict]:
         resultat, requetes_resultats = [], 0
         for ev in sorted(evenements, key=lambda e: debut_depuis(e) or "", reverse=True):
             debut_iso = debut_depuis(ev)
@@ -239,7 +289,9 @@ class TheSportsDB(Fournisseur):
             statut = statut or statut_par_dates(debut, None, self.maintenant)
             classement = None
             recent = debut and (self.maintenant - debut).days <= jours_resultats
-            if (statut == "termine" and recent and requetes_resultats < MAX_RESULTATS_PAR_COMPETITION):
+            if f"tsdb:{ev.get('idEvent')}" in memoire:
+                classement = memoire[f"tsdb:{ev.get('idEvent')}"]["resultat"]
+            elif (statut == "termine" and recent and requetes_resultats < MAX_RESULTATS_PAR_COMPETITION):
                 requetes_resultats += 1
                 classement = self._resultat(ev.get("idEvent"))
             discipline = competition["discipline"]
@@ -288,9 +340,15 @@ class TheSportsDB(Fournisseur):
 
     def _matchs(self, competition: dict, evenements: list[dict]) -> list[dict]:
         def equipe(nom):
-            if competition.get("selections") and isinstance(nom, str):  # « Wales Rugby » -> « Pays de Galles »
-                return pays.nom_selection(nom.removesuffix(" Rugby"))
+            if competition.get("selections") and isinstance(nom, str):  # « Wales Rugby », « France Handball Women » -> « Pays de Galles », « France »
+                return pays.nom_selection(re.sub(r"(?i)(?: (?:rugby|handball|ice hockey|women))+$", "", nom))
             return nom
+
+        if competition.get("thesportsdb_france_seulement"):
+            evenements = [e for e in evenements if "France" in (equipe(e.get("strHomeTeam")), equipe(e.get("strAwayTeam")))]
+            # Avant le tirage des horaires, la source met tous les matchs à la même heure : une équipe ne joue pas deux fois à la fois.
+            fois = Counter(debut_depuis(e) for e in evenements)
+            evenements = [e for e in evenements if fois[debut_depuis(e)] == 1]
 
         resultat = []
         for ev in evenements:

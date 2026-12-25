@@ -246,6 +246,7 @@ Chaque étape comporte sa vérification de sécurité.
 39. ✅ **Heures du cyclocross** (25/12) : Coupe du monde (site de l'UCI), championnats de France et du monde. ⏳ Motocross, VTT et route encore sans heure.
 40. ✅ **Heures de la moto** (25/12) : 22 Grands Prix MotoGP, 14 en Moto2 et Moto3. ⏳ Moto2 et Moto3 sur 8 Grands Prix.
 41. ✅ **Sprint du samedi en MotoGP** (25/12), avec podiums ; nationalité des pilotes corrigée.
+42. ✅ **Équipes de France oubliées** (25/12) : Euro féminin de hand, Coupes du monde de foot, rugby masculin et féminin, amicaux des Bleues, podiums moto 2026. ⏳ Podiums WRC et motocross, Euro de natation 2026.
 
 ## 5. Questions ouvertes
 

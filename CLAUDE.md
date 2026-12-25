@@ -245,7 +245,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - Ligue 1, Ligue 2, Starligue, Ligue Magnus, compétitions féminines ;
   - rugby, cyclisme sur route, ski alpin et WRC (noms de ligues « à vérifier » à la première vraie collecte) ;
   - `eventsseason.php` couvre la saison en cours et la précédente.
-  - **Constat de la 1re vraie collecte (17/12/2026)** : environ 30 requêtes/minute au plus (erreur 429) → 2,5 s entre deux
+  - **Constat de la 1re vraie collecte (17/12/2026)** : environ 30 requêtes/minute au plus (erreur 429 ; remesuré à 13 le 25/12) → 2,5 s entre deux
     requêtes ; après un refus, jusqu'à 3 nouveaux essais (pauses de 20, 40, 60 s ; 15 min d'attente au plus par source et par collecte). La recherche de ligues sans pays ne renvoie que le début de la liste :
     les compétitions internationales doivent avoir un `thesportsdb_id` dans `config.yaml` (confirmés : MotoGP 4407,
     Moto2 4436, Moto3 4437, MXGP 4587, WRC 4409, Six Nations 4714, UCI World Tour 4465). Absents de la liste France :
@@ -273,6 +273,8 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - novembre-décembre : `calendriers/rallye.yaml` (WRC), `moto.yaml` (MotoGP) et `motocross.yaml` (MXGP, Élite) de l'année suivante, avec les `alias` : aucune source gratuite complète (TheSportsDB s'arrête à 15 courses, sans ville) ;
   - décembre : `heures` et `fuseau` de `moto.yaml` (communiqué de motogp.com, 11/12 en 2026) ;
   - décembre : `calendriers/cyclocross.yaml`, heures des élites aux championnats de France et du monde (l'UCI ne les publie pas) ;
+  - après chaque fenêtre internationale de rugby (juillet, septembre-novembre) : `calendriers/equipes_de_france.yaml` ;
+  - avril-mai : scores du Six Nations féminin si la source ne les donne pas (même fichier) ;
   - juillet-août : `tv/broadcasters.yaml` (`jusqu_au` dépassé = « à vérifier » tout seul) et noms des championnats régionaux de hand (`config.yaml`) ;
   - **robot arrêté par GitHub après 60 jours sans modification du dépôt** : fusionner une proposition, ou « Enable workflow ». Ne pas contourner cette règle par une activité artificielle.
   - appli : au-delà de 2 jours sans données fraîches, un avertissement daté s'affiche en haut (`JOURS_ANCIEN`).
@@ -280,6 +282,13 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
     ville seulement si même saison), après `validate.py`. Identifiant, heure et podium de la source gardés ; un rallye prend ses 4 jours.
   Une entrée avec `competitions: [motogp, moto2, moto3]` donne une épreuve par catégorie. Le même Grand Prix venu de deux sources
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
+- **Équipes de France** (25/12/2026) : toujours vérifier que Mondial ET Euro existent, hommes ET femmes, pour chaque sport d'équipe (test dédié). `thesportsdb_tours` lit une compétition
+  tour par tour (la liste d'une saison s'arrête à 15 matchs) ; `thesportsdb_france_seulement` ne garde que les Bleus et écarte les dates provisoires (plusieurs matchs à la même heure).
+  L'API de l'EHF est interdite aux robots (`/umbraco/` dans robots.txt) : ne pas l'utiliser. TheSportsDB se trompe parfois en rugby (2 scores faux sur 7) :
+  ces matchs sont saisis à la main dans `calendriers/equipes_de_france.yaml` (`matchs:`), score vérifié dans deux sources.
+- **Rythme et mémoire de TheSportsDB** (25/12/2026) : la clé gratuite bloque 120 s au-delà de 13 nouvelles pages par minute (et non 30) ; à 6,5 s entre deux demandes, aucun blocage. Les courses de moto
+  et les tournois finis déjà publiés sont repris de la publication d'avant (`_memoire`), jamais redemandés ; le rattrapage est étalé (`MAX_JOURS`, `MAX_PILOTES` par collecte).
+  Nationalités dans `collector/pilotes.yaml` (identifiant TheSportsDB) ; un pilote absent est cherché sur sa fiche. `Precedent` ne reprend jamais la saisie à la main.
 - **Sprint de MotoGP et podiums moto** (25/12/2026) : `est_sprint` (`thesportsdb.py`) laisse passer le Sprint, jamais ses qualifications ; clé de doublon à part (`build.py`).
   TheSportsDB met dans chaque résultat le pays de la COURSE, pas celui du pilote : la nation vient de la fiche du pilote (`lookupplayer`, 80 au plus par collecte).
   La clé gratuite ne liste que les 15 premières courses et la dernière : `_jours_manquants` redemande les jours de course passés de nos calendriers (`eventsday`).
@@ -501,6 +510,11 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 41 : équipes de France oubliées (25/12/2026, signalé par le propriétaire : Euro féminin de hand absent) — 351 tests, 410 contrôles, cache inchangé (`v28`)
+  - ajoutés : Euros de hand (femmes, hommes), Coupes du monde de foot (hommes, femmes), qualifications de l'Euro 2028, amicaux des Bleues, Championnat des Nations et test-matchs de rugby, WXV féminin, Mondial de hockey Division 1, podiums moto de l'automne 2026 ; Six Nations féminin rebranché (identifiant 5563), ses 5 matchs de 2027 saisis à la main sans heure
+  - revue de tous les sports le 25/12 : ski, biathlon, cyclocross, VTT, natation (petit bassin), F1, championnats français complets
+  - [ ] manques connus, sans source gratuite fiable : podiums WRC et motocross, Euro de natation d'août 2026, amicaux de hand (France–Brésil femmes le 06/03/2027)
+  - [ ] hockey : dates de la Division 1 (1er au 7 mai 2027) provisoires chez la source, matchs masqués d'ici là ; Mondial féminin élite à Québec en novembre 2027, à ajouter
 - [x] Étape 40 : Sprint du samedi en MotoGP (25/12/2026) : 22 lignes « Grand Prix … · Sprint » avec leur heure, podiums compris ; nationalité des pilotes corrigée ; courses passées retrouvées jour par jour — 338 tests, 410 contrôles, cache inchangé (`v28`)
   - [ ] à contrôler en ligne : podiums 2027 après le premier week-end (6 et 7/03)
 - [x] Étape 39 : heures de départ de la moto (25/12/2026) : 22 Grands Prix MotoGP, 14 en Moto2 et Moto3, à l'heure française ; dates du Portugal, de Malaisie, d'Indonésie et de Valence confirmées — 326 tests, 410 contrôles, cache inchangé (`v28`)

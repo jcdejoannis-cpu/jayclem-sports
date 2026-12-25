@@ -35,7 +35,7 @@ log = logging.getLogger("collecteur")
 # User-Agent générique : aucune donnée personnelle (règle de sécurité du projet).
 USER_AGENT = "JayClemSports-collecteur/1.0 (+https://github.com)"
 DELAI_ENTRE_REQUETES = 1.5  # secondes, pour ne pas surcharger les sites
-ATTENTE_MAX_429 = 60        # secondes : pause maximale quand un site répond « trop de requêtes »
+ATTENTE_MAX_429 = 120       # secondes : pause maximale quand un site répond « trop de requêtes » (TheSportsDB demande 120 s : respecté)
 NOUVEAUX_ESSAIS_429 = 3     # après un refus 429, jusqu'à 3 nouveaux essais, avec des pauses de plus en plus longues
 TAILLE_MAX_PAGE = 3_000_000  # octets : une page web plus grosse est refusée
 BUDGET_ATTENTE_429 = 900    # secondes d'attente 429 au plus par source et par collecte (le robot ne traîne pas des heures)

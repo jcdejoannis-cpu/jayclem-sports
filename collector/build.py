@@ -669,7 +669,7 @@ def fournisseurs_par_defaut(hors_ligne: bool = False, fixtures: dict | None = No
         FFHB(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (hand pro et clubs locaux, site officiel)
         FFHG(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (hockey, site officiel de la fédération)
         IHF(hors_ligne=hors_ligne, fixtures=fixtures),  # complète (Mondial de hand, site officiel de l'IHF)
-        TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures),
+        TheSportsDB(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),
         JolpicaF1(hors_ligne=hors_ligne, fixtures=fixtures),
         IBUBiathlon(hors_ligne=hors_ligne, fixtures=fixtures),
         UCIResultats(hors_ligne=hors_ligne, fixtures=fixtures, precedent=precedent),  # cyclisme : site officiel de l'UCI

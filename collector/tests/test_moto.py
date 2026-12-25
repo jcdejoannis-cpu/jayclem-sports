@@ -182,7 +182,7 @@ def test_seuls_les_jours_de_course_passes_et_absents_sont_demandes(monkeypatch):
     monkeypatch.setattr(TheSportsDB, "_get", lambda self, page, params: vrai(self, page, params) if page != "eventsday.php"
                         else (demandes.append(params["d"]), {"events": None})[1])
     _source()
-    assert "2027-05-16" not in demandes and demandes[0] == "2027-05-15" and max(demandes) <= "2027-05-17" and len(demandes) == 13
+    assert "2027-05-16" not in demandes and demandes[0] == "2027-05-15" and max(demandes) <= "2027-05-17" and len([d for d in demandes if d > "2027"]) == 13
     demandes.clear()
     _source("moto2")
-    assert len(demandes) == 6
+    assert len([d for d in demandes if d > "2027"]) == 6 and all(datetime.fromisoformat(d).weekday() == 6 for d in demandes)

@@ -21,6 +21,12 @@ nations_league:  # droits des Bleus : TF1 jusqu'en 2028
   - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: true, jusqu_au: "2028-06-30"}
 foot_amicaux:
   - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: true, jusqu_au: "2028-06-30"}
+euro_foot_qualif:
+  - {chaine: TF1, acces: gratuit, url: "https://www.tf1.fr/", confirme: true, jusqu_au: "2028-06-30"}
+coupe_monde_foot_f:  # été 2027 : M6 a tous les matchs
+  - {chaine: M6, acces: gratuit, url: "https://www.m6.fr/", confirme: true, jusqu_au: "2027-07-31"}
+foot_amicaux_f:  # partage avec M6 non précisé
+  - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
 nations_league_f:  # partage avec M6 non précisé
   - {chaine: France TV, acces: gratuit, url: "https://www.france.tv/sport/", confirme: false}
 

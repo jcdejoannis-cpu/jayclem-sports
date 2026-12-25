@@ -6,6 +6,10 @@
 #   Une heure donnée par TheSportsDB passe toujours devant celle-ci (changement de dernière minute).
 # « sprint » (dans « heures ») : course courte de MotoGP, la veille du Grand Prix (samedi) ; elle donne une épreuve à part.
 # « alias » : mots qui reconnaissent la course dans les noms anglais de TheSportsDB (voir providers/calendrier.py, habiller).
+# « jours_passes » : dimanches de course de 2026 (calendrier officiel de motogp.com), pour retrouver leurs podiums. Inutile après juin 2027.
+jours_passes:
+  - {competitions: [motogp, moto2, moto3], jours: ["2026-06-28", "2026-07-12", "2026-08-09", "2026-08-30", "2026-09-13", "2026-09-20",
+                                                   "2026-10-04", "2026-10-11", "2026-10-25", "2026-11-01", "2026-11-08", "2026-11-22", "2026-11-29"]}
 epreuves:
   - {nom: "Grand Prix de Thaïlande", competitions: [motogp, moto2, moto3], debut: "2027-03-07", ville: "Buriram", pays: THA, date_a_confirmer: false,
      fuseau: Asia/Bangkok, heures: {motogp: "15:00", sprint: "16:00", moto2: "13:20", moto3: "12:00"}, alias: [thailand]}

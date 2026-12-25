@@ -1,7 +1,12 @@
 """Équipes de France : repérage dans les matchs, noms en français, analyses séparées par sport et genre."""
+from collections import Counter
+from datetime import datetime, timezone
+
 import analyse
 import build
 from providers import pays
+from providers.espn import ESPN
+from providers.thesportsdb import TheSportsDB
 from test_build import construire, ecrire
 
 
@@ -53,3 +58,90 @@ def test_analyse_separee_par_sport_et_genre():
     assert par[("rugby", "hommes")]["forme"] == ["D"]
     assert "points marqués" in par[("rugby", "hommes")]["phrase"]
     assert par[("foot", "femmes")]["forme"] == ["N"]
+
+
+CONFIG = {c["id"]: c for c in build.charger_yaml("config.yaml")["competitions"]}
+NOEL = datetime(2026, 12, 25, 12, tzinfo=timezone.utc)
+
+
+def _collecte(ids, *sources):
+    config = {**build.charger_yaml("config.yaml"), "competitions": [CONFIG[i] for i in ids]}
+    return build.construire([*sources, build.Calendrier()], config, [], {}, NOEL)["evenements"]
+
+
+def _hand(ident, jour, domicile, exterieur, score=(None, None), statut="FT", suffixe=" Handball Women"):
+    return {"idEvent": ident, "strTimestamp": f"{jour}T17:00:00", "strHomeTeam": domicile + suffixe, "strAwayTeam": exterieur + suffixe,
+            "intHomeScore": score[0], "intAwayScore": score[1], "strStatus": statut}
+
+
+def test_les_quatre_grandes_competitions_de_hand_sont_suivies():
+    """Oubli signalé par le propriétaire le 25/12/2026 : l'Euro féminin gagné par la France n'était pas dans l'appli."""
+    assert {(CONFIG[i]["sport"], CONFIG[i]["genre"]) for i in ("mondial_hand", "euro_hand", "mondial_hand_f", "euro_hand_f")} == {("hand", "hommes"), ("hand", "femmes")}
+    for genre in ("hommes", "femmes"):  # chaque sport d'équipe a au moins une compétition internationale par genre (hockey féminin : novembre 2027)
+        internationales = {c["sport"] for c in CONFIG.values() if c["genre"] == genre and c.get("type") != "epreuve"
+                           and c["id"].startswith(("mondial", "euro_", "coupe_monde", "six_nations", "nations_league", "wxv"))}
+        assert internationales >= {"foot", "hand", "rugby"}
+
+
+def test_euro_lu_tour_par_tour_jusqu_a_la_finale():
+    """La liste d'une saison s'arrête à 15 matchs : la finale n'y est pas, elle est dans son tour."""
+    fixtures = {
+        "eventsseason.php?id=4893&s=2026": {"events": [_hand("1", "2026-12-05", "France", "Poland", ("30", "17"))]},
+        "eventsround.php?id=4893&r=1&s=2026": {"events": [_hand("1", "2026-12-05", "France", "Poland", ("30", "17")),
+                                                          _hand("2", "2026-12-03", "Turkey", "Greece", ("24", "22"))]},
+        "eventsround.php?id=4893&r=150&s=2026": {"events": [_hand("3", "2026-12-18", "Norway", "France", ("32", "33"), "NS")]},
+        "eventsround.php?id=4893&r=200&s=2026": {"events": [_hand("4", "2026-12-20", "France", "Germany", ("28", "18"))]},
+    }
+    matchs = _collecte(["euro_hand_f"], TheSportsDB(hors_ligne=True, fixtures=fixtures))
+    assert [(m["domicile"], m["score_domicile"], m["score_exterieur"], m["exterieur"], m["statut"], m["edf"]) for m in matchs] == [
+        ("France", 30, 17, "Pologne", "termine", "edf-hand-f"), ("Norvège", 32, 33, "France", "termine", "edf-hand-f"),
+        ("France", 28, 18, "Allemagne", "termine", "edf-hand-f")]
+
+
+def test_annee_sans_euro_une_seule_question(monkeypatch):
+    demandes = []
+    monkeypatch.setattr(TheSportsDB, "_get", lambda self, page, params: demandes.append((page, params.get("r"), params.get("s"))) or {"events": None})
+    _collecte(["euro_hand_f"], TheSportsDB(hors_ligne=True))
+    assert [d for d in demandes if d[0] == "eventsround.php"] == [("eventsround.php", "1", "2026"), ("eventsround.php", "1", "2027")]
+
+
+def test_dates_provisoires_ecartees():
+    """Mondial de hockey : avant le programme officiel, la source met tous les matchs à la même heure."""
+    def lot(*jours):
+        return {"events": [_hand(str(i), j, "France", a, statut="NS", suffixe=" Ice Hockey") for i, (j, a) in enumerate(zip(jours, ("Lithuania", "Italy", "Poland")))]}
+    provisoire = _collecte(["mondial_hockey_d1"], TheSportsDB(hors_ligne=True, fixtures={"eventsseason.php?id=5467&s=2027": lot(*["2027-05-01"] * 3)}))
+    officiel = _collecte(["mondial_hockey_d1"], TheSportsDB(hors_ligne=True, fixtures={"eventsseason.php?id=5467&s=2027": lot("2027-05-01", "2027-05-02", "2027-05-04")}))
+    assert provisoire == [] and [m["exterieur"] for m in officiel] == ["Lituanie", "Italie", "Pologne"]
+
+
+def test_coupe_du_monde_de_foot_matchs_des_bleus_seulement():
+    def match(ident, dom, ext, scores):
+        return {"id": ident, "date": "2026-07-09T20:00Z", "status": {"type": {"state": "post", "completed": True}},
+                "competitions": [{"competitors": [{"homeAway": c, "team": {"displayName": n}, "score": s} for c, n, s in zip(("home", "away"), (dom, ext), scores)]}]}
+    fixtures = {"espn:soccer/fifa.world": {"events": [match("1", "France", "Morocco", ("2", "0")), match("2", "Spain", "Belgium", ("1", "0"))]}}
+    matchs = _collecte(["coupe_monde_foot"], ESPN(hors_ligne=True, fixtures=fixtures))
+    assert [(m["domicile"], m["score_domicile"], m["score_exterieur"], m["exterieur"], m["edf"]) for m in matchs] == [("France", 2, 0, "Maroc", "edf-foot-h")]
+
+
+def test_matchs_saisis_a_la_main():
+    """Un match à la main est toujours un match de la France, dans une compétition connue, avec un score complet s'il est passé."""
+    saisis = build.Calendrier().matchs
+    for m in saisis:
+        assert "France" in (m["domicile"], m["exterieur"]) and m["domicile"] != m["exterieur"] and CONFIG[m["competition_id"]], m
+        assert m.get("score") is None or [type(x) for x in m["score"]] == [int, int], m
+        assert datetime.fromisoformat(m["debut"])
+    matchs = _collecte(sorted({m["competition_id"] for m in saisis}))
+    assert len(matchs) == len(saisis) == len({m["id"] for m in matchs})
+    for m in matchs:  # terminé avec un score, à venir sans score
+        assert (m["statut"] == "termine") == (m["score_domicile"] is not None) == (m["debut"][:10] < NOEL.date().isoformat()), m
+    assert Counter(m["edf"] for m in matchs) == {"edf-rugby-h": 7, "edf-rugby-f": 11}
+    fidji = next(m for m in matchs if m["exterieur"] == "Fidji")
+    assert (fidji["score_domicile"], fidji["score_exterieur"], fidji["debut"]) == (54, 17, "2026-11-07T00:00:00Z")  # score juste, jour seul
+
+
+def test_match_a_la_main_remplace_par_la_source():
+    """Tournoi féminin 2027 : quand la source publie un match déjà saisi à la main, il n'apparaît qu'une fois, avec son heure."""
+    lot = {"events": [_hand("9", "2027-04-10", "Italy", "France", statut="NS", suffixe=" Women")]}
+    matchs = _collecte(["six_nations_f"], TheSportsDB(hors_ligne=True, fixtures={"eventsseason.php?id=5563&s=2027": lot}))
+    assert [(m["debut"], m["domicile"], m["exterieur"]) for m in matchs if m["debut"] < "2027-04-12"] == [("2027-04-10T17:00:00Z", "Italie", "France")]
+    assert len(matchs) == 5
