@@ -7,21 +7,24 @@ Une date non encore officielle est marquée « date_a_confirmer: true » ; l'app
 Une entrée peut viser une compétition (competition_id) ou plusieurs (competitions: [motogp, moto2, moto3]) :
 elle donne alors une épreuve par compétition (chaque catégorie a sa course et son podium).
 « alias: [thailand] » : mots anglais qui reconnaissent la course dans une source en ligne (sports mécaniques, voir habiller).
-« heures: {motogp: "15:00"} » et « fuseau: Asia/Bangkok » : départ de chaque catégorie, à l'heure du lieu.
+« heures: {motogp: "15:00"} » et « fuseau: Asia/Bangkok » : départ de chaque catégorie, à l'heure du lieu. « sprint » (MotoGP) : course
+du samedi, la veille ; elle donne une épreuve de plus, « Grand Prix de France · Sprint ».
 « seulement_si_absente: true » : entrée ignorée si une autre source a déjà donné cette compétition pour la même année.
 """
 from __future__ import annotations
 
 import re
+from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yaml
 
 from .base import Fournisseur, heure_utc, lire_date, statut_par_dates
-from .thesportsdb import _simple
+from .thesportsdb import _simple, est_sprint
 
 DOSSIER = Path(__file__).resolve().parent.parent / "calendriers"
+SPRINT = " · Sprint"
 
 
 def _slug(s: str) -> str:
@@ -31,13 +34,16 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:36] or "x"
 
 
-def _depart(x: dict, competition_id: str) -> str | None:
-    """Heure de départ en UTC de cette catégorie, si elle est connue."""
-    heure = (x.get("heures") or {}).get(competition_id)
+def _depart(x: dict, course: str) -> tuple[str, str | None]:
+    """Jour et heure de départ en UTC d'une course (« motogp », « moto2 », « sprint »…) ; heure None si elle n'est pas connue."""
+    jour = str(x["debut"])[:10]
+    if course == "sprint":  # la veille du Grand Prix
+        jour = (lire_date(jour) - timedelta(days=1)).strftime("%Y-%m-%d")
+    heure = (x.get("heures") or {}).get(course)
     if not heure:
-        return None
+        return jour, None
     heures, minutes = str(heure).split(":")
-    return heure_utc(str(x["debut"])[:10], int(heures), int(minutes), ZoneInfo(x["fuseau"]))
+    return jour, heure_utc(jour, int(heures), int(minutes), ZoneInfo(x["fuseau"]))
 
 
 class Calendrier(Fournisseur):
@@ -47,10 +53,20 @@ class Calendrier(Fournisseur):
         super().__init__(*args, **kwargs)
         self.deja: set[tuple[str, str]] = set()  # rempli par build.py : (compétition, année) déjà fournies
         self.entrees: list[dict] = []
+        self.jours_passes: list[dict] = []  # jours de course d'une saison finie, sans épreuve à afficher
+        self.matchs: list[dict] = []  # matchs d'équipes de France vérifiés à la main
         for fichier in sorted(dossier.glob("*.yaml")):
             with open(fichier, encoding="utf-8") as f:
                 contenu = yaml.safe_load(f) or {}
             self.entrees += [e for e in contenu.get("epreuves") or [] if isinstance(e, dict)]
+            self.jours_passes += contenu.get("jours_passes") or []
+            self.matchs += [m for m in contenu.get("matchs") or [] if isinstance(m, dict)]
+
+    def jours_de_course(self, competition_id: str) -> set[str]:
+        """Jours des courses d'un championnat, Sprints compris (« 2027-05-15 », « 2027-05-16 »)."""
+        dimanches = {str(x["debut"])[:10] for x in self.entrees if competition_id in (x.get("competitions") or [])}
+        dimanches |= {j for x in self.jours_passes if competition_id in x["competitions"] for j in x["jours"]}
+        return dimanches | {_depart({"debut": j}, "sprint")[0] for j in dimanches if competition_id == "motogp"}
 
     def _entree(self, e: dict) -> tuple[dict | None, bool]:
         """Entrée du calendrier qui décrit cette course, et si elle vaut pour la même saison : d'abord la même semaine
@@ -73,12 +89,13 @@ class Calendrier(Fournisseur):
         x, meme_saison = self._entree(e)
         if not x:
             return e
-        e = {**e, "nom": x["nom"], "pays": x["pays"]}
+        sprint = est_sprint(e["nom"])
+        e = {**e, "nom": x["nom"] + (SPRINT if sprint else ""), "pays": x["pays"]}
         if not meme_saison:
             return e
         e["ville"] = x.get("ville") or e.get("ville")
-        depart = _depart(x, e["competition_id"])
-        if depart and e["debut"] == f"{str(x['debut'])[:10]}T00:00:00Z":  # même jour, et la source n'a pas d'heure
+        jour, depart = _depart(x, "sprint" if sprint else e["competition_id"])
+        if depart and e["debut"] == f"{jour}T00:00:00Z":  # même jour, et la source n'a pas d'heure
             e["debut"] = depart
             if e["statut"] in ("a_venir", "en_cours"):
                 e["statut"] = statut_par_dates(lire_date(depart), None, self.maintenant)
@@ -90,6 +107,8 @@ class Calendrier(Fournisseur):
         return e
 
     def evenements(self, competition: dict, jours_a_venir, jours_resultats: int) -> list[dict]:
+        if competition.get("type") != "epreuve":
+            return self._matchs(competition)
         epreuves = []
         for e in self.entrees:
             plusieurs = competition["id"] in (e.get("competitions") or [])
@@ -98,7 +117,7 @@ class Calendrier(Fournisseur):
             debut, fin = str(e.get("debut") or ""), str(e.get("fin") or "") or None
             if e.get("seulement_si_absente") and (competition["id"], debut[:4]) in self.deja:
                 continue
-            depart = _depart(e, competition["id"]) or debut
+            depart = _depart(e, competition["id"])[1] or debut
             d_debut = lire_date(depart)
             d_fin = lire_date(fin) if fin else None
             statut = statut_par_dates(d_debut, d_fin and d_fin.replace(hour=23, minute=59), self.maintenant)
@@ -124,4 +143,25 @@ class Calendrier(Fournisseur):
                 "tv": [],
                 "source": self.nom,
             })
+            if competition["id"] == "motogp" and (e.get("heures") or {}).get("sprint"):
+                samedi = _depart(e, "sprint")[1]
+                epreuves.append({**epreuves[-1], "id": f"{epreuves[-1]['id']}:sprint", "nom": f"{e.get('nom')}{SPRINT}", "debut": samedi,
+                                 "statut": statut_par_dates(lire_date(samedi), None, self.maintenant)})
         return epreuves
+
+    def _matchs(self, competition: dict) -> list[dict]:
+        """Matchs saisis à la main (« matchs: » dans equipes_de_france.yaml). Avec un score : terminé ; sinon, à venir."""
+        matchs = []
+        for m in self.matchs:
+            if m.get("competition_id") != competition["id"]:
+                continue
+            score = m.get("score") or [None, None]
+            matchs.append({
+                "id": f"cal:{_slug(m['domicile'] + '-' + m['exterieur'])}:{str(m['debut'])[:10].replace('-', '')}:{competition['id']}",
+                "type": "match", "sport": competition["sport"], "niveau": "pro", "genre": competition.get("genre", "hommes"),
+                "competition": competition["nom"], "competition_id": competition["id"], "debut": str(m["debut"]),
+                "domicile": m["domicile"], "exterieur": m["exterieur"], "ville_domicile": None, "ville_exterieur": None, "lieu": m.get("lieu"),
+                "statut": "termine" if m.get("score") else "a_venir", "score_domicile": score[0], "score_exterieur": score[1],
+                "tv": [], "source": self.nom,
+            })
+        return matchs

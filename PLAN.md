@@ -244,7 +244,9 @@ Chaque étape comporte sa vérification de sécurité.
 37. ✅ **Motocross 2027 complété** (25/12) : les 20 Grands Prix du Mondial ; entretien mensuel programmé.
 38. ✅ **Rallye et moto soignés** (25/12) : noms français, villes, rallyes sur 4 jours. ⏳ Podiums des rallyes : aucune source gratuite trouvée, Wikipédia à étudier.
 39. ✅ **Heures du cyclocross** (25/12) : Coupe du monde (site de l'UCI), championnats de France et du monde. ⏳ Motocross, VTT et route encore sans heure.
-40. ✅ **Heures de la moto** (25/12) : 22 Grands Prix MotoGP, 14 en Moto2 et Moto3. ⏳ Moto2 et Moto3 sur 8 Grands Prix, Sprint du samedi.
+40. ✅ **Heures de la moto** (25/12) : 22 Grands Prix MotoGP, 14 en Moto2 et Moto3. ⏳ Moto2 et Moto3 sur 8 Grands Prix.
+41. ✅ **Sprint du samedi en MotoGP** (25/12), avec podiums ; nationalité des pilotes corrigée.
+42. ✅ **Équipes de France oubliées** (25/12) : Euro féminin de hand, Coupes du monde de foot, rugby masculin et féminin, amicaux des Bleues, podiums moto 2026. ⏳ Podiums WRC et motocross, Euro de natation 2026.
 
 ## 5. Questions ouvertes
 

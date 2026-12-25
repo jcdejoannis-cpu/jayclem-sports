@@ -126,3 +126,13 @@ def test_classement_seul_en_panne_repris_trois_semaines_au_plus(tmp_path, jour, 
     if repris:
         assert d["classements"]["magnus"]["collecte_le"] == f"{jour}T08:00:00Z"   # l'appli peut écrire de quand il date
     assert any(m["competition_id"] == "magnus" for m in d["matchs"]) and not any(m["source"] == "precedent" for m in d["matchs"])
+
+
+def test_saisie_a_la_main_jamais_reprise(tmp_path):
+    """Une date corrigée à la main ne doit pas réapparaître avec l'ancienne si la source est en panne ce jour-là."""
+    (tmp_path / "sports").mkdir()
+    ancien = {"id": "cal:vieux", "competition_id": "six_nations_f", "source": "calendrier"}
+    (tmp_path / "sports" / "rugby.json").write_text(json.dumps({"evenements": [ancien, {**ancien, "id": "tsdb:1", "source": "thesportsdb"}]}))
+    p = Precedent(tmp_path)
+    p.a_reprendre.add("six_nations_f")
+    assert [e["id"] for e in p.evenements({"id": "six_nations_f", "sport": "rugby"}, None, 183)] == ["tsdb:1"]

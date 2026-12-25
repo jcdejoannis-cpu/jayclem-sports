@@ -691,20 +691,23 @@
    {
     "intPosition": "1",
     "strPlayer": "Kalle Virtanen",
-    "strCountry": "Finland",
-    "strResult": "3:21:44.2"
+    "strCountry": "Japan",
+    "strResult": "3:21:44.2",
+    "idPlayer": "9008"
    },
    {
     "intPosition": "2",
     "strPlayer": "Paul Lefèvre",
-    "strCountry": "France",
-    "strResult": "+18.4"
+    "strCountry": "Japan",
+    "strResult": "+18.4",
+    "idPlayer": "9009"
    },
    {
     "intPosition": "3",
     "strPlayer": "Ott Kask",
-    "strCountry": "Estonia",
-    "strResult": "+41.0"
+    "strCountry": "Japan",
+    "strResult": "+41.0",
+    "idPlayer": "9010"
    }
   ]
  },
@@ -1100,6 +1103,30 @@
     "Nat": "SUI",
     "Score": "300",
     "Bibs": null
+   }
+  ]
+ },
+ "lookupplayer.php?id=9008": {
+  "players": [
+   {
+    "idPlayer": "9008",
+    "strNationality": "Finland"
+   }
+  ]
+ },
+ "lookupplayer.php?id=9009": {
+  "players": [
+   {
+    "idPlayer": "9009",
+    "strNationality": "France"
+   }
+  ]
+ },
+ "lookupplayer.php?id=9010": {
+  "players": [
+   {
+    "idPlayer": "9010",
+    "strNationality": "Estonia"
    }
   ]
  }

@@ -147,6 +147,22 @@ competitions:
   - {id: nations_league_f, nom: Ligue des nations féminine, sport: foot, genre: femmes,
      thesportsdb_nom: UEFA Womens Nations League, thesportsdb_pays: null,
      espn: soccer/uefa.w.nations, espn_france_seulement: true, classement: true}  # à vérifier
+  - {id: coupe_monde_foot, nom: Coupe du monde de football, sport: foot, genre: hommes,
+     espn: soccer/fifa.world, espn_france_seulement: true}
+  - {id: euro_foot_qualif, nom: Qualifications de l'Euro de football, sport: foot, genre: hommes,
+     espn: soccer/uefa.euroq, espn_france_seulement: true, classement: true}  # septembre à novembre 2027
+  - {id: coupe_monde_foot_f, nom: Coupe du monde féminine de football, sport: foot, genre: femmes,
+     espn: soccer/fifa.wwc, espn_france_seulement: true, classement: true}
+  - {id: foot_amicaux_f, nom: Matchs internationaux féminins, sport: foot, genre: femmes,
+     espn: soccer/fifa.friendly.w, espn_france_seulement: true}
+  # Euros de hand : la clé gratuite de TheSportsDB coupe la liste d'une saison à 15 matchs ; on lit donc tour par tour
+  # (1 à 7 : poules et tour principal, 150 : demi-finales, 160 : places 3 à 6, 200 : finale). Matchs de la France seulement.
+  - {id: euro_hand_f, nom: Championnat d'Europe de handball féminin, sport: hand, genre: femmes,
+     thesportsdb_nom: European Womens Handball Championship, thesportsdb_id: 4893, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [1, 2, 3, 4, 5, 6, 7, 150, 160, 200], selections: true, thesportsdb_france_seulement: true}
+  - {id: euro_hand, nom: Championnat d'Europe de handball, sport: hand, genre: hommes,
+     thesportsdb_nom: European Mens Handball Championship, thesportsdb_id: 4894, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [1, 2, 3, 4, 5, 6, 7, 150, 160, 200], selections: true, thesportsdb_france_seulement: true}  # prochain : janvier 2028
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
      thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
      thesportsdb_saison: annuelle,
@@ -155,7 +171,15 @@ competitions:
      thesportsdb_nom: IHF World Womens Handball Championship, thesportsdb_pays: null,
      thesportsdb_saison: annuelle, ihf: {recherche: women, fuseau: Europe/Berlin}}  # prochain : décembre 2027 (Hongrie)
   - {id: mondial_hockey, nom: Championnat du monde de hockey, sport: hockey, genre: hommes,
-     thesportsdb_nom: IIHF World Championship, thesportsdb_pays: null, thesportsdb_saison: annuelle}  # à vérifier
+     thesportsdb_nom: IIHF World Championship, thesportsdb_id: 4976, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     selections: true, thesportsdb_france_seulement: true}
+  - {id: mondial_hockey_d1, nom: "Mondial de hockey, Division 1", sport: hockey, genre: hommes,
+     thesportsdb_nom: Mens Ice Hockey World Championships Division IA, thesportsdb_id: 5467, thesportsdb_pays: null,
+     thesportsdb_saison: annuelle, selections: true, thesportsdb_france_seulement: true}  # les Bleus y jouent en mai 2027
+  - {id: championnat_nations, nom: Championnat des Nations, sport: rugby, genre: hommes}  # calendriers/equipes_de_france.yaml
+  - {id: wxv_f, nom: WXV Global Series, sport: rugby, genre: femmes}  # calendriers/equipes_de_france.yaml
+  - {id: rugby_tests, nom: Test-matchs de rugby, sport: rugby, genre: hommes,
+     espn: rugby/289234, espn_france_seulement: true}
   - {id: coupe_monde_rugby, nom: Coupe du monde de rugby, sport: rugby, genre: hommes,
      thesportsdb_nom: Rugby World Cup, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      espn: rugby/164205, espn_france_seulement: true, classement: true}  # à vérifier
@@ -170,7 +194,7 @@ competitions:
      thesportsdb_nom: Six Nations Championship, thesportsdb_id: 4714, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      espn: rugby/180659, selections: true, classement: true}
   - {id: six_nations_f, nom: Six Nations féminin, sport: rugby, genre: femmes,
-     thesportsdb_nom: Womens Six Nations Championship, thesportsdb_pays: null}  # à vérifier
+     thesportsdb_nom: Six Nations Women, thesportsdb_id: 5563, thesportsdb_pays: null, thesportsdb_saison: annuelle, selections: true}
 
   # --- Cyclisme sur route (épreuves) -----------------------------------------
   # Résultats : source officielle de l'UCI (DataRide, providers/uci_resultats.py), courses à venir : calendriers/cyclisme.yaml.

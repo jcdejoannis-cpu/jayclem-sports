@@ -6,30 +6,33 @@
     {"idLeague": "4437", "strLeague": "Moto3"},
     {"idLeague": "4587", "strLeague": "MXGP"}
   ]},
-  "eventsseason.php?id=4407&s=2026": {"events": [
-    {"idEvent": "8001", "strEvent": "Grand Prix de Valence", "dateEvent": "2026-11-15", "strTime": "13:00:00", "strCity": "Cheste", "strCountry": "Spain"}
-  ]},
+  "eventsseason.php?id=4407&s=2026": {"events": [{"idEvent": "8001", "strEvent": "Grand Prix de Valence", "dateEvent": "2026-11-15", "strTime": "13:00:00", "strCity": "Cheste", "strCountry": "Spain"}]},
   "eventsseason.php?id=4407&s=2027": {"events": [
     {"idEvent": "8101", "strEvent": "Grand Prix de France", "dateEvent": "2027-05-16", "strTime": "12:00:00", "strCity": "Le Mans", "strCountry": "France"},
     {"idEvent": "8102", "strEvent": "Grand Prix <script>alert(1)</script>", "dateEvent": "2027-06-13", "strCountry": "Spain"}
   ]},
   "eventresults.php?id=8001": {"results": [
-    {"intPosition": "1", "strPlayer": "Marco Bellini", "strCountry": "Italy", "strResult": "41:22.105"},
-    {"intPosition": "2", "strPlayer": "Lucas Garnier", "strCountry": "France", "strResult": "+1.204"},
-    {"intPosition": "3", "strPlayer": "Jorge Molina", "strCountry": "Spain", "strResult": "+3.877"},
-    {"intPosition": "7", "strPlayer": "Hugo Marchand", "strCountry": "France", "strResult": "+9.310"}
+    {"intPosition": "1", "strPlayer": "Marco Bellini", "strCountry": "Spain", "strResult": "41:22.105", "idPlayer": "9001"},
+    {"intPosition": "2", "strPlayer": "Lucas Garnier", "strCountry": "Spain", "strResult": "+1.204", "idPlayer": "9002"},
+    {"intPosition": "3", "strPlayer": "Jorge Molina", "strCountry": "Spain", "strResult": "+3.877", "idPlayer": "9003"},
+    {"intPosition": "7", "strPlayer": "Hugo Marchand", "strCountry": "Spain", "strResult": "+9.310", "idPlayer": "9004"}
   ]},
   "eventsseason.php?id=4436&s=2026": {"events": []},
   "eventsseason.php?id=4436&s=2027": {"events": []},
   "eventsseason.php?id=4437&s=2026": {"events": []},
   "eventsseason.php?id=4437&s=2027": {"events": []},
-  "eventsseason.php?id=4587&s=2026": {"events": [
-    {"idEvent": "8201", "strEvent": "Grand Prix des Pays-Bas", "dateEvent": "2026-10-04", "strTime": "14:10:00", "strCity": "Arnhem", "strCountry": "Netherlands"}
-  ]},
+  "eventsseason.php?id=4587&s=2026": {"events": [{"idEvent": "8201", "strEvent": "Grand Prix des Pays-Bas", "dateEvent": "2026-10-04", "strTime": "14:10:00", "strCity": "Arnhem", "strCountry": "Netherlands"}]},
   "eventsseason.php?id=4587&s=2027": {"events": []},
   "eventresults.php?id=8201": {"results": [
-    {"intPosition": "1", "strPlayer": "Théo Vasseur", "strCountry": "France", "strResult": "35:02.551"},
-    {"intPosition": "2", "strPlayer": "Jan De Wit", "strCountry": "Belgium", "strResult": "+4.120"},
-    {"intPosition": "3", "strPlayer": "Gianni Russo", "strCountry": "Italy", "strResult": "+6.900"}
-  ]}
+    {"intPosition": "1", "strPlayer": "Théo Vasseur", "strCountry": "Netherlands", "strResult": "35:02.551", "idPlayer": "9005"},
+    {"intPosition": "2", "strPlayer": "Jan De Wit", "strCountry": "Netherlands", "strResult": "+4.120", "idPlayer": "9006"},
+    {"intPosition": "3", "strPlayer": "Gianni Russo", "strCountry": "Netherlands", "strResult": "+6.900", "idPlayer": "9007"}
+  ]},
+  "lookupplayer.php?id=9001": {"players": [{"idPlayer": "9001", "strNationality": "Italy"}]},
+  "lookupplayer.php?id=9002": {"players": [{"idPlayer": "9002", "strNationality": "France"}]},
+  "lookupplayer.php?id=9003": {"players": [{"idPlayer": "9003", "strNationality": "Spain"}]},
+  "lookupplayer.php?id=9004": {"players": [{"idPlayer": "9004", "strNationality": "France"}]},
+  "lookupplayer.php?id=9005": {"players": [{"idPlayer": "9005", "strNationality": "France"}]},
+  "lookupplayer.php?id=9006": {"players": [{"idPlayer": "9006", "strNationality": "Belgium"}]},
+  "lookupplayer.php?id=9007": {"players": [{"idPlayer": "9007", "strNationality": "Italy"}]}
 }
