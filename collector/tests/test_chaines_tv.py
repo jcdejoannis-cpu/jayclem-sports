@@ -16,7 +16,7 @@ def noms(comp, nom=None, debut="2027-01-08T19:00:00Z"):
 
 def test_tableau_bien_rempli():
     connus = {c["id"] for c in build.charger_yaml("config.yaml")["competitions"]}
-    epreuves = {e["nom"] for f in (build.ICI / "calendriers").glob("*.yaml") for e in build.charger_yaml(f"calendriers/{f.name}")["epreuves"]} | {n for _, n in NOMS_ROUTE}
+    epreuves = {e["nom"] for f in (build.ICI / "calendriers").glob("*.yaml") for e in build.charger_yaml(f"calendriers/{f.name}").get("epreuves", [])} | {n for _, n in NOMS_ROUTE}
     for comp, liste in TABLEAU.items():
         assert comp in connus, comp
         for c in liste:

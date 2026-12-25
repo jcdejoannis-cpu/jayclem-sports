@@ -12,5 +12,6 @@ Règles :
 
 Rallye, moto et motocross : à refaire chaque année (novembre-décembre), aucune source gratuite complète. `alias` = mots anglais, sans accent,
 qui reconnaissent la course dans TheSportsDB ; notre nom, notre ville et notre pays remplacent alors les siens.
+Cyclocross : pas d'épreuve ici, seulement `horaires`, les heures de départ des championnats de France et du monde (décembre).
 Cyclisme sur route : simple secours, les dates viennent de l'UCI (comme le cyclocross et le VTT, sans entrée).
 Natation : entrées de secours `seulement_si_absente: true`, ignorées dès que World Aquatics donne le championnat.

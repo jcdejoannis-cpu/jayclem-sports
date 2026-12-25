@@ -11,7 +11,11 @@ Deux adresses publiques, gratuites et sans clé (robots.txt : tout autorisé) :
   - calendrier (www.uci.org/api/calendar/upcoming?discipline=CRO ou MTB, le calendrier du site de l'UCI) : courses
     à venir. Pour la route, les courses à venir viennent du calendrier de référence (calendriers/cyclisme.yaml).
 
+  - heures de départ (Coupe du monde de cyclocross) : page « competition hub » de la saison, sur www.uci.org, trouvée par le
+    plan du site (sitemap.xml). Championnats de France et du monde : calendriers/cyclocross.yaml, à la main.
+
 Une compétition de config.yaml dit quoi garder (bloc `uci:`) :
+  - horaires : fin de l'adresse de la page des heures de départ (« uci-cyclo-cross-world-cup ») ;
   - classe : classe UCI ou liste de classes (CDM = Coupe du monde, CM = Mondiaux, CC = continentaux, CN = nationaux,
     1.UWT / 2.UWT = World Tour, 1.WWT / 2.WWT = Women's World Tour) ;
   - nom : morceau(x) du nom anglais, tous présents ; parmi : liste de noms, l'un d'eux présent ; pays éventuel ;
@@ -20,7 +24,8 @@ Une compétition de config.yaml dit quoi garder (bloc `uci:`) :
   - categories : catégories gardées (par défaut élites, espoirs et juniors).
 Chaque course terminée devient une épreuve (« Manche 3 – Glasgow · Élite hommes ») avec les 30 premiers et tous
 les Français. Une course à venir est une seule épreuve par compétition, sans genre précis (« mixte »), jusqu'à ce
-que ses résultats arrivent (sur route : une pour les hommes, une pour les femmes, d'après la classe de la page de détail). La date de naissance, l'âge, le dossard et l'équipe que donne la source ne sortent jamais d'ici.
+que ses résultats arrivent ; si les heures de départ sont connues, une épreuve pour les élites femmes et une pour les
+élites hommes (sur route : une pour les hommes, une pour les femmes, d'après la classe de la page de détail). La date de naissance, l'âge, le dossard et l'équipe que donne la source ne sortent jamais d'ici.
 """
 from __future__ import annotations
 
@@ -28,9 +33,14 @@ import html
 import logging
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
 
 from .athletes_uci import date_net, nom_uci
 from .base import Fournisseur, SourceIndisponible, ecart_court, podium_et_francais, resultats_precedents, tableau_general
+from .precedent import Precedent
 
 log = logging.getLogger("collecteur")
 
@@ -38,6 +48,13 @@ DATARIDE = "https://dataride.uci.ch/iframe/"
 CALENDRIER = "https://www.uci.org/api/calendar/upcoming"
 DISCIPLINES = {3, 7, 10}  # cyclocross, VTT, route
 CODES_CALENDRIER = {3: ("CRO", "cyclo-cross"), 7: ("MTB", "mountain-bike"), 10: ("ROA", "road")}  # -> (code du calendrier, couleur des entrées)
+PLAN_DU_SITE = "https://www.uci.org/sitemap.xml"
+HORAIRES_LOCAUX = Path(__file__).resolve().parent.parent / "calendriers" / "cyclocross.yaml"
+PARIS = ZoneInfo("Europe/Paris")
+# Les heures publiées sont celles du lieu. Pays absent de cette table : heure ignorée plutôt que fausse.
+FUSEAUX = {**dict.fromkeys(("AUT", "BEL", "CZE", "DEN", "ESP", "FRA", "GER", "ITA", "LUX", "NED", "POL", "SUI", "SVK"), PARIS),
+           **dict.fromkeys(("GBR", "IRL"), ZoneInfo("Europe/London"))}
+LIEUX = {"Wellington Racecourse": "Ostende"}  # nom de stade ou d'hippodrome donné par l'UCI -> ville
 MAX_DETAILS = 40          # pages de détail lues par collecte (courses sur route à venir)
 _MONDIAUX_ROUTE = re.compile(r"^\d{4} UCI (?:Cycling World Championships - Road|Road World Championships)$")
 MAX_COMPETITIONS = 2000   # par saison (4 pages de 500)
@@ -68,6 +85,8 @@ _DATES = re.compile(r"^(\d{1,2}) ([A-Za-z]{3})(?: (\d{4}))?(?: - (\d{1,2}) ([A-Z
 _MANCHE = re.compile(r"World Cup #(\d{1,2}),\s*(.+)$", re.IGNORECASE)
 _CLASSE = re.compile(r'"competitionClass":"([A-Z0-9.]{2,8})(?: - |")')  # page de détail : « 1.UWT - 1 day - UCI WorldTour »
 _DETAIL = re.compile(r"/competition-details/\d{4}/ROA/\d{1,9}")
+_MANCHE_HORAIRE = re.compile(r"\(([A-Z]{3})\)[| ]+[A-Z][a-z]{2} (\d{1,2} [A-Z][a-z]{2} \d{4})")       # « (BEL) | Sat 26 Dec 2026 »
+_DEPART = re.compile(r"[A-Z][a-z]{2} (\d{1,2}) ([A-Z][a-z]{2})[| ]+(\d{1,2}):(\d{2})[| ]+((?:Wom|M)en (?:Elite|Under 23|Junior))")
 _ID_CALENDRIER = re.compile(r"/competition-details/\d{4}/[A-Z]{2,4}/(\d{1,9})$")
 
 
@@ -99,6 +118,36 @@ def dates_calendrier(texte) -> tuple[str, str | None] | None:
         return None
 
 
+def heure_utc(jour: str, heures: int, minutes: int, fuseau: ZoneInfo) -> str:
+    """("2026-12-26", 13, 40, Paris) -> "2026-12-26T12:40:00Z"."""
+    local = datetime.strptime(jour, "%Y-%m-%d").replace(hour=heures, minute=minutes, tzinfo=fuseau)
+    return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def lire_horaires(page: str) -> dict[tuple[str, str], str]:
+    """Page « competition hub » de l'UCI -> {("2026-12-26", "Men Elite"): "2026-12-26T14:10:00Z"}. Le tableau est du HTML rangé
+    dans du JSON (plusieurs fois échappé) : on enlève les balises et on ne garde que des dates, des heures et des catégories."""
+    for _ in range(5):
+        page = re.sub(r"\\+u([0-9a-fA-F]{4})", lambda m: chr(int(m.group(1), 16)), html.unescape(page))
+    texte = re.sub(r"(?:\\+n|\s)+", " ", re.sub(r"<[^<>]*>", "|", re.sub(r"<!--.*?-->", "", page, flags=re.DOTALL)))
+    texte = re.sub(r"[| ]*\|[| ]*", " | ", texte)
+    manches, horaires = list(_MANCHE_HORAIRE.finditer(texte)), {}
+    for i, m in enumerate(manches):
+        fuseau, dates = FUSEAUX.get(m.group(1)), dates_calendrier(m.group(2))
+        if not fuseau or not dates:
+            continue
+        reference = datetime.strptime(dates[0][:10], "%Y-%m-%d")
+        for d in _DEPART.finditer(texte, m.end(), manches[i + 1].start() if i + 1 < len(manches) else len(texte)):
+            try:
+                jour = datetime(reference.year, MOIS[d.group(2).lower()], int(d.group(1)))
+                if abs((jour - reference).days) <= 3:  # les juniors courent parfois la veille ; sinon ligne incohérente
+                    cle = jour.strftime("%Y-%m-%d")
+                    horaires[(cle, d.group(5))] = heure_utc(cle, int(d.group(3)), int(d.group(4)), fuseau)
+            except (KeyError, ValueError):
+                continue
+    return horaires
+
+
 def nom_route(nom_uci_competition: str) -> str | None:
     """« Giro d'Italia Women » -> « Tour d'Italie » ; course inconnue -> None."""
     nom = (nom_uci_competition or "").replace("Milano Sanremo", "Milano-Sanremo")
@@ -115,6 +164,7 @@ def nom_et_ville(nom_uci_competition: str, nom_competition: str, lieu: str | Non
         ville = m.group(2).strip()
         return f"Manche {int(m.group(1))} – {ville}", ville
     ville = (lieu or "").split(",")[0].strip() or None
+    ville = LIEUX.get(ville, ville)
     route = nom_route(nom_uci_competition)
     return route or nom_competition, ville
 
@@ -133,6 +183,7 @@ class UCIResultats(Fournisseur):
         self._competitions: dict[tuple[int, int], list[dict]] = {}
         self._calendriers: dict[int, list[dict]] = {}
         self._courses_lues = 0
+        self._horaires: dict[str, dict[tuple[str, str], str]] = {}  # compétition -> heures de départ
         self._classes: dict[str, str] = {}           # page de détail d'une course sur route -> sa classe (« 1.UWT »)
 
     # ------------------------------------------------------------------ accès aux sources
@@ -253,6 +304,58 @@ class UCIResultats(Fournisseur):
                     entrees.append({**c, "_id": ident.group(1), "_lien": str(lien)})
         self._calendriers[discipline] = entrees
         return entrees
+
+    def _horaires_de(self, competition: dict) -> dict[tuple[str, str], str]:
+        """Heures de départ d'une compétition : {(jour, catégorie UCI): début en UTC}. Vide si personne ne les publie."""
+        if competition["id"] not in self._horaires:
+            horaires = {}
+            for h in (yaml.safe_load(HORAIRES_LOCAUX.read_text(encoding="utf-8")) or {}).get("horaires") or []:
+                if h["competition_id"] == competition["id"]:
+                    heures, minutes = str(h["heure"]).split(":")
+                    horaires[(h["jour"], h["categorie"])] = heure_utc(h["jour"], int(heures), int(minutes), PARIS)
+            fin_adresse = (competition.get("uci") or {}).get("horaires")
+            if fin_adresse:
+                try:
+                    horaires.update(self._horaires_uci(str(fin_adresse)))
+                except SourceIndisponible as exc:  # jamais bloquant : les courses restent, avec les heures déjà publiées
+                    log.warning("%s : heures de départ non lues (%s)", competition["id"], exc)
+                    horaires.update(self._horaires_deja_publies(competition["id"]))
+            self._horaires[competition["id"]] = horaires
+        return self._horaires[competition["id"]]
+
+    def _horaires_uci(self, fin_adresse: str) -> dict[tuple[str, str], str]:
+        annee = self.maintenant.year - (self.maintenant.month < 7)  # saison de juillet à juin
+        motif = re.compile(rf"/competition-hub/{annee}-{annee + 1}-{re.escape(fin_adresse)}/[A-Za-z0-9]{{8,40}}(?=</loc>)")
+        trouve = motif.search(self._fixture("plan-du-site") if self.hors_ligne else self.get_texte(PLAN_DU_SITE)[0])
+        if not trouve:
+            raise SourceIndisponible(f"uci : pas de page {annee}-{annee + 1}")
+        lien = trouve.group(0)
+        horaires = lire_horaires(self._fixture(lien) if self.hors_ligne else self.get_texte("https://www.uci.org" + lien)[0])
+        if not horaires:
+            raise SourceIndisponible("uci : tableau des heures introuvable")
+        return horaires
+
+    def _horaires_deja_publies(self, competition_id: str) -> dict[tuple[str, str], str]:
+        noms = {libelle: code for code, (_, libelle) in CATEGORIES.items()}
+        return {(e["debut"][:10], noms[e["nom"].split(" · ")[-1]]): e["debut"]
+                for e in Precedent(self.precedent)._charger("cyclocross")
+                if e.get("competition_id") == competition_id and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:00Z", str(e.get("debut")))
+                and not e["debut"].endswith("T00:00:00Z") and str(e.get("nom")).split(" · ")[-1] in noms}
+
+    def _elites_a_venir(self, competition: dict, commun: dict, premier: str, dernier: str, deja: set) -> list[dict]:
+        """Une compétition à venir dont on connaît les heures : les élites femmes et les élites hommes, chacune à son heure.
+        L'identifiant de la compétition reste celui de la course hommes (« Mon programme » la retrouve)."""
+        aujourdhui, sortie = self.maintenant.strftime("%Y-%m-%d"), []
+        for (jour, categorie), debut in self._horaires_de(competition).items():
+            if categorie.endswith("Elite") and premier <= jour <= dernier and jour >= aujourdhui:
+                genre, libelle = CATEGORIES[categorie]
+                sortie.append({**commun, "id": commun["id"] + ("-f" if genre == "femmes" else ""), "genre": genre, "debut": debut, "fin": None,
+                               "nom": f"{commun['nom']} · {libelle}", "statut": self._statut(debut)})
+        return [e for e in sortie if (e["debut"][:10], e["nom"].split(" · ")[-1]) not in deja]
+
+    def _statut(self, debut: str) -> str:
+        """Course sans résultat : à venir jusqu'à son heure de départ (ou jusqu'à son jour, si l'heure n'est pas connue)."""
+        return "a_venir" if debut > self.maintenant.strftime("%Y-%m-%dT%H:%M:%SZ") else "en_cours"
 
     def _classe_route(self, entree: dict) -> str:
         """Classe officielle d'une course sur route à venir : le calendrier donne le même nom à Liège-Bastogne-Liège élites, espoirs
@@ -385,24 +488,28 @@ class UCIResultats(Fournisseur):
             deja = {cle(e) for e in epreuves}  # Tour en cours : DataRide le donne déjà
             return epreuves + [e for e in self._route_a_venir(competition, reglage) if cle(e) not in deja]
         try:
+            deja = {(e["debut"][:10], e["nom"].split(" · ")[-1]) for e in epreuves}
             for c in self._calendrier(discipline):
                 if not self._retenue(reglage, c.get("name"), c.get("country")):
                     continue
                 dates = dates_calendrier(c.get("dates"))
-                if not dates or dates[0][:10] in jours_vus:
+                if not dates:
                     continue
                 fin = dates[1] or dates[0]
                 if fin[:10] < self.maintenant.strftime("%Y-%m-%d"):
                     continue
                 nom, ville = nom_et_ville(c.get("name"), competition["nom"], c.get("venue"))
-                epreuves.append({
+                commun = {
                     "id": f"uci:c{c['_id']}", "type": "epreuve", "sport": competition["sport"], "genre": "mixte",
                     "competition": competition["nom"], "competition_id": competition["id"], "nom": nom,
                     "discipline": competition["discipline"], "categorie": competition["categorie"],
                     "debut": dates[0], "fin": dates[1], "ville": ville, "pays": c.get("country"),
-                    "statut": "a_venir" if dates[0][:10] > self.maintenant.strftime("%Y-%m-%d") else "en_cours",
-                    "etapes": [], "resultat": None, "tv": [], "source": self.nom,
-                })
+                    "statut": self._statut(dates[0]), "etapes": [], "resultat": None, "tv": [], "source": self.nom,
+                }
+                if any(k.endswith("Elite") and dates[0][:10] <= j <= fin[:10] for j, k in self._horaires_de(competition)):
+                    epreuves += self._elites_a_venir(competition, commun, dates[0][:10], fin[:10], deja)
+                elif dates[0][:10] not in jours_vus:
+                    epreuves.append(commun)
         except SourceIndisponible as exc:
             panne.append(str(exc))
 
@@ -443,6 +550,7 @@ class UCIResultats(Fournisseur):
                 debut_tour = date_net(c.get("StartDate"))
                 if debut_tour and debut_tour < jour:
                     debut, fin = jour_local(debut_tour), jour_local(jour)
+            debut = self._horaires_de(competition).get((debut[:10], r["CategoryCode"]), debut) if fin is None else debut
             ident = f"uci:r{r['Id']}"
             resultat = (self._resultat_deja_publie(ident) if termine else None) or self._classement(discipline, int(r["Id"]))
             nom, ville = nom_et_ville(c.get("CompetitionName"), competition["nom"], r.get("Venue"))
@@ -456,7 +564,7 @@ class UCIResultats(Fournisseur):
                 "competition": competition["nom"], "competition_id": competition["id"], "nom": " · ".join(morceaux),
                 "discipline": discipline_course or competition["discipline"], "categorie": competition["categorie"],
                 "debut": debut, "fin": fin, "ville": ville, "pays": c.get("CountryIsoCode3"),
-                "statut": "termine" if (termine or resultat) else "en_cours",
+                "statut": "termine" if (termine or resultat) else self._statut(debut),
                 "etapes": [], "resultat": resultat, "tv": [], "source": self.nom,
             })
         return sortie
