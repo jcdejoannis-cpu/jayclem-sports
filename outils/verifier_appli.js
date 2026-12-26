@@ -210,6 +210,8 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     ok(await p.locator('.filtres-actifs').getByText('Femmes').count() === 1, 'le filtre choisi est rappelé en haut de la liste');
     await p.getByRole('button', { name: 'Effacer' }).click(); await attendre(p);
     ok(await p.locator('.filtres-actifs').count() === 0, '« Effacer » retire les filtres');
+    ok(await p.locator('.tv-note').count() === (await p.locator('.tv-courte.a-verifier').count() ? 1 : 0) && await p.locator('.tv-courte').count() > 0, 'Agenda : « à vérifier » une fois au plus, et seulement si une chaîne n’est pas confirmée');
+    await p.goto(BASE + '#competition-mondial_hand'); await attendre(p);
     ok(await p.locator('.tv-note').count() === 0 && await p.locator('.tv-courte').count() > 0, 'chaînes toutes confirmées : pas de « à vérifier »');
     await p.goto(BASE + '#competition-monuments'); await attendre(p);
     ok(await p.locator('.tv-note').count() === 1, '« Programme TV à vérifier » une seule fois par page, seulement si une chaîne n’est pas confirmée');

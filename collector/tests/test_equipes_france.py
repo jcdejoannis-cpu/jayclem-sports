@@ -1,4 +1,5 @@
 """Équipes de France : repérage dans les matchs, noms en français, analyses séparées par sport et genre."""
+import json
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -87,7 +88,6 @@ def test_les_quatre_grandes_competitions_de_hand_sont_suivies():
 def test_euro_lu_tour_par_tour_jusqu_a_la_finale():
     """La liste d'une saison s'arrête à 15 matchs : la finale n'y est pas, elle est dans son tour."""
     fixtures = {
-        "eventsseason.php?id=4893&s=2026": {"events": [_hand("1", "2026-12-05", "France", "Poland", ("30", "17"))]},
         "eventsround.php?id=4893&r=1&s=2026": {"events": [_hand("1", "2026-12-05", "France", "Poland", ("30", "17")),
                                                           _hand("2", "2026-12-03", "Turkey", "Greece", ("24", "22"))]},
         "eventsround.php?id=4893&r=150&s=2026": {"events": [_hand("3", "2026-12-18", "Norway", "France", ("32", "33"), "NS")]},
@@ -135,7 +135,7 @@ def test_matchs_saisis_a_la_main():
     assert len(matchs) == len(saisis) == len({m["id"] for m in matchs})
     for m in matchs:  # terminé avec un score, à venir sans score
         assert (m["statut"] == "termine") == (m["score_domicile"] is not None) == (m["debut"][:10] < NOEL.date().isoformat()), m
-    assert Counter(m["edf"] for m in matchs) == {"edf-rugby-h": 7, "edf-rugby-f": 11}
+    assert Counter(m["edf"] for m in matchs) == {"edf-rugby-h": 7, "edf-rugby-f": 11, "edf-hand-h": 6, "edf-hand-f": 1}
     fidji = next(m for m in matchs if m["exterieur"] == "Fidji")
     assert (fidji["score_domicile"], fidji["score_exterieur"], fidji["debut"]) == (54, 17, "2026-11-07T00:00:00Z")  # score juste, jour seul
 
@@ -173,3 +173,42 @@ def test_competitions_internationales_ont_un_numero_de_ligue():
     """La recherche par nom ne marche pas pour l'international (liste coupée à 5 ligues) : sans numéro, la source est en panne."""
     sans = [c["id"] for c in CONFIG.values() if c.get("thesportsdb_nom") and c.get("thesportsdb_pays", "France") is None and not c.get("thesportsdb_id") and not c.get("espn")]
     assert sans == []  # celles d'ESPN ont déjà une source complète
+
+
+def test_amicaux_et_qualifications_a_part_de_l_euro(monkeypatch):
+    """Même ligue chez la source pour l'Euro et ses qualifications (tour 0) : deux compétitions chez nous, sans doublon."""
+    fixtures = {"eventsround.php?id=4894&r=0&s=2027": {"events": [_hand("1", "2027-03-14", "France", "Poland", statut="NS", suffixe=" Handball")]},
+                "eventsround.php?id=4894&r=1&s=2027": {"events": [_hand("2", "2027-01-14", "France", "Spain", ("30", "29"), suffixe=" Handball")]},
+                "eventsround.php?id=5484&r=0&s=2026": {"events": [_hand("3", "2026-11-28", "Germany", "France", ("34", "34")), _hand("4", "2026-11-28", "Austria", "Spain", ("20", "24"))]}}
+    demandes, vrai = [], TheSportsDB._get
+    monkeypatch.setattr(TheSportsDB, "_get", lambda self, page, params: (demandes.append(page), vrai(self, page, params))[1])
+    source = TheSportsDB(hors_ligne=True, fixtures=fixtures)
+    par_comp = {i: _collecte([i], source) for i in ("euro_hand", "euro_hand_qualif", "hand_amicaux_f")}
+    assert set(demandes) == {"eventsround.php"}  # listes générales coupées à 15 matchs : plus demandées
+    assert [m["exterieur"] for m in par_comp["euro_hand"]] == ["Espagne"]
+    pologne = [m for m in par_comp["euro_hand_qualif"] if m["exterieur"] == "Pologne"]
+    assert [m["id"] for m in pologne] == ["tsdb:1"] and len(par_comp["euro_hand_qualif"]) == 4  # la saisie à la main s'efface
+    assert [(m["domicile"], m["score_domicile"], m["score_exterieur"], m["edf"]) for m in par_comp["hand_amicaux_f"] if m["statut"] == "termine"] == [
+        ("Allemagne", 34, 34, "edf-hand-f")]
+
+
+def test_amicaux_relus_meme_si_le_dernier_est_ancien(monkeypatch, tmp_path):
+    """La règle « tournoi fini » ne doit pas arrêter une compétition étalée sur l'année."""
+    (tmp_path / "sports").mkdir()
+    ancien = {"id": "tsdb:9", "type": "match", "competition_id": "hand_amicaux_f", "statut": "termine", "debut": "2026-09-26T18:00:00Z"}
+    (tmp_path / "sports" / "hand.json").write_text(json.dumps({"evenements": [ancien]}))
+    demandes = []
+    monkeypatch.setattr(TheSportsDB, "_get", lambda self, page, params: demandes.append(params["s"]) or {"events": None})
+    _collecte(["hand_amicaux_f"], TheSportsDB(hors_ligne=True, precedent=tmp_path))
+    assert demandes == ["2026", "2027"]
+
+
+def test_adversaire_pas_encore_connu():
+    """« Hongrie ou Tunisie » : visible comme match, jamais comme équipe à suivre, et remplacé quand la source donne le vrai adversaire."""
+    seul = _collecte(["hand_amicaux"])
+    assert [m["exterieur"] for m in seul] == ["Grèce", "Hongrie ou Tunisie"]
+    assert [e["nom"] for e in build.equipes_connues(seul)] == ["Grèce"]
+    assert set(build.matchs_par_equipe(seul)) == {"edf-hand-h", "hand:grece"}
+    lot = {"events": [_hand("7", "2027-01-10", "France", "Hungary", statut="NS", suffixe=" Handball")]}
+    avec = _collecte(["hand_amicaux"], TheSportsDB(hors_ligne=True, fixtures={"eventsround.php?id=5483&r=0&s=2027": lot}))
+    assert [m["exterieur"] for m in avec] == ["Grèce", "Hongrie"]

@@ -248,6 +248,8 @@ Chaque étape comporte sa vérification de sécurité.
 41. ✅ **Sprint du samedi en MotoGP** (25/12), avec podiums ; nationalité des pilotes corrigée.
 42. ✅ **Équipes de France oubliées** (25/12) : Euro féminin de hand, Coupes du monde de foot, rugby masculin et féminin, amicaux des Bleues, podiums moto 2026. ⏳ Podiums WRC et motocross, Euro de natation 2026.
 43. ✅ **Fiches des compétitions finies** (26/12) : elles s'ouvrent sur les résultats ; secours du Mondial de hand réparé.
+44. ✅ **Handball des Bleus et des Bleues** (26/12) : qualifications de l'Euro, matchs amicaux, Tournoi de France de janvier ; chaînes du Mondial revérifiées. ⏳ Chaîne gratuite du Mondial : rien d'annoncé, à revoir les 9 et 13 janvier.
+    *Sécurité :* aucun nouveau site ni clé ; matchs saisis à la main contrôlés comme les autres.
 
 ## 5. Questions ouvertes
 
