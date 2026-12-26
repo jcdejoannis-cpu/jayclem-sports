@@ -211,8 +211,10 @@ class TheSportsDB(Fournisseur):
         # dans le futur et couvrir 6 mois de résultats ; puis les listes « prochains » /
         # « derniers », plus fraîches. Une requête en échec n'annule pas les autres.
         lues = saisons(self.maintenant, competition.get("thesportsdb_saison") == "annuelle")
-        requetes = [("eventsseason.php", {"id": id_ligue, "s": sz}) for sz in lues]
-        requetes += [("eventsnextleague.php", {"id": id_ligue}), ("eventspastleague.php", {"id": id_ligue})]
+        tours = competition.get("thesportsdb_tours") or []
+        # Lue tour par tour : les listes générales, coupées, n'apportent rien de plus et mélangeraient les qualifications avec le tournoi.
+        requetes = [] if tours else [("eventsseason.php", {"id": id_ligue, "s": sz}) for sz in lues]
+        requetes += [] if tours else [("eventsnextleague.php", {"id": id_ligue}), ("eventspastleague.php", {"id": id_ligue})]
         echecs = 0
         for endpoint, params in requetes:
             try:
@@ -222,17 +224,20 @@ class TheSportsDB(Fournisseur):
                 continue
             evenements += data.get("events") or []
         # Dernier match publié vieux de plus de 10 jours : le tournoi est fini et déjà en mémoire, on ne relit pas ses tours.
-        fini = max((e["debut"][:10] for e in memoire.values()), default="9") < (self.maintenant - timedelta(days=10)).strftime("%Y-%m-%d")
-        for saison in lues if competition.get("thesportsdb_tours") and not fini else []:
-            for tour in competition["thesportsdb_tours"]:
+        # Tour 0 (amicaux, qualifications) : étalé sur l'année, jamais fini.
+        fini = 0 not in tours and max((e["debut"][:10] for e in memoire.values()), default="9") < (self.maintenant - timedelta(days=10)).strftime("%Y-%m-%d")
+        for saison in lues if not fini else []:
+            for tour in tours:
+                requetes.append(("eventsround.php", tour))
                 try:
                     lot = self._get("eventsround.php", {"id": id_ligue, "r": str(tour), "s": saison}).get("events") or []
                 except SourceIndisponible:
+                    echecs += 1
                     continue
                 evenements += lot
-                if not lot and tour == competition["thesportsdb_tours"][0]:  # pas d'édition cette année-là : une seule question posée
+                if not lot and tour == tours[0]:  # pas d'édition cette année-là : une seule question posée
                     break
-        if echecs == len(requetes) and not evenements:
+        if requetes and echecs == len(requetes) and not evenements:
             raise SourceIndisponible(f"{self.nom} : aucune réponse pour {competition['nom']}")
         uniques, vus = [], set()
         for ev in evenements:

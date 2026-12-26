@@ -85,7 +85,7 @@ def test_saison_introuvable_ou_reglage_invalide():
 
 def test_pas_d_equipe_de_hand_en_double(tmp_path):
     index = ecrire(construire(), tmp_path)
-    noms = [e["nom"] for e in index["equipes"] if e["sport"] == "hand"]
+    noms = [(e["nom"], e["genre"]) for e in index["equipes"] if e["sport"] == "hand"]  # Brésil hommes et Brésil femmes : deux équipes
     assert len(noms) == len(set(noms))
 
 
