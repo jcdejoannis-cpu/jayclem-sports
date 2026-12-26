@@ -3,6 +3,7 @@
 #   deux sources par match (FFR, CNews, Rugbyscope, RugbyPass, allblacks.com, Eurosport, itsrugby, Ultimate Rugby).
 # debut : heure UTC, ou le jour seul si l'heure n'est pas vérifiée. score : [domicile, exterieur], absent pour un match à venir.
 matchs:
+  # --- Rugby ---
   # Championnat des Nations 2026, gagné par la France (prochaine édition : 2028)
   - {competition_id: championnat_nations, debut: "2026-07-04", domicile: Nouvelle-Zélande, exterieur: France, score: [34, 32]}
   - {competition_id: championnat_nations, debut: "2026-07-11", domicile: Australie, exterieur: France, score: [26, 42]}
@@ -25,3 +26,13 @@ matchs:
   - {competition_id: six_nations_f, debut: "2027-04-24", domicile: France, exterieur: Écosse}
   - {competition_id: six_nations_f, debut: "2027-05-08", domicile: France, exterieur: Pays de Galles}
   - {competition_id: six_nations_f, debut: "2027-05-15", domicile: Angleterre, exterieur: France}
+  # Handball : programme de la fédération (ffhandball.fr, relu le 26/12/2026). La source gratuite complète ensuite (scores, heures).
+  # À ajouter quand la date sera fixée : Pologne-France (10 ou 11 mars), Roumanie-France (5 ou 6 mai), match des Bleues à Paris le 10 avril.
+  - {competition_id: euro_hand_qualif, debut: "2026-11-05T19:00:00Z", domicile: France, exterieur: Roumanie, score: [34, 27]}
+  - {competition_id: euro_hand_qualif, debut: "2026-11-08T13:10:00Z", domicile: Lettonie, exterieur: France, score: [29, 44]}
+  - {competition_id: euro_hand_qualif, debut: "2027-03-14T16:00:00Z", domicile: France, exterieur: Pologne, lieu: "Sud de France Arena, Montpellier"}
+  - {competition_id: euro_hand_qualif, debut: "2027-05-09T16:00:00Z", domicile: France, exterieur: Lettonie, lieu: "Glaz Arena, Cesson-Rennes"}
+  # Tournoi de France : l'adversaire et l'heure du 10 janvier (14 h 30 ou 17 h) dépendent des matchs du 8
+  - {competition_id: hand_amicaux, debut: "2027-01-08T19:30:00Z", domicile: France, exterieur: Grèce, lieu: "LDLC Arena, Lyon-Décines"}
+  - {competition_id: hand_amicaux, debut: "2027-01-10", domicile: France, exterieur: Hongrie ou Tunisie, lieu: "LDLC Arena, Lyon-Décines"}
+  - {competition_id: hand_amicaux_f, debut: "2027-03-06T16:00:00Z", domicile: France, exterieur: Brésil, lieu: "Kindarena, Rouen"}

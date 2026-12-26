@@ -274,6 +274,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - décembre : `heures` et `fuseau` de `moto.yaml` (communiqué de motogp.com, 11/12 en 2026) ;
   - décembre : `calendriers/cyclocross.yaml`, heures des élites aux championnats de France et du monde (l'UCI ne les publie pas) ;
   - après chaque fenêtre internationale de rugby (juillet, septembre-novembre) : `calendriers/equipes_de_france.yaml` ;
+  - janvier 2027 : adversaire et heure du 10/01 (Tournoi de France), chaîne gratuite pour le Mondial de hand ; février-mars : dates exactes des qualifications de l'Euro de hand (même fichier) ;
   - avril-mai : scores du Six Nations féminin si la source ne les donne pas (même fichier) ;
   - octobre 2027 : vérifier que le Mondial féminin de hand (Hongrie, 30/11 au 19/12/2027) est arrivé (IHF, sinon TheSportsDB) ;
   - juillet-août : `tv/broadcasters.yaml` (`jusqu_au` dépassé = « à vérifier » tout seul) et noms des championnats régionaux de hand (`config.yaml`) ;
@@ -285,6 +286,8 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   (même compétition, catégorie et semaine) n'est gardé qu'une fois.
 - **Équipes de France** (25/12/2026) : toujours vérifier que Mondial ET Euro existent, hommes ET femmes, pour chaque sport d'équipe (test dédié). `thesportsdb_tours` lit une compétition
   tour par tour (la liste d'une saison s'arrête à 15 matchs) ; `thesportsdb_france_seulement` ne garde que les Bleus et écarte les dates provisoires (plusieurs matchs à la même heure).
+  Une compétition lue par tours ne demande plus les listes générales. **Tour 0** = qualifications (même ligue que l'Euro) ou amicaux : compétition à part, relue toute l'année.
+  Adversaire pas encore connu : écrire « Hongrie ou Tunisie » (` ou `) ; le match s'affiche, mais ce n'est pas une équipe à suivre, et la source le remplace.
   L'API de l'EHF est interdite aux robots (`/umbraco/` dans robots.txt) : ne pas l'utiliser. TheSportsDB se trompe parfois en rugby (2 scores faux sur 7) :
   ces matchs sont saisis à la main dans `calendriers/equipes_de_france.yaml` (`matchs:`), score vérifié dans deux sources.
 - **Rythme et mémoire de TheSportsDB** (25/12/2026) : la clé gratuite bloque 120 s au-delà de 13 nouvelles pages par minute (et non 30) ; à 6,5 s entre deux demandes, aucun blocage. Les courses de moto
@@ -511,13 +514,17 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 43 : handball des équipes de France (26/12/2026) — 357 tests, 415 contrôles, cache inchangé (`v29`)
+  - ajoutés : qualifications de l'Euro masculin (`euro_hand_qualif`), amicaux hommes et femmes (`hand_amicaux`, `hand_amicaux_f`), Tournoi de France des 8 et 10/01/2027 saisi à la main
+  - Mondial masculin 2027 : beIN Sports seul diffuseur au 26/12 ; aucune chaîne gratuite annoncée (à revoir les 9 et 13/01/2027)
+  - [ ] à saisir quand la date est fixée : Pologne–France (10 ou 11/03), Roumanie–France (5 ou 6/05), match des Bleues à Paris le 10/04 (adversaire)
 - [x] Étape 42 : fiches des compétitions finies et secours du Mondial de hand (26/12/2026) — 354 tests, 414 contrôles, cache `jayclem-v29`
   - la fiche d'une compétition s'ouvre sur la rubrique qui a quelque chose à montrer (`rubriqueUtile`, `fiches.js`) ; un bouton touché sur la fiche est respecté
   - Mondial de hand : numéros TheSportsDB 4895 (hommes) et 4896 (femmes), en secours du site de l'IHF ; un test refuse une compétition internationale sans numéro
 - [x] Étape 41 : équipes de France oubliées (25/12/2026, signalé par le propriétaire : Euro féminin de hand absent) — 351 tests, 410 contrôles, cache inchangé (`v28`)
   - ajoutés : Euros de hand (femmes, hommes), Coupes du monde de foot (hommes, femmes), qualifications de l'Euro 2028, amicaux des Bleues, Championnat des Nations et test-matchs de rugby, WXV féminin, Mondial de hockey Division 1, podiums moto de l'automne 2026 ; Six Nations féminin rebranché (identifiant 5563), ses 5 matchs de 2027 saisis à la main sans heure
   - revue de tous les sports le 25/12 : ski, biathlon, cyclocross, VTT, natation (petit bassin), F1, championnats français complets
-  - [ ] manques connus, sans source gratuite fiable : podiums WRC et motocross, Euro de natation d'août 2026, amicaux de hand (France–Brésil femmes le 06/03/2027)
+  - [ ] manques connus, sans source gratuite fiable : podiums WRC et motocross, Euro de natation d'août 2026
   - [ ] hockey : dates de la Division 1 (1er au 7 mai 2027) provisoires chez la source, matchs masqués d'ici là ; Mondial féminin élite à Québec en novembre 2027, à ajouter
 - [x] Étape 40 : Sprint du samedi en MotoGP (25/12/2026) : 22 lignes « Grand Prix … · Sprint » avec leur heure, podiums compris ; nationalité des pilotes corrigée ; courses passées retrouvées jour par jour — 338 tests, 410 contrôles, cache inchangé (`v28`)
   - [ ] à contrôler en ligne : podiums 2027 après le premier week-end (6 et 7/03)

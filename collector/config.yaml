@@ -163,6 +163,16 @@ competitions:
   - {id: euro_hand, nom: Championnat d'Europe de handball, sport: hand, genre: hommes,
      thesportsdb_nom: European Mens Handball Championship, thesportsdb_id: 4894, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      thesportsdb_tours: [1, 2, 3, 4, 5, 6, 7, 150, 160, 200], selections: true, thesportsdb_france_seulement: true}  # prochain : janvier 2028
+  - {id: euro_hand_qualif, nom: Qualifications de l'Euro de handball, sport: hand, genre: hommes,
+     thesportsdb_nom: European Mens Handball Championship, thesportsdb_id: 4894, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [0], selections: true, thesportsdb_france_seulement: true}  # tour 0 : qualifications, rangées dans la saison de l'Euro
+  # Tour 0 : tous les amicaux de l'année (50 au plus par réponse) ; à venir : calendriers/equipes_de_france.yaml
+  - {id: hand_amicaux, nom: Matchs amicaux de handball, sport: hand, genre: hommes,
+     thesportsdb_nom: International Friendlies Handball, thesportsdb_id: 5483, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [0], selections: true, thesportsdb_france_seulement: true}
+  - {id: hand_amicaux_f, nom: Matchs amicaux de handball féminin, sport: hand, genre: femmes,
+     thesportsdb_nom: International Friendlies Handball Women, thesportsdb_id: 5484, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [0], selections: true, thesportsdb_france_seulement: true}
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
      thesportsdb_nom: World Mens Handball Championship, thesportsdb_id: 4895, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      thesportsdb_tours: [1, 2, 3, 125, 150, 160, 200], selections: true, thesportsdb_france_seulement: true,  # secours, si l'IHF est muette

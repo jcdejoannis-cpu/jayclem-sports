@@ -143,7 +143,15 @@ def cles_doublon(e: dict) -> list[str]:
         return cles
     dom = e["ville_domicile"] or validate.sans_accents(e["domicile"])
     ext = e["ville_exterieur"] or validate.sans_accents(e["exterieur"])
-    return [f"{e['competition_id']}|{e['genre']}|{jour}|{dom}|{ext}"]
+    cles = [f"{e['competition_id']}|{e['genre']}|{jour}|{dom}|{ext}"]
+    if "France" in (e["domicile"], e["exterieur"]):  # une équipe de France ne joue pas deux fois le même jour dans la même compétition
+        cles.append(f"{e['competition_id']}|{e['genre']}|{jour}|edf")
+    return cles
+
+
+def adversaire_a_connaitre(nom: str) -> bool:
+    """« Hongrie ou Tunisie » : adversaire pas encore connu (saisie à la main), ce n'est pas une équipe qu'on peut suivre."""
+    return " ou " in nom
 
 
 def cle_annuelle(e: dict) -> str | None:
@@ -354,7 +362,7 @@ def equipes_connues(evenements: list[dict]) -> list[dict]:
         if e["type"] != "match":
             continue
         for nom, ville in ((e["domicile"], e["ville_domicile"]), (e["exterieur"], e["ville_exterieur"])):
-            if nom == "France":  # les équipes de France ont leur propre liste (equipes_de_france)
+            if nom == "France" or adversaire_a_connaitre(nom):  # les équipes de France ont leur propre liste (equipes_de_france)
                 continue
             ident = id_equipe(e["sport"], nom, e["genre"])
             equipes.setdefault(ident, {"id": ident, "nom": nom, "sport": e["sport"], "ville": ville,
@@ -370,6 +378,8 @@ def matchs_par_equipe(evenements: list[dict]) -> dict[str, tuple[str, list[dict]
         if e["type"] != "match":
             continue
         for nom in {e["domicile"], e["exterieur"]}:
+            if adversaire_a_connaitre(nom):
+                continue
             if nom == "France":
                 ident, titre = e.get("edf"), f"France, {validate.REGISTRE[e['sport']]['nom'].lower()}"
             else:
