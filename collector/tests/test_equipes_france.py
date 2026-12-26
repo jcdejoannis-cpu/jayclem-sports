@@ -6,6 +6,7 @@ import analyse
 import build
 from providers import pays
 from providers.espn import ESPN
+from providers.ihf import IHF
 from providers.thesportsdb import TheSportsDB
 from test_build import construire, ecrire
 
@@ -145,3 +146,30 @@ def test_match_a_la_main_remplace_par_la_source():
     matchs = _collecte(["six_nations_f"], TheSportsDB(hors_ligne=True, fixtures={"eventsseason.php?id=5563&s=2027": lot}))
     assert [(m["debut"], m["domicile"], m["exterieur"]) for m in matchs if m["debut"] < "2027-04-12"] == [("2027-04-10T17:00:00Z", "Italie", "France")]
     assert len(matchs) == 5
+
+
+def test_mondial_de_hand_secours_si_le_site_officiel_est_muet():
+    """Le nom de ligue écrit dans config.yaml n'existait pas chez TheSportsDB : le secours était en panne sans bruit."""
+    decembre = datetime(2027, 12, 21, 12, tzinfo=timezone.utc)
+    fixtures = {"eventsround.php?id=4896&r=1&s=2027": {"events": [_hand("1", "2027-12-01", "France", "Tunisia", ("43", "18")), _hand("2", "2027-12-01", "Spain", "Cuba", ("30", "20"))]},
+                "eventsround.php?id=4896&r=125&s=2027": {"events": [_hand("3", "2027-12-15", "Denmark", "France", ("26", "31"))]},
+                "eventsround.php?id=4896&r=200&s=2027": {"events": [_hand("4", "2027-12-19", "France", "Norway", ("27", "26"))]}}
+    config = {**build.charger_yaml("config.yaml"), "competitions": [CONFIG["mondial_hand_f"]]}
+    muet = IHF(hors_ligne=True, fixtures={})  # page introuvable
+    d = build.construire([muet, TheSportsDB(hors_ligne=True, fixtures=fixtures)], config, [], {}, decembre)
+    assert [(m["domicile"], m["exterieur"], m["edf"]) for m in d["evenements"]] == [
+        ("France", "Tunisie", "edf-hand-f"), ("Danemark", "France", "edf-hand-f"), ("France", "Norvège", "edf-hand-f")]
+
+
+def test_mondial_de_hand_site_officiel_present_secours_inutile(monkeypatch):
+    demandes = []
+    monkeypatch.setattr(TheSportsDB, "_get", lambda self, page, params: demandes.append(page) or {})
+    config = {**build.charger_yaml("config.yaml"), "competitions": [CONFIG["mondial_hand"]]}
+    d = build.construire([IHF(hors_ligne=True, fixtures=build.charger_fixtures()), TheSportsDB(hors_ligne=True)], config, [], {}, NOEL)
+    assert d["evenements"] and {m["source"] for m in d["evenements"]} == {"ihf"} and demandes == []
+
+
+def test_competitions_internationales_ont_un_numero_de_ligue():
+    """La recherche par nom ne marche pas pour l'international (liste coupée à 5 ligues) : sans numéro, la source est en panne."""
+    sans = [c["id"] for c in CONFIG.values() if c.get("thesportsdb_nom") and c.get("thesportsdb_pays", "France") is None and not c.get("thesportsdb_id") and not c.get("espn")]
+    assert sans == []  # celles d'ESPN ont déjà une source complète

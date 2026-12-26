@@ -275,6 +275,7 @@ Clés facultatives, à mettre dans des variables d'environnement et **jamais** d
   - décembre : `calendriers/cyclocross.yaml`, heures des élites aux championnats de France et du monde (l'UCI ne les publie pas) ;
   - après chaque fenêtre internationale de rugby (juillet, septembre-novembre) : `calendriers/equipes_de_france.yaml` ;
   - avril-mai : scores du Six Nations féminin si la source ne les donne pas (même fichier) ;
+  - octobre 2027 : vérifier que le Mondial féminin de hand (Hongrie, 30/11 au 19/12/2027) est arrivé (IHF, sinon TheSportsDB) ;
   - juillet-août : `tv/broadcasters.yaml` (`jusqu_au` dépassé = « à vérifier » tout seul) et noms des championnats régionaux de hand (`config.yaml`) ;
   - **robot arrêté par GitHub après 60 jours sans modification du dépôt** : fusionner une proposition, ou « Enable workflow ». Ne pas contourner cette règle par une activité artificielle.
   - appli : au-delà de 2 jours sans données fraîches, un avertissement daté s'affiche en haut (`JOURS_ANCIEN`).
@@ -510,6 +511,9 @@ la nation en cas d'homonyme), `nom`, `sport` (individuel), `nation` (3 lettres),
 - [x] Étape 23 : « Suivre dans mon calendrier » (23/12/2026) — cache `jayclem-v17`, 216 tests, 262 contrôles navigateur ; 357 calendriers, 2 Mo
   - fausses données à date fixe : elles vieillissaient (un contrôle échouait selon le jour)
   - [x] abonnement aux Rapaces validé par le propriétaire sur son iPhone (24/12)
+- [x] Étape 42 : fiches des compétitions finies et secours du Mondial de hand (26/12/2026) — 354 tests, 414 contrôles, cache `jayclem-v29`
+  - la fiche d'une compétition s'ouvre sur la rubrique qui a quelque chose à montrer (`rubriqueUtile`, `fiches.js`) ; un bouton touché sur la fiche est respecté
+  - Mondial de hand : numéros TheSportsDB 4895 (hommes) et 4896 (femmes), en secours du site de l'IHF ; un test refuse une compétition internationale sans numéro
 - [x] Étape 41 : équipes de France oubliées (25/12/2026, signalé par le propriétaire : Euro féminin de hand absent) — 351 tests, 410 contrôles, cache inchangé (`v28`)
   - ajoutés : Euros de hand (femmes, hommes), Coupes du monde de foot (hommes, femmes), qualifications de l'Euro 2028, amicaux des Bleues, Championnat des Nations et test-matchs de rugby, WXV féminin, Mondial de hockey Division 1, podiums moto de l'automne 2026 ; Six Nations féminin rebranché (identifiant 5563), ses 5 matchs de 2027 saisis à la main sans heure
   - revue de tous les sports le 25/12 : ski, biathlon, cyclocross, VTT, natation (petit bassin), F1, championnats français complets

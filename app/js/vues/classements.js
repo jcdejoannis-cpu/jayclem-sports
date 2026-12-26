@@ -10,7 +10,7 @@ const JOURS_FRAIS = 2;          // au-delà, la date du classement est écrite (
 const lus = new Map();          // chemin -> données | 'charge' | 'erreur'
 const RANGEE = { cle: '', defilement: 0 };  // position de la rangée de petits classements, gardée quand l'écran est redessiné
 /** Rubrique ouverte dans la fiche d'une compétition (« Classement complet » ouvre directement le classement). */
-export const RUBRIQUE = { competition: 'calendrier' };
+export const RUBRIQUE = { competition: 'calendrier', touchee: null }; // touchee : fiche où la personne a choisi elle-même
 const TABLEAU = new Map();      // compétition -> « Femmes » ou « Hommes », le dernier choix
 const FEMMES_HOMMES = { Femmes: 'f', Hommes: 'h' };
 const separe = (d) => d.tableaux.length === 2 && d.tableaux.every((t) => FEMMES_HOMMES[t.titre]);

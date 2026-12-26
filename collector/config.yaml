@@ -164,12 +164,13 @@ competitions:
      thesportsdb_nom: European Mens Handball Championship, thesportsdb_id: 4894, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      thesportsdb_tours: [1, 2, 3, 4, 5, 6, 7, 150, 160, 200], selections: true, thesportsdb_france_seulement: true}  # prochain : janvier 2028
   - {id: mondial_hand, nom: Championnat du monde de handball, sport: hand, genre: hommes,
-     thesportsdb_nom: IHF World Mens Handball Championship, thesportsdb_pays: null,
-     thesportsdb_saison: annuelle,
+     thesportsdb_nom: World Mens Handball Championship, thesportsdb_id: 4895, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [1, 2, 3, 125, 150, 160, 200], selections: true, thesportsdb_france_seulement: true,  # secours, si l'IHF est muette
      ihf: {recherche: men, fuseau: Europe/Berlin}}  # édition trouvée toute seule sur le site officiel de l'IHF
   - {id: mondial_hand_f, nom: Championnat du monde de handball féminin, sport: hand, genre: femmes,
-     thesportsdb_nom: IHF World Womens Handball Championship, thesportsdb_pays: null,
-     thesportsdb_saison: annuelle, ihf: {recherche: women, fuseau: Europe/Berlin}}  # prochain : décembre 2027 (Hongrie)
+     thesportsdb_nom: World Womens Handball Championship, thesportsdb_id: 4896, thesportsdb_pays: null, thesportsdb_saison: annuelle,
+     thesportsdb_tours: [1, 2, 3, 125, 150, 160, 200], selections: true, thesportsdb_france_seulement: true,
+     ihf: {recherche: women, fuseau: Europe/Berlin}}  # prochain : décembre 2027 (Hongrie)
   - {id: mondial_hockey, nom: Championnat du monde de hockey, sport: hockey, genre: hommes,
      thesportsdb_nom: IIHF World Championship, thesportsdb_id: 4976, thesportsdb_pays: null, thesportsdb_saison: annuelle,
      selections: true, thesportsdb_france_seulement: true}

@@ -55,13 +55,23 @@ function plusDeResultats(ctx, id, total, pas = 10, texte = 'Voir plus de résult
 const partage = (hash) => h('div', { class: 'ajouts' }, h('button', { type: 'button', class: 'bouton-cadre', onclick: () => partager(document.title, location.origin + location.pathname + hash), texte: 'Partager cette fiche' }));
 
 // ---------------------------------------------------------------- compétition
+/** Rubrique ouverte : la dernière choisie, sauf si elle est vide et que l'autre ne l'est pas (tournoi fini : « Résultats »).
+    Un bouton touché sur cette fiche est toujours respecté. Pas de classement publié : la rubrique n'est pas proposée. */
+function rubriqueUtile(id, c, evts) {
+  if (RUBRIQUE.competition === 'classement' && c.classement) return 'classement';
+  const voulue = RUBRIQUE.competition === 'resultats' ? 'resultats' : 'calendrier';
+  if (RUBRIQUE.touchee === id) return voulue;
+  const [aVenir, finis] = [evts.some(estAVenir), evts.some(estResultat)];
+  if (aVenir === finis) return voulue;
+  return aVenir ? 'calendrier' : 'resultats';
+}
+
 function ficheCompetition(ctx, id) {
   const c = competition(id);
   if (!c) return null;
   const evts = tousLesEvenements().filter((e) => e.competition_id === id);
-  // Pas de classement publié : la rubrique n'est pas proposée (jamais d'onglet vide).
-  const onglet = RUBRIQUE.competition === 'classement' && !c.classement ? 'calendrier' : RUBRIQUE.competition;
-  const choisir = (o) => { RUBRIQUE.competition = o; ctx.rendre(); };
+  const onglet = rubriqueUtile(id, c, evts);
+  const choisir = (o) => { RUBRIQUE.competition = o; RUBRIQUE.touchee = id; ctx.rendre(); };
   let corps;
   if (onglet === 'calendrier') {
     const a = evts.filter(estAVenir);
