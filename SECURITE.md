@@ -164,6 +164,7 @@ par ligne (voir CLAUDE.md).
 43. **Heures de la moto (25/12)** : saisies à la main, aucun nouveau site. Une heure ou un fuseau mal écrits font échouer les tests ; une heure inconnue n'est pas inventée.
 44. **Podiums moto (25/12)** : même source, sans clé. Le numéro de pilote n'est utilisé que s'il ne contient que des chiffres (testé) ; nombre de pages lues limité à chaque collecte.
 45. **Équipes de France (25/12)** : sources déjà utilisées (ESPN, TheSportsDB) et saisie à la main ; aucune clé ni nouveau site. L'EHF interdit son API aux robots : respecté.
+46. **Fiches finies, secours du hand (26/12)** : aucun nouveau site ni clé ; le choix de rubrique reste en mémoire vive, jamais enregistré.
 
 ## 3. Contrôles effectués le 23/12/2026
 | Contrôle | Résultat |

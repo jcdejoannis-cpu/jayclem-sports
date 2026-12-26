@@ -823,6 +823,17 @@ const lirePrefs = (p) => p.evaluate((c) => JSON.parse(localStorage.getItem(c)), 
     await p.goto(BASE + '#competition-mondial_hand'); await attendre(p);
     await p.locator('.segment-large').getByText('Résultats', { exact: true }).click(); await attendre(p);
     ok(await p.locator('.ligne').filter({ hasText: 'Koweït' }).count() === 1, 'Mondial de hand : match de la France (noms de pays en français)');
+    // « Résultats » vient d'être choisi sur une autre fiche. Chaque fiche s'ouvre pourtant là où il y a quelque chose à lire.
+    const rubrique = () => p.locator('.segment-large [aria-pressed="true"]').textContent();
+    await p.goto(BASE + '#competition-six_nations_f'); await attendre(p);
+    ok(await rubrique() === 'Calendrier' && await p.locator('.ligne').count() === 5, 'compétition pas commencée : la fiche s’ouvre sur « Calendrier »');
+    await p.goto(BASE + '#competition-magnus'); await attendre(p);
+    ok(await rubrique() === 'Résultats', 'compétition en cours : la dernière rubrique choisie est gardée');
+    await p.locator('.segment-large').getByText('Calendrier', { exact: true }).click(); await attendre(p);
+    await p.goto(BASE + '#competition-championnat_nations'); await attendre(p);
+    ok(await rubrique() === 'Résultats' && await p.locator('.ligne').count() === 7, 'compétition finie : la fiche s’ouvre sur « Résultats »');
+    await p.locator('.segment-large').getByText('Calendrier', { exact: true }).click(); await attendre(p);
+    ok(await rubrique() === 'Calendrier' && await p.getByText('Pas de date à venir publiée.').count() === 1, 'compétition finie : « Calendrier » touché à la main est respecté');
     const publie = fs.readFileSync(path.join(RACINE, 'data', 'sports', 'hockey.json'), 'utf8');
     ok(!/logo|hockeynet|participant/i.test(publie), 'fichier publié : ni logo ni identifiant interne de la fédération');
     ok(p.erreurs.length === 0, 'sans erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
